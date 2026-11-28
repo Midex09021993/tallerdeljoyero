@@ -15,7 +15,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { useSesion, useSincronizarSesion } from "@/lib/auth";
 import { registrarServiceWorker } from "@/lib/pwa-push";
-import { registrarEvento } from "@/lib/analytics";
 
 const ContactoComercial = lazy(() => import("@/components/ContactoComercial").then((module) => ({ default: module.ContactoComercial })));
 const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton").then((module) => ({ default: module.AuriPublicoBoton })));
@@ -205,7 +204,8 @@ function RootComponent() {
 
 function ContactoFlotante() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { data: sesion, isLoading: sesionCargando } = useSesion();
+  const esLandingCurso = pathname === "/cursos-diseno-3d";
+  const { data: sesion, isLoading: sesionCargando } = useSesion(!esLandingCurso);
   const segmentos = pathname.split("/").filter(Boolean);
   const slugCatalogo = segmentos.length === 1 ? (segmentos[0] ?? "").toLowerCase() : "";
   const rutasInternas = new Set([
@@ -222,10 +222,8 @@ function ContactoFlotante() {
   // AURI es el acceso flotante en herramientas públicas y en la landing del curso.
   // En esas rutas no mostrar el CTA comercial antiguo «Hablemos».
   const esLandingCurso = pathname === "/cursos-diseno-3d";
-  // La landing del curso es pública: AURI debe mostrarse también si el visitante ya inició sesión.
-  const mostrarAuri = !sesionCargando && (
-    esLandingCurso || (!sesion && esHerramientasPublicas)
-  );
+  // La landing del curso es pública: evita consultar sesión para mostrar AURI.
+  const mostrarAuri = esLandingCurso || (!sesionCargando && !sesion && esHerramientasPublicas);
   const mostrarContacto = !sesionCargando && !sesion && esPaginaPublica &&
     pathname !== "/" && !esHerramientasPublicas && !esLandingCurso;
   if (!mostrarAuri && !mostrarContacto) return null;
@@ -247,7 +245,11 @@ function AnalyticsSync() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   useEffect(() => {
-    registrarEvento("page_view", { page: pathname });
+    let vigente = true;
+    void import("@/lib/analytics").then(({ registrarEvento }) => {
+      if (vigente) registrarEvento("page_view", { page: pathname });
+    }).catch((error) => console.warn("[analytics] No se pudo registrar page_view:", error));
+    return () => { vigente = false; };
   }, [pathname]);
 
   useEffect(() => {
@@ -259,34 +261,34 @@ function AnalyticsSync() {
       const text = (element.textContent || "").replace(/\s+/g, " ").trim();
       const href = element instanceof HTMLAnchorElement ? element.getAttribute("href") || "" : "";
       if (href.includes("wa.me") || href.includes("whatsapp")) {
-        registrarEvento("whatsapp_clicked", { href });
+        void import("@/lib/analytics").then(({ registrarEvento }) => registrarEvento("whatsapp_clicked", { href }));
         return;
       }
       if (/solicitar acceso/i.test(text)) {
-        registrarEvento("access_request_started");
+        void import("@/lib/analytics").then(({ registrarEvento }) => registrarEvento("access_request_started"));
         return;
       }
       if (/conocer la plataforma/i.test(text)) {
-        registrarEvento("platform_opened");
+        void import("@/lib/analytics").then(({ registrarEvento }) => registrarEvento("platform_opened"));
         return;
       }
 
       const toolsSection = element.closest("#herramientas");
       if (toolsSection && element.tagName === "BUTTON") {
         const title = element.querySelector("p")?.textContent?.trim() || text;
-        if (title) registrarEvento("tool_opened", { tool: title });
+        if (title) void import("@/lib/analytics").then(({ registrarEvento }) => registrarEvento("tool_opened", { tool: title }));
         return;
       }
       if (/aurum render/i.test(text) || href.includes("aurum-render")) {
-        registrarEvento("render_opened");
+        void import("@/lib/analytics").then(({ registrarEvento }) => registrarEvento("render_opened"));
         return;
       }
       if (href.includes("/catalogo")) {
-        registrarEvento("catalog_opened", { href });
+        void import("@/lib/analytics").then(({ registrarEvento }) => registrarEvento("catalog_opened", { href }));
         return;
       }
       if (/producto|joya/i.test(text) && href) {
-        registrarEvento("product_viewed", { href });
+        void import("@/lib/analytics").then(({ registrarEvento }) => registrarEvento("product_viewed", { href }));
       }
     };
 
