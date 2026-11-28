@@ -51,8 +51,9 @@ export type Sesion = {
   esDueno: boolean; esAdmin: boolean; rolPrincipal: Rol;
 };
 
-export function useSesion() {
+export function useSesion(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["sesion"], staleTime: 60_000, gcTime: 5 * 60 * 1000,
     // Reutiliza la sesión durante 60 s; al vencer, el foco vuelve a validar roles y acceso.
     // SIGNED_IN/USER_UPDATED invalidan explícitamente esta query y SIGNED_OUT limpia la caché.
