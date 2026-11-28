@@ -1199,49 +1199,56 @@ function InicioPublico() {
           </section>
 
 
-      <footer id="contacto" className="border-t border-[#8c7446] bg-[#17232d] text-slate-300">
-        <div className="mx-auto max-w-[1440px] px-5 py-9 sm:px-8 sm:py-10 lg:px-12">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-12">
-            <div>
-              <Link to="/" className="inline-flex items-center gap-2.5 text-white" aria-label="AURUM LAB, inicio">
+      <footer id="contacto" className="border-t border-[#b89a58]/25 bg-[#10262d] text-[#d7e0e3]">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:px-12">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr] lg:gap-16">
+            <div className="max-w-md">
+              <Link to="/" className="inline-flex items-center gap-3 text-white transition-opacity hover:opacity-85" aria-label="AURUM LAB, inicio">
                 <img
                   src="/brand/aurum-symbol.svg"
                   alt="Símbolo de AURUM LAB"
-                  width="40"
-                  height="40"
-                  className="size-10 shrink-0 object-contain"
+                  width="52"
+                  height="52"
+                  className="size-[52px] shrink-0 object-contain"
                   loading="lazy"
                 />
                 <span className="leading-tight">
-                  <span className="block text-[17px] font-extrabold tracking-tight text-white">AURUM<span className="text-[#C5A36B]"> LAB</span></span>
-                  <span className="block text-[9px] font-medium uppercase tracking-[.15em] text-slate-400">Tecnología para joyeros</span>
+                  <span className="block text-[22px] font-extrabold tracking-tight text-white">AURUM<span className="text-[#c5a36b]"> LAB</span></span>
+                  <span className="mt-1 block text-[9px] font-medium uppercase tracking-[.2em] text-[#9fb0b7]">Tecnología para joyeros</span>
                 </span>
               </Link>
-              <p className="mt-3 max-w-xs text-xs leading-5 text-slate-300"><strong>Software para talleres de joyería</strong> con cálculo, diseño 3D y gestión comercial.</p>
-              <a href="mailto:noreply@tallerdeljoyero.com" className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-white transition hover:text-[#f8c928]">noreply@tallerdeljoyero.com <ArrowRight className="size-3.5" /></a>
-              <div className="mt-5 flex items-center gap-3"><span className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-500">Redes</span><a href="https://www.facebook.com/profile.php?id=61596634979205" target="_blank" rel="noopener noreferrer" aria-label="AURUM LAB en Facebook" title="Facebook" className="inline-flex size-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/5 hover:text-[#C5A36B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A36B]"><Facebook aria-hidden="true" className="size-[18px]" /></a></div>
+              <p className="mt-5 max-w-sm text-sm leading-6 text-[#c0cdd2]">Herramientas digitales para diseñar, visualizar y gestionar mejor tu negocio de joyería.</p>
+              <a href="mailto:noreply@tallerdeljoyero.com" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#d9b76a]">
+                noreply@tallerdeljoyero.com <ArrowRight aria-hidden="true" className="size-4" />
+              </a>
+              <div className="mt-6 flex items-center gap-3">
+                <span className="text-[10px] font-bold uppercase tracking-[.18em] text-[#8299a2]">Síguenos</span>
+                <a href="https://www.facebook.com/profile.php?id=61596634979205" target="_blank" rel="noopener noreferrer" aria-label="AURUM LAB en Facebook" title="Facebook" className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 text-[#a9bac1] transition hover:border-[#c5a36b]/60 hover:bg-white/5 hover:text-[#d9b76a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a36b]">
+                  <Facebook aria-hidden="true" className="size-[17px]" />
+                </a>
+              </div>
             </div>
             <div>
-              <h2 className="text-sm font-bold text-white">Plataforma</h2>
-              <ul className="mt-3 space-y-3 text-xs">
-                <li><Link to="/herramientas-publicas" className="transition hover:text-[#f8c928]">Herramientas para joyeros</Link></li>
-                <li><Link to="/aurum-render-public" className="transition hover:text-[#f8c928]">Visor 3D</Link></li>
-                <li><Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="transition hover:text-[#f8c928]">Ingresar a AURUM LAB</Link></li>
+              <h2 className="text-xs font-bold uppercase tracking-[.18em] text-white">Plataforma</h2>
+              <ul className="mt-5 space-y-3.5 text-sm text-[#c0cdd2]">
+                <li><Link to="/herramientas-publicas" className="transition-colors hover:text-[#d9b76a]">Herramientas para joyeros</Link></li>
+                <li><Link to="/aurum-render-public" className="transition-colors hover:text-[#d9b76a]">Visor 3D</Link></li>
+                <li><Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="transition-colors hover:text-[#d9b76a]">Ingresar a AURUM LAB</Link></li>
               </ul>
             </div>
             <div>
-              <h2 className="text-sm font-bold text-white">Recursos y contacto</h2>
-              <ul className="mt-3 space-y-3 text-xs">
-                <li><Link to="/comunidad" className="transition hover:text-[#f8c928]">Comunidad</Link></li>
-                <li><Link to="/guias" className="transition hover:text-[#f8c928]">Guías técnicas</Link></li>
-                <li><a href="mailto:noreply@tallerdeljoyero.com" className="transition hover:text-[#f8c928]">Escríbenos</a></li>
-                <li><a href="#planes" className="transition hover:text-[#f8c928]">Planes</a></li>
+              <h2 className="text-xs font-bold uppercase tracking-[.18em] text-white">Recursos y contacto</h2>
+              <ul className="mt-5 space-y-3.5 text-sm text-[#c0cdd2]">
+                <li><Link to="/comunidad" className="transition-colors hover:text-[#d9b76a]">Comunidad</Link></li>
+                <li><Link to="/guias" className="transition-colors hover:text-[#d9b76a]">Guías técnicas</Link></li>
+                <li><a href="mailto:noreply@tallerdeljoyero.com" className="transition-colors hover:text-[#d9b76a]">Escríbenos</a></li>
+                <li><a href="#planes" className="transition-colors hover:text-[#d9b76a]">Planes</a></li>
               </ul>
             </div>
           </div>
-          <div className="mt-8 flex flex-col gap-2 border-t border-white/10 pt-4 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-5 text-xs text-[#91a5ad] sm:flex-row sm:items-center sm:justify-between">
             <span>© {new Date().getFullYear()} AURUM LAB · Taller del Joyero</span>
-            <span>El arte de crear. La inteligencia de gestionar.</span>
+            <span className="font-medium tracking-wide text-[#b8c7cc]">El arte de crear. La inteligencia de gestionar.</span>
           </div>
         </div>
       </footer>
