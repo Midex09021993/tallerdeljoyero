@@ -252,7 +252,7 @@ function TransferPage() {
                   <li>• Acepta cualquier formato de archivo, incluidos modelos, documentos, imágenes, comprimidos e instaladores</li>
                   <li>• Enlace privado, no listado públicamente</li>
                   <li>• Una sola descarga por transferencia</li>
-                  <li>• Descarga como archivo adjunto; no se ejecuta en AURUM</li>
+                  <li>• Se descargan como adjuntos; revisa instaladores antes de abrirlos</li>
                   <li>• Expiración automática en 24 horas</li>
                 </ul>
               </div>
