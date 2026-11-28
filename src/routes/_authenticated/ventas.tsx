@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { AlertCircle, ArrowRight, Banknote, Box, CheckCircle2, ClipboardList, CreditCard, PackageCheck, Search, Truck } from "lucide-react";
+import { AlertCircle, ArrowRight, Banknote, Box, CheckCircle2, ClipboardList, CreditCard, PackageCheck, Search, Truck, Plus, Minus, ShoppingCart, UserRound, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { useSedeFiltroDueno } from "@/hooks/use-sede-filtro-dueno";
 import { areaCoincide, useSesion } from "@/lib/auth";
 import { estadoClases, esEstadoFinalPedido, resumenFinancieroContrato, useContratos, usePagosContratos, usePedidos, type Pedido } from "@/lib/taller-db";
@@ -13,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/ventas")({
 });
 
 type Vista = "cartera" | "cobros" | "despacho" | "entregados";
+type ModoVentas = "caja" | "gestion";
 
 function Ventas2Page() {
   const navigate = useNavigate();
@@ -23,6 +27,7 @@ function Ventas2Page() {
   const { filtrarPedidos, etiquetaSede } = useSedeFiltroDueno();
   const contratosSede = filtrarPedidos(contratos);
   const { data: pagos = [], isError: errorPagos, refetch: recargarPagos } = usePagosContratos(contratosSede, puedeGestionar);
+  const [modo, setModo] = useState<ModoVentas>("caja");
   const [vista, setVista] = useState<Vista>("cartera");
   const [busqueda, setBusqueda] = useState("");
 
@@ -71,6 +76,14 @@ function Ventas2Page() {
       titulo="Ventas"
       subtitulo={loadingPedidos || loadingContratos ? "Sincronizando cartera…" : `Control comercial y cierre de pedidos · ${etiquetaSede}`}
     >
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-2 shadow-card">
+        <div className="flex gap-1">
+          <button type="button" onClick={() => setModo("caja")} className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${modo === "caja" ? "bg-gold text-black shadow-sm" : "text-muted-foreground hover:bg-surface-muted"}`}>Nueva venta · Caja</button>
+          <button type="button" onClick={() => setModo("gestion")} className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${modo === "gestion" ? "bg-gold text-black shadow-sm" : "text-muted-foreground hover:bg-surface-muted"}`}>Gestión comercial</button>
+        </div>
+        <span className="px-3 text-xs text-muted-foreground">{etiquetaSede}</span>
+      </div>
+      {modo === "caja" ? <CajaPOS participanteId={sesion?.participante?.id ?? null} /> : <>
       {(errorPedidos || errorContratos || errorPagos) ? <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900"><div className="flex items-start gap-2"><AlertCircle className="mt-0.5 size-4 shrink-0"/><span>Hay consultas que no respondieron. Los indicadores y listas pueden estar incompletos; no se consideran datos vacíos como resultados confirmados.</span></div><button type="button" onClick={() => { void recargarPedidos(); void recargarContratos(); void recargarPagos(); }} className="rounded-lg border border-amber-400/50 px-3 py-1.5 text-xs font-semibold">Reintentar consultas</button></div> : null}
       <section className="overflow-hidden rounded-[28px] border border-gold/20 bg-card shadow-raised">
         <div className="relative p-6 sm:p-8">
@@ -136,9 +149,67 @@ function Ventas2Page() {
         <AreaCard icon={Truck} title="Despacho" text={`${porEntregar.length} pedidos esperan preparación o entrega y ${enCamino.length} están en camino.`} />
         <AreaCard icon={CheckCircle2} title="Cierre" text={`${entregados.length} pedidos aparecen como entregados en la vista actual.`} />
       </section>
+      </>}
     </AppShell>
   );
 }
+
+function CajaPOS({ participanteId }: { participanteId: string | null }) {
+  type ProductoPOS = { id: string; codigo: string; nombre: string; categoria: string; imagen: string | null; precio: number | null; moneda: string };
+  type Linea = ProductoPOS & { cantidad: number };
+  const [buscar, setBuscar] = useState("");
+  const [cliente, setCliente] = useState("");
+  const [carrito, setCarrito] = useState<Linea[]>([]);
+  const { data: productos = [], isLoading, isError } = useQuery({
+    queryKey: ["ventas-pos-productos", participanteId],
+    enabled: Boolean(participanteId),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("catalogo_productos")
+        .select("id,codigo,nombre,categoria,imagen_principal_url,precio_desde,moneda")
+        .eq("participante_id", participanteId!).eq("publicado", true).order("nombre");
+      if (error) throw error;
+      return (data ?? []).map((p) => ({ id: p.id, codigo: p.codigo ?? "", nombre: p.nombre, categoria: p.categoria ?? "Joyería", imagen: p.imagen_principal_url, precio: p.precio_desde, moneda: p.moneda ?? "PEN" })) as ProductoPOS[];
+    },
+  });
+  const filtrados = productos.filter((p) => !buscar.trim() || [p.nombre,p.codigo,p.categoria].some((v) => v.toLowerCase().includes(buscar.trim().toLowerCase())));
+  const agregar = (producto: ProductoPOS) => setCarrito((prev) => {
+    const actual = prev.find((linea) => linea.id === producto.id);
+    return actual ? prev.map((linea) => linea.id === producto.id ? { ...linea, cantidad: linea.cantidad + 1 } : linea : [...prev, { ...producto, cantidad: 1 }];
+  });
+  const cambiarCantidad = (id: string, delta: number) => setCarrito((prev) => prev.map((l) => l.id === id ? { ...l, cantidad: Math.max(1, l.cantidad + delta) } : l);
+  const quitar = (id: string) => setCarrito((prev) => prev.filter((l) => l.id !== id));
+  const subtotal = carrito.reduce((sum, l) => sum + (l.precio ?? 0) * l.cantidad, 0);
+  const moneda = carrito[0]?.moneda ?? "PEN";
+  const monedasMixtas = carrito.some((l) => l.moneda !== moneda);
+  const cantidad = carrito.reduce((sum, l) => sum + l.cantidad, 0);
+  return <div className="overflow-hidden rounded-[26px] border border-border bg-card shadow-raised">
+    <div className="grid min-h-[680px] xl:grid-cols-[minmax(0,1fr)_370px]">
+      <section className="min-w-0 border-b border-border p-4 sm:p-6 xl:border-b-0 xl:border-r">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Punto de venta</p><h2 className="mt-1 text-xl font-semibold">Seleccionar productos</h2></div>
+          <span className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">{productos.length} productos</span>
+        </div>
+        <div className="mt-5 flex gap-2">
+          <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar nombre, SKU o categoría…" className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-gold/50"/></div>
+          <button type="button" onClick={() => setBuscar("")} aria-label="Limpiar búsqueda" className="grid size-11 shrink-0 place-items-center rounded-xl border border-border hover:bg-surface-muted"><X className="size-4"/></button>
+        </div>
+        {isLoading ? <div className="mt-8 rounded-2xl border border-dashed border-border p-12 text-center text-sm text-muted-foreground">Cargando catálogo…</div> : isError ? <div role="alert" className="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">No se pudo cargar el catálogo. Vuelve a intentarlo.</div> : !filtrados.length ? <div className="mt-8 rounded-2xl border border-dashed border-border p-12 text-center"><Box className="mx-auto size-8 text-muted-foreground"/><p className="mt-3 text-sm font-medium">No encontramos productos</p><p className="mt-1 text-xs text-muted-foreground">{productos.length ? "Prueba con otra búsqueda." : "Publica productos en tu catálogo para que aparezcan aquí."}</p></div> :
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">{filtrados.map((p) => <button key={p.id} type="button" onClick={() => agregar(p)} className="group overflow-hidden rounded-2xl border border-border bg-background text-left transition hover:border-gold/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+          <div className="relative aspect-[5/3] overflow-hidden bg-surface-muted">{p.imagen ? <img src={p.imagen} alt={p.nombre} className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"/> : <div className="grid size-full place-items-center bg-gradient-to-br from-surface-muted to-background"><GemPOS/></div>}<span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-background/90 text-foreground shadow-sm"><Plus className="size-4"/></span></div>
+          <div className="p-3"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">{p.codigo || p.categoria}</p><p className="mt-1 line-clamp-1 text-sm font-semibold">{p.nombre}</p><p className="mt-2 text-sm font-semibold text-gold">{p.precio !== null ? money(p.precio,p.moneda) : "Consultar precio"}{p.precio !== null ? <span className="ml-1 text-[10px] font-normal text-muted-foreground">desde</span> : null}</p></div>
+        </button>)}</div>}
+      </section>
+      <aside className="flex min-w-0 flex-col bg-surface-muted/30 p-4 sm:p-5">
+        <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Venta actual</h2><span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-2.5 py-1 text-xs font-semibold text-gold"><ShoppingCart className="size-3.5"/>{cantidad} items</span></div>
+        <div className="mt-4 rounded-xl border border-border bg-card p-3"><label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><UserRound className="size-3.5"/> Cliente</label><input value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nombre del cliente (opcional)" className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-gold/50"/></div>
+        <div className="mt-4 flex-1 space-y-2 overflow-y-auto xl:max-h-[430px]">{!carrito.length ? <div className="grid min-h-52 place-items-center rounded-xl border border-dashed border-border p-6 text-center"><div><ShoppingCart className="mx-auto size-8 text-muted-foreground"/><p className="mt-3 text-sm font-medium">Carrito vacío</p><p className="mt-1 text-xs text-muted-foreground">Selecciona una joya del catálogo.</p></div></div> : carrito.map((l) => <div key={l.id} className="flex gap-3 rounded-xl border border-border bg-card p-3">{l.imagen ? <img src={l.imagen} alt="" className="size-16 rounded-lg object-cover"/> : <div className="grid size-16 place-items-center rounded-lg bg-surface-muted"><GemPOS/></div>}<div className="min-w-0 flex-1"><p className="line-clamp-1 text-sm font-semibold">{l.nombre}</p><p className="mt-1 text-xs text-muted-foreground">{l.precio !== null ? money(l.precio,l.moneda) : "Precio por confirmar"}</p><div className="mt-2 flex items-center gap-1"><button type="button" onClick={() => cambiarCantidad(l.id,-1)} className="grid size-7 place-items-center rounded-md border border-border hover:bg-surface-muted" aria-label="Reducir cantidad"><Minus className="size-3.5"/></button><span className="min-w-7 text-center text-xs font-semibold">{l.cantidad}</span><button type="button" onClick={() => cambiarCantidad(l.id,1)} className="grid size-7 place-items-center rounded-md border border-border hover:bg-surface-muted" aria-label="Aumentar cantidad"><Plus className="size-3.5"/></button></div></div><button type="button" onClick={() => quitar(l.id)} aria-label={`Eliminar ${l.nombre}`} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><X className="size-3.5"/></button></div>)}</div>
+        <div className="mt-4 rounded-xl border border-border bg-card p-4"><div className="space-y-2 text-sm"><div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>{monedasMixtas ? "Varias monedas" : money(subtotal,moneda)}</span></div><div className="flex justify-between text-muted-foreground"><span>Descuento</span><span>—</span></div><div className="flex justify-between text-muted-foreground"><span>Impuestos</span><span>—</span></div><div className="border-t border-border pt-3 flex items-center justify-between"><span className="font-semibold">Total estimado</span><span className="text-xl font-bold tabular-nums">{monedasMixtas ? "Varias monedas" : money(subtotal,moneda)}</span></div></div><button type="button" disabled={!carrito.length} onClick={() => toast.info("La interfaz de caja está preparada. El registro de ventas y cobro requiere conectar el flujo transaccional y su esquema de base de datos.")} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold font-semibold text-black transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"><CreditCard className="size-4"/> Continuar al cobro</button><p className="mt-2 text-center text-[10px] text-muted-foreground">Vista POS · El cobro aún no registra transacciones</p></div>
+      </aside>
+    </div>
+  </div>;
+}
+function GemPOS(){return <span className="text-xl" aria-hidden="true">💎</span>}
 
 function VentaRow({ pedido:p, moneda, onOpen }: { pedido:Pedido; moneda:string; onOpen:()=>void }) {
   const dias = p.fecha_entrega ? Math.ceil((new Date(p.fecha_entrega).getTime()-new Date().setHours(0,0,0,0))/86400000) : null;
