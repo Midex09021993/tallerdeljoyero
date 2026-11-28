@@ -35,7 +35,7 @@ function makeJewelryScene() {
   scene.add(modelRoot);
 
   const grid = new THREE.GridHelper(12, 40, "#56616f", "#293440");
-  grid.position.y = -1.08;
+  grid.position.y = 0; // Plano de construcción alineado al origen mundial (0,0,0).
   scene.add(grid);
   // Ejes con colores Rhino/estándar CAD: X rojo, Y verde, Z azul.
   // toneMapped=false conserva colores puros frente al tone mapping del viewport.
