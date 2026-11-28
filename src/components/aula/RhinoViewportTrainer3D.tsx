@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 type ViewId = "Top" | "Perspective" | "Front" | "Right";
 type Props = {
@@ -30,153 +31,14 @@ function makeJewelryScene() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#10161e");
   scene.fog = new THREE.Fog("#10161e", 16, 30);
-  const group = new THREE.Group();
-  scene.add(group);
+  const modelRoot = new THREE.Group();
+  scene.add(modelRoot);
 
-  const gold = new THREE.MeshPhysicalMaterial({
-    color: "#d9ad58", metalness: 0.92, roughness: 0.2,
-    clearcoat: 0.72, clearcoatRoughness: 0.12,
-  });
-  const warmGold = new THREE.MeshPhysicalMaterial({
-    color: "#f3d58c", metalness: 0.9, roughness: 0.23,
-    clearcoat: 0.65, clearcoatRoughness: 0.15,
-  });
-  const diamondMaterials = [
-    new THREE.MeshPhysicalMaterial({ color: "#f5fbff", metalness: 0.02, roughness: 0.07, transmission: 0.12, thickness: 0.8, ior: 2.35, clearcoat: 1 }),
-    new THREE.MeshPhysicalMaterial({ color: "#b8d9f3", metalness: 0.08, roughness: 0.12, clearcoat: 1 }),
-    new THREE.MeshPhysicalMaterial({ color: "#dcecff", metalness: 0.02, roughness: 0.08, clearcoat: 1 }),
-  ];
-
-  // An elegant tapered shank: slightly slimmer at the shoulders and fuller at the base.
-  const ringRadius = 1.48;
-  const radialSegments = 144;
-  const tubeSegments = 20;
-  const shankGeometry = new THREE.BufferGeometry();
-  const vertices: number[] = [];
-  const normals: number[] = [];
-  const indices: number[] = [];
-  for (let i = 0; i <= radialSegments; i++) {
-    const t = (i / radialSegments) * Math.PI * 2;
-    const x = Math.cos(t) * ringRadius;
-    const z = Math.sin(t) * ringRadius;
-    // Head/shoulder zone is at +Z. Taper toward the setting, keep the lower shank comfortable.
-    const shoulder = Math.pow(Math.max(0, Math.sin(t)), 5);
-    const tubeR = 0.19 - shoulder * 0.045;
-    for (let j = 0; j <= tubeSegments; j++) {
-      const a = (j / tubeSegments) * Math.PI * 2;
-      const radial = Math.cos(a);
-      const vertical = Math.sin(a);
-      vertices.push(x + radial * tubeR * Math.cos(t), vertical * tubeR, z + radial * tubeR * Math.sin(t));
-      normals.push(radial * Math.cos(t), vertical, radial * Math.sin(t));
-    }
-  }
-  for (let i = 0; i < radialSegments; i++) {
-    for (let j = 0; j < tubeSegments; j++) {
-      const a = i * (tubeSegments + 1) + j;
-      const b = a + tubeSegments + 1;
-      indices.push(a, b, a + 1, b, b + 1, a + 1);
-    }
-  }
-  shankGeometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  shankGeometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
-  shankGeometry.setIndex(indices);
-  group.add(new THREE.Mesh(shankGeometry, gold));
-
-  // Fine inner comfort edge, not a second oversized ring.
-  const comfortEdge = new THREE.Mesh(new THREE.TorusGeometry(ringRadius, 0.035, 10, 144), warmGold);
-  comfortEdge.rotation.x = Math.PI / 2;
-  comfortEdge.position.y = -0.005;
-  group.add(comfortEdge);
-
-  // A raised basket with two delicate support rails, aligned with the ring's shoulders.
-  const setting = new THREE.Group();
-  setting.position.set(0, 0.12, ringRadius - 0.02);
-  group.add(setting);
-  const basketMaterial = new THREE.MeshStandardMaterial({ color: "#b98535", metalness: 0.82, roughness: 0.28 });
-  const basketRail = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 10, 48), basketMaterial);
-  basketRail.rotation.x = Math.PI / 2;
-  basketRail.position.y = -0.13;
-  setting.add(basketRail);
-  const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.16, 12), basketMaterial);
-  bridge.position.y = -0.24;
-  setting.add(bridge);
-
-  // Round brilliant: table, crown, girdle, pavilion and culet are separate facet rings.
-  function createBrilliantCut() {
-    const geo = new THREE.BufferGeometry();
-    const rings = [
-      { y: 0.36, r: 0.26, count: 1 },   // table center
-      { y: 0.31, r: 0.36, count: 16 },  // table edge
-      { y: 0.13, r: 0.43, count: 16 },  // crown
-      { y: 0.05, r: 0.43, count: 16 },  // girdle
-      { y: -0.20, r: 0.30, count: 16 }, // upper pavilion
-      { y: -0.43, r: 0.12, count: 16 }, // lower pavilion
-      { y: -0.51, r: 0.025, count: 1 }, // culet
-    ];
-    const v: number[] = [];
-    const idx: number[] = [];
-    // Table is a 16-sided flat polygon, with center vertex for clean triangulation.
-    v.push(0, rings[0]!.y, 0);
-    for (let r = 1; r <= 5; r++) {
-      const ring = rings[r]!;
-      for (let k = 0; k < ring.count; k++) {
-        const angle = (k / ring.count) * Math.PI * 2 + Math.PI / 16;
-        v.push(Math.cos(angle) * ring.r, ring.y, Math.sin(angle) * ring.r);
-      }
-    }
-    const tableStart = 1;
-    for (let k = 0; k < 16; k++) idx.push(0, tableStart + k, tableStart + ((k + 1) % 16));
-    for (let r = 1; r < 5; r++) {
-      const aStart = 1 + (r - 1) * 16;
-      const bStart = aStart + 16;
-      for (let k = 0; k < 16; k++) {
-        const a = aStart + k, aNext = aStart + ((k + 1) % 16);
-        const b = bStart + k, bNext = bStart + ((k + 1) % 16);
-        if (r === 1) {
-          idx.push(a, b, aNext, aNext, b, bNext);
-        } else {
-          idx.push(a, b, aNext, aNext, b, bNext);
-        }
-      }
-    }
-    const pavilionStart = 1 + 4 * 16;
-    const culetIndex = v.length / 3;
-    v.push(0, rings[6]!.y, 0);
-    for (let k = 0; k < 16; k++) {
-      const a = pavilionStart + k, b = pavilionStart + ((k + 1) % 16);
-      idx.push(a, culetIndex, b);
-    }
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
-    geo.setIndex(idx);
-    geo.computeVertexNormals();
-    return geo;
-  }
-  const stone = new THREE.Mesh(createBrilliantCut(), diamondMaterials);
-  stone.position.y = 0.16;
-  setting.add(stone);
-
-  // Four tapered claws sit around the girdle and finish just above the crown.
-  const clawMaterial = warmGold;
-  for (let n = 0; n < 4; n++) {
-    const angle = Math.PI / 4 + n * Math.PI / 2;
-    const x = Math.cos(angle) * 0.35;
-    const z = Math.sin(angle) * 0.35;
-    const claw = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.20, 4, 8), clawMaterial);
-    claw.position.set(x, 0.29, z);
-    claw.rotation.z = -x * 0.3;
-    claw.rotation.x = z * 0.3;
-    setting.add(claw);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 8), clawMaterial);
-    tip.position.set(x * 0.88, 0.39, z * 0.88);
-    setting.add(tip);
-  }
-
-  // Grid and axes remain visual aids, but sit lower and farther away from the piece.
   const grid = new THREE.GridHelper(12, 48, "#56616f", "#293440");
-  grid.position.y = -0.58;
+  grid.position.y = -1.08;
   scene.add(grid);
   const axes = new THREE.AxesHelper(2.3);
-  axes.position.set(-2.5, -0.52, -2.2);
+  axes.position.set(-2.5, -1.02, -2.2);
   scene.add(axes);
 
   scene.add(new THREE.HemisphereLight("#e5eefb", "#30251a", 1.35));
@@ -189,8 +51,9 @@ function makeJewelryScene() {
   const rim = new THREE.PointLight("#f5d18a", 38, 14);
   rim.position.set(0, 3.5, 2.5);
   scene.add(rim);
-  return { scene, group };
+  return { scene, modelRoot };
 }
+
 export default function RhinoViewportTrainer3D(props: Props) {
   const hostRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const controlsRefs = useRef<Record<string, OrbitControls | null>>({});
@@ -206,6 +69,40 @@ export default function RhinoViewportTrainer3D(props: Props) {
     const observers: ResizeObserver[] = [];
     const cameras: Record<string, THREE.Camera> = {};
     const sceneData = makeJewelryScene();
+    let disposed = false;
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load("/models/diseno-de-joyeria.glb", (gltf) => {
+      if (disposed) {
+        gltf.scene.traverse((object) => {
+          if (object instanceof THREE.Mesh) {
+            object.geometry.dispose();
+            const materials = Array.isArray(object.material) ? object.material : [object.material];
+            materials.forEach((material) => material.dispose());
+          }
+        });
+        return;
+      }
+      const model = gltf.scene;
+      model.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3());
+      const maxDimension = Math.max(size.x, size.y, size.z);
+      if (Number.isFinite(maxDimension) && maxDimension > 0) {
+        const fitScale = 2.05 / maxDimension;
+        model.scale.setScalar(fitScale);
+        model.position.set(-center.x * fitScale, -center.y * fitScale, -center.z * fitScale);
+      }
+      sceneData.modelRoot.add(model);
+      Object.values(cameras).forEach((camera) => camera.updateProjectionMatrix());
+      renderers.forEach((renderer, index) => {
+        const viewId = VIEWS[index]?.id;
+        const camera = viewId ? cameras[viewId] : undefined;
+        if (camera) renderer.render(sceneData.scene, camera);
+      });
+    }, undefined, (error) => {
+      console.error("[Rhino Viewport Trainer] No se pudo cargar el modelo oficial de Mini AURUM RENDER.", error);
+    });
 
     for (const view of VIEWS) {
       const host = hostRefs.current[view.id];
