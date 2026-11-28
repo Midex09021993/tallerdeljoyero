@@ -527,7 +527,7 @@ function CotizacionesPage() {
   return (
     <AppShell
       titulo="Cotizaciones"
-      subtitulo="Presupuestos comerciales conectados con clientes y conceptos de venta."
+      ocultarEncabezado
       acciones={
         <>
           <FichaDorada indicador="Directorio" titulo="Cotizaciones" valor={cotizacionesVigentes.length} descripcion="Cotizaciones vigentes" onClick={() => { setBusca(""); irALista(); }} icono={<FileText className="size-5" strokeWidth={1.7} />} />
