@@ -45,26 +45,9 @@ function randomToken() {
 
 type InFile = { name: string; size: number; type?: string };
 
-// Tipos de contenido activo (páginas web, scripts, ejecutables) que no se aceptan:
-// AURUM Transfer es para modelos 3D, imágenes, documentos y archivos comprimidos.
-const BLOCKED_EXTENSIONS = new Set([
-  "html", "htm", "xhtml", "shtml", "svg", "svgz", "xml", "xsl", "js", "mjs", "cjs", "jsx", "ts", "tsx",
-  "php", "phtml", "asp", "aspx", "jsp", "cgi", "pl", "py", "rb", "sh", "bash", "ps1", "psm1", "vbs", "vbe",
-  "wsf", "hta", "bat", "cmd", "com", "exe", "msi", "msp", "scr", "pif", "cpl", "dll", "jar", "apk", "app",
-  "dmg", "pkg", "deb", "rpm", "reg", "lnk", "swf",
-]);
-const BLOCKED_MIME = [
-  /^text\/html/i, /^application\/xhtml/i, /^image\/svg/i, /xml$/i, /javascript/i, /ecmascript/i,
-  /^text\/x-(sh|shellscript|php|perl|python|script)/i, /^application\/x-(sh|csh|php|perl|python|msdownload|msdos-program|executable|httpd)/i,
-  /^application\/(vnd\.microsoft\.portable-executable|java-archive|vnd\.android\.package-archive|hta)/i,
-];
+// AURUM Transfer acepta cualquier extensión y MIME válido. Los archivos se sirven como descarga adjunta.
 const MIME_RE = /^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$/i;
 
-function blockedFile(name: string, type: string): boolean {
-  const ext = name.toLowerCase().split(".").pop() ?? "";
-  if (name.includes(".") && BLOCKED_EXTENSIONS.has(ext)) return true;
-  return BLOCKED_MIME.some((re) => re.test(type));
-}
 
 function normalizeType(type: unknown): string | null {
   if (type === undefined || type === null || type === "") return "application/octet-stream";
@@ -83,7 +66,6 @@ function validate(files: unknown): InFile[] | string {
     if (!f || typeof f.name !== "string" || !f.name.trim() || f.name.length > 255 || typeof f.size !== "number" || !Number.isFinite(f.size) || f.size < 0) return "Archivo inválido.";
     const type = normalizeType(f.type);
     if (!type) return `Tipo de archivo no válido: ${safeName(f.name)}.`;
-    if (blockedFile(f.name, type)) return `Tipo de archivo no permitido: ${safeName(f.name)}.`;
     f.type = type;
     total += f.size;
   }
@@ -186,12 +168,8 @@ Deno.serve(async (req) => {
         const basename = path.slice(token.length + 1);
         if (!path.startsWith(token + "/") || path.split("/").length !== 2 || !/^[a-zA-Z0-9._-]{1,180}$/.test(basename) || !sizes.has(path)) return json({ error: `Falta subir ${f.name}.` }, 400);
         const size = sizes.get(path)!;
-        // Comprobar también el tipo con el que realmente se guardó el archivo.
+        // El archivo se valida por integridad, ruta y tamaño, no por extensión.
         const storedType = storedTypes.get(path) ?? "";
-        if (blockedFile(path, storedType) || blockedFile(f.name, storedType)) {
-          await supabase.storage.from(BUCKET).remove((listed ?? []).map((o) => `${token}/${o.name}`));
-          return json({ error: `Tipo de archivo no permitido: ${safeName(f.name)}.` }, 400);
-        }
         total += size;
         metadata.push({ name: safeName(f.name), size, type: f.type || "application/octet-stream", path });
       }
