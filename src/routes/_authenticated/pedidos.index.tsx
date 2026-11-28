@@ -88,11 +88,7 @@ function PedidosPage() {
   });
 
   return (
-    <AppShell
-      titulo="Pedidos"
-      subtitulo={isLoading ? "Cargando operación…" : isError ? "No se pudo cargar la operación" : `${activos.length} pedidos activos · ${sesion?.esDueno ? etiquetaSede : sesion?.sede?.nombre ?? "Tu sede"}`}
-      acciones={sesion?.esAdmin ? <button type="button" onClick={() => navigate({ to: "/pedidos/nuevo" })} className="inline-flex items-center gap-2 rounded-xl bg-gold px-3.5 py-2.5 text-xs font-semibold text-gold-foreground shadow-card"><Plus className="size-4" /> Nuevo pedido</button> : null}
-    >
+    <AppShell titulo="Pedidos" ocultarEncabezado>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric icon={ClipboardList} label="Activos" value={activos.length} onClick={() => setVista("todos")} active={vista === "todos"} />
         <Metric icon={AlertTriangle} label="Requieren atención" value={atencion.length} tone="warning" onClick={() => setVista("atencion")} active={vista === "atencion"} />
@@ -105,7 +101,7 @@ function PedidosPage() {
         <div className="border-b border-border p-4 sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Centro operativo</p><h2 className="mt-1 text-lg font-semibold">Pedidos</h2><p className="mt-1 text-xs text-muted-foreground">Una sola bandeja para saber qué existe, dónde está y qué necesita atención.</p></div>
-            <div className="relative w-full lg:w-80"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar pedido, cliente o pieza…" className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/15" /></div>
+            <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto"><div className="relative w-full lg:w-80"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar pedido, cliente o pieza…" className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/15" /></div>{sesion?.esAdmin ? <button type="button" onClick={() => navigate({ to: "/pedidos/nuevo" })} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-3.5 py-2.5 text-xs font-semibold text-gold-foreground shadow-card"><Plus className="size-4" /> Nuevo pedido</button> : null}</div>
           </div>
           <div className="mt-5 flex flex-wrap gap-1 rounded-xl bg-surface-muted p-1">
             {([["todos", "Todos", activos.length], ["atencion", "Requieren atención", atencion.length], ["produccion", "En producción", produccion.length], ["entrega", "Por entregar", entrega.length]] as const).map(([id, label, count]) => <button key={id} type="button" onClick={() => setVista(id)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${vista === id ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground"}`}>{label} <span className="ml-1 opacity-60">{count}</span></button>)}
