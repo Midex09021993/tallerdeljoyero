@@ -176,7 +176,7 @@ function TransferPage() {
             <p className="text-[10px] font-bold uppercase tracking-[.28em] text-[#d7ad48]">AURUM LAB</p>
             <h1 className="mt-2 font-display text-3xl sm:text-5xl">AURUM Transfer</h1>
             <p className="mt-2 max-w-xl text-sm text-white/55 sm:text-base">
-              Envía modelos y archivos de fabricación con un enlace privado que desaparece después de una descarga.
+              Envía cualquier tipo de archivo con un enlace privado de descarga única que expira automáticamente.
             </p>
           </div>
           <Sparkles className="hidden size-10 text-[#d7ad48] sm:block" />
@@ -203,7 +203,7 @@ function TransferPage() {
                   <UploadCloud className="size-8" />
                 </div>
                 <h2 className="mt-5 text-xl font-semibold">Suelta tus archivos aquí</h2>
-                <p className="mt-2 text-sm text-white/50">o selecciónalos desde tu equipo · hasta 10 archivos · 2 GB</p>
+                <p className="mt-2 text-sm text-white/50">o selecciónalos desde tu equipo · cualquier formato · hasta 10 archivos · 2 GB</p>
                 <span className="mt-5 rounded-xl bg-[#d7ad48] px-5 py-2.5 text-sm font-semibold text-black">
                   Seleccionar archivos
                 </span>
@@ -249,10 +249,10 @@ function TransferPage() {
                 <ShieldCheck className="size-6 text-[#d7ad48]" />
                 <h2 className="mt-4 text-lg font-semibold">Diseñado para archivos de joyería</h2>
                 <ul className="mt-4 space-y-3 text-sm text-white/55">
-                  <li>• 3DM, STL, 3MF, DXF, PDF, renders y más</li>
+                  <li>• Acepta cualquier formato de archivo, incluidos modelos, documentos, imágenes, comprimidos e instaladores</li>
                   <li>• Enlace privado, no listado públicamente</li>
                   <li>• Una sola descarga por transferencia</li>
-                  <li>• Eliminación del archivo después de descargar</li>
+                  <li>• Descarga como archivo adjunto; no se ejecuta en AURUM</li>
                   <li>• Expiración automática en 24 horas</li>
                 </ul>
               </div>
