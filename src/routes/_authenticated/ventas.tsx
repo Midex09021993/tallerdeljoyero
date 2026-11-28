@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertCircle, ArrowRight, Banknote, Box, CheckCircle2, ClipboardList, CreditCard, PackageCheck, Search, Truck, Plus, Minus, ShoppingCart, UserRound, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
@@ -175,9 +175,9 @@ function CajaPOS({ participanteId }: { participanteId: string | null }) {
   const filtrados = productos.filter((p) => !buscar.trim() || [p.nombre,p.codigo,p.categoria].some((v) => v.toLowerCase().includes(buscar.trim().toLowerCase())));
   const agregar = (producto: ProductoPOS) => setCarrito((prev) => {
     const actual = prev.find((linea) => linea.id === producto.id);
-    return actual ? prev.map((linea) => linea.id === producto.id ? { ...linea, cantidad: linea.cantidad + 1 } : linea : [...prev, { ...producto, cantidad: 1 }];
+    return actual ? prev.map((linea) => linea.id === producto.id ? { ...linea, cantidad: linea.cantidad + 1 } : linea) : [...prev, { ...producto, cantidad: 1 }];
   });
-  const cambiarCantidad = (id: string, delta: number) => setCarrito((prev) => prev.map((l) => l.id === id ? { ...l, cantidad: Math.max(1, l.cantidad + delta) } : l);
+  const cambiarCantidad = (id: string, delta: number) => setCarrito((prev) => prev.map((l) => l.id === id ? { ...l, cantidad: Math.max(1, l.cantidad + delta) } : l));
   const quitar = (id: string) => setCarrito((prev) => prev.filter((l) => l.id !== id));
   const subtotal = carrito.reduce((sum, l) => sum + (l.precio ?? 0) * l.cantidad, 0);
   const moneda = carrito[0]?.moneda ?? "PEN";
