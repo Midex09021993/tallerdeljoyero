@@ -159,7 +159,6 @@ Deno.serve(async (req) => {
       const { data: listed, error: listError } = await supabase.storage.from(BUCKET).list(token, { limit: 100 });
       if (listError) throw listError;
       const sizes = new Map((listed ?? []).map((o) => [`${token}/${o.name}`, Number(o.metadata?.size ?? -1)]));
-      const storedTypes = new Map((listed ?? []).map((o) => [`${token}/${o.name}`, String(o.metadata?.mimetype ?? "")]));
 
       const metadata: Meta[] = [];
       let total = 0;
