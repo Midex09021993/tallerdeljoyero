@@ -167,8 +167,7 @@ Deno.serve(async (req) => {
         const basename = path.slice(token.length + 1);
         if (!path.startsWith(token + "/") || path.split("/").length !== 2 || !/^[a-zA-Z0-9._-]{1,180}$/.test(basename) || !sizes.has(path)) return json({ error: `Falta subir ${f.name}.` }, 400);
         const size = sizes.get(path)!;
-        // El archivo se valida por integridad, ruta y tamaño, no por extensión.
-        const storedType = storedTypes.get(path) ?? "";
+        // Se valida integridad, ruta y tamaño; no se restringe la extensión del archivo.
         total += size;
         metadata.push({ name: safeName(f.name), size, type: f.type || "application/octet-stream", path });
       }
