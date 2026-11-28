@@ -39,8 +39,8 @@ function makeJewelryScene() {
   scene.add(grid);
   // Ejes con colores Rhino/estándar CAD: X rojo, Y verde, Z azul.
   // toneMapped=false conserva colores puros frente al tone mapping del viewport.
-  const axisOrigin = new THREE.Vector3(-2.5, -1.02, -2.2);
-  const axisLength = 2.3;
+  const axisOrigin = new THREE.Vector3(0, 0, 0);
+  const axisLength = 3.2;
   const axisSpecs: Array<{ direction: THREE.Vector3; color: number }> = [
     { direction: new THREE.Vector3(1, 0, 0), color: 0xff0000 }, // X
     { direction: new THREE.Vector3(0, 1, 0), color: 0x00ff00 }, // Y
@@ -103,7 +103,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
       const center = bounds.getCenter(new THREE.Vector3());
       const maxDimension = Math.max(size.x, size.y, size.z);
       if (Number.isFinite(maxDimension) && maxDimension > 0) {
-        const fitScale = 2.05 / maxDimension;
+        const fitScale = 3.2 / maxDimension;
         model.scale.setScalar(fitScale);
         model.position.set(-center.x * fitScale, -center.y * fitScale, -center.z * fitScale);
       }
@@ -136,7 +136,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
       if (view.id === "Perspective") {
         // Framing inicial más cercano: el modelo debe ocupar el viewport incluso al maximizar.
         const perspective = new THREE.PerspectiveCamera(38, aspect, 0.1, 100);
-        perspective.position.set(3.8, 2.65, 4.6);
+        perspective.position.set(2.65, 1.85, 3.2);
         perspective.lookAt(0, 0, 0);
         camera = perspective;
         const controls = new OrbitControls(perspective, renderer.domElement);
@@ -153,7 +153,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
         controls.target.set(0, 0, 0);
         controlsRefs.current[view.id] = controls;
       } else {
-        const ortho = new THREE.OrthographicCamera(-2.8 * aspect, 2.8 * aspect, 2.8, -2.8, 0.1, 100);
+        const ortho = new THREE.OrthographicCamera(-2.1 * aspect, 2.1 * aspect, 2.1, -2.1, 0.1, 100);
         if (view.id === "Top") ortho.position.set(0, 10, 0.01);
         if (view.id === "Front") ortho.position.set(0, 0.01, 10);
         if (view.id === "Right") ortho.position.set(10, 0.01, 0);
