@@ -34,12 +34,26 @@ function makeJewelryScene() {
   const modelRoot = new THREE.Group();
   scene.add(modelRoot);
 
-  const grid = new THREE.GridHelper(12, 48, "#56616f", "#293440");
+  const grid = new THREE.GridHelper(12, 40, "#56616f", "#293440");
   grid.position.y = -1.08;
   scene.add(grid);
-  const axes = new THREE.AxesHelper(2.3);
-  axes.position.set(-2.5, -1.02, -2.2);
-  scene.add(axes);
+  // Ejes con colores Rhino/estándar CAD: X rojo, Y verde, Z azul.
+  // toneMapped=false conserva colores puros frente al tone mapping del viewport.
+  const axisOrigin = new THREE.Vector3(-2.5, -1.02, -2.2);
+  const axisLength = 2.3;
+  const axisSpecs: Array<{ direction: THREE.Vector3; color: number }> = [
+    { direction: new THREE.Vector3(1, 0, 0), color: 0xff0000 }, // X
+    { direction: new THREE.Vector3(0, 1, 0), color: 0x00ff00 }, // Y
+    { direction: new THREE.Vector3(0, 0, 1), color: 0x0000ff }, // Z
+  ];
+  axisSpecs.forEach(({ direction, color }) => {
+    const geometry = new THREE.BufferGeometry().setFromPoints([
+      axisOrigin,
+      axisOrigin.clone().add(direction.multiplyScalar(axisLength)),
+    ]);
+    const material = new THREE.LineBasicMaterial({ color, toneMapped: false });
+    scene.add(new THREE.Line(geometry, material));
+  });
 
   scene.add(new THREE.HemisphereLight("#e5eefb", "#30251a", 1.35));
   const key = new THREE.DirectionalLight("#fff2d5", 3.4);
