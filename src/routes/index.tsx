@@ -12,7 +12,7 @@ import { SolicitarDemo } from "@/components/SolicitarDemo";
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
 import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Gem, Menu, MonitorSmartphone, Sparkles, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
-import heroTallerConnected from "@/assets/taller_del_joyero_web.webp";
+const heroTallerConnected = "/taller_del_joyero_web_cabello.webp";
 
 
 
