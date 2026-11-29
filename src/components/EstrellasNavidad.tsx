@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const COLORES = ["#D4AF37", "#F2C75C", "#E8B923", "#C99A22"];
+const COLORES = ["#B91C1C", "#EF4444", "#F87171", "#DC2626"];
 
 type Estrella = { x: number; y: number; r: number; v: number; fase: number; color: string };
 
