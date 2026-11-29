@@ -772,7 +772,7 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="experiencia-aurum" aria-label="Decorative sequence cards" className="relative z-30 overflow-visible border-y border-slate-200 bg-[#f4f6fa] lg:h-[110px]">
+      <section id="experiencia-aurum" aria-label="Decorative sequence cards" className="relative z-30 overflow-visible bg-transparent lg:h-[110px]">
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:bottom-[-110px] lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:px-12 lg:py-0">
           <div className="relative mx-auto grid max-w-[1240px] gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {Array.from({ length: 4 }, (_, index) => (
