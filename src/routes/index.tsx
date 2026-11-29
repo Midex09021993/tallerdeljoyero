@@ -775,13 +775,14 @@ function InicioPublico() {
       <section id="experiencia-aurum" aria-label="Decorative sequence cards" className="relative z-30 overflow-visible border-y border-slate-200 bg-[#f4f6fa]">
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:px-12">
           <div className="relative mx-auto grid max-w-[1240px] gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {["01", "02", "03", "04"].map((numero, index) => (
-              <article key={numero} aria-label={`Ficha decorativa ${numero}`} className="relative z-10 h-[220px] rounded-2xl border border-slate-200 bg-white shadow-[0_12px_30px_rgba(23,35,45,.07)] sm:h-[220px]">
-                {index < 3 && <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />}
-                <span className={`relative z-30 ml-6 mt-6 grid size-14 place-items-center rounded-2xl text-base font-black shadow-[0_10px_18px_rgba(30,41,90,.25)] ${index === 3 ? "bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]" : index === 2 ? "bg-gradient-to-br from-[#c4932b] to-[#dfb94c] text-white shadow-[0_10px_18px_rgba(190,147,43,.25)]" : "bg-gradient-to-br from-[#17233f] to-[#080d24] text-white"}`}>{numero}</span>
-              </article>
+            {Array.from({ length: 4 }, (_, index) => (
+              <article
+                key={index}
+                aria-hidden="true"
+                className="min-h-[220px] rounded-[24px] border border-slate-200 bg-white shadow-[0_14px_34px_rgba(23,35,45,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_rgba(23,35,45,.12)]"
+              />
             ))}
-          </div>
+          </div>          </div>
         </div>
       </section>
 
