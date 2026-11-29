@@ -782,7 +782,8 @@ function InicioPublico() {
                 className="min-h-[220px] rounded-[24px] border border-slate-200 bg-white shadow-[0_14px_34px_rgba(23,35,45,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_rgba(23,35,45,.12)]"
               />
             ))}
-          </div>          </div>
+          </div>
+          </div>
         </div>
       </section>
 
