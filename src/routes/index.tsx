@@ -51,49 +51,13 @@ export const Route = createFileRoute("/")({
   component: InicioPublico,
 });
 
-const gruposSoluciones = [
-  {
-    categoria: "Diseño y visualización",
-    icono: Gem,
-    soluciones: [
-      { titulo: "AURUM RENDER", texto: "Diseño y presentación profesional de joyería en 3D.", to: "/aurum-render-public" as const },
-    ],
-  },
-  {
-    categoria: "Cálculo y fabricación",
-    icono: Calculator,
-    soluciones: [
-      { titulo: "Herramientas técnicas", texto: "Calculadoras y recursos especializados para el trabajo joyero.", to: "/herramientas-publicas" as const },
-    ],
-  },
-  {
-    categoria: "Gestión de taller",
-    icono: ChartNoAxesCombined,
-    soluciones: [
-      { titulo: "Gestión de tu taller", texto: "Clientes, cotizaciones, pedidos, ventas y producción en un solo lugar.", to: "/auth" as const },
-    ],
-  },
-  {
-    categoria: "Archivos y catálogo",
-    icono: Cloud,
-    soluciones: [
-      { titulo: "Mi Nube y catálogo digital", texto: "Organiza tus archivos y presenta tus diseños y colecciones.", to: "/auth" as const },
-    ],
-  },
-  {
-    categoria: "Transferencia de archivos",
-    icono: Cloud,
-    soluciones: [
-      { titulo: "AURUM TRANSFERS", texto: "Envía y recibe archivos de diseño de forma sencilla.", to: "/transfer" as const },
-    ],
-  },
-  {
-    categoria: "Formación",
-    icono: GraduationCap,
-    soluciones: [
-      { titulo: "Aula de Formación", texto: "Cursos y laboratorios para aprender diseño y técnicas joyeras.", to: "/cursos-diseno-3d" as const },
-    ],
-  },
+const soluciones = [
+  { titulo: "AURUM RENDER", texto: "Diseño y presentación profesional de joyería en 3D.", to: "/aurum-render-public" as const },
+  { titulo: "Herramientas técnicas", texto: "Calculadoras y recursos especializados para el trabajo joyero.", to: "/herramientas-publicas" as const },
+  { titulo: "Gestión de tu taller", texto: "Clientes, cotizaciones, pedidos, ventas y producción en un solo lugar.", to: "/auth" as const },
+  { titulo: "Mi Nube y catálogo digital", texto: "Organiza tus archivos y presenta tus diseños y colecciones.", to: "/auth" as const },
+  { titulo: "AURUM TRANSFERS", texto: "Envía y recibe archivos de diseño de forma sencilla.", to: "/transfer" as const },
+  { titulo: "Aula de Formación", texto: "Cursos y laboratorios para aprender diseño y técnicas joyeras.", to: "/cursos-diseno-3d" as const },
 ];
 
 
@@ -937,29 +901,16 @@ function InicioPublico() {
                 <span className="hidden rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex">6 soluciones</span>
               </div>
               <div className="divide-y divide-slate-200">
-                {gruposSoluciones.map((grupo, grupoIndex) => {
-                  const IconoGrupo = grupo.icono;
-                  return (
-                    <section key={grupo.categoria} aria-label={grupo.categoria} className="py-5 sm:py-6">
-                      <div className="mb-3 flex items-center gap-3">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e9eaff] text-[#4542d8]"><IconoGrupo className="size-[18px]" strokeWidth={1.8} /></span>
-                        <h3 className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-500 sm:text-xs">{grupo.categoria}</h3>
-                        <span className="ml-auto text-[10px] font-semibold tracking-[.14em] text-slate-400">0{grupoIndex + 1}</span>
-                      </div>
-                      <div className="divide-y divide-slate-200/80">
-                        {grupo.soluciones.map((solucion) => (
-                          <Link key={solucion.titulo} to={solucion.to} className="group flex min-w-0 items-center gap-3 py-3.5 pl-1 transition-colors hover:bg-white/60 sm:gap-4 sm:py-4 sm:pl-2">
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-base font-extrabold tracking-tight text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-lg">{solucion.titulo}</span>
-                              <span className="mt-1 block text-sm leading-relaxed text-slate-600">{solucion.texto}</span>
-                            </span>
-                            <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4542d8]" />
-                          </Link>
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })}
+                {soluciones.map((solucion, index) => (
+                  <Link key={solucion.titulo} to={solucion.to} className="group flex min-w-0 items-center gap-4 py-5 transition-colors hover:bg-white/60 sm:py-6">
+                    <span className="w-8 shrink-0 text-[10px] font-semibold tracking-[.14em] text-slate-400">0{index + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-lg font-extrabold tracking-tight text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-xl">{solucion.titulo}</span>
+                      <span className="mt-1 block text-sm leading-relaxed text-slate-600 sm:text-base">{solucion.texto}</span>
+                    </span>
+                    <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4542d8]" />
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
