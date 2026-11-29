@@ -879,7 +879,7 @@ function InicioPublico() {
               <div className="relative mt-7 overflow-visible rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(23,35,45,.09)] sm:p-4">
                 <div className="relative isolate overflow-visible rounded-[18px] bg-[#101b24]">
                   <div className="aspect-[4/3] w-full rounded-[18px]" aria-hidden="true" />
-                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" className="pointer-events-none absolute -top-[8%] left-1/2 z-10 h-[116%] w-[112%] -translate-x-1/2 object-contain object-bottom" loading="lazy" decoding="async" />
+                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" className="pointer-events-none absolute top-0 left-1/2 z-10 h-[108%] w-[112%] -translate-x-1/2 object-contain object-bottom" loading="lazy" decoding="async" />
                   <div className="absolute inset-x-0 bottom-0 z-20 rounded-b-[18px] bg-gradient-to-t from-[#0b141d]/90 via-[#0b141d]/55 to-transparent p-4 sm:p-5">
                     <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#e8c968]">Ecosistema digital</p>
                     <p className="mt-1 text-sm font-semibold text-white sm:text-base">Del diseño a la organización del taller</p>
