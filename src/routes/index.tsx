@@ -56,46 +56,42 @@ const gruposSoluciones = [
     categoria: "Diseño y visualización",
     icono: Gem,
     soluciones: [
-      { titulo: "AURUM RENDER", texto: "Visualiza tus diseños de joyería con materiales, gemas e iluminación profesional.", to: "/aurum-render-public" as const },
-      { titulo: "Diseño CAD 3D", texto: "Herramientas y flujo de trabajo para crear modelos digitales de joyería.", to: "/auth" as const },
-      { titulo: "AURUM CONNECT", texto: "Conecta tu flujo de diseño de Rhino con las herramientas de AURUM LAB.", to: "/auth" as const },
+      { titulo: "AURUM RENDER", texto: "Diseño y presentación profesional de joyería en 3D.", to: "/aurum-render-public" as const },
     ],
   },
   {
     categoria: "Cálculo y fabricación",
     icono: Calculator,
     soluciones: [
-      { titulo: "Calculadoras para joyeros", texto: "Aleaciones, pesos de modelos 3D, gemas, tallas y preparación para fundición.", to: "/herramientas-publicas" as const },
-      { titulo: "Casting y microfusión", texto: "Recursos técnicos y herramientas de apoyo para preparar tus procesos de fabricación.", to: "/herramientas-publicas" as const },
-      { titulo: "Guías técnicas", texto: "Consulta información práctica sobre metales, gemas, fabricación y procesos del oficio.", to: "/guias" as const },
+      { titulo: "Herramientas técnicas", texto: "Calculadoras y recursos especializados para el trabajo joyero.", to: "/herramientas-publicas" as const },
     ],
   },
   {
     categoria: "Gestión de taller",
     icono: ChartNoAxesCombined,
     soluciones: [
-      { titulo: "Clientes y cotizaciones", texto: "Organiza contactos, propuestas y seguimiento comercial desde tu taller.", to: "/auth" as const },
-      { titulo: "Pedidos, ventas y producción", texto: "Mantén cada trabajo y su avance organizado en un mismo espacio.", to: "/auth" as const },
-      { titulo: "Fichas técnicas", texto: "Centraliza la información técnica de tus piezas y trabajos.", to: "/auth" as const },
+      { titulo: "Gestión de tu taller", texto: "Clientes, cotizaciones, pedidos, ventas y producción en un solo lugar.", to: "/auth" as const },
     ],
   },
   {
     categoria: "Archivos y catálogo",
     icono: Cloud,
     soluciones: [
-      { titulo: "Mi Nube", texto: "Guarda, organiza y encuentra tus diseños y archivos de trabajo.", to: "/auth" as const },
-      { titulo: "AURUM TRANSFERS", texto: "Comparte archivos de joyería mediante transferencias privadas y temporales.", to: "/transfer" as const },
-      { titulo: "Catálogo digital", texto: "Organiza tus joyas, piezas y colecciones para presentarlas.", to: "/catalogo" as const },
-      { titulo: "Galería de joyas", texto: "Explora diseños y recursos digitales publicados por profesionales.", to: "/galeria-joyas" as const },
+      { titulo: "Mi Nube y catálogo digital", texto: "Organiza tus archivos y presenta tus diseños y colecciones.", to: "/auth" as const },
     ],
   },
   {
-    categoria: "Formación y comunidad",
+    categoria: "Transferencia de archivos",
+    icono: Cloud,
+    soluciones: [
+      { titulo: "AURUM TRANSFERS", texto: "Envía y recibe archivos de diseño de forma sencilla.", to: "/transfer" as const },
+    ],
+  },
+  {
+    categoria: "Formación",
     icono: GraduationCap,
     soluciones: [
-      { titulo: "Aula de Formación", texto: "Aprende diseño CAD 3D, modelado y manufactura aditiva con formación especializada.", to: "/cursos-diseno-3d" as const },
-      { titulo: "Laboratorios virtuales", texto: "Practica conceptos y procesos técnicos mediante experiencias interactivas.", to: "/cursos-diseno-3d" as const },
-      { titulo: "Comunidad joyera", texto: "Conecta con talleres, profesionales, recursos y propuestas del sector.", to: "/comunidad" as const },
+      { titulo: "Aula de Formación", texto: "Cursos y laboratorios para aprender diseño y técnicas joyeras.", to: "/cursos-diseno-3d" as const },
     ],
   },
 ];
@@ -938,7 +934,7 @@ function InicioPublico() {
                   <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#806000]">Soluciones integradas</p>
                   <p className="mt-1 text-sm text-slate-500">Explora las herramientas por área de trabajo.</p>
                 </div>
-                <span className="hidden rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex">5 áreas</span>
+                <span className="hidden rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex">6 soluciones</span>
               </div>
               <div className="divide-y divide-slate-200">
                 {gruposSoluciones.map((grupo, grupoIndex) => {
