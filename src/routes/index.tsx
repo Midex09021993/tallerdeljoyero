@@ -943,14 +943,14 @@ function InicioPublico() {
                     <section key={grupo.categoria} aria-label={grupo.categoria} className="py-5 sm:py-6">
                       <div className="mb-3 flex items-center gap-3">
                         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e9eaff] text-[#4542d8]"><IconoGrupo className="size-[18px]" strokeWidth={1.8} /></span>
-                        <h3 className="text-base font-bold tracking-tight text-[#17232d] sm:text-lg">{grupo.categoria}</h3>
+                        <h3 className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-500 sm:text-xs">{grupo.categoria}</h3>
                         <span className="ml-auto text-[10px] font-semibold tracking-[.14em] text-slate-400">0{grupoIndex + 1}</span>
                       </div>
                       <div className="divide-y divide-slate-200/80">
                         {grupo.soluciones.map((solucion) => (
                           <Link key={solucion.titulo} to={solucion.to} className="group flex min-w-0 items-center gap-3 py-3.5 pl-1 transition-colors hover:bg-white/60 sm:gap-4 sm:py-4 sm:pl-2">
                             <span className="min-w-0 flex-1">
-                              <span className="block text-sm font-bold text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-[15px]">{solucion.titulo}</span>
+                              <span className="block text-base font-extrabold tracking-tight text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-lg">{solucion.titulo}</span>
                               <span className="mt-1 block text-sm leading-relaxed text-slate-600">{solucion.texto}</span>
                             </span>
                             <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4542d8]" />
