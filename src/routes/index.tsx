@@ -891,44 +891,14 @@ function InicioPublico() {
           <div className="mb-9 max-w-3xl">
             <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
-
           </div>
-
-          <div className="relative isolate grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-
-            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">              <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />
-
-              <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">01</span>
-              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Calcula y explora</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Accede a herramientas técnicas para aleaciones, pesos y cálculos de joyería sin empezar con trámites.</p>
-              <Link to="/herramientas-publicas" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Explorar herramientas <ArrowRight className="size-3.5" /></Link>
-            </article>
-          
-
-            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">              <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />
-
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">02</span>
-              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Registra tu taller</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Crea tu espacio para guardar tus clientes, diseños, información y comenzar a trabajar con tu propio taller digital.</p>
-              <RegistroTaller className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]" />
-            </article>
-          
-
-            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">              <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />
-
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">03</span>
-              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Diseña y visualiza</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Con tu taller registrado, accede a AURUM RENDER y convierte tus diseños CAD en imágenes de joyería profesionales.</p>
-              <Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Acceder a AURUM RENDER <ArrowRight className="size-3.5" /></Link>
-            </article>
-          
-
-            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-base font-black text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]">04</span>
-              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Gestiona tu negocio</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Controla clientes, cotizaciones, pedidos, producción y entregas desde un espacio conectado.</p>
-              <Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Entrar a AURUM LAB <ArrowRight className="size-3.5" /></Link>
-            </article>
+          <div className="relative mx-auto grid max-w-[1240px] gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            <div aria-hidden="true" className="pointer-events-none absolute left-[5.5%] right-[5.5%] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />
+            {["01","02","03","04"].map((numero, index) => (
+              <article key={numero} aria-label={`Ficha ${numero}`} className="relative z-10 h-[250px] rounded-2xl border border-slate-200 bg-white shadow-[0_12px_30px_rgba(23,35,45,.07)] sm:h-[250px]">
+                <span className={`relative z-30 ml-6 mt-6 grid size-14 place-items-center rounded-2xl text-base font-black shadow-[0_10px_18px_rgba(30,41,90,.25)] ${index === 3 ? "bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]" : index === 2 ? "bg-gradient-to-br from-[#c4932b] to-[#dfb94c] text-white shadow-[0_10px_18px_rgba(190,147,43,.25)]" : "bg-gradient-to-br from-[#17233f] to-[#080d24] text-white"}`}>{numero}</span>
+              </article>
+            ))}
           </div>
         </div>
       </section>
