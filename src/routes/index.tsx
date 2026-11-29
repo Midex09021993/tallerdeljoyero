@@ -955,7 +955,7 @@ function InicioPublico() {
           <div className="mb-9 max-w-3xl">
             <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Explora las herramientas, registra tu taller y accede a AURUM RENDER y a la gestión integral de tu negocio.</p>
+
           </div>
 
           <div className="relative isolate grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
