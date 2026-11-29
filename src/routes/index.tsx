@@ -51,51 +51,52 @@ export const Route = createFileRoute("/")({
   component: InicioPublico,
 });
 
-const soluciones = [
+const gruposSoluciones = [
   {
-    numero: "01",
-    etiqueta: "EVITA ERRORES",
-    icon: Calculator,
-    titulo: "Calcula tus aleaciones", 
-    texto: "Metal exacto para oro 18K, 14K y 9K.",
-    beneficio: "Sin registro", 
-    enlace: "/herramientas-publicas" as const,
-    accion: "Calcular", 
-    destacado: true,
-    preview: "aleacion",
+    categoria: "Diseño y visualización",
+    icono: Gem,
+    soluciones: [
+      { titulo: "AURUM RENDER", texto: "Visualiza tus diseños de joyería con materiales, gemas e iluminación profesional.", to: "/aurum-render-public" as const },
+      { titulo: "Diseño CAD 3D", texto: "Herramientas y flujo de trabajo para crear modelos digitales de joyería.", to: "/auth" as const },
+      { titulo: "AURUM CONNECT", texto: "Conecta tu flujo de diseño de Rhino con las herramientas de AURUM LAB.", to: "/auth" as const },
+    ],
   },
   {
-    numero: "02",
-    etiqueta: "CATÁLOGO DIGITAL",
-    icon: Layers3,
-    titulo: "Tu catálogo de joyas", 
-    texto: "Organiza piezas, colecciones e información de cada diseño.",
-    beneficio: "Productos y colecciones", 
-    enlace: "/catalogo" as const,
-    accion: "Abrir catálogo", 
-    preview: "catalogo",
+    categoria: "Cálculo y fabricación",
+    icono: Calculator,
+    soluciones: [
+      { titulo: "Calculadoras para joyeros", texto: "Aleaciones, pesos de modelos 3D, gemas, tallas y preparación para fundición.", to: "/herramientas-publicas" as const },
+      { titulo: "Casting y microfusión", texto: "Recursos técnicos y herramientas de apoyo para preparar tus procesos de fabricación.", to: "/herramientas-publicas" as const },
+      { titulo: "Guías técnicas", texto: "Consulta información práctica sobre metales, gemas, fabricación y procesos del oficio.", to: "/guias" as const },
+    ],
   },
   {
-    numero: "03",
-    etiqueta: "DA SEGUIMIENTO",
-    icon: ChartNoAxesCombined,
-    titulo: "Gestiona tu taller", 
-    texto: "Clientes, cotizaciones y pedidos en un solo panel.",
-    beneficio: "Todo bajo control", 
-    enlace: "/auth" as const,
-    accion: "Entrar al taller", 
-    preview: "gestion",
+    categoria: "Gestión de taller",
+    icono: ChartNoAxesCombined,
+    soluciones: [
+      { titulo: "Clientes y cotizaciones", texto: "Organiza contactos, propuestas y seguimiento comercial desde tu taller.", to: "/auth" as const },
+      { titulo: "Pedidos, ventas y producción", texto: "Mantén cada trabajo y su avance organizado en un mismo espacio.", to: "/auth" as const },
+      { titulo: "Fichas técnicas", texto: "Centraliza la información técnica de tus piezas y trabajos.", to: "/auth" as const },
+    ],
   },
   {
-    numero: "04",
-    etiqueta: "ENCUENTRA Y COMPARTE",
-    icon: Cloud,
-    titulo: "Organiza y comparte", 
-    texto: "Diseños y catálogo digital, listos para compartir.",
-    beneficio: "Listo para compartir", 
-    enlace: "/auth" as const,
-    accion: "Abrir Mi Nube", 
-    preview: "nube",
+    categoria: "Archivos y catálogo",
+    icono: Cloud,
+    soluciones: [
+      { titulo: "Mi Nube", texto: "Guarda, organiza y encuentra tus diseños y archivos de trabajo.", to: "/auth" as const },
+      { titulo: "AURUM TRANSFERS", texto: "Comparte archivos de joyería mediante transferencias privadas y temporales.", to: "/transfer" as const },
+      { titulo: "Catálogo digital", texto: "Organiza tus joyas, piezas y colecciones para presentarlas.", to: "/catalogo" as const },
+      { titulo: "Galería de joyas", texto: "Explora diseños y recursos digitales publicados por profesionales.", to: "/galeria-joyas" as const },
+    ],
+  },
+  {
+    categoria: "Formación y comunidad",
+    icono: GraduationCap,
+    soluciones: [
+      { titulo: "Aula de Formación", texto: "Aprende diseño CAD 3D, modelado y manufactura aditiva con formación especializada.", to: "/cursos-diseno-3d" as const },
+      { titulo: "Laboratorios virtuales", texto: "Practica conceptos y procesos técnicos mediante experiencias interactivas.", to: "/cursos-diseno-3d" as const },
+      { titulo: "Comunidad joyera", texto: "Conecta con talleres, profesionales, recursos y propuestas del sector.", to: "/comunidad" as const },
+    ],
   },
 ];
 
@@ -907,85 +908,65 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="soluciones" aria-labelledby="herramientas-titulo" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 920px" }} className="border-y border-slate-200 bg-[#f7f9fc]">
-        <style>{`
-          .aurum-motion-ready #soluciones .aurum-tools-heading [data-aurum-reveal] { transition: opacity .5s cubic-bezier(.22,1,.36,1), translate .5s cubic-bezier(.22,1,.36,1); translate:0 16px; }
-          .aurum-motion-ready #soluciones .aurum-tools-heading [data-aurum-reveal].aurum-is-visible { opacity:1; translate:0 0; }
-          .aurum-tools-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
-          @media(min-width:640px){.aurum-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-          @media(min-width:1280px){.aurum-tools-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
-          @keyframes aurum-tools-edge-glow { 0%,100% {opacity:.18;} 50% {opacity:.48;} }
-          .aurum-tools-card { transform:translateY(0); transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1),border-color .4s ease; }
-          .aurum-tools-card:hover { transform:translateY(-4px); box-shadow:0 18px 38px rgba(23,35,45,.11); border-color:#d8b64a; }
-          .aurum-tools-card[data-featured="true"] { border-color:rgba(190,151,48,.65); box-shadow:0 5px 22px rgba(166,124,24,.07); }
-          .aurum-tools-card[data-featured="true"]::after { content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:1px solid transparent;background:linear-gradient(110deg,transparent 15%,rgba(230,197,103,.35),transparent 70%) border-box;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude;opacity:0; }
-          .aurum-tools-card[data-featured="true"]::after { animation:aurum-tools-edge-glow 5.5s ease-in-out infinite; }
-          .aurum-tools-card[data-featured="true"]:hover::after { opacity:.65; }
-          .aurum-tools-card [data-aurum-icon] { transition:transform .45s cubic-bezier(.22,1,.36,1),background-color .3s ease; }
-          .aurum-tools-card:hover [data-aurum-icon] { transform:rotate(-5deg) scale(1.06); }
-          .aurum-tools-card .aurum-tools-arrow { transition:transform .4s cubic-bezier(.22,1,.36,1); }
-          .aurum-tools-card:hover .aurum-tools-arrow { transform:translateX(4px); }
-          .aurum-tools-number { opacity:0; transform:translateY(5px); transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1); }
-          .aurum-tools-card.aurum-is-visible .aurum-tools-number { opacity:1; transform:translateY(0); }
-          .aurum-motion-ready #soluciones .aurum-tools-card[data-aurum-reveal] { translate:0 16px; transition:opacity .5s cubic-bezier(.22,1,.36,1),translate .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1); }
-          .aurum-motion-ready #soluciones .aurum-tools-card[data-aurum-reveal].aurum-is-visible { opacity:1; translate:0 0; }
-          .aurum-tools-preview { height:112px; overflow:hidden; border:1px solid #e8e8e8; border-radius:12px; background:#f8fafc; }
-          .aurum-tools-preview-ui { height:100%; display:flex; flex-direction:column; gap:7px; padding:10px; font-size:9px; color:#475569; }
-          .aurum-render-preview { isolation:isolate; }
-          .aurum-render-preview::before { content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.04),transparent 55%,rgba(216,181,77,.08));pointer-events:none; }
-          .aurum-render-feature { display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #eee4c7;border-radius:8px;background:#fff;padding:5px 3px;text-align:center; }
-          .aurum-render-feature-icon { display:grid;place-items:center;width:20px;height:20px;color:#e8c76c; }
-          .aurum-render-feature-icon svg { width:16px;height:16px;stroke-width:1.5; }
-          .aurum-render-feature-title { font-size:8px;font-weight:800;letter-spacing:.02em;color:#17232d; }
-          .aurum-render-feature-detail { font-size:7px;color:#64748b;white-space:nowrap; }
-          .aurum-preview-top { display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;color:#263541; }
-          .aurum-preview-chip { border-radius:999px;background:#fff3c1;padding:3px 6px;color:#805f00;font-weight:700; }
-          .aurum-preview-row { display:flex;align-items:center;gap:5px; }
-          .aurum-preview-box { border:1px solid #e5e7eb;border-radius:6px;background:white;padding:5px;flex:1; }
-          .aurum-preview-bar { height:4px;border-radius:999px;background:#e8edf2; }
-          .aurum-preview-bar.gold { background:#d8b54d; }
-          .aurum-tools-faq details { border-bottom:1px solid #e5e7eb; }
-          .aurum-tools-faq summary { cursor:pointer;list-style:none; }
-          .aurum-tools-faq summary::-webkit-details-marker { display:none; }
-          .aurum-tools-faq summary:focus-visible { outline:2px solid #b58b00;outline-offset:4px;border-radius:4px; }
-          @media(prefers-reduced-motion:reduce){
-            .aurum-tools-heading [data-aurum-reveal],.aurum-tools-card,.aurum-tools-card:hover,.aurum-tools-card [data-aurum-icon],.aurum-tools-arrow,.aurum-tools-number {transition:none!important;transform:none!important;translate:0 0!important;opacity:1!important;}
-            .aurum-tools-card[data-featured="true"]::after{display:none;animation:none;}
-          }
-        `}</style>
+      <section id="soluciones" aria-labelledby="herramientas-titulo" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1080px" }} className="border-y border-slate-200 bg-[#f5f6fb]">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
-          <div className="aurum-tools-heading mx-auto max-w-3xl text-center">
-            <p data-aurum-reveal data-aurum-tools-reveal className="text-[10px] font-bold uppercase tracking-[.22em] text-[#806000]">Tecnología pensada para el oficio joyero</p>
-            <h2 data-aurum-reveal data-aurum-tools-reveal id="herramientas-titulo" className="mx-auto mt-3 max-w-[48rem] text-balance text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Calcula, presenta y controla tu taller en un solo lugar.</h2>
-            <p data-aurum-reveal data-aurum-tools-reveal className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-700 sm:text-base">Menos merma de metal, mejores presentaciones para tus clientes y cada pedido bajo control.</p>
-          </div>
-          <ul className="aurum-tools-grid mt-8 list-none p-0">
-            {soluciones.map(({ numero, etiqueta, icon: Icono, titulo, texto, beneficio, enlace, accion, destacado, preview }, index) => (
-              <li key={titulo} className="min-w-0">
-                <article data-aurum-reveal data-aurum-tools-reveal data-featured={destacado ? "true" : "false"} style={{ transitionDelay: (index * 100) + "ms" }} className="aurum-tools-card group relative flex h-full min-h-[360px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_5px_20px_rgba(23,35,45,.035)] sm:p-5">
-                  
-                  <div className="flex items-center justify-between">
-                    <span data-aurum-icon className="grid size-11 place-items-center rounded-xl bg-[#fff1bd] text-[#755600]"><Icono aria-hidden="true" className="size-5" strokeWidth={1.8} /></span>
-                    <span className="aurum-tools-number text-[11px] font-bold tracking-[.16em] text-slate-400">{numero}</span>
+          <div className="grid items-start gap-9 lg:grid-cols-[.78fr_1.22fr] lg:gap-14 xl:gap-16">
+            <div className="lg:sticky lg:top-24">
+              <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#806000]">Tecnología para el oficio joyero</p>
+              <h2 id="herramientas-titulo" className="mt-4 max-w-xl text-3xl font-extrabold leading-[1.08] tracking-[-.035em] text-[#17232d] sm:text-4xl lg:text-[3.25rem]">Todo tu taller. <span className="text-[#b18a22]">Conectado.</span></h2>
+              <p className="mt-5 max-w-lg text-sm leading-7 text-slate-600 sm:text-base">Diseña, calcula, presenta, organiza y aprende. AURUM LAB reúne herramientas pensadas para acompañar el trabajo real de una joyería, desde la idea hasta la gestión del taller.</p>
+              <div className="relative mt-7 overflow-hidden rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(23,35,45,.09)] sm:p-4">
+                <div className="relative overflow-hidden rounded-[18px] bg-[#101b24]">
+                  <img src={heroColgante} alt="Diseño de joyería presentado como parte del flujo creativo de AURUM LAB" className="block aspect-[4/3] w-full object-cover" loading="lazy" />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b141d]/90 via-[#0b141d]/55 to-transparent p-4 sm:p-5">
+                    <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#e8c968]">Ecosistema digital</p>
+                    <p className="mt-1 text-sm font-semibold text-white sm:text-base">Del diseño a la organización del taller</p>
                   </div>
-                  <div className="aurum-tools-preview mt-3" aria-hidden={preview !== "render" ? "true" : undefined}>
-                    {preview === "aleacion" && <div className="aurum-tools-preview-ui"><div className="aurum-preview-top"><span>Calculadora de aleación</span><span className="aurum-preview-chip">18K</span></div><div className="aurum-preview-row"><div className="aurum-preview-box"><span>Oro fino</span><div className="aurum-preview-bar gold mt-1 w-3/4" /></div><div className="aurum-preview-box"><span>Ligadura</span><div className="aurum-preview-bar mt-1 w-1/2" /></div></div><div className="aurum-preview-row"><div className="aurum-preview-box flex justify-between"><span>Metal requerido</span><strong className="text-[#806000]">g</strong></div></div></div>}
-                    {preview === "catalogo" && <div className="aurum-tools-preview-ui"><div className="aurum-preview-top"><span>Catálogo de joyas</span><span className="aurum-preview-chip">Colección</span></div><div className="grid grid-cols-3 gap-1.5"><div className="overflow-hidden rounded-md border border-[#e7dfcc] bg-white"><div className="grid h-12 place-items-center bg-gradient-to-br from-[#fff8e8] to-[#f1e4c7] text-[#a17b1b]"><Gem className="size-5" /></div><div className="px-1.5 py-1 text-[7px] font-semibold text-[#17232d]">Anillo</div></div><div className="overflow-hidden rounded-md border border-[#e7dfcc] bg-white"><div className="grid h-12 place-items-center bg-gradient-to-br from-[#fff8e8] to-[#f1e4c7] text-[#a17b1b]"><Sparkles className="size-5" /></div><div className="px-1.5 py-1 text-[7px] font-semibold text-[#17232d]">Dije</div></div><div className="overflow-hidden rounded-md border border-[#e7dfcc] bg-white"><div className="grid h-12 place-items-center bg-gradient-to-br from-[#fff8e8] to-[#f1e4c7] text-[#a17b1b]"><Gem className="size-5" /></div><div className="px-1.5 py-1 text-[7px] font-semibold text-[#17232d]">Aretes</div></div></div><div className="aurum-preview-bar gold mt-1.5 w-2/3" /></div>}
-                    {preview === "gestion" && <div className="aurum-tools-preview-ui"><div className="aurum-preview-top"><span>Panel de taller</span><span className="aurum-preview-chip">Hoy</span></div><div className="aurum-preview-row"><div className="aurum-preview-box"><strong className="text-sm text-[#17232d]">12</strong><span className="block">Pedidos</span></div><div className="aurum-preview-box"><strong className="text-sm text-[#17232d]">04</strong><span className="block">Cotizaciones</span></div><div className="aurum-preview-box"><strong className="text-sm text-[#17232d]">08</strong><span className="block">Clientes</span></div></div><div className="aurum-preview-bar gold w-4/5" /><div className="aurum-preview-bar w-2/3" /></div>}
-                    {preview === "nube" && <div className="aurum-tools-preview-ui"><div className="aurum-preview-top"><span>Mi Nube</span><span className="aurum-preview-chip">Catálogo</span></div><div className="aurum-preview-row"><div className="aurum-preview-box flex items-center gap-2"><span className="rounded bg-[#fff1bd] p-2 text-[#806000]">◇</span><span>Diseños</span></div><div className="aurum-preview-box flex items-center gap-2"><span className="rounded bg-[#e9f0f8] p-2 text-[#48647e]">↗</span><span>Compartir</span></div></div><div className="aurum-preview-bar gold w-3/4" /><div className="aurum-preview-bar w-1/2" /></div>}
-                  </div>
-                  <p className="mt-3 flex flex-wrap items-center gap-2 text-[9px] font-extrabold tracking-[.18em] text-[#765900]">{etiqueta}{destacado && <span className="rounded-full border border-[#d5b34c] bg-[#fff8dc] px-2 py-0.5 text-[9px] tracking-normal text-[#725400]">Gratis</span>}</p>
-                  <h3 className="mt-1 text-base font-bold leading-snug text-[#17232d]">{titulo}</h3>
-                  <p className="mt-2 text-sm leading-5 text-slate-700">{texto}</p>
-                  <div className="mt-3">
-                    <p className="flex items-start gap-2 text-xs font-semibold leading-5 text-[#344250]"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#806000]" />{beneficio}</p>
-                    <Link to={enlace} title={accion} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#d5b34c] bg-[#fffaf0] px-3 py-2 text-xs font-bold text-[#654c00] transition-colors hover:bg-[#fff0bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b58b00] focus-visible:ring-offset-2">{accion}<ArrowRight aria-hidden="true" className="aurum-tools-arrow size-3.5" /></Link>
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ul>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <div className="rounded-xl bg-[#f7f8fb] px-2.5 py-3 text-center"><Gem className="mx-auto size-4 text-[#a88422]" /><p className="mt-1 text-[9px] font-bold text-slate-600">Diseña</p></div>
+                  <div className="rounded-xl bg-[#f7f8fb] px-2.5 py-3 text-center"><Calculator className="mx-auto size-4 text-[#a88422]" /><p className="mt-1 text-[9px] font-bold text-slate-600">Calcula</p></div>
+                  <div className="rounded-xl bg-[#f7f8fb] px-2.5 py-3 text-center"><ChartNoAxesCombined className="mx-auto size-4 text-[#a88422]" /><p className="mt-1 text-[9px] font-bold text-slate-600">Gestiona</p></div>
+                </div>
+              </div>
+              <Link to="/auth" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#f8c928] px-5 py-3 text-sm font-bold text-[#17232d] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#ffe071] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b58b00] focus-visible:ring-offset-2">Explorar AURUM LAB <ArrowRight className="size-4" /></Link>
+            </div>
 
+            <div className="min-w-0">
+              <div className="flex items-end justify-between gap-4 border-b border-slate-300 pb-4">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#806000]">Soluciones integradas</p>
+                  <p className="mt-1 text-sm text-slate-500">Explora las herramientas por área de trabajo.</p>
+                </div>
+                <span className="hidden rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex">5 áreas</span>
+              </div>
+              <div className="divide-y divide-slate-200">
+                {gruposSoluciones.map((grupo, grupoIndex) => {
+                  const IconoGrupo = grupo.icono;
+                  return (
+                    <section key={grupo.categoria} aria-label={grupo.categoria} className="py-5 sm:py-6">
+                      <div className="mb-3 flex items-center gap-3">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e9eaff] text-[#4542d8]"><IconoGrupo className="size-[18px]" strokeWidth={1.8} /></span>
+                        <h3 className="text-base font-bold tracking-tight text-[#17232d] sm:text-lg">{grupo.categoria}</h3>
+                        <span className="ml-auto text-[10px] font-semibold tracking-[.14em] text-slate-400">0{grupoIndex + 1}</span>
+                      </div>
+                      <div className="divide-y divide-slate-200/80">
+                        {grupo.soluciones.map((solucion) => (
+                          <Link key={solucion.titulo} to={solucion.to} className="group flex min-w-0 items-center gap-3 py-3.5 pl-1 transition-colors hover:bg-white/60 sm:gap-4 sm:py-4 sm:pl-2">
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-[15px]">{solucion.titulo}</span>
+                              <span className="mt-1 block text-xs leading-5 text-slate-600 sm:text-sm">{solucion.texto}</span>
+                            </span>
+                            <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4542d8]" />
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
