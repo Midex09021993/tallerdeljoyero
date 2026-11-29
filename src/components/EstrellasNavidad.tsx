@@ -32,7 +32,7 @@ export function EstrellasNavidad() {
         ctx.globalAlpha = animado ? 0.78 + 0.22 * Math.sin(ahora / 500 + e.fase) : 0.9;
         ctx.fillStyle = e.color;
         ctx.shadowColor = e.color;
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 7;
         ctx.beginPath();
         ctx.arc(e.x, e.y, e.r * 0.55, 0, Math.PI * 2);
         ctx.fill();
@@ -58,7 +58,7 @@ export function EstrellasNavidad() {
       ancho = window.innerWidth; alto = window.innerHeight;
       lienzo.width = Math.round(ancho * escala); lienzo.height = Math.round(alto * escala);
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
-      estrellas = Array.from({ length: ancho < 700 ? 26 : 54 }, () => ({
+      estrellas = Array.from({ length: ancho < 700 ? 18 : 36 }, () => ({
         x: Math.random() * ancho, y: Math.random() * alto, r: 3.5 + Math.random() * 5.5,
         v: 30 + Math.random() * 45, fase: Math.random() * Math.PI * 2,
         color: COLORES[Math.floor(Math.random() * COLORES.length)] ?? "#ffffff",
@@ -68,6 +68,11 @@ export function EstrellasNavidad() {
 
     const animar = (ahora: number) => {
       if (document.hidden) { cuadro = 0; return; }
+      // Limita el efecto decorativo a ~30 FPS para reducir trabajo del canvas.
+      if (antes !== 0 && ahora - antes < 33) {
+        cuadro = requestAnimationFrame(animar);
+        return;
+      }
       dibujar(ahora, true);
       antes = ahora;
       cuadro = requestAnimationFrame(animar);
