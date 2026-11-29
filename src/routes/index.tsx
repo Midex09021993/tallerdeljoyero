@@ -783,7 +783,6 @@ function InicioPublico() {
               />
             ))}
           </div>
-          </div>
         </div>
       </section>
 
