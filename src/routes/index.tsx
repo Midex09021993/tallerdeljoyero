@@ -932,7 +932,7 @@ function InicioPublico() {
               <div className="flex items-end justify-between gap-4 border-b border-slate-300 pb-4">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#806000]">Soluciones integradas</p>
-                  <p className="mt-1 text-sm text-slate-500">Explora las herramientas por área de trabajo.</p>
+                  
                 </div>
                 <span className="hidden rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex">6 soluciones</span>
               </div>
@@ -951,7 +951,7 @@ function InicioPublico() {
                           <Link key={solucion.titulo} to={solucion.to} className="group flex min-w-0 items-center gap-3 py-3.5 pl-1 transition-colors hover:bg-white/60 sm:gap-4 sm:py-4 sm:pl-2">
                             <span className="min-w-0 flex-1">
                               <span className="block text-sm font-semibold text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-[15px]">{solucion.titulo}</span>
-                              <span className="mt-1 block text-xs leading-5 text-slate-600 sm:text-sm">{solucion.texto}</span>
+                              
                             </span>
                             <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4542d8]" />
                           </Link>
