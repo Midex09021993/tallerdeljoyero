@@ -12,6 +12,7 @@ import { SolicitarDemo } from "@/components/SolicitarDemo";
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
 import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Gem, Menu, MonitorSmartphone, Sparkles, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
+import heroTallerConnected from "@/assets/taller_del_joyero_web.webp";
 
 
 
@@ -877,7 +878,7 @@ function InicioPublico() {
               <p className="mt-5 max-w-lg text-sm leading-7 text-slate-600 sm:text-base">Diseña, calcula, presenta, organiza y aprende. AURUM LAB reúne herramientas pensadas para acompañar el trabajo real de una joyería, desde la idea hasta la gestión del taller.</p>
               <div className="relative mt-7 overflow-hidden rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(23,35,45,.09)] sm:p-4">
                 <div className="relative overflow-hidden rounded-[18px] bg-[#101b24]">
-                  <img src={heroColgante} alt="Diseño de joyería presentado como parte del flujo creativo de AURUM LAB" className="block aspect-[4/3] w-full object-cover" loading="lazy" />
+                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" className="block aspect-[4/3] w-full object-contain object-center" loading="lazy" decoding="async" />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b141d]/90 via-[#0b141d]/55 to-transparent p-4 sm:p-5">
                     <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#e8c968]">Ecosistema digital</p>
                     <p className="mt-1 text-sm font-semibold text-white sm:text-base">Del diseño a la organización del taller</p>
