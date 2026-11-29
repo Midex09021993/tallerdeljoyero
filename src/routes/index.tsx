@@ -10,7 +10,7 @@ const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton")
 import { AurumProductShowcase } from "@/components/AurumProductShowcase";
 import { SolicitarDemo } from "@/components/SolicitarDemo";
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
-import { ArrowRight, BookOpen, Boxes, Calculator, Check, Cloud, Facebook, Gem, Layers3, Menu, MonitorSmartphone, PackageCheck, Sparkles, Sprout, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap } from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Gem, Menu, MonitorSmartphone, Sparkles, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
 
 
