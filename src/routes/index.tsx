@@ -875,7 +875,11 @@ function InicioPublico() {
             <div className="lg:sticky lg:top-24">
               <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#806000]">Tecnología para el oficio joyero</p>
               <h2 id="herramientas-titulo" className="mt-4 max-w-xl text-3xl font-extrabold leading-[1.08] tracking-[-.035em] text-[#17232d] sm:text-4xl lg:text-[3.25rem]">Todo tu taller. <span className="text-[#b18a22]">Conectado.</span></h2>
-              <p className="mt-5 max-w-lg text-sm leading-7 text-slate-600 sm:text-base">Diseña, calcula, presenta, organiza y aprende. AURUM LAB reúne herramientas pensadas para acompañar el trabajo real de una joyería, desde la idea hasta la gestión del taller.</p>
+              <p className="mt-5 max-w-lg text-sm leading-7 text-slate-600 sm:text-base"><div className="mt-6 space-y-1">
+                <p className="text-4xl font-bold tracking-tight text-[#b58b22] sm:text-5xl">62%</p>
+                <p className="max-w-xl text-base font-semibold leading-relaxed text-slate-700 sm:text-lg">de los consumidores ya han comprado joyería online.</p>
+                <p className="text-xs text-slate-500">Fuente: The Plumb Club · Estudio de mercado 2025</p>
+              </div></p>
               <div className="relative mt-7 overflow-visible rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(23,35,45,.09)] sm:p-4">
                 <div className="relative isolate overflow-visible rounded-[18px] bg-[#101b24]">
                   <div className="aspect-[4/3] w-full rounded-[18px]" aria-hidden="true" />
