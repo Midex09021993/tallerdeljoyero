@@ -6,7 +6,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabasePublic } from "@/integrations/supabase/client";
 import { RegistroTaller } from "@/components/RegistroTaller";
-import { AuriPublicoBoton } from "@/components/auri/AuriPublicoBoton";
+const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton").then((m) => ({ default: m.AuriPublicoBoton })));
 import { AurumProductShowcase } from "@/components/AurumProductShowcase";
 import { SolicitarDemo } from "@/components/SolicitarDemo";
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
@@ -1133,7 +1133,7 @@ function InicioPublico() {
           </div>
         </div>
       )}
-          <AuriPublicoBoton />
+          <Suspense fallback={null}><AuriPublicoBoton /></Suspense>
 </main>
     </>
   );
