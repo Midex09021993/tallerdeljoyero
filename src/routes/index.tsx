@@ -879,13 +879,13 @@ function InicioPublico() {
               <div className="relative mt-7 overflow-visible rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(23,35,45,.09)] sm:p-4">
                 <div className="relative isolate overflow-visible rounded-[18px] bg-[#101b24]">
                   <div className="aspect-[4/3] w-full rounded-[18px]" aria-hidden="true" />
-                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" className="pointer-events-none absolute -top-[14%] left-1/2 z-10 h-[140%] w-[132%] -translate-x-1/2 object-contain object-top" loading="lazy" decoding="async" />
-                  <div className="absolute inset-x-0 bottom-0 z-20 rounded-b-[18px] bg-gradient-to-t from-[#0b141d]/90 via-[#0b141d]/55 to-transparent p-4 sm:p-5">
+                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" className="pointer-events-none absolute -top-[14%] left-1/2 z-10 h-[140%] w-[132%] -translate-x-1/2 object-contain object-top [clip-path:inset(-15%_0_20%_0)]" loading="lazy" decoding="async" />
+                  <div className="absolute inset-x-0 bottom-3 z-20 rounded-b-[18px] bg-gradient-to-t from-[#0b141d]/90 via-[#0b141d]/55 to-transparent p-4 sm:p-5">
                     <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#e8c968]">Ecosistema digital</p>
                     <p className="mt-1 text-sm font-semibold text-white sm:text-base">Del diseño a la organización del taller</p>
                   </div>
                 </div>
-                <div className="mt-9 grid grid-cols-3 gap-2">
+                <div className="mt-3 grid grid-cols-3 gap-2">
                   <div className="rounded-xl bg-[#f7f8fb] px-2.5 py-3 text-center"><Gem className="mx-auto size-4 text-[#a88422]" /><p className="mt-1 text-[9px] font-bold text-slate-600">Diseña</p></div>
                   <div className="rounded-xl bg-[#f7f8fb] px-2.5 py-3 text-center"><Calculator className="mx-auto size-4 text-[#a88422]" /><p className="mt-1 text-[9px] font-bold text-slate-600">Calcula</p></div>
                   <div className="rounded-xl bg-[#f7f8fb] px-2.5 py-3 text-center"><ChartNoAxesCombined className="mx-auto size-4 text-[#a88422]" /><p className="mt-1 text-[9px] font-bold text-slate-600">Gestiona</p></div>
