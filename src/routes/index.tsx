@@ -950,40 +950,42 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 520px" }} className="scroll-mt-24 border-y border-slate-200 bg-gradient-to-b from-white to-[#f8fafc]">
+      <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }} className="scroll-mt-24 border-y border-slate-200 bg-[#f4f6fa]">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Empieza a tu ritmo</p>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Empieza a usar AURUM LAB.</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Prueba las herramientas y luego registra tu taller.</p>
+          <div className="mb-9 max-w-3xl">
+            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Explora, diseña, organiza y lleva tu negocio de joyería a un nuevo nivel.</p>
           </div>
 
-          <div className="relative mt-10 grid gap-5 md:grid-cols-3">
-            <article data-aurum-reveal className="relative flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#fff3c1] text-sm font-extrabold text-[#8f6b00]">01</span>
-              <div className="min-w-0">
-                <h3 className="text-base font-bold text-[#17232d]">Conoce las herramientas</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">Prueba las calculadoras sin registrar tu taller.</p>
-                <Link to="/herramientas-publicas" className="mt-4 inline-flex min-h-9 items-center gap-2 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Explorar herramientas <ArrowRight className="size-3.5" /></Link>
-              </div>
+          <div className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            <div aria-hidden="true" className="pointer-events-none absolute left-[8%] right-[8%] top-[30px] hidden border-t-2 border-dashed border-[#9ca3f5] lg:block" />
+            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">01</span>
+              <h3 className="mt-5 text-base font-bold text-[#17232d]">Calcula y explora</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Accede a herramientas técnicas para aleaciones, pesos y cálculos de joyería sin empezar con trámites.</p>
+              <Link to="/herramientas-publicas" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Explorar herramientas <ArrowRight className="size-3.5" /></Link>
             </article>
 
-            <article data-aurum-reveal className="relative flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#eaf1ff] text-sm font-extrabold text-[#4d6ba5]">02</span>
-              <div className="min-w-0">
-                <h3 className="text-base font-bold text-[#17232d]">Registra tu taller</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">Registra tu taller para guardar tu información.</p>
-                <RegistroTaller className="mt-4 inline-flex min-h-9 items-center gap-2 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]" />
-              </div>
+            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">02</span>
+              <h3 className="mt-5 text-base font-bold text-[#17232d]">Diseña y visualiza</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Presenta tus modelos con AURUM RENDER y convierte tus diseños CAD en imágenes de joyería profesionales.</p>
+              <Link to="/aurum-render-public" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Conocer AURUM RENDER <ArrowRight className="size-3.5" /></Link>
             </article>
 
-            <article data-aurum-reveal className="relative flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#e9f8ef] text-sm font-extrabold text-[#27834d]">03</span>
-              <div className="min-w-0">
-                <h3 className="text-base font-bold text-[#17232d]">Lleva el control del taller</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">Organiza clientes, cotizaciones y pedidos.</p>
-                <Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-4 inline-flex min-h-9 items-center gap-2 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Acceder a mi taller <ArrowRight className="size-3.5" /></Link>
-              </div>
+            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">03</span>
+              <h3 className="mt-5 text-base font-bold text-[#17232d]">Registra tu taller</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Crea tu espacio para guardar tus clientes, diseños, información y comenzar a trabajar con tu propio taller digital.</p>
+              <RegistroTaller className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]" />
+            </article>
+
+            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-base font-black text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]">04</span>
+              <h3 className="mt-5 text-base font-bold text-[#17232d]">Gestiona tu negocio</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Controla clientes, cotizaciones, pedidos, producción y entregas desde un espacio conectado.</p>
+              <Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Entrar a AURUM LAB <ArrowRight className="size-3.5" /></Link>
             </article>
           </div>
         </div>
