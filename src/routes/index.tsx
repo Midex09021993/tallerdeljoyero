@@ -773,14 +773,14 @@ function InicioPublico() {
       </section>
 
       <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }} className="scroll-mt-24 border-y border-slate-200 bg-[#f4f6fa]">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
+        <div className="mx-auto max-w-[1440px] px-5 pt-14 sm:px-8 sm:pt-16 lg:px-12 lg:pb-0">
           <div className="mb-9 max-w-3xl">
             <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
 
           </div>
 
-          <div className="relative isolate grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          <div className="relative isolate z-20 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5 lg:mb-[-112px]">
             <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
               <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">01</span>
               <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Tu taller conectado</h3>
@@ -811,7 +811,7 @@ function InicioPublico() {
 
       
 <section ref={demo3DSectionRef} id="aurum-render" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 760px" }} className="overflow-hidden border-y border-[#263743] bg-[#111a22] text-white">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-12 lg:py-20">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-12 lg:pt-[168px] lg:pb-20">
           <div className="order-2 max-w-2xl lg:order-2">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#d4aa19]/40 bg-[#d4aa19]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-[#f3d66e]"><Sparkles className="size-3.5" /> DISEÑO CAD Y VISUALIZACIÓN PROFESIONAL</p>
             <h2 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Del diseño CAD a una presentación profesional.</h2>
