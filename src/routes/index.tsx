@@ -772,7 +772,45 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section ref={demo3DSectionRef} id="aurum-render" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 760px" }} className="overflow-hidden border-y border-[#263743] bg-[#111a22] text-white">
+      <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }} className="scroll-mt-24 border-y border-slate-200 bg-[#f4f6fa]">
+        <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
+          <div className="mb-9 max-w-3xl">
+            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
+
+          </div>
+
+          <div className="relative isolate grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+              <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">01</span>
+              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Tu taller conectado</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Organiza clientes, cotizaciones, ventas, pedidos, producción y entregas desde un solo espacio.</p>
+              <Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Crear mi taller <ArrowRight className="size-3.5" /></Link>
+            </article>
+            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+              <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">02</span>
+              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Diseña y visualiza</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Con tu taller registrado, convierte tus modelos CAD en imágenes profesionales con AURUM RENDER.</p>
+              <Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Acceder a AURUM RENDER <ArrowRight className="size-3.5" /></Link>
+            </article>
+            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+              <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#b98b2d] to-[#d9b650] text-base font-black text-[#fffdf5] shadow-[0_10px_18px_rgba(166,124,24,.25)]">03</span>
+              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Precisión técnica</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Calcula aleaciones, pesos y parámetros técnicos para preparar tu trabajo con mayor precisión.</p>
+              <Link to="/herramientas-publicas" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Explorar herramientas <ArrowRight className="size-3.5" /></Link>
+            </article>
+            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+              <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-base font-black text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]">04</span>
+              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Formación especializada</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Aprende diseño CAD 3D, modelado de joyería y manufactura aditiva con formación enfocada en el oficio.</p>
+              <Link to="/cursos-diseno-3d" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Conocer los cursos <ArrowRight className="size-3.5" /></Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      
+<section ref={demo3DSectionRef} id="aurum-render" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 760px" }} className="overflow-hidden border-y border-[#263743] bg-[#111a22] text-white">
         <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-12 lg:py-20">
           <div className="order-2 max-w-2xl lg:order-2">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#d4aa19]/40 bg-[#d4aa19]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-[#f3d66e]"><Sparkles className="size-3.5" /> DISEÑO CAD Y VISUALIZACIÓN PROFESIONAL</p>
@@ -947,43 +985,6 @@ function InicioPublico() {
             ))}
           </ul>
 
-        </div>
-      </section>
-
-      <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }} className="scroll-mt-24 border-y border-slate-200 bg-[#f4f6fa]">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
-          <div className="mb-9 max-w-3xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
-
-          </div>
-
-          <div className="relative isolate grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
-              <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">01</span>
-              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Tu taller conectado</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Organiza clientes, cotizaciones, ventas, pedidos, producción y entregas desde un solo espacio.</p>
-              <Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Crear mi taller <ArrowRight className="size-3.5" /></Link>
-            </article>
-            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
-              <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#17233f] to-[#080d24] text-base font-black text-white shadow-[0_10px_18px_rgba(30,41,90,.25)]">02</span>
-              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Diseña y visualiza</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Con tu taller registrado, convierte tus modelos CAD en imágenes profesionales con AURUM RENDER.</p>
-              <Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Acceder a AURUM RENDER <ArrowRight className="size-3.5" /></Link>
-            </article>
-            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
-              <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#b98b2d] to-[#d9b650] text-base font-black text-[#fffdf5] shadow-[0_10px_18px_rgba(166,124,24,.25)]">03</span>
-              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Precisión técnica</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Calcula aleaciones, pesos y parámetros técnicos para preparar tu trabajo con mayor precisión.</p>
-              <Link to="/herramientas-publicas" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Explorar herramientas <ArrowRight className="size-3.5" /></Link>
-            </article>
-            <article data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
-              <span className="relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-base font-black text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]">04</span>
-              <h3 className="mt-5 text-base font-extrabold text-[#17232d]">Formación especializada</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Aprende diseño CAD 3D, modelado de joyería y manufactura aditiva con formación enfocada en el oficio.</p>
-              <Link to="/cursos-diseno-3d" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Conocer los cursos <ArrowRight className="size-3.5" /></Link>
-            </article>
-          </div>
         </div>
       </section>
 
