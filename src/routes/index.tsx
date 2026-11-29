@@ -950,8 +950,8 @@ function InicioPublico() {
                         {grupo.soluciones.map((solucion) => (
                           <Link key={solucion.titulo} to={solucion.to} className="group flex min-w-0 items-center gap-3 py-3.5 pl-1 transition-colors hover:bg-white/60 sm:gap-4 sm:py-4 sm:pl-2">
                             <span className="min-w-0 flex-1">
-                              <span className="block text-sm font-semibold text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-[15px]">{solucion.titulo}</span>
-                              
+                              <span className="block text-sm font-bold text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-[15px]">{solucion.titulo}</span>
+                              <span className="mt-1 block text-sm leading-relaxed text-slate-600">{solucion.texto}</span>
                             </span>
                             <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4542d8]" />
                           </Link>
