@@ -774,12 +774,12 @@ function InicioPublico() {
 
       <section id="experiencia-aurum" aria-label="Decorative sequence cards" className="relative z-30 overflow-visible bg-transparent lg:h-[110px]">
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:bottom-[-110px] lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:px-12 lg:py-0">
-          <div className="relative mx-auto grid max-w-[1240px] gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          <div className="relative mx-auto grid max-w-[1040px] gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
             {Array.from({ length: 4 }, (_, index) => (
               <article
                 key={index}
                 aria-hidden="true"
-                className="min-h-[220px] rounded-[24px] border border-slate-200 bg-white shadow-[0_14px_34px_rgba(23,35,45,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_42px_rgba(23,35,45,.12)]"
+                className="min-h-[170px] rounded-[20px] border border-slate-200 bg-white shadow-[0_10px_26px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(23,35,45,.11)]"
               />
             ))}
           </div>
