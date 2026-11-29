@@ -17,8 +17,6 @@ import heroColgante from "@/assets/diseno-colgante.jpg";
 
 // En PC de escritorio (pantalla amplia + puntero preciso) los accesos
 // se abren en una pestaña independiente. Tablets y móviles conservan la pestaña.
-const FRASE_HERO_TURQUESA = "diseños en 3D.";
-
 function esPCDeEscritorio() {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches;
@@ -113,6 +111,7 @@ function formatoPrecio(valor: number) {
 
 function PlanesPublicos() {
   const [periodicidad, setPeriodicidad] = useState<"mensual" | "trimestral" | "anual">("mensual");
+  const [planCapacidadesAbierto, setPlanCapacidadesAbierto] = useState<string | null>(null);
   const moneda = "USD";
 
   const { data: cuotasPlanes, isLoading: cargandoCuotas, isError: errorCuotas } = useQuery({
@@ -124,12 +123,11 @@ function PlanesPublicos() {
       if (error) throw error;
       return data ?? [];
     },
-    staleTime: 15_000,
-    refetchInterval: 30_000,
-    refetchOnWindowFocus: true,
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
     retry: 1,
+    enabled: planCapacidadesAbierto !== null,
   });
-  const [planCapacidadesAbierto, setPlanCapacidadesAbierto] = useState<string | null>(null);
   const periodos = {
     mensual: { etiqueta: "Mensual", meses: 1, descuento: 0 },
     trimestral: { etiqueta: "Trimestral", meses: 3, descuento: 0.10 },
@@ -382,38 +380,10 @@ function TalleresDeLaComunidad() {
 function InicioPublico() {
   const [mostrarDemo3D, setMostrarDemo3D] = useState(false);
   const [videoDemoAurumAbierto, setVideoDemoAurumAbierto] = useState(false);
-  const [heroTextoVisible, setHeroTextoVisible] = useState("");
   const mainRef = useRef<HTMLElement | null>(null);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [comunidadMovilAbierta, setComunidadMovilAbierta] = useState(false);
   const demo3DSectionRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const texto = FRASE_HERO_TURQUESA;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      setHeroTextoVisible(texto);
-      return;
-    }
-
-    let letras = 0;
-    let escritura: number | undefined;
-    const inicio = window.setTimeout(() => {
-      escritura = window.setInterval(() => {
-        letras += 1;
-        setHeroTextoVisible(texto.slice(0, letras));
-        if (letras >= texto.length && escritura !== undefined) {
-          window.clearInterval(escritura);
-          escritura = undefined;
-        }
-      }, 105);
-    }, 350);
-
-    return () => {
-      window.clearTimeout(inicio);
-      if (escritura !== undefined) window.clearInterval(escritura);
-    };
-  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -889,7 +859,7 @@ function InicioPublico() {
         <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[.92fr_1.08fr] lg:gap-8 lg:px-12 lg:pb-24 lg:pt-20">
           <div className="aurum-hero-enter relative z-10 max-w-[650px]">
             <span className="aurum-hero-badge inline-flex items-center gap-2 rounded-full border border-[#e5c04a]/50 bg-[#fff9df] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.16em] text-[#785b00]"><Sparkles className="size-3.5" /> AURUM LAB · TECNOLOGÍA PARA JOYEROS</span>
-            <h1 className="mt-6 text-[2.65rem] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d] sm:text-5xl lg:text-[3.8rem]">Gestiona tu taller de joyería y presenta <span className="mt-1 block min-h-[1.08em] text-[#00C2B5]"><span className="inline-grid align-baseline"><span className="col-start-1 row-start-1 whitespace-nowrap opacity-0" aria-hidden="true">{FRASE_HERO_TURQUESA}</span><span className="col-start-1 row-start-1 inline-block whitespace-nowrap border-r-2 border-[#00C2B5] pr-1" aria-hidden="true">{heroTextoVisible}</span><span className="sr-only">{FRASE_HERO_TURQUESA}</span></span></span></h1>
+            <h1 className="mt-6 text-[2.65rem] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d] sm:text-5xl lg:text-[3.8rem]">Gestiona tu taller de joyería y presenta <span className="mt-1 block text-[#00C2B5]">diseños en 3D.</span></h1>
 
             <ul className="mt-7 space-y-4 text-sm font-medium text-[#25323b] sm:text-[15px]">
               <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Calcula cuánto metal necesitas para cada pieza.</span></li>
