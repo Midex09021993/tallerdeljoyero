@@ -909,10 +909,10 @@ function InicioPublico() {
           </div>
           <div className="relative mx-auto grid max-w-[1240px] gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {[
-              { numero: "01", titulo: "Tu taller conectado", texto: "Organiza clientes, cotizaciones, ventas, pedidos, producción y entregas desde un solo espacio.", accion: "Crear mi taller", enlace: "/auth", color: "navy" },
-              { numero: "02", titulo: "Diseña y visualiza", texto: "Con tu taller registrado, convierte tus modelos CAD en imágenes profesionales con AURUM RENDER.", accion: "Acceder a AURUM RENDER", enlace: "/auth", color: "navy" },
-              { numero: "03", titulo: "Precisión técnica", texto: "Calcula aleaciones, pesos y parámetros técnicos para preparar tu trabajo con mayor precisión.", accion: "Explorar herramientas", enlace: "/herramientas-publicas", color: "gold" },
-              { numero: "04", titulo: "Formación especializada", texto: "Aprende diseño CAD 3D, modelado de joyería y manufactura aditiva con formación enfocada en el oficio.", accion: "Conocer los cursos", enlace: "/cursos-diseno-3d", color: "green" },
+              { numero: "01", titulo: "Explora y prueba", texto: "Descubre las herramientas gratuitas de AURUM LAB, realiza cálculos, consulta guías técnicas y prueba soluciones para el oficio joyero.", accion: "Explorar herramientas gratuitas", enlace: "/herramientas-publicas", color: "navy" },
+              { numero: "02", titulo: "Crea tu taller", texto: "Regístrate, configura tu taller y comienza a organizar tu negocio desde tu propio espacio con el plan Básico.", accion: "Crear mi taller", enlace: "/auth", color: "navy" },
+              { numero: "03", titulo: "Gestiona y potencia tu taller", texto: "Presenta tus modelos 3D con renders profesionales mediante AURUM RENDER. Crea cotizaciones, organiza tu catálogo, gestiona clientes, pedidos y producción desde un solo lugar.", accion: "Descubre todo lo que puedes hacer", enlace: "#soluciones", color: "gold" },
+              { numero: "04", titulo: "Aprende y especialízate", texto: "Desarrolla tus habilidades en diseño CAD 3D, modelado de joyería y manufactura aditiva con formación especializada en el oficio.", accion: "Explorar formación", enlace: "/cursos-diseno-3d", color: "green" },
             ].map((ficha, index) => (
               <article key={ficha.numero} data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
                 {index < 3 && <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />}
