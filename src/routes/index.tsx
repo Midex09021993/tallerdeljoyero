@@ -844,31 +844,6 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }} className="scroll-mt-24 border-y border-slate-200 bg-[#f4f6fa]">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
-          <div className="mb-9 max-w-3xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
-          </div>
-          <div className="relative mx-auto grid max-w-[1240px] gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {[
-              { numero: "01", titulo: "Tu taller conectado", texto: "Organiza clientes, cotizaciones, ventas, pedidos, producción y entregas desde un solo espacio.", accion: "Crear mi taller", enlace: "/auth", color: "navy" },
-              { numero: "02", titulo: "Diseña y visualiza", texto: "Con tu taller registrado, convierte tus modelos CAD en imágenes profesionales con AURUM RENDER.", accion: "Acceder a AURUM RENDER", enlace: "/auth", color: "navy" },
-              { numero: "03", titulo: "Precisión técnica", texto: "Calcula aleaciones, pesos y parámetros técnicos para preparar tu trabajo con mayor precisión.", accion: "Explorar herramientas", enlace: "/herramientas-publicas", color: "gold" },
-              { numero: "04", titulo: "Formación especializada", texto: "Aprende diseño CAD 3D, modelado de joyería y manufactura aditiva con formación enfocada en el oficio.", accion: "Conocer los cursos", enlace: "/cursos-diseno-3d", color: "green" },
-            ].map((ficha, index) => (
-              <article key={ficha.numero} data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
-                {index < 3 && <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />}
-                <span className={`relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl text-base font-black shadow-[0_10px_18px_rgba(30,41,90,.25)] ${ficha.color === "green" ? "bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]" : ficha.color === "gold" ? "bg-gradient-to-br from-[#b98b2d] to-[#d9b650] text-white shadow-[0_10px_18px_rgba(166,124,24,.25)]" : "bg-gradient-to-br from-[#17233f] to-[#080d24] text-white"}`}>{ficha.numero}</span>
-                <h3 className="mt-5 text-base font-extrabold text-[#17232d]">{ficha.titulo}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{ficha.texto}</p>
-                <Link to={ficha.enlace} {...(index < 2 && esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">{ficha.accion} <ArrowRight className="size-3.5" /></Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section id="soluciones" aria-labelledby="herramientas-titulo" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1080px" }} className="border-y border-slate-200 bg-[#f5f6fb]">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
           <div className="grid items-start gap-9 lg:grid-cols-[.78fr_1.22fr] lg:gap-14 xl:gap-16">
@@ -922,6 +897,31 @@ function InicioPublico() {
                 })}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }} className="scroll-mt-24 border-y border-slate-200 bg-[#f4f6fa]">
+        <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
+          <div className="mb-9 max-w-3xl">
+            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
+          </div>
+          <div className="relative mx-auto grid max-w-[1240px] gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            {[
+              { numero: "01", titulo: "Tu taller conectado", texto: "Organiza clientes, cotizaciones, ventas, pedidos, producción y entregas desde un solo espacio.", accion: "Crear mi taller", enlace: "/auth", color: "navy" },
+              { numero: "02", titulo: "Diseña y visualiza", texto: "Con tu taller registrado, convierte tus modelos CAD en imágenes profesionales con AURUM RENDER.", accion: "Acceder a AURUM RENDER", enlace: "/auth", color: "navy" },
+              { numero: "03", titulo: "Precisión técnica", texto: "Calcula aleaciones, pesos y parámetros técnicos para preparar tu trabajo con mayor precisión.", accion: "Explorar herramientas", enlace: "/herramientas-publicas", color: "gold" },
+              { numero: "04", titulo: "Formación especializada", texto: "Aprende diseño CAD 3D, modelado de joyería y manufactura aditiva con formación enfocada en el oficio.", accion: "Conocer los cursos", enlace: "/cursos-diseno-3d", color: "green" },
+            ].map((ficha, index) => (
+              <article key={ficha.numero} data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+                {index < 3 && <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />}
+                <span className={`relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl text-base font-black shadow-[0_10px_18px_rgba(30,41,90,.25)] ${ficha.color === "green" ? "bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]" : ficha.color === "gold" ? "bg-gradient-to-br from-[#b98b2d] to-[#d9b650] text-white shadow-[0_10px_18px_rgba(166,124,24,.25)]" : "bg-gradient-to-br from-[#17233f] to-[#080d24] text-white"}`}>{ficha.numero}</span>
+                <h3 className="mt-5 text-base font-extrabold text-[#17232d]">{ficha.titulo}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{ficha.texto}</p>
+                <Link to={ficha.enlace} {...(index < 2 && esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">{ficha.accion} <ArrowRight className="size-3.5" /></Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>
