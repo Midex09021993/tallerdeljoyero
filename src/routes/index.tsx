@@ -141,7 +141,7 @@ function PlanesPublicos() {
           const precioMensual = plan.precioMensual ?? 0;
           const totalPeriodo = precioMensual * periodo.meses * (1 - periodo.descuento);
           return (
-            <article key={plan.nombre} role="button" tabIndex={0} aria-haspopup="dialog" aria-label={"Ver capacidades del plan " + plan.nombre} onClick={() => setPlanCapacidadesAbierto(plan.nombre)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setPlanCapacidadesAbierto(plan.nombre); } }} className={"relative flex h-full cursor-pointer flex-col rounded-2xl border bg-white p-5 shadow-[0_4px_18px_rgba(15,23,42,.035)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(15,23,42,.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] sm:p-6 " + (plan.destacado ? "border-[#d4aa19] ring-1 ring-[#d4aa19]" : "border-slate-200")}>
+            <article key={plan.nombre} role="button" tabIndex={0} aria-haspopup="dialog" aria-expanded={planCapacidadesAbierto === plan.nombre} aria-label={"Ver capacidades del plan " + plan.nombre} onMouseEnter={() => setPlanCapacidadesAbierto(plan.nombre)} onMouseLeave={() => setPlanCapacidadesAbierto(current => current === plan.nombre ? null : current)} onClick={() => setPlanCapacidadesAbierto(current => current === plan.nombre ? null : plan.nombre)} onFocus={() => setPlanCapacidadesAbierto(plan.nombre)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPlanCapacidadesAbierto(current => current === plan.nombre ? null : current); }} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setPlanCapacidadesAbierto(current => current === plan.nombre ? null : plan.nombre); } }} className={"relative flex h-full cursor-pointer flex-col rounded-2xl border bg-white p-5 shadow-[0_4px_18px_rgba(15,23,42,.035)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(15,23,42,.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] sm:p-6 " + (plan.destacado ? "border-[#d4aa19] ring-1 ring-[#d4aa19]" : "border-slate-200")}>
               {plan.destacado && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#f8c928] px-3 py-1 text-[10px] font-bold text-[#17232d]">Más capacidades</span>}
               <h3 className="mt-1 text-lg font-bold text-[#17232d]">{plan.nombre}</h3>
               <p className="mt-2 min-h-10 text-xs leading-5 text-slate-500">{plan.descripcion}</p>
@@ -162,7 +162,7 @@ function PlanesPublicos() {
               <Link to={plan.href} onClick={event => event.stopPropagation()} className={"mt-6 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] " + (plan.destacado ? "bg-[#17232d] text-white hover:bg-[#293b49]" : "border border-slate-300 text-[#17232d] hover:border-[#d4aa19] hover:bg-[#fffbee]")}>
                 {plan.accion} <ArrowRight className="size-3.5" />
               </Link>
-              {planCapacidadesAbierto === plan.nombre && (() => {
+              {(() => {
                 const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
                 const formatoLimite = (value: number | null | undefined) =>
                   value == null ? (cargandoCuotas ? "Cargando…" : errorCuotas ? "No disponible" : "—")
@@ -178,7 +178,7 @@ function PlanesPublicos() {
                   { label: "Almacenamiento", value: formatoAlmacenamiento(cuota?.almacenamiento_mib) },
                   { label: "Carpetas Mi Nube", value: formatoLimite(cuota?.carpetas_mi_nube_max) },
                 ];
-                return <div className="absolute inset-0 z-20 flex flex-col overflow-y-auto rounded-2xl border border-[#d4aa19] bg-white p-5 shadow-xl sm:p-6" role="dialog" aria-modal="false" aria-labelledby={"capacidades-plan-title-" + plan.nombre}>
+                return <div className={"absolute inset-0 z-20 flex flex-col overflow-y-auto rounded-2xl border border-[#d4aa19] bg-white p-5 shadow-xl transition duration-200 ease-out sm:p-6 " + (planCapacidadesAbierto === plan.nombre ? "visible translate-y-0 opacity-100" : "invisible pointer-events-none translate-y-1 opacity-0")} role="dialog" aria-modal="false" aria-labelledby={"capacidades-plan-title-" + plan.nombre}>
                   <div className="flex items-start justify-between gap-3">
                     <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#b58b37]">Capacidades incluidas</p><h3 id={"capacidades-plan-title-" + plan.nombre} className="mt-1 text-lg font-bold text-[#17232d]">Plan {plan.nombre}</h3><p className="mt-1 text-xs text-slate-500">Límites y recursos asignados.</p></div>
                     <button type="button" onClick={event => { event.stopPropagation(); setPlanCapacidadesAbierto(null); }} aria-label="Cerrar capacidades" className="shrink-0 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><X className="size-5" /></button>
