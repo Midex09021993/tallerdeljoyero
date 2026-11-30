@@ -734,21 +734,28 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="experiencia-aurum" aria-label="Decorative sequence cards" className="relative z-30 overflow-visible bg-transparent lg:h-[110px]">
+      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-30 overflow-visible bg-transparent lg:h-[110px]">
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:bottom-[-110px] lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:px-12 lg:py-0">
           <div className="relative mx-auto grid max-w-[1040px] gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-            {Array.from({ length: 4 }, (_, index) => (
+            {[
+              { titulo: "100% joyería", texto: "Especializado en tu oficio" },
+              { titulo: "En minutos", texto: "Agiliza cálculos y cotizaciones" },
+              { titulo: "Gratis", texto: "Herramientas para comenzar" },
+              { titulo: "Todo en 1", texto: "Tu taller en un solo lugar" },
+            ].map((ficha) => (
               <article
-                key={index}
-                aria-hidden="true"
-                className="min-h-[170px] rounded-[20px] border border-slate-200 bg-white shadow-[0_10px_26px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(23,35,45,.11)]"
-              />
+                key={ficha.titulo}
+                className="flex min-h-[170px] flex-col justify-center rounded-[20px] border border-slate-200 bg-white p-5 shadow-[0_10px_26px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(23,35,45,.11)]"
+              >
+                <h3 className="text-xl font-extrabold tracking-tight text-[#17233f]">{ficha.titulo}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{ficha.texto}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section ref={demo3DSectionRef} id="aurum-render" className="relative z-10 overflow-visible border-y border-[#263743] bg-[#111a22] text-white">
+<section ref={demo3DSectionRef} id="aurum-render" className="relative z-10 overflow-visible border-y border-[#263743] bg-[#111a22] text-white">
         <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-12 lg:pt-[168px] lg:pb-20">
           <div className="order-2 max-w-2xl lg:order-2">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#d4aa19]/40 bg-[#d4aa19]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-[#f3d66e]"><Sparkles className="size-3.5" /> DISEÑO CAD Y VISUALIZACIÓN PROFESIONAL</p>
