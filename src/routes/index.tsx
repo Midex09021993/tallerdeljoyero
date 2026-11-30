@@ -342,6 +342,37 @@ function TalleresDeLaComunidad() {
 function InicioPublico() {
   const [mostrarDemo3D, setMostrarDemo3D] = useState(false);
   const [videoDemoAurumAbierto, setVideoDemoAurumAbierto] = useState(false);
+  const abrirDemoAurumRender = () => {
+    setVideoDemoAurumAbierto(true);
+    try {
+      const AudioContextConstructor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextConstructor) return;
+      const audioContext = new AudioContextConstructor();
+      void audioContext.resume();
+      const now = audioContext.currentTime;
+      const master = audioContext.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(0.045, now + 0.035);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+      master.connect(audioContext.destination);
+      [659.25, 987.77].forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, now + index * 0.045);
+        gain.gain.setValueAtTime(0.0001, now + index * 0.045);
+        gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.55 : 0.28, now + index * 0.045 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+        oscillator.connect(gain);
+        gain.connect(master);
+        oscillator.start(now + index * 0.045);
+        oscillator.stop(now + 0.46);
+      });
+      window.setTimeout(() => void audioContext.close(), 650);
+    } catch {
+      // El sonido es opcional; el demo debe abrir aunque el navegador lo bloquee.
+    }
+  };
   const mainRef = useRef<HTMLElement | null>(null);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [comunidadMovilAbierta, setComunidadMovilAbierta] = useState(false);
@@ -769,7 +800,7 @@ function InicioPublico() {
 
             <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">Conecta Rhino 7 u 8 con <strong>AURUM CONNECT</strong> y lleva tus modelos al estudio de visualización.</p>
             <div className="mt-7">
-              <button type="button" onClick={() => setVideoDemoAurumAbierto(true)} className="group relative inline-flex min-h-12 items-center gap-3 overflow-hidden rounded-xl border border-[#e7bd38] bg-gradient-to-r from-[#d6a91b] via-[#f8d65a] to-[#d6a91b] px-5 py-3 text-sm font-extrabold text-[#17232d] shadow-[0_8px_24px_rgba(212,170,25,.18)] transition duration-200 hover:-translate-y-0.5 hover:from-[#e5bb32] hover:via-[#ffe47a] hover:to-[#e5bb32] hover:shadow-[0_12px_30px_rgba(212,170,25,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f8c928] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a22]"><span className="grid size-8 place-items-center rounded-lg border border-[#17232d]/10 bg-[#17232d]/[.08] text-[#17232d]"><Camera className="size-4" /></span><span className="text-left"><span className="block">Ver video demostrativo</span><span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[.14em] text-[#5a4300]">AURUM RENDER en acción</span></span><ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></button>
+              <button type="button" onClick={abrirDemoAurumRender} className="group relative inline-flex min-h-12 items-center gap-3 overflow-hidden rounded-xl border border-[#e7bd38] bg-gradient-to-r from-[#d6a91b] via-[#f8d65a] to-[#d6a91b] px-5 py-3 text-sm font-extrabold text-[#17232d] shadow-[0_8px_24px_rgba(212,170,25,.18)] transition duration-200 hover:-translate-y-0.5 hover:from-[#e5bb32] hover:via-[#ffe47a] hover:to-[#e5bb32] hover:shadow-[0_12px_30px_rgba(212,170,25,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f8c928] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a22]"><span className="grid size-8 place-items-center rounded-lg border border-[#17232d]/10 bg-[#17232d]/[.08] text-[#17232d]"><Camera className="size-4" /></span><span className="text-left"><span className="block">Ver video demostrativo</span><span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[.14em] text-[#5a4300]">AURUM RENDER en acción</span></span><ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></button>
             </div>
           </div>
 
