@@ -53,7 +53,7 @@ export const Route = createFileRoute("/")({
 });
 
 const soluciones = [
-  { titulo: "AURUM RENDER", texto: "Diseño y presentación profesional de joyería en 3D.", icono: Gem, to: "/aurum-render-public" as const },
+  { titulo: "AURUM RENDER", texto: "Diseño y presentación profesional de joyería en 3D.", icono: Gem, to: "#aurum-render" as const },
   { titulo: "Herramientas técnicas", texto: "Calculadoras y recursos especializados para el trabajo joyero.", icono: Calculator, to: "/herramientas-publicas" as const },
   { titulo: "Gestión de tu taller", texto: "Clientes, cotizaciones, pedidos, ventas y producción en un solo lugar.", icono: ChartNoAxesCombined, to: "/auth" as const },
   { titulo: "Mi Nube y catálogo digital", texto: "Organiza tus archivos y presenta tus diseños y colecciones.", icono: Cloud, to: "/auth" as const },
