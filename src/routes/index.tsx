@@ -765,7 +765,8 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-30 overflow-visible bg-transparent lg:h-[110px]">\n        <h2 className="sr-only">Ventajas de AURUM LAB</h2>
+      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-30 overflow-visible bg-transparent lg:h-[110px]">
+        <h2 className="sr-only">Ventajas de AURUM LAB</h2>
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:bottom-[-110px] lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:px-12 lg:py-0">
           <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {[
