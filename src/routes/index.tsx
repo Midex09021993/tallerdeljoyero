@@ -753,7 +753,7 @@ function InicioPublico() {
                     <Icono className="size-6" aria-hidden="true" />
                   </span>
                   <h3 className="text-xl font-extrabold tracking-tight text-[#17233f]">{ficha.titulo}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{ficha.texto}</p>
+                  <p className="mt-2 text-base font-medium leading-7 text-slate-700">{ficha.texto}</p>
                 </article>
               );
             })}
@@ -928,9 +928,9 @@ function InicioPublico() {
               <article key={ficha.numero} data-aurum-reveal className="relative z-10 flex min-h-[250px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6 lg:aspect-square lg:min-h-0">
                 {index < 3 && <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />}
                 <span className={`relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl text-base font-black shadow-[0_10px_18px_rgba(30,41,90,.25)] ${ficha.color === "green" ? "bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]" : ficha.color === "gold" ? "bg-gradient-to-br from-[#b98b2d] to-[#d9b650] text-white shadow-[0_10px_18px_rgba(166,124,24,.25)]" : "bg-gradient-to-br from-[#17233f] to-[#080d24] text-white"}`}>{ficha.numero}</span>
-                <h3 className="mt-5 text-base font-extrabold text-[#17232d]">{ficha.titulo}</h3>
+                <h3 className="mt-5 text-lg font-extrabold tracking-tight text-[#17232d] sm:text-xl">{ficha.titulo}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{ficha.texto}</p>
-                <Link to={ficha.enlace} {...(index < 2 && esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-9 items-center gap-2 pt-4 text-xs font-bold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">{ficha.accion} <ArrowRight className="size-3.5" /></Link>
+                <Link to={ficha.enlace} {...(index < 2 && esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-10 items-center gap-2 pt-4 text-sm font-extrabold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">{ficha.accion} <ArrowRight className="size-3.5" /></Link>
               </article>
             ))}
           </div>
