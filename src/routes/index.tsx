@@ -752,8 +752,8 @@ function InicioPublico() {
                   <span className={`mb-4 grid size-12 place-items-center rounded-2xl shadow-[0_8px_16px_rgba(30,41,90,.18)] ${ficha.color === "green" ? "bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-white" : ficha.color === "gold" ? "bg-gradient-to-br from-[#f6c94b] to-[#e9a922] text-white" : "bg-gradient-to-br from-[#4c4fe8] to-[#6266f3] text-white"}`}>
                     <Icono className="size-6" aria-hidden="true" />
                   </span>
-                  <h3 className="text-xl font-extrabold tracking-tight text-[#17233f]">{ficha.titulo}</h3>
-                  <p className="mt-2 text-base font-semibold leading-7 text-[#263449] sm:text-lg">{ficha.texto}</p>
+                  <h3 className="text-xl font-black tracking-tight text-[#17233f]">{ficha.titulo}</h3>
+                  <p className="mt-2 text-sm font-normal leading-6 text-slate-600 sm:text-base">{ficha.texto}</p>
                 </article>
               );
             })}
