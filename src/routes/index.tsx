@@ -916,12 +916,12 @@ function InicioPublico() {
           </div>
           <div className="relative grid w-full gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {[
-              { numero: "01", titulo: "Explora y prueba", texto: "Descubre las herramientas gratuitas de AURUM LAB, realiza cálculos, consulta guías técnicas y prueba soluciones para el oficio joyero.", accion: "Explorar herramientas gratuitas", enlace: "/herramientas-publicas", color: "navy" },
-              { numero: "02", titulo: "Crea tu taller", texto: "Regístrate, configura tu taller y comienza a organizar tu negocio desde tu propio espacio con el plan Básico.", accion: "Crear mi taller", enlace: "/auth", color: "navy" },
-              { numero: "03", titulo: "Gestiona y potencia tu taller", texto: "Presenta tus modelos 3D con renders profesionales mediante AURUM RENDER. Crea cotizaciones, organiza tu catálogo, gestiona clientes, pedidos y producción desde un solo lugar.", accion: "Descubre todo lo que puedes hacer", enlace: "#soluciones", color: "gold" },
-              { numero: "04", titulo: "Aprende y especialízate", texto: "Desarrolla tus habilidades en diseño CAD 3D, modelado de joyería y manufactura aditiva con formación especializada en el oficio.", accion: "Explorar formación", enlace: "/cursos-diseno-3d", color: "green" },
+              { numero: "01", titulo: "Explora y prueba", texto: "Herramientas, cálculos y guías para joyeros.", accion: "Explorar herramientas", enlace: "/herramientas-publicas", color: "navy" },
+              { numero: "02", titulo: "Crea tu taller", texto: "Regístrate y organiza tu negocio.", accion: "Crear mi taller", enlace: "/auth", color: "navy" },
+              { numero: "03", titulo: "Gestiona tu taller", texto: "Renders, clientes, cotizaciones y producción.", accion: "Ver soluciones", enlace: "#soluciones", color: "gold" },
+              { numero: "04", titulo: "Aprende", texto: "CAD 3D y manufactura de joyería.", accion: "Ver formación", enlace: "/cursos-diseno-3d", color: "green" },
             ].map((ficha, index) => (
-              <article key={ficha.numero} data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
+              <article key={ficha.numero} data-aurum-reveal className="relative z-10 flex min-h-[250px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6 lg:aspect-square lg:min-h-0">
                 {index < 3 && <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />}
                 <span className={`relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl text-base font-black shadow-[0_10px_18px_rgba(30,41,90,.25)] ${ficha.color === "green" ? "bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]" : ficha.color === "gold" ? "bg-gradient-to-br from-[#b98b2d] to-[#d9b650] text-white shadow-[0_10px_18px_rgba(166,124,24,.25)]" : "bg-gradient-to-br from-[#17233f] to-[#080d24] text-white"}`}>{ficha.numero}</span>
                 <h3 className="mt-5 text-base font-extrabold text-[#17232d]">{ficha.titulo}</h3>
@@ -933,7 +933,7 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="guias-tecnicas" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 560px" }} className="scroll-mt-24 border-y border-slate-200 bg-white">
+<section id="guias-tecnicas" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 560px" }} className="scroll-mt-24 border-y border-slate-200 bg-white">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
           <div className="grid items-start gap-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-14">
             <div className="max-w-xl">
