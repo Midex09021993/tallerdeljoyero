@@ -861,7 +861,6 @@ function InicioPublico() {
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
           <div className="grid items-start gap-9 lg:grid-cols-[.78fr_1.22fr] lg:gap-14 xl:gap-16">
             <div className="lg:sticky lg:top-24">
-              <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#806000]">Tecnología para el oficio joyero</p>
               <h2 id="herramientas-titulo" className="mt-4 max-w-xl text-3xl font-extrabold leading-[1.08] tracking-[-.035em] text-[#17232d] sm:text-4xl lg:text-[3.25rem]">Todo tu taller. <span className="text-[#b18a22]">Conectado.</span></h2>
               <div className="mt-5 max-w-lg space-y-1">
                 <p className="text-base font-semibold leading-relaxed text-slate-700 sm:text-base"><span className="text-[#b58b22]">62%</span> de los consumidores ya han comprado joyería online.</p>
