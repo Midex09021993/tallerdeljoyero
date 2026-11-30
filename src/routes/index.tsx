@@ -916,7 +916,6 @@ function InicioPublico() {
       <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }} className="scroll-mt-24 border-y border-slate-200 bg-[#f4f6fa]">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
           <div className="mb-9 max-w-3xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
           </div>
           <div className="relative grid w-full gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
