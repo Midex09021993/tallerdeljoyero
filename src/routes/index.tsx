@@ -894,7 +894,6 @@ function InicioPublico() {
                   <div className="rounded-xl bg-[#f7f8fb] px-2.5 py-3 text-center"><ChartNoAxesCombined className="mx-auto size-4 text-[#a88422]" /><p className="mt-1 text-[9px] font-bold text-slate-600">Gestiona</p></div>
                 </div>
               </div>
-              <Link to="/auth" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#f8c928] px-5 py-3 text-sm font-bold text-[#17232d] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#ffe071] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b58b00] focus-visible:ring-offset-2">Explorar AURUM LAB <ArrowRight className="size-4" /></Link>
             </div>
 
             <div className="min-w-0">
