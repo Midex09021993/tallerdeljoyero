@@ -911,15 +911,15 @@ function InicioPublico() {
       <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }} className="scroll-mt-24 border-y border-slate-200 bg-[#f4f6fa]">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
           <div className="mb-9 max-w-3xl">
-            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Ventajas de AURUM LAB</p>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Todo lo que tu taller necesita.</h2>
+            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
           </div>
           <div className="relative grid w-full gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {[
-              { numero: "01", titulo: "100% joyería", texto: "Especializado en tu oficio.", accion: "Explorar herramientas", enlace: "/herramientas-publicas", color: "navy" },
-              { numero: "02", titulo: "En minutos", texto: "Agiliza cálculos y cotizaciones.", accion: "Crear mi taller", enlace: "/auth", color: "navy" },
-              { numero: "03", titulo: "Gratis", texto: "Herramientas para comenzar.", accion: "Descubrir AURUM LAB", enlace: "#soluciones", color: "gold" },
-              { numero: "04", titulo: "Todo en 1", texto: "Tu taller en un solo lugar.", accion: "Explorar formación", enlace: "/cursos-diseno-3d", color: "green" },
+              { numero: "01", titulo: "Explora y prueba", texto: "Descubre las herramientas gratuitas de AURUM LAB, realiza cálculos, consulta guías técnicas y prueba soluciones para el oficio joyero.", accion: "Explorar herramientas gratuitas", enlace: "/herramientas-publicas", color: "navy" },
+              { numero: "02", titulo: "Crea tu taller", texto: "Regístrate, configura tu taller y comienza a organizar tu negocio desde tu propio espacio con el plan Básico.", accion: "Crear mi taller", enlace: "/auth", color: "navy" },
+              { numero: "03", titulo: "Gestiona y potencia tu taller", texto: "Presenta tus modelos 3D con renders profesionales mediante AURUM RENDER. Crea cotizaciones, organiza tu catálogo, gestiona clientes, pedidos y producción desde un solo lugar.", accion: "Descubre todo lo que puedes hacer", enlace: "#soluciones", color: "gold" },
+              { numero: "04", titulo: "Aprende y especialízate", texto: "Desarrolla tus habilidades en diseño CAD 3D, modelado de joyería y manufactura aditiva con formación especializada en el oficio.", accion: "Explorar formación", enlace: "/cursos-diseno-3d", color: "green" },
             ].map((ficha, index) => (
               <article key={ficha.numero} data-aurum-reveal className="relative z-10 flex min-h-[220px] flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(23,35,45,.12)] sm:p-6">
                 {index < 3 && <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />}
@@ -933,7 +933,7 @@ function InicioPublico() {
         </div>
       </section>
 
-<section id="guias-tecnicas" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 560px" }} className="scroll-mt-24 border-y border-slate-200 bg-white">
+      <section id="guias-tecnicas" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 560px" }} className="scroll-mt-24 border-y border-slate-200 bg-white">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
           <div className="grid items-start gap-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-14">
             <div className="max-w-xl">
