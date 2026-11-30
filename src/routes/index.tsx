@@ -929,7 +929,7 @@ function InicioPublico() {
                 {index < 3 && <div aria-hidden="true" className="pointer-events-none absolute left-[80px] right-[-44px] top-[54px] z-20 hidden border-t-[3px] border-dashed border-[#777cf0] shadow-[0_0_5px_rgba(119,124,240,.35)] lg:block" />}
                 <span className={`relative z-30 grid size-14 shrink-0 place-items-center rounded-2xl text-base font-black shadow-[0_10px_18px_rgba(30,41,90,.25)] ${ficha.color === "green" ? "bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-[#052b17] shadow-[0_10px_18px_rgba(16,185,129,.25)]" : ficha.color === "gold" ? "bg-gradient-to-br from-[#b98b2d] to-[#d9b650] text-white shadow-[0_10px_18px_rgba(166,124,24,.25)]" : "bg-gradient-to-br from-[#17233f] to-[#080d24] text-white"}`}>{ficha.numero}</span>
                 <h3 className="mt-5 text-lg font-extrabold tracking-tight text-[#17232d] sm:text-xl">{ficha.titulo}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{ficha.texto}</p>
+                <p className="mt-2 text-base font-medium leading-7 text-slate-700">{ficha.texto}</p>
                 <Link to={ficha.enlace} {...(index < 2 && esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="mt-auto inline-flex min-h-10 items-center gap-2 pt-4 text-sm font-extrabold text-[#765900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">{ficha.accion} <ArrowRight className="size-3.5" /></Link>
               </article>
             ))}
