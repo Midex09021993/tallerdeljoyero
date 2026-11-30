@@ -907,7 +907,7 @@ function InicioPublico() {
             <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">Tu taller, paso a paso</p>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Así empieza tu experiencia en AURUM LAB.</h2>
           </div>
-          <div className="relative mx-auto grid max-w-[1240px] gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          <div className="relative grid w-full gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {[
               { numero: "01", titulo: "Explora y prueba", texto: "Descubre las herramientas gratuitas de AURUM LAB, realiza cálculos, consulta guías técnicas y prueba soluciones para el oficio joyero.", accion: "Explorar herramientas gratuitas", enlace: "/herramientas-publicas", color: "navy" },
               { numero: "02", titulo: "Crea tu taller", texto: "Regístrate, configura tu taller y comienza a organizar tu negocio desde tu propio espacio con el plan Básico.", accion: "Crear mi taller", enlace: "/auth", color: "navy" },
