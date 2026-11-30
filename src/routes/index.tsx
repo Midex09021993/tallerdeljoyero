@@ -734,7 +734,7 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-30 overflow-visible bg-transparent lg:h-[110px]">
+      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-30 overflow-visible bg-transparent lg:h-[110px]">\n        <h2 className="sr-only">Ventajas de AURUM LAB</h2>
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:bottom-[-110px] lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:px-12 lg:py-0">
           <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {[
@@ -869,7 +869,7 @@ function InicioPublico() {
               <div className="relative mt-7 overflow-visible rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(23,35,45,.09)] sm:p-4">
                 <div className="relative isolate overflow-visible rounded-[18px] bg-[#101b24]">
                   <div className="aspect-[4/3] w-full rounded-[18px]" aria-hidden="true" />
-                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" className="pointer-events-none absolute -top-[14%] left-1/2 z-10 h-[114%] w-[132%] -translate-x-1/2 object-contain object-top" loading="lazy" decoding="async" />
+                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" width={1200} height={900} className="pointer-events-none absolute -top-[14%] left-1/2 z-10 h-[114%] w-[132%] -translate-x-1/2 object-contain object-top" loading="lazy" decoding="async" />
                   <div className="absolute inset-x-0 bottom-0 z-20 rounded-b-[18px] bg-gradient-to-t from-[#0b141d]/90 via-[#0b141d]/45 to-transparent p-4 sm:p-5">
                     <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#e8c968]">Ecosistema digital</p>
                     <p className="mt-1 text-sm font-semibold text-white sm:text-base">Del diseño a la organización del taller</p>
