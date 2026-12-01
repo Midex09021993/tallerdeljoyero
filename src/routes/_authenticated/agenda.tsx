@@ -339,6 +339,16 @@ function AgendaPage() {
     cerrados: (solicitudesDemo.data ?? []).filter((d) => d.estado === "cerrado").length,
   };
   const diasDisponiblesMap = new Map((diasDisponibilidad.data ?? []).map((d) => [d.fecha, d.disponible]));
+  const slotsPorFecha = new Map<string, Horario[]>();
+  horariosFuturos.forEach((h) => {
+    const dia = new Date(h.inicio_at).toLocaleDateString("en-CA");
+    slotsPorFecha.set(dia, [...(slotsPorFecha.get(dia) ?? []), h]);
+  });
+  const calendarioCliente = Array.from({ length: 42 }, (_, i) => {
+    const offset = (new Date(mesVisible.getFullYear(), mesVisible.getMonth(), 1).getDay() + 6) % 7;
+    const dia = new Date(mesVisible.getFullYear(), mesVisible.getMonth(), i - offset + 1);
+    return { date: dia, iso: dia.toLocaleDateString("en-CA"), inMonth: dia.getMonth() === mesVisible.getMonth(), slots: slotsPorFecha.get(dia.toLocaleDateString("en-CA")) ?? [] };
+  });
 
   return (
     <AppShell atrasMovil={{ to: "/inicio" }}>
@@ -513,17 +523,36 @@ function AgendaPage() {
               <div className="flex items-center gap-2"><CalendarDays className="size-5 text-gold-deep" /><h2 className="text-lg font-semibold">Reservar asesoría</h2></div>
               <p className="mt-1 text-sm text-muted-foreground">Elige uno de los horarios publicados por administración.</p>
               <label className="mt-4 block text-xs font-semibold text-muted-foreground">Tema de la asesoría<select value={tema} onChange={(e) => setTema(e.target.value)} className="mt-1.5 w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground">{temas.map((t) => <option key={t}>{t}</option>)}</select></label>
-              <label className="mt-3 block text-xs font-semibold text-muted-foreground">Fecha disponible<input type="date" min={new Date().toLocaleDateString("en-CA")} value={fecha} onChange={(e) => { setFecha(e.target.value); setHorarioSeleccionado(""); }} className="mt-1.5 w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground" /></label>
-              <label className="mt-3 block text-xs font-semibold text-muted-foreground">Hora disponible<select value={horarioSeleccionado} onChange={(e) => setHorarioSeleccionado(e.target.value)} className="mt-1.5 w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground"><option value="">Selecciona una hora</option>{slotsDia.map((h) => <option key={h.id} value={h.id}>{new Date(h.inicio_at).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })} – {new Date(h.fin_at).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}</option>)}</select></label>
+              <div className="mt-3 rounded-xl border bg-muted/30 p-3"><p className="text-xs font-semibold text-muted-foreground">Horario seleccionado</p>{horarioSeleccionado ? <p className="mt-1 text-sm font-semibold">{fechaHora(horariosFuturos.find((h) => h.id === horarioSeleccionado)?.inicio_at ?? fecha)}</p> : <p className="mt-1 text-sm text-muted-foreground">Selecciona un día y horario libre en el calendario.</p>}</div>
               <label className="mt-3 block text-xs font-semibold text-muted-foreground">Cuéntanos qué necesitas (opcional)<textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={1000} rows={3} placeholder="Describe brevemente tu consulta…" className="mt-1.5 w-full resize-y rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground" /></label>
               <button type="button" disabled={!horarioSeleccionado || reservar.isPending} onClick={() => reservar.mutate()} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-ink-foreground disabled:opacity-40"><CalendarCheck className="size-4" /> Solicitar asesoría</button>
               {horarios.isLoading ? <p className="mt-3 text-xs text-muted-foreground">Cargando disponibilidad…</p> : horarios.isError ? <div className="mt-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">No se pudo consultar la disponibilidad. <button type="button" onClick={() => void horarios.refetch()} className="ml-2 underline">Reintentar</button></div> : null}
               {horariosFuturos.length === 0 && !horarios.isLoading && !horarios.isError ? <p className="mt-3 rounded-xl bg-muted p-3 text-xs text-muted-foreground">Todavía no hay horarios disponibles. Vuelve a consultar más adelante.</p> : null}
             </div>
             <div className="rounded-2xl border bg-card p-5 shadow-card">
-              <div className="flex items-center gap-2"><Clock3 className="size-5 text-gold-deep" /><h2 className="text-lg font-semibold">Disponibilidad</h2></div>
-              <p className="mt-1 text-sm text-muted-foreground">Horarios publicados para reservar.</p>
-              <div className="mt-4 space-y-2">{horariosFuturos.slice(0,8).map((h) => <button key={h.id} type="button" onClick={() => setHorarioSeleccionado(h.id)} className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left text-sm transition hover:border-gold/50 ${horarioSeleccionado === h.id ? "border-gold bg-gold/5" : "bg-background"}`}><span><span className="block font-semibold">{fechaHora(h.inicio_at)}</span><span className="text-xs text-muted-foreground">Hasta {new Date(h.fin_at).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" })}</span></span><span className="text-xs font-semibold text-gold-deep">Elegir</span></button>)}{horarios.isError ? <p className="py-8 text-center text-sm text-destructive">No se pudieron cargar los horarios.</p> : horariosFuturos.length === 0 && !horarios.isLoading ? <p className="py-8 text-center text-sm text-muted-foreground">Sin horarios publicados.</p> : null}</div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div><h2 className="flex items-center gap-2 text-lg font-semibold"><Clock3 className="size-5 text-gold-deep" /> Calendario compartido</h2><p className="mt-1 text-sm text-muted-foreground">Solo aparecen días con horarios libres publicados por FADILAB.</p></div>
+                <div className="flex items-center gap-1"><button type="button" onClick={() => setMesVisible(new Date())} className="rounded-lg border px-2.5 py-1.5 text-xs font-semibold">Hoy</button><button type="button" onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth()-1, 1))} aria-label="Mes anterior" className="grid size-8 place-items-center rounded-lg border"><ChevronLeft className="size-4"/></button><button type="button" onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth()+1, 1))} aria-label="Mes siguiente" className="grid size-8 place-items-center rounded-lg border"><ChevronRight className="size-4"/></button></div>
+              </div>
+              <h3 className="mt-4 font-display text-lg capitalize">{new Intl.DateTimeFormat("es-PE", { month: "long", year: "numeric" }).format(mesVisible)}</h3>
+              <div className="mt-2 grid grid-cols-7 gap-1">
+                {["L","M","M","J","V","S","D"].map((d,i)=><div key={i} className="py-1 text-center text-[10px] font-semibold text-muted-foreground">{d}</div>)}
+                {calendarioCliente.map(({date,iso,inMonth,slots})=>{
+                  const selected=fecha===iso;
+                  const future=date>=new Date(new Date().setHours(0,0,0,0));
+                  const hasSlots=slots.length>0;
+                  const cls=!inMonth?"border-transparent text-transparent":selected?"border-gold bg-gold/10 font-bold text-gold-deep":hasSlots&&future?"border-emerald-200 bg-emerald-50 font-semibold text-emerald-800 hover:border-emerald-400":"border-border bg-muted/30 text-muted-foreground opacity-50";
+                  return <button key={iso} type="button" disabled={!inMonth||!future||!hasSlots} onClick={()=>{setFecha(iso);setHorarioSeleccionado("");}} aria-label={iso+(hasSlots?", "+slots.length+" horarios disponibles":", sin horarios")} className={"min-h-10 rounded-lg border text-xs "+cls}>{inMonth?date.getDate():""}{hasSlots&&inMonth?<span className="block text-[8px]">{slots.length} libre{slots.length===1?"":"s"}</span>:null}</button>;
+                })}
+              </div>
+              <div className="mt-4 border-t pt-3">
+                <p className="text-sm font-semibold">{new Date(fecha+"T12:00:00").toLocaleDateString("es-PE",{dateStyle:"full"})}</p>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {slotsDia.map(h=><button key={h.id} type="button" onClick={()=>setHorarioSeleccionado(h.id)} className={"rounded-xl border p-2.5 text-sm font-semibold "+(horarioSeleccionado===h.id?"border-gold bg-gold/10 text-gold-deep":"border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-400")}>{new Date(h.inicio_at).toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"})}<span className="block text-[10px] font-normal">hasta {new Date(h.fin_at).toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"})}</span></button>)}
+                  {!slotsDia.length&&!horarios.isLoading&&!horarios.isError?<p className="col-span-full rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">No hay horarios libres para este día. Elige otro día marcado en verde.</p>:null}
+                </div>
+              </div>
+              {horarios.isLoading?<p className="mt-3 text-xs text-muted-foreground">Consultando agenda central…</p>:horarios.isError?<p className="mt-3 text-xs text-destructive">No se pudo consultar la agenda central.</p>:null}
             </div>
           </section>
         )}
