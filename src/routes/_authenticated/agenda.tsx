@@ -519,7 +519,7 @@ function AgendaPage() {
           </>
         ) : (
           <section className="grid gap-5 lg:grid-cols-[1.05fr_.95fr]">
-            <div className="rounded-2xl border bg-card p-5 shadow-card">
+            <div className="rounded-2xl border bg-card p-5 shadow-card lg:order-2">
               <div className="flex items-center gap-2"><CalendarDays className="size-5 text-gold-deep" /><h2 className="text-lg font-semibold">Reservar asesoría</h2></div>
               <p className="mt-1 text-sm text-muted-foreground">Elige uno de los horarios publicados por administración.</p>
               <label className="mt-4 block text-xs font-semibold text-muted-foreground">Tema de la asesoría<select value={tema} onChange={(e) => setTema(e.target.value)} className="mt-1.5 w-full rounded-xl border bg-background px-3 py-2.5 text-sm text-foreground">{temas.map((t) => <option key={t}>{t}</option>)}</select></label>
@@ -529,7 +529,7 @@ function AgendaPage() {
               {horarios.isLoading ? <p className="mt-3 text-xs text-muted-foreground">Cargando disponibilidad…</p> : horarios.isError ? <div className="mt-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">No se pudo consultar la disponibilidad. <button type="button" onClick={() => void horarios.refetch()} className="ml-2 underline">Reintentar</button></div> : null}
               {horariosFuturos.length === 0 && !horarios.isLoading && !horarios.isError ? <p className="mt-3 rounded-xl bg-muted p-3 text-xs text-muted-foreground">Todavía no hay horarios disponibles. Vuelve a consultar más adelante.</p> : null}
             </div>
-            <div className="rounded-2xl border bg-card p-5 shadow-card">
+            <div className="rounded-2xl border bg-card p-5 shadow-card lg:order-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div><h2 className="flex items-center gap-2 text-lg font-semibold"><Clock3 className="size-5 text-gold-deep" /> Calendario compartido</h2><p className="mt-1 text-sm text-muted-foreground">Solo aparecen los días que tienen horarios disponibles para reservar.</p></div>
                 <div className="flex items-center gap-1"><button type="button" onClick={() => setMesVisible(new Date())} className="rounded-lg border px-2.5 py-1.5 text-xs font-semibold">Hoy</button><button type="button" onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth()-1, 1))} aria-label="Mes anterior" className="grid size-8 place-items-center rounded-lg border"><ChevronLeft className="size-4"/></button><button type="button" onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth()+1, 1))} aria-label="Mes siguiente" className="grid size-8 place-items-center rounded-lg border"><ChevronRight className="size-4"/></button></div>
@@ -547,6 +547,7 @@ function AgendaPage() {
               </div>
               <div className="mt-4 border-t pt-3">
                 <p className="text-sm font-semibold">{new Date(fecha+"T12:00:00").toLocaleDateString("es-PE",{dateStyle:"full"})}</p>
+                <h3 className="mt-3 text-sm font-semibold text-foreground">Seleccionar horario</h3>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {slotsDia.map(h=><button key={h.id} type="button" onClick={()=>setHorarioSeleccionado(h.id)} className={"rounded-xl border p-2.5 text-sm font-semibold "+(horarioSeleccionado===h.id?"border-gold bg-gold/10 text-gold-deep":"border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-400")}>{new Date(h.inicio_at).toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"})}<span className="block text-[10px] font-normal">hasta {new Date(h.fin_at).toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"})}</span></button>)}
                   {!slotsDia.length&&!horarios.isLoading&&!horarios.isError?<p className="col-span-full rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">No hay horarios libres para este día. Elige otro día marcado en verde.</p>:null}
