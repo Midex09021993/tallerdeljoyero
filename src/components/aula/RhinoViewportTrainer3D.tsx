@@ -140,7 +140,8 @@ export default function RhinoViewportTrainer3D(props: Props) {
         perspective.lookAt(0, 0, 0);
         camera = perspective;
         const controls = new OrbitControls(perspective, renderer.domElement);
-        controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+        // Rhino: el botón izquierdo queda libre para selección; RMB orbita.
+        controls.mouseButtons.LEFT = undefined;
         controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
         controls.enableDamping = true;
         controls.dampingFactor = 0.075;
@@ -161,15 +162,14 @@ export default function RhinoViewportTrainer3D(props: Props) {
         ortho.lookAt(0, 0, 0);
         camera = ortho;
         const controls = new OrbitControls(ortho, renderer.domElement);
-        controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+        // Rhino en vistas paralelas: LMB selecciona, RMB desplaza.
+        controls.mouseButtons.LEFT = undefined;
         controls.mouseButtons.RIGHT = THREE.MOUSE.PAN;
         controls.enableRotate = true;
         controls.enablePan = true;
         controls.enableZoom = true;
         controls.zoomToCursor = true;
         controls.screenSpacePanning = true;
-        controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
-        controls.mouseButtons.RIGHT = THREE.MOUSE.PAN;
         controlsRefs.current[view.id] = controls;
       }
       const savedView = viewStateRefs.current[view.id];
@@ -334,8 +334,11 @@ export default function RhinoViewportTrainer3D(props: Props) {
       <div ref={el => { hostRefs.current[item.id] = el; }} onPointerDownCapture={(e) => { props.onActivate(item.id); pointerStart.current[item.id] = { x: e.clientX, y: e.clientY, shift: e.shiftKey, button: e.button };
           const controls = controlsRefs.current[item.id];
           if (controls && e.button === 2) {
-            if (item.id === "Perspective") controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
-            else {
+            if (item.id === "Perspective") {
+              // RMB orbita; Shift+RMB desplaza (pan), como Rhino.
+              controls.mouseButtons.RIGHT = e.shiftKey ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+            } else {
+              // En vistas paralelas RMB desplaza; Ctrl+Shift+RMB permite rotar.
               const rotateParallel = e.ctrlKey && e.shiftKey;
               controls.mouseButtons.RIGHT = rotateParallel ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
               controls.enableRotate = rotateParallel;
