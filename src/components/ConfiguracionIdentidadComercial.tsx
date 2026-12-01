@@ -185,6 +185,7 @@ export function ConfiguracionIdentidadComercial() {
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [creando, setCreando] = useState(false);
+  const [optimizandoLogos, setOptimizandoLogos] = useState(false);
 
   async function cargar() {
     if (!puedeEditar) return;
@@ -399,6 +400,74 @@ export function ConfiguracionIdentidadComercial() {
     setCreando(false);
   }
 
+  async function optimizarLogosExistentes() {
+    const marker = "/storage/v1/object/public/identidades-comerciales/";
+    const candidatos = sesion?.esDueno
+      ? identidades.filter((x) => Boolean(x.logo_url))
+      : form?.logo_url ? [form] : [];
+    if (!candidatos.length) { toast.info("No hay logos para optimizar."); return; }
+
+    setOptimizandoLogos(true);
+    let optimizados = 0;
+    let omitidos = 0;
+    let errores = 0;
+    let ahorroTotal = 0;
+
+    for (const identidad of candidatos) {
+      try {
+        const url = identidad.logo_url ?? "";
+        const markerIndex = url.indexOf(marker);
+        if (markerIndex < 0) { omitidos++; continue; }
+        const pathOriginal = decodeURIComponent(url.slice(markerIndex + marker.length));
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("No se pudo descargar el logo existente.");
+        const blobOriginal = await response.blob();
+        const bitmap = await createImageBitmap(blobOriginal);
+        const escala = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+        const width = Math.max(1, Math.round(bitmap.width * escala));
+        const height = Math.max(1, Math.round(bitmap.height * escala));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (!context) { bitmap.close(); throw new Error("No se pudo procesar la imagen."); }
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = "high";
+        context.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close();
+        const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.88));
+        if (!webp) throw new Error("El navegador no pudo generar WebP.");
+        if (webp.size >= blobOriginal.size && width === bitmap.width && height === bitmap.height) { omitidos++; continue; }
+        const nuevoPath = identidad.participante_id + "/" + identidad.id + "/logo.webp";
+        const { error: uploadError } = await supabase.storage.from("identidades-comerciales").upload(nuevoPath, webp, {
+          upsert: true, contentType: "image/webp", cacheControl: "3600",
+        });
+        if (uploadError) throw uploadError;
+        const { data: publicData } = supabase.storage.from("identidades-comerciales").getPublicUrl(nuevoPath);
+        const nuevaUrl = publicData.publicUrl;
+        const { error: updateError } = await supabase.from("identidades_comerciales").update({ logo_url: nuevaUrl }).eq("id", identidad.id);
+        if (updateError) {
+          if (nuevoPath !== pathOriginal) await supabase.storage.from("identidades-comerciales").remove([nuevoPath]);
+          throw updateError;
+        }
+        const { data: catalogoConfig } = await supabase.from("catalogo_configuracion")
+          .select("id").eq("participante_id", identidad.participante_id).maybeSingle();
+        if (catalogoConfig?.id) {
+          await supabase.from("catalogo_configuracion").update({ logo_url: nuevaUrl }).eq("id", catalogoConfig.id);
+        }
+        if (pathOriginal !== nuevoPath) await supabase.storage.from("identidades-comerciales").remove([pathOriginal]);
+        optimizados++;
+        ahorroTotal += Math.max(0, blobOriginal.size - webp.size);
+      } catch {
+        errores++;
+      }
+    }
+
+    await cargar();
+    setOptimizandoLogos(false);
+    toast.success(`Optimización finalizada: ${optimizados} logos convertidos, ${omitidos} sin mejora o no compatibles, ${errores} errores. Ahorro aproximado: ${(ahorroTotal / 1024).toFixed(1)} KB.`);
+  }
+
   async function guardar() {
     if (!form) return;
     if (!form.nombre_comercial.trim()) { toast.error("El nombre comercial es obligatorio."); return; }
@@ -442,7 +511,7 @@ export function ConfiguracionIdentidadComercial() {
     <div className="space-y-6">
       {sesion?.esDueno ? (
         <Panel titulo="Identidades comerciales de todos los talleres">
-          <div className="space-y-3 p-4">
+          <div className="space-y-3 p-4">\n            <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">Optimiza los logos guardados y reduce el almacenamiento y la carga de imágenes.</p><button type="button" onClick={() => void optimizarLogosExistentes()} disabled={optimizandoLogos || !identidades.some(x => x.logo_url)} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">{optimizandoLogos ? "Optimizando logos…" : "Optimizar logos existentes"}</button></div>
             <div className="grid gap-2 sm:grid-cols-3">
               <div className="rounded-xl border border-border bg-muted/30 p-3">
                 <p className="text-xs text-muted-foreground">Talleres registrados</p>
