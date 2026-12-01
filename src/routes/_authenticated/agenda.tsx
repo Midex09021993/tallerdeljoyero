@@ -232,8 +232,8 @@ function AgendaPage() {
   const crearHorario = useMutation({
     mutationFn: async () => {
       const fechaBloque = esAdministrador ? fechaSeleccionada : fecha;
-      const inicio = new Date(`${fechaBloque}T${horaInicio}:00`);
-      const fin = new Date(`${fechaBloque}T${horaFin}:00`);
+      const inicio = esAdministrador ? horaLocalLimaAISO(fechaBloque, horaInicio) : new Date(`${fechaBloque}T${horaInicio}:00`);
+      const fin = esAdministrador ? horaLocalLimaAISO(fechaBloque, horaFin) : new Date(`${fechaBloque}T${horaFin}:00`);
       if (!Number.isFinite(inicio.getTime()) || !Number.isFinite(fin.getTime()) || fin <= inicio || inicio <= new Date()) throw new Error("Selecciona una fecha futura y una hora final posterior a la inicial.");
       const { error } = await db.rpc("agenda_crear_horario", { _inicio_at: inicio.toISOString(), _fin_at: fin.toISOString(), _zona_horaria: ZONA_ADMINISTRATIVA });
       if (error) throw error;
@@ -243,8 +243,8 @@ function AgendaPage() {
   });
   const actualizarHorario = useMutation({
     mutationFn: async ({ id, inicio, fin }: { id: string; inicio: string; fin: string }) => {
-      const inicioAt = new Date(`${fechaSeleccionada}T${inicio}:00`);
-      const finAt = new Date(`${fechaSeleccionada}T${fin}:00`);
+      const inicioAt = horaLocalLimaAISO(fechaSeleccionada, inicio);
+      const finAt = horaLocalLimaAISO(fechaSeleccionada, fin);
       if (!Number.isFinite(inicioAt.getTime()) || !Number.isFinite(finAt.getTime()) || finAt <= inicioAt || inicioAt <= new Date()) {
         throw new Error("Selecciona una hora futura y una hora final posterior a la inicial.");
       }
@@ -300,8 +300,8 @@ function AgendaPage() {
   });
   const crearEvento = useMutation({
     mutationFn: async () => {
-      const inicio = new Date(`${fechaSeleccionada}T${eventoInicio}:00`);
-      const fin = new Date(`${fechaSeleccionada}T${eventoFin}:00`);
+      const inicio = horaLocalLimaAISO(fechaSeleccionada, eventoInicio);
+      const fin = horaLocalLimaAISO(fechaSeleccionada, eventoFin);
       if (eventoTitulo.trim().length < 3) throw new Error("Escribe un título de al menos 3 caracteres.");
       if (!Number.isFinite(inicio.getTime()) || !Number.isFinite(fin.getTime()) || fin <= inicio || inicio <= new Date()) throw new Error("Selecciona un horario futuro y una hora final posterior.");
       const { error } = await db.rpc("agenda_crear_evento", { _titulo: eventoTitulo.trim(), _tipo: eventoTipo, _descripcion: eventoDescripcion.trim() || null, _inicio_at: inicio.toISOString(), _fin_at: fin.toISOString(), _todo_el_dia: false });
@@ -418,7 +418,7 @@ function AgendaPage() {
           <section className="space-y-5">
             <div className="rounded-2xl border bg-card p-4 shadow-card md:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div><h2 className="flex items-center gap-2 text-xl font-semibold"><CalendarDays className="size-5 text-gold-deep" /> Calendario de FADILAB</h2><p className="mt-1 text-sm text-muted-foreground">Organiza tus compromisos. Cada evento bloquea ese horario para las asesorías de los gerentes.</p></div>
+                <div><h2 className="flex items-center gap-2 text-xl font-semibold"><CalendarDays className="size-5 text-gold-deep" /> Calendario de FADILAB</h2><p className="mt-1 text-sm text-muted-foreground">Organiza tus compromisos. Cada evento bloquea ese horario para las asesorías de los gerentes.</p><p className="mt-1 text-xs text-muted-foreground">Zona horaria administrativa: Lima, Perú · GMT−5.</p></div>
                 <div className="flex items-center gap-2"><button type="button" onClick={() => setMesVisible(new Date())} className="rounded-lg border px-3 py-2 text-xs font-semibold">Hoy</button><button type="button" onClick={() => setMesVisible(new Date(mesVisible.getFullYear(),mesVisible.getMonth()-1,1))} className="grid size-9 place-items-center rounded-lg border"><ChevronLeft className="size-4" /></button><button type="button" onClick={() => setMesVisible(new Date(mesVisible.getFullYear(),mesVisible.getMonth()+1,1))} className="grid size-9 place-items-center rounded-lg border"><ChevronRight className="size-4" /></button></div>
               </div>
               <h3 className="mt-4 font-display text-xl capitalize">{new Intl.DateTimeFormat("es-PE",{month:"long",year:"numeric"}).format(mesVisible)}</h3>
@@ -498,7 +498,7 @@ function AgendaPage() {
                             </label>
                             <div className="flex items-center gap-2">
                               <span className="rounded bg-emerald-100 px-2 py-1 text-[10px] font-semibold text-emerald-800">Libre</span>
-                              <button type="button" title="Editar horario" aria-label="Editar horario" onClick={()=>{setHorarioEditando(h.id);setHoraInicioEdicion(fechaLocal(new Date(h.inicio_at)).slice(11,16));setHoraFinEdicion(fechaLocal(new Date(h.fin_at)).slice(11,16));setHorariosSeleccionados((actuales)=>actuales.filter((id)=>id!==h.id));}} className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-background px-2 py-1.5 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-50"><Pencil className="size-3.5"/> Editar</button>
+                              <button type="button" title="Editar horario" aria-label="Editar horario" onClick={()=>{setHorarioEditando(h.id);setHoraInicioEdicion(fechaHoraInputLima(h.inicio_at).hora);setHoraFinEdicion(fechaHoraInputLima(h.fin_at).hora);setHorariosSeleccionados((actuales)=>actuales.filter((id)=>id!==h.id));}} className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-background px-2 py-1.5 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-50"><Pencil className="size-3.5"/> Editar</button>
                             </div>
 
                             <button type="button" onClick={()=>{setInvitacionEditando(invitacionEditando===h.id?null:h.id);setInvitacionTitulo(h.invitacion_titulo??"");setInvitacionDescripcion(h.invitacion_descripcion??"");setInvitacionUrl(h.invitacion_url??"https://discord.gg/TEjqZUcbg");}} className="mt-2 inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"><Pencil className="size-3.5"/> {h.invitacion_titulo?"Editar invitación":"Crear invitación"}</button>
