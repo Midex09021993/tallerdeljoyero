@@ -517,7 +517,8 @@ export function ConfiguracionIdentidadComercial() {
     <div className="space-y-6">
       {sesion?.esDueno ? (
         <Panel titulo="Identidades comerciales de todos los talleres">
-          <div className="space-y-3 p-4">\n            <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">Optimiza los logos guardados y reduce el almacenamiento y la carga de imágenes.</p><button type="button" onClick={() => void optimizarLogosExistentes()} disabled={optimizandoLogos || !identidades.some(x => x.logo_url)} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">{optimizandoLogos ? "Optimizando logos…" : "Optimizar logos existentes"}</button></div>
+          <div className="space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">Optimiza los logos guardados y reduce el almacenamiento y la carga de imágenes.</p><button type="button" onClick={() => void optimizarLogosExistentes()} disabled={optimizandoLogos || !identidades.some(x => x.logo_url)} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold disabled:opacity-50">{optimizandoLogos ? "Optimizando logos…" : "Optimizar logos existentes"}</button></div>
             <div className="grid gap-2 sm:grid-cols-3">
               <div className="rounded-xl border border-border bg-muted/30 p-3">
                 <p className="text-xs text-muted-foreground">Talleres registrados</p>
