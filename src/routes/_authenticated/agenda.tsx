@@ -341,7 +341,7 @@ function AgendaPage() {
   const diasDisponiblesMap = new Map((diasDisponibilidad.data ?? []).map((d) => [d.fecha, d.disponible]));
 
   return (
-    <AppShell titulo="Agenda" subtitulo="Reserva y administra asesorías de AURUM LAB" atrasMovil={{ to: "/inicio" }}>
+    <AppShell atrasMovil={{ to: "/inicio" }}>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-3 sm:p-4 md:gap-5 md:p-5">
         <header className="rounded-2xl border border-gold/20 bg-gradient-to-br from-card via-card to-gold/5 p-5 md:p-7">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-deep">AURUM LAB · ACOMPAÑAMIENTO</p>
