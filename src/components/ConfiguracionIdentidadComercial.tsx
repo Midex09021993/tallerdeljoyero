@@ -423,7 +423,9 @@ export function ConfiguracionIdentidadComercial() {
         if (!response.ok) throw new Error("No se pudo descargar el logo existente.");
         const blobOriginal = await response.blob();
         const bitmap = await createImageBitmap(blobOriginal);
-        const escala = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+        const originalWidth = bitmap.width;
+        const originalHeight = bitmap.height;
+        const escala = Math.min(1, 1200 / Math.max(originalWidth, originalHeight));
         const width = Math.max(1, Math.round(bitmap.width * escala));
         const height = Math.max(1, Math.round(bitmap.height * escala));
         const canvas = document.createElement("canvas");
@@ -437,7 +439,7 @@ export function ConfiguracionIdentidadComercial() {
         bitmap.close();
         const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.88));
         if (!webp) throw new Error("El navegador no pudo generar WebP.");
-        if (webp.size >= blobOriginal.size && width === bitmap.width && height === bitmap.height) { omitidos++; continue; }
+        if (webp.size >= blobOriginal.size && width >= originalWidth && height >= originalHeight) { omitidos++; continue; }
         const nuevoPath = identidad.participante_id + "/" + identidad.id + "/logo.webp";
         const { error: uploadError } = await supabase.storage.from("identidades-comerciales").upload(nuevoPath, webp, {
           upsert: true, contentType: "image/webp", cacheControl: "3600",
