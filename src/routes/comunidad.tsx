@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Gem, GraduationCap, Store, UsersRound } from "lucide-react";
+import { ActividadComunidad } from "@/components/ActividadComunidad";
 
 export const Route = createFileRoute("/comunidad")({
   head: () => ({
@@ -96,6 +97,8 @@ function ComunidadPage() {
           })}
         </div>
       </section>
+
+      <ActividadComunidad />
 
       <section className="border-y border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
