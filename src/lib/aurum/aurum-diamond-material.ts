@@ -50,7 +50,7 @@ export function resolveAurumDiamondCatalogParameters(preset?: Record<string, any
     // metadata from producing a flat, gray facet response.
     gammaFactor: 1,
     reflectivity: 0.5,
-    dispersion: 0.01,
+    dispersion: 0,
     transmission: 0,
   };
 }
