@@ -160,7 +160,7 @@ test("White 3 source metadata is preserved but active optics normalize to White 
   expect(white3.diamondMaterialParameters.transmission).toBe(1);
   // The runtime resolver applies the approved White 1 optical baseline.
   expect(resolveAurumDiamondCatalogParameters(white3)).toEqual({
-    dispersion: 0.01,
+    dispersion: 0,
     gammaFactor: 1,
     reflectivity: 0.5,
     transmission: 0,
