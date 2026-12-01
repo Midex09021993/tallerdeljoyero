@@ -5225,7 +5225,7 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
       invalidateRenderRef.current?.();
       return true;
     } catch(e) {
-      setError(e instanceof Error?e.message:"No se pudo convertir el modelo");
+      setError(e instanceof Error?e.message:"No se pudo cargar el modelo 3D.");
       setArchivo(null);
       setArchivoOriginal(null);
       setArchivoOriginalInfo(null);
