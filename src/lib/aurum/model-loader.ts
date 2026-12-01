@@ -266,7 +266,9 @@ export function enforceRhinoLayerVisibilityBeforeExport(object: THREE.Object3D) 
 export async function preprocessAurumModel(
   object: THREE.Object3D,
   onProgress?: (message: string, completed: number, total: number) => void,
+  options: { largeModelMode?: boolean } = {},
 ) {
+  const largeModelMode = options.largeModelMode === true;
   object.updateMatrixWorld(true);
   const experimentMode = getAurumNormalExperimentMode();
   let meshes = 0, triangles = 0, normalsBuilt = 0, normalsRecomputedForTest = 0, creasedNormalsForTest = 0;
@@ -310,11 +312,19 @@ export async function preprocessAurumModel(
         // Rhino/mesh imports without authored normals can look faceted when plain
         // per-triangle vertex normals are generated. Repair only these metal meshes
         // with a crease-aware pass; keep gem facets and unknown parts untouched.
-        geometry = geometry.clone();
-        geometry = toCreasedNormals(geometry, 50 * Math.PI / 180);
-        x.geometry = geometry;
-        x.userData = { ...x.userData, aurumMetalNormalsGeneratedWithCreases: true };
-        creasedNormalsForTest++;
+        if (largeModelMode) {
+          // Large CAD imports avoid a geometry clone/crease expansion which can
+          // multiply peak memory on hundreds-of-MB source files. Authored normals
+          // remain untouched; only missing normals are generated in-place.
+          geometry.computeVertexNormals();
+          x.userData = { ...x.userData, aurumLargeModelNormalsFallback: "vertex-normals-in-place" };
+        } else {
+          geometry = geometry.clone();
+          geometry = toCreasedNormals(geometry, 50 * Math.PI / 180);
+          x.geometry = geometry;
+          x.userData = { ...x.userData, aurumMetalNormalsGeneratedWithCreases: true };
+          creasedNormalsForTest++;
+        }
       } else {
         geometry.computeVertexNormals();
         if (gem) x.userData = { ...x.userData, aurumNeedsFacetNormals: true };
@@ -423,9 +433,20 @@ export async function parseAurumInput(file: File, ext: string, fallbackMaterial:
     });
     auditPrevious = now;
   };
-  onProgress?.("Leyendo archivo de origen");
-  const buffer = await file.arrayBuffer();
-  auditStep("file-arraybuffer-ready", { bytes: buffer.byteLength, format: ext });
+  const large3dmMode = ext === "3dm" && file.size >= 300 * 1024 * 1024;
+  onProgress?.(large3dmMode
+    ? `Archivo Rhino grande (${(file.size / (1024 * 1024)).toFixed(0)} MiB). Preparando lectura de bajo consumo...`
+    : "Leyendo archivo de origen");
+  let buffer: ArrayBuffer;
+  try {
+    buffer = await file.arrayBuffer();
+  } catch (error) {
+    throw new Error(
+      `No se pudo leer ${file.name} (${(file.size / (1024 * 1024)).toFixed(0)} MiB). `
+      + "El navegador pudo quedarse sin memoria disponible. Cierra otras pestañas y vuelve a intentar."
+    );
+  }
+  auditStep("file-arraybuffer-ready", { bytes: buffer.byteLength, format: ext, large3dmMode });
   if (ext === "stl") {
     onProgress?.("Interpretando geometría STL");
     const { STLLoader } = await import("three/examples/jsm/loaders/STLLoader.js");
@@ -641,9 +662,16 @@ export async function parseAurumInput(file: File, ext: string, fallbackMaterial:
     // unnecessarily serializing heavy WASM work on capable desktops while
     // preventing mobile/low-core devices from spawning excessive workers.
     const cores = typeof navigator !== "undefined" ? Number(navigator.hardwareConcurrency || 2) : 2;
-    const workerLimit = Math.max(1, Math.min(4, Math.floor(cores / 2) || 1));
+    // Heavy 3DM files can cause concurrent WASM workers to amplify peak memory.
+    // Use one worker for large source files, two for medium files, and the
+    // existing adaptive pool only for smaller models.
+    const workerLimit = large3dmMode
+      ? 1
+      : file.size >= 100 * 1024 * 1024
+        ? 2
+        : Math.max(1, Math.min(4, Math.floor(cores / 2) || 1));
     loader.setWorkerLimit(workerLimit);
-    auditStep("rhino-parse-start", { workerLimit, hardwareConcurrency: cores });
+    auditStep("rhino-parse-start", { workerLimit, hardwareConcurrency: cores, large3dmMode, fileBytes: file.size });
     return await new Promise<any>((resolve, reject) => loader.parse(buffer, (model:any) => {
       auditStep("rhino-parse-complete", {
         geometryBuildCalls,
@@ -660,8 +688,15 @@ export async function parseAurumInput(file: File, ext: string, fallbackMaterial:
       auditStep("rhino-visibility-enforced", visibilityAudit);
       resolve(model);
     }, (error:any) => {
-      auditStep("rhino-parse-error", { message: String(error?.message ?? error) });
-      reject(error);
+      const message = String(error?.message ?? error);
+      auditStep("rhino-parse-error", { message, fileBytes: file.size, large3dmMode });
+      reject(new Error(
+        `Rhino no pudo convertir el 3DM (${(file.size / (1024 * 1024)).toFixed(0)} MiB). `
+        + (large3dmMode
+          ? "El archivo es muy pesado para la memoria disponible del navegador o contiene geometría que Rhino3dmLoader no pudo decodificar. "
+          : "Revisa la integridad del archivo y la geometría. ")
+        + `Detalle: ${message}`
+      ));
     }));
   }
   throw new Error("Formato no compatible.");
