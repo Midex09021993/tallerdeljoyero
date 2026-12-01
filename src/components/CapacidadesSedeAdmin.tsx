@@ -12,7 +12,7 @@ const CAPACIDADES_PRODUCCION = ["Diseño 3D", "Impresión 3D", "Casting", "Corte
 const CAPACIDADES_COMERCIALES = ["Pedidos", "Cotizaciones", "Contratos", "Clientes", "Ventas", "Catálogo", "Cursos y formación"] as const;
 const CAPACIDADES_INVENTARIO = ["Inventario", "Compras"] as const;
 const CAPACIDADES_HERRAMIENTAS = ["Herramientas", "Mi nube", "Pizarra"] as const;
-const CAPACIDADES_ADMINISTRACION = ["Migración"] as const;
+const CAPACIDADES_ADMINISTRACION = ["Migración", "Afiliados"] as const;
 const SUBCAPACIDADES_TALLER = ["Engaste"] as const;
 const CAPACIDADES_OCULTAS = new Set(["Fotografía", "Gemología", "Grabado", "Pulido"]);
 
