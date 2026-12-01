@@ -94,10 +94,28 @@ function AfiliadosPage() {
   const { data: sesion, isLoading: sesionLoading } = useSesion();
   const queryClient = useQueryClient();
   const esAdmin = Boolean(sesion?.roles?.some((role) => role === "dueno" || role === "gerente"));
+  const esDueno = Boolean(sesion?.esDueno || sesion?.roles?.includes("dueno"));
+  const sedeIdAfiliados = sesion?.sede?.id ?? sesion?.perfil?.sede_id ?? null;
+  const capacidadAfiliadosQuery = useQuery({
+    queryKey: ["afiliados-capacidad-sede", sedeIdAfiliados],
+    enabled: Boolean(sesion?.user?.id && !esDueno && sedeIdAfiliados),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("sede_especialidades")
+        .select("especialidades!inner(nombre)")
+        .eq("sede_id", sedeIdAfiliados!);
+      if (error) throw error;
+      return (data ?? []).some((row: any) => {
+        const especialidades = Array.isArray(row.especialidades) ? row.especialidades : [row.especialidades];
+        return especialidades.some((especialidad: any) => especialidad?.nombre === "Afiliados");
+      });
+    },
+  });
+  const accesoAfiliados = esDueno || capacidadAfiliadosQuery.data === true;
   const participanteId = sesion?.participante?.id ?? sesion?.perfil?.participante_id ?? null;
   const configuracionQuery = useQuery({
     queryKey: ["aurum-afiliados-config"],
-    enabled: Boolean(sesion?.user?.id),
+    enabled: Boolean(sesion?.user?.id && accesoAfiliados),
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("aurum_afiliados_config")
@@ -144,7 +162,7 @@ function AfiliadosPage() {
   const ids = afiliados.map((item: any) => item.id).filter(Boolean);
   const actividadQuery = useQuery({
     queryKey: ["aurum-afiliados-actividad", ids.join("|"), esAdmin],
-    enabled: ids.length > 0,
+    enabled: ids.length > 0 && accesoAfiliados,
     queryFn: async () => {
       const [movs, referidos, comisiones, retiros, pagos] = await Promise.all([
         (supabase as any).from("aurum_afiliado_movimientos").select("*").in("afiliado_id", ids).limit(250),
@@ -252,6 +270,22 @@ function AfiliadosPage() {
 
   if (afiliadosQuery.isError) {
     return <AppShell titulo="AURUM LAB · Afiliados" subtitulo="Programa de recomendación"><div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">No se pudieron cargar los datos de afiliación: {(afiliadosQuery.error as any)?.message}<button type="button" onClick={() => void afiliadosQuery.refetch()} className="ml-2 underline font-semibold">Reintentar</button></div></AppShell>;
+  }
+
+  if (!sesionLoading && !esDueno && sedeIdAfiliados && capacidadAfiliadosQuery.isFetched && !accesoAfiliados) {
+    return (
+      <AppShell titulo="Afiliados" subtitulo="Programa de recomendación AURUM LAB">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <div className="flex items-start gap-4">
+            <span className="rounded-xl bg-muted p-3"><ShieldCheck className="size-6 text-muted-foreground" /></span>
+            <div>
+              <h1 className="text-lg font-semibold">Capacidad no habilitada</h1>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">El programa de Afiliados no está activado para este taller. El dueño o gerente puede habilitarlo desde Gestión → Capacidades del taller.</p>
+            </div>
+          </div>
+        </div>
+      </AppShell>
+    );
   }
 
   return (
