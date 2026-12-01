@@ -531,7 +531,7 @@ function AgendaPage() {
             </div>
             <div className="rounded-2xl border bg-card p-5 shadow-card">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 className="flex items-center gap-2 text-lg font-semibold"><Clock3 className="size-5 text-gold-deep" /> Calendario compartido</h2><p className="mt-1 text-sm text-muted-foreground">Solo aparecen días con horarios libres publicados por FADILAB.</p></div>
+                <div><h2 className="flex items-center gap-2 text-lg font-semibold"><Clock3 className="size-5 text-gold-deep" /> Calendario compartido</h2><p className="mt-1 text-sm text-muted-foreground">Solo aparecen los días que tienen horarios disponibles para reservar.</p></div>
                 <div className="flex items-center gap-1"><button type="button" onClick={() => setMesVisible(new Date())} className="rounded-lg border px-2.5 py-1.5 text-xs font-semibold">Hoy</button><button type="button" onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth()-1, 1))} aria-label="Mes anterior" className="grid size-8 place-items-center rounded-lg border"><ChevronLeft className="size-4"/></button><button type="button" onClick={() => setMesVisible(new Date(mesVisible.getFullYear(), mesVisible.getMonth()+1, 1))} aria-label="Mes siguiente" className="grid size-8 place-items-center rounded-lg border"><ChevronRight className="size-4"/></button></div>
               </div>
               <h3 className="mt-4 font-display text-lg capitalize">{new Intl.DateTimeFormat("es-PE", { month: "long", year: "numeric" }).format(mesVisible)}</h3>
