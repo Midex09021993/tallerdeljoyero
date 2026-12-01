@@ -117,7 +117,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
       const loadedRadius = Math.max(loadedSize.x, loadedSize.y, loadedSize.z, 0.1);
       const perspective = cameras.Perspective as THREE.PerspectiveCamera | undefined;
       const perspectiveControls = controlsRefs.current.Perspective;
-      if (perspective && perspectiveControls && !viewStateRefs.current.Perspective) {
+      if (perspective && perspectiveControls) {
         const distance = Math.max(loadedRadius * 1.65, 4.8);
         perspectiveControls.target.copy(loadedCenter);
         perspective.position.copy(loadedCenter).add(new THREE.Vector3(1, 1.2, 0.72).normalize().multiplyScalar(distance));
