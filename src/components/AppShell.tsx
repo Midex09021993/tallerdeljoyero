@@ -238,8 +238,9 @@ function seccionesVisibles(
       if (s.grupo === "produccion") {
         if (!modalidades?.produccionActiva) return false;
       }
-      // Catálogo es una capacidad comercial configurable de la sede.
-      // Si está desactivado en Gestión, no aparece en el menú.
+      // Afiliados permanece disponible para el dueño de plataforma.
+      if (s.to === "/afiliados" && roles.includes("dueno")) return true;
+      // Catálogo y demás capacidades comerciales se configuran por sede.
       const capacidadComercial = CAPACIDADES_COMERCIALES_MENU[s.to];
       if (capacidadComercial) return habilitadas.has(capacidadComercial);
       const capacidadSistema = CAPACIDADES_SISTEMA_MENU[s.to];
