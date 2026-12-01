@@ -536,7 +536,7 @@ function AgendaPage() {
               </div>
               <h3 className="mt-4 font-display text-lg capitalize">{new Intl.DateTimeFormat("es-PE", { month: "long", year: "numeric" }).format(mesVisible)}</h3>
               <div className="mt-2 grid grid-cols-7 gap-1">
-                {["L","M","M","J","V","S","D"].map((d,i)=><div key={i} className="py-1 text-center text-[10px] font-semibold text-muted-foreground">{d}</div>)}
+                {["L","Ma","Mi","J","V","S","D"].map((d,i)=><div key={i} className="py-1 text-center text-[10px] font-semibold text-muted-foreground">{d}</div>)}
                 {calendarioCliente.map(({date,iso,inMonth,slots})=>{
                   const selected=fecha===iso;
                   const future=date>=new Date(new Date().setHours(0,0,0,0));
