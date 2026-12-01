@@ -295,7 +295,7 @@ export function ConfiguracionIdentidadComercial() {
       return;
     }
 
-    const path = form.participante_id + "/" + form.id + "/logo.webp";
+    const path = form.participante_id + "/" + form.id + "/logo-" + crypto.randomUUID() + ".webp";
     const { error: uploadError } = await supabase.storage.from("identidades-comerciales").upload(path, archivo, {
       upsert: true, contentType, cacheControl: "3600"
     });
@@ -438,7 +438,7 @@ export function ConfiguracionIdentidadComercial() {
         const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.88));
         if (!webp) throw new Error("El navegador no pudo generar WebP.");
         if (webp.size >= blobOriginal.size && width >= originalWidth && height >= originalHeight) { omitidos++; continue; }
-        const nuevoPath = identidad.participante_id + "/" + identidad.id + "/logo.webp";
+        const nuevoPath = identidad.participante_id + "/" + identidad.id + "/logo-" + crypto.randomUUID() + ".webp";
         const { error: uploadError } = await supabase.storage.from("identidades-comerciales").upload(nuevoPath, webp, {
           upsert: true, contentType: "image/webp", cacheControl: "3600",
         });
