@@ -686,10 +686,15 @@ export async function parseAurumInput(file: File, ext: string, fallbackMaterial:
       enforceRhinoLayerVisibilityBeforeExport(model);
       const visibilityAudit = model.userData?.aurumRhinoVisibilityAudit ?? {};
       auditStep("rhino-visibility-enforced", visibilityAudit);
+      // Rhino parsing has finished; release the full source ArrayBuffer reference
+      // before preprocessing allocates additional geometry-related buffers.
+      buffer = new ArrayBuffer(0);
       resolve(model);
     }, (error:any) => {
       const message = String(error?.message ?? error);
       auditStep("rhino-parse-error", { message, fileBytes: file.size, large3dmMode });
+      // Release the original file buffer on failed parse as well.
+      buffer = new ArrayBuffer(0);
       reject(new Error(
         `No se pudo cargar e interpretar directamente el archivo Rhino 3DM (${(file.size / (1024 * 1024)).toFixed(0)} MiB). `
         + (large3dmMode
