@@ -765,9 +765,9 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-30 overflow-visible bg-transparent lg:h-[220px]">
+      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-30 h-auto overflow-visible bg-transparent lg:h-0">
         <h2 className="sr-only">Ventajas de AURUM LAB</h2>
-        <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:bottom-0 lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:translate-y-1/2 lg:px-12 lg:py-0">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:top-0 lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:translate-y-1/2 lg:px-12 lg:py-0">
           <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {[
               { titulo: "100% joyería", texto: "Especializado en tu oficio", icono: Gem, color: "indigo" },
@@ -794,7 +794,7 @@ function InicioPublico() {
       </section>
 
 <section ref={demo3DSectionRef} id="aurum-render" className="relative z-10 overflow-visible border-y border-[#263743] bg-[#111a22] text-white">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-12 lg:pt-[130px] lg:pb-20">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-12 lg:pt-[190px] lg:pb-20">
           <div className="order-2 max-w-2xl lg:order-2">
             
             <h2 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Del diseño CAD a una presentación profesional.</h2>
