@@ -127,6 +127,7 @@ const CAPACIDADES_COMERCIALES_MENU: Record<string, string> = {
   "/ventas": "Ventas",
   "/catalogo": "Catálogo",
   "/cursos-formacion": "Cursos y formación",
+  "/afiliados": "Afiliados",
 };
 
 const CAPACIDADES_SISTEMA_MENU: Record<string, string> = {
@@ -144,7 +145,7 @@ export function useCapacidadesMenu(sesion: ReturnType<typeof useSesion>["data"])
   return useQuery({
     queryKey: ["menu-capacidades", esDueno, sedeFiltro, sesion?.sede?.id, sesion?.perfil.sede_id],
     staleTime: 60_000,
-    enabled: Boolean(sesion?.esAdmin),
+    enabled: Boolean(sesion?.esAdmin || sesion?.sede?.id || sesion?.perfil.sede_id),
     queryFn: async () => {
       // El menú debe seguir la misma sede que configura Gestión.
       // En "Todas las sedes", el dueño conserva como contexto base su sede de perfil;
@@ -152,7 +153,7 @@ export function useCapacidadesMenu(sesion: ReturnType<typeof useSesion>["data"])
       // podría reaparecer por estar activa en otra sede.
       const sedeObjetivo = esDueno
         ? (sedeFiltro !== TODAS_LAS_SEDES ? sedeFiltro : sesion?.perfil.sede_id ?? null)
-        : sesion?.sede?.id ?? null;
+        : sesion?.sede?.id ?? sesion?.perfil.sede_id ?? null;
 
       // Consulta solo las capacidades de la sede que corresponde al contexto del menú.
       const consulta = supabase
@@ -331,6 +332,10 @@ export function AppShell({
     visibles.filter((s) => {
       if (s.to === "/aurum-intelligence" && !puedeAccederAurumIntelligence(sesion?.user.id)) return false;
       if (s.to === "/tienda-admin" && !/fadilab/i.test(sesion?.participante?.nombre ?? "")) return false;
+      // Afiliados es una capacidad opcional por taller. El dueño de plataforma conserva acceso administrativo.
+      if (s.to === "/afiliados" && !sesion?.roles?.includes("dueno")) {
+        return capacidadesCargadas && Boolean(capacidadesMenu?.includes("Afiliados"));
+      }
       return true;
     }),
   );
