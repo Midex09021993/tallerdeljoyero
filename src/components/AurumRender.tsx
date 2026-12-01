@@ -2410,6 +2410,11 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
         // Match PublicCatalogViewer: decode the original file directly and
         // preprocess that Object3D. Do not route through ImportPipelineManager,
         // intermediate GLB conversion, Smart Scan or deep geometry diagnostics.
+        const largeModelMode = ext === "3dm" && file.size >= 300 * 1024 * 1024;
+        if (largeModelMode) {
+          informar(`3DM grande (${(file.size / (1024 * 1024)).toFixed(0)} MiB): activando importación de bajo consumo de memoria...`);
+          loadAuditStep("large-model-mode-enabled", { fileBytes: file.size, thresholdBytes: 300 * 1024 * 1024 });
+        }
         const objeto = await parseAurumInput(file, ext, material, (message) => informar(message));
         if (!objeto) throw new Error("No se pudo interpretar la geometría del modelo 3D.");
 
@@ -2550,7 +2555,7 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
         await preprocessAurumModel(objeto, (message: string, completed: number, total: number) => {
           informar(message, completed, total);
           loadAuditStep("preprocess-progress", { completed, total });
-        });
+        }, { largeModelMode });
         const interno = objeto;
         // Match PublicCatalogViewer post-parse preparation exactly: isolate each
         // mesh material, infer a central gemstone only when no explicit gem exists,
