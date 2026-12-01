@@ -42,7 +42,7 @@ const courseStructuredData = {
     "@type": "CourseInstance",
     "courseWorkload": "10 sesiones · 20 horas académicas",
     "courseMode": "Online",
-    "startDate": "2026-11-30"
+    "startDate": "2026-12-02"
   },
   "offers": {
     "@type": "Offer",
@@ -136,7 +136,7 @@ function CursosDiseno3DPage() {
             <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-[1.02] tracking-tight text-[#1d2b39] sm:text-5xl lg:text-[3.15rem] xl:text-[3.55rem]">Diseño CAD 3D para Joyería y Manufactura Aditiva con Inteligencia Artificial – Nivel 1</h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-[#52677b] sm:text-lg sm:leading-7">Formación profesional en diseño 3D, modelado de joyería, fabricación digital e inteligencia artificial aplicada.</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#ead7a5] bg-[#fff8e6] px-3 py-2 text-xs font-bold text-[#8d6926]"><Clock3 className="size-4" /> Inicio de clases: 30 de noviembre</span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#ead7a5] bg-[#fff8e6] px-3 py-2 text-xs font-bold text-[#8d6926]"><Clock3 className="size-4" /> Inicio de clases: miércoles 2 de diciembre · 7:00 p. m. (hora Perú)</span>
               <span className="inline-flex items-center gap-2 rounded-full border border-[#dce7ef] bg-white px-3 py-2 text-xs font-semibold text-[#40576c]"><Monitor className="size-4 text-[#a17a2e]" /> Clases online en vivo con docente</span>
               <a href="#auri-tutor" className="inline-flex items-center gap-2 rounded-full border border-[#d8e4ed] bg-[#f5f9fc] px-3 py-2 text-xs font-bold text-[#36536b] transition hover:border-[#b58b37]"><Bot className="size-4 text-[#a17a2e]" /> Incluye AURI Tutor · IA propia</a>
             </div>
@@ -232,7 +232,7 @@ function CursosDiseno3DPage() {
             <div className="mt-3 grid grid-cols-2 gap-2">
               <div className="rounded-xl border border-[#ead7a5] bg-[#fffaf0] px-3 py-2.5">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-[#98712a]">Inicio</p>
-                <p className="text-sm font-bold text-[#26394b]">30 nov. 2026</p>
+                <p className="text-sm font-bold text-[#26394b]">Mié. 2 dic. · 7:00 p. m.</p>
               </div>
               <div className="rounded-xl border border-[#ead7a5] bg-[#fffaf0] px-3 py-2.5">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-[#98712a]">Vacantes</p>
