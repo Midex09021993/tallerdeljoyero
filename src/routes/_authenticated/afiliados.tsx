@@ -144,7 +144,7 @@ function AfiliadosPage() {
 
   const afiliadosQuery = useQuery({
     queryKey: ["aurum-afiliados", esAdmin, sesion?.user?.id, participanteId],
-    enabled: Boolean(sesion?.user?.id),
+    enabled: Boolean(sesion?.user?.id && accesoAfiliados),
     queryFn: async () => {
       let query = (supabase as any).from("aurum_afiliados").select("*");
       if (!esAdmin) {
@@ -272,7 +272,7 @@ function AfiliadosPage() {
     return <AppShell titulo="AURUM LAB · Afiliados" subtitulo="Programa de recomendación"><div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">No se pudieron cargar los datos de afiliación: {(afiliadosQuery.error as any)?.message}<button type="button" onClick={() => void afiliadosQuery.refetch()} className="ml-2 underline font-semibold">Reintentar</button></div></AppShell>;
   }
 
-  if (!sesionLoading && !esDueno && sedeIdAfiliados && capacidadAfiliadosQuery.isFetched && !accesoAfiliados) {
+  if (!sesionLoading && !esDueno && (!sedeIdAfiliados || capacidadAfiliadosQuery.isFetched) && !accesoAfiliados) {
     return (
       <AppShell titulo="Afiliados" subtitulo="Programa de recomendación AURUM LAB">
         <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-6 shadow-sm">
