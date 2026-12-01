@@ -691,10 +691,10 @@ export async function parseAurumInput(file: File, ext: string, fallbackMaterial:
       const message = String(error?.message ?? error);
       auditStep("rhino-parse-error", { message, fileBytes: file.size, large3dmMode });
       reject(new Error(
-        `Rhino no pudo convertir el 3DM (${(file.size / (1024 * 1024)).toFixed(0)} MiB). `
+        `No se pudo cargar e interpretar directamente el archivo Rhino 3DM (${(file.size / (1024 * 1024)).toFixed(0)} MiB). `
         + (large3dmMode
-          ? "El archivo es muy pesado para la memoria disponible del navegador o contiene geometría que Rhino3dmLoader no pudo decodificar. "
-          : "Revisa la integridad del archivo y la geometría. ")
+          ? "El navegador pudo quedarse sin memoria al interpretar el 3DM directamente, o Rhino3dmLoader encontró geometría no compatible. "
+          : "Revisa que el archivo esté íntegro y que su geometría sea compatible con el lector Rhino3dm. ")
         + `Detalle: ${message}`
       ));
     }));
