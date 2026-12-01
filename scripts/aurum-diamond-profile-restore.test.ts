@@ -138,3 +138,35 @@ test("white catalog resolver keeps raw source values out of active material meta
     gammaFactor: 1, reflectivity: 0.5, dispersion: 0.01,
   });
 });
+
+test("White 3 source metadata is preserved but active optics normalize to White 1", () => {
+  const white3 = {
+    id: "diamante_inclusiones",
+    envMapIntensity: 1.3,
+    dispersion: 0,
+    diamondMaterialParameters: {
+      dispersion: 0,
+      gammaFactor: 1,
+      reflectivity: 0.5,
+      transmission: 1,
+      geometryFactor: 0.5,
+      squashFactor: 0.98,
+      absorptionFactor: 1,
+      boostFactors: { x: 1, y: 1, z: 1 },
+    },
+  };
+  // The source catalog remains unchanged for traceability.
+  expect(white3.diamondMaterialParameters.dispersion).toBe(0);
+  expect(white3.diamondMaterialParameters.transmission).toBe(1);
+  // The runtime resolver applies the approved White 1 optical baseline.
+  expect(resolveAurumDiamondCatalogParameters(white3)).toEqual({
+    dispersion: 0.01,
+    gammaFactor: 1,
+    reflectivity: 0.5,
+    transmission: 0,
+    geometryFactor: 0.5,
+    squashFactor: 0.98,
+    absorptionFactor: 1,
+    boostFactors: { x: 1, y: 1, z: 1 },
+  });
+});
