@@ -44,8 +44,14 @@ export function resolveAurumDiamondCatalogParameters(preset?: Record<string, any
   }
   return {
     ...source,
+    // White 1 is the active optical reference for all white diamonds.
+    // Source .dmat values remain preserved in the catalog; normalize the
+    // runtime profile to prevent White 3's zero dispersion / transmission
+    // metadata from producing a flat, gray facet response.
     gammaFactor: 1,
     reflectivity: 0.5,
+    dispersion: 0.01,
+    transmission: 0,
   };
 }
 
