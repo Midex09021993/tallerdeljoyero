@@ -15,6 +15,7 @@ export type ConfigVisualizador3D = {
     oro18b: number;
     oro18r: number;
     oro14: number;
+    oro10: number;
     plata925: number;
     plata950: number;
     plata970: number;
@@ -44,7 +45,7 @@ export type ConfigYeso = {
 };
 
 export const DEFAULT_CONFIG_VISUALIZADOR: ConfigVisualizador3D = {
-  densidades: { oro18a: 15.5, oro18b: 15.8, oro18r: 15.3, oro14: 13.4, plata925: 10.39, plata950: 10.41, plata970: 10.44, plataPd900: 10.6, platino: 21.45 },
+  densidades: { oro18a: 15.5, oro18b: 15.8, oro18r: 15.3, oro14: 13.4, oro10: 11.6, plata925: 10.39, plata950: 10.41, plata970: 10.44, plataPd900: 10.6, platino: 21.45 },
   factorEmpuje: 0,
   modoEmpuje: "gramos",
   factorSeguridad: 1,
@@ -130,6 +131,7 @@ export function leerConfigVisualizador(valor: unknown): ConfigVisualizador3D {
       oro18b: numero(densidades["oro18b"], d.oro18b),
       oro18r: numero(densidades["oro18r"], d.oro18r),
       oro14: numero(densidades["oro14"], d.oro14),
+      oro10: numero(densidades["oro10"], d.oro10),
       plata925: numero(densidades["plata925"], d.plata925),
       plata950: numero(densidades["plata950"], d.plata950),
       plata970: numero(densidades["plata970"], d.plata970),
