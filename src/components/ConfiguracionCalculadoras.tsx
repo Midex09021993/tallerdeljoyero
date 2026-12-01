@@ -32,6 +32,7 @@ const metalesVisualizador = [
   ["oro18b", "Densidad Oro 18K Blanco"],
   ["oro18r", "Densidad Oro 18K Rosa"],
   ["oro14", "Densidad Oro 14K"],
+  ["oro10", "Densidad Oro 10K (referencia aproximada)"],
   ["plata925", "Densidad Plata 925"],
   ["plata950", "Densidad Plata 950"],
   ["plata970", "Densidad Plata 970"],
@@ -54,6 +55,11 @@ const FUENTES_DENSIDADES: Record<string, { fuente: string; detalle: string; url:
     fuente: "Palloys — Fabricated Metal Colour Chart",
     detalle: "18ct Pink Gold: 15.30 g/cm³.",
     url: "https://www.palloys.com/resources/technicalGuides/fabricatedMetalColourChart",
+  },
+  oro10: {
+    fuente: "Referencia de densidad teórica de aleación 10K",
+    detalle: "≈11.60 g/cm³ como valor inicial estimado; la densidad real depende de la composición y color de la liga.",
+    url: "",
   },
   oro14: {
     fuente: "Palloys — Casting Alloy Colour Chart",
