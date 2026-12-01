@@ -32,7 +32,7 @@ const estadoClass: Record<Reserva["estado"], string> = {
   realizada: "border-sky-300 bg-sky-50 text-sky-800",
 };
 const ZONA_ADMINISTRATIVA = "America/Lima";
-function fechaClaveZona(value: Date, zona = ZONA_ADMINISTRATIVA) {
+function fechaClaveCalendario(value: Date) { return `${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,"0")}-${String(value.getDate()).padStart(2,"0")}`; }\nfunction fechaClaveZona(value: Date, zona = ZONA_ADMINISTRATIVA) {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(value);
   const get = (type: string) => parts.find(p => p.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
@@ -427,7 +427,7 @@ function AgendaPage() {
                 {Array.from({length:42},(_,i)=>{
                   const offset=(inicioMes.getDay()+6)%7;
                   const dia=new Date(inicioMes.getFullYear(),inicioMes.getMonth(),i-offset+1);
-                  const key=fechaClaveZona(dia);
+                  const key=fechaClaveCalendario(dia);
                   const inMonth=dia.getMonth()===mesVisible.getMonth();
                   const selected=key===fechaSeleccionada;
                   const ev=(eventos.data||[]).filter(e=>fechaClaveZona(new Date(e.inicio_at))===key);
