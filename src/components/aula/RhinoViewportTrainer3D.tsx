@@ -335,8 +335,12 @@ export default function RhinoViewportTrainer3D(props: Props) {
           const controls = controlsRefs.current[item.id];
           if (controls && e.button === 2) {
             if (item.id === "Perspective") {
-              // RMB orbita; Shift+RMB desplaza (pan), como Rhino.
-              controls.mouseButtons.RIGHT = e.shiftKey ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+              // Rhino: RMB orbita, Shift+RMB pan, Ctrl+RMB zoom.
+              controls.mouseButtons.RIGHT = e.ctrlKey
+                ? THREE.MOUSE.DOLLY
+                : e.shiftKey
+                  ? THREE.MOUSE.PAN
+                  : THREE.MOUSE.ROTATE;
             } else {
               // En vistas paralelas RMB desplaza; Ctrl+Shift+RMB permite rotar.
               const rotateParallel = e.ctrlKey && e.shiftKey;
@@ -349,7 +353,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
           if (controls && item.id !== "Perspective") { controls.mouseButtons.RIGHT = THREE.MOUSE.PAN; controls.enableRotate = false; }
           if (!start || Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)<5) return; }} onDoubleClick={() => { const restoring = props.maximized === item.id; props.onMaximize(item.id); props.onAction(restoring ? "restore" : "maximize"); }} className="relative min-h-0 flex-1 bg-[#10161e]" style={{ touchAction: "none" }}>
         <div className="pointer-events-none absolute bottom-2 left-3 z-10 text-[10px] font-medium uppercase tracking-wider text-slate-500">{item.id === "Perspective" ? "PERSPECTIVE · ACTIVE CAMERA" : item.id.toUpperCase() + " · ORTHOGRAPHIC"}</div>
-        {item.id === "Perspective" && <div className="pointer-events-none absolute right-2 top-2 z-10 rounded-md border border-white/10 bg-black/25 px-2 py-1 text-[9px] text-slate-400">Rhino gestures · RMB orbit · Shift+RMB pan · wheel zoom</div>}{props.demoAction && ((props.demoAction === "panTop" || props.demoAction === "zoomOrtho") ? item.id === "Top" : item.id === "Perspective") && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center"><div className="rounded-full border border-amber-200/50 bg-[#c5a15a]/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.16em] text-amber-100 backdrop-blur-sm">Demostración · observa el movimiento</div></div>}
+        {item.id === "Perspective" && <div className="pointer-events-none absolute right-2 top-2 z-10 rounded-md border border-white/10 bg-black/25 px-2 py-1 text-[9px] text-slate-400">Rhino · RMB orbit · Shift+RMB pan · Ctrl+RMB zoom · wheel zoom</div>}{props.demoAction && ((props.demoAction === "panTop" || props.demoAction === "zoomOrtho") ? item.id === "Top" : item.id === "Perspective") && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center"><div className="rounded-full border border-amber-200/50 bg-[#c5a15a]/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.16em] text-amber-100 backdrop-blur-sm">Demostración · observa el movimiento</div></div>}
       </div>
     </section>;
   };
