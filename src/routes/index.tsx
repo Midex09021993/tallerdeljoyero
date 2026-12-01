@@ -767,7 +767,7 @@ function InicioPublico() {
 
       <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-30 h-auto overflow-visible bg-transparent lg:h-0">
         <h2 className="sr-only">Ventajas de AURUM LAB</h2>
-        <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:top-0 lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:translate-y-1/2 lg:px-12 lg:py-0">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:top-0 lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:-translate-y-1/2 lg:px-12 lg:py-0">
           <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {[
               { titulo: "100% joyería", texto: "Especializado en tu oficio", icono: Gem, color: "indigo" },
@@ -781,7 +781,7 @@ function InicioPublico() {
                   key={ficha.titulo}
                   className="flex min-h-[170px] flex-col justify-center rounded-[20px] border border-slate-200 bg-white p-5  sm:p-6"
                 >
-                  <span className={`mb-4 grid size-12 place-items-center rounded-2xl shadow-[0_8px_16px_rgba(30,41,90,.18)] ${ficha.color === "green" ? "bg-gradient-to-br from-[#20c56a] to-[#12a34a] text-white" : ficha.color === "gold" ? "bg-gradient-to-br from-[#f6c94b] to-[#e9a922] text-white" : "bg-gradient-to-br from-[#4c4fe8] to-[#6266f3] text-white"}`}>
+                  <span className={`mb-4 grid size-12 place-items-center rounded-2xl ${ficha.color === "green" ? "bg-[#20c56a] text-white" : ficha.color === "gold" ? "bg-[#f6c94b] text-white" : "bg-[#5559ed] text-white"}`}>
                     <Icono className="size-6" aria-hidden="true" />
                   </span>
                   <h3 className="text-xl font-black tracking-tight text-[#17233f]">{ficha.titulo}</h3>
