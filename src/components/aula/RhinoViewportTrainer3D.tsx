@@ -35,16 +35,18 @@ function makeJewelryScene() {
   scene.add(modelRoot);
 
   const grid = new THREE.GridHelper(12, 40, "#56616f", "#293440");
-  grid.position.y = 0; // Plano de construcción alineado al origen mundial (0,0,0).
+  // Rhino: plano de construcción XY; Z es el eje vertical.
+  grid.rotation.x = Math.PI / 2;
+  grid.position.z = 0;
   scene.add(grid);
   // Ejes con colores Rhino/estándar CAD: X rojo, Y verde, Z azul.
   // toneMapped=false conserva colores puros frente al tone mapping del viewport.
   const axisOrigin = new THREE.Vector3(0, 0, 0);
   const axisLength = 3.2;
   const axisSpecs: Array<{ direction: THREE.Vector3; color: number }> = [
-    { direction: new THREE.Vector3(1, 0, 0), color: 0xff0000 }, // X
-    { direction: new THREE.Vector3(0, 1, 0), color: 0x00ff00 }, // Y
-    { direction: new THREE.Vector3(0, 0, 1), color: 0x0000ff }, // Z
+    { direction: new THREE.Vector3(1, 0, 0), color: 0xff0000 }, // X rojo
+    { direction: new THREE.Vector3(0, 1, 0), color: 0x00ff00 }, // Y verde
+    { direction: new THREE.Vector3(0, 0, 1), color: 0x0000ff }, // Z azul vertical
   ];
   axisSpecs.forEach(({ direction, color }) => {
     const geometry = new THREE.BufferGeometry().setFromPoints([
@@ -108,6 +110,21 @@ export default function RhinoViewportTrainer3D(props: Props) {
         model.position.set(-center.x * fitScale, -center.y * fitScale, -center.z * fitScale);
       }
       sceneData.modelRoot.add(model);
+      // Reencuadrar el modelo al terminar la carga para que nunca quede fuera de cámara.
+      const loadedBounds = new THREE.Box3().setFromObject(model);
+      const loadedCenter = loadedBounds.getCenter(new THREE.Vector3());
+      const loadedSize = loadedBounds.getSize(new THREE.Vector3());
+      const loadedRadius = Math.max(loadedSize.x, loadedSize.y, loadedSize.z, 0.1);
+      const perspective = cameras.Perspective as THREE.PerspectiveCamera | undefined;
+      const perspectiveControls = controlsRefs.current.Perspective;
+      if (perspective && perspectiveControls && !viewStateRefs.current.Perspective) {
+        const distance = Math.max(loadedRadius * 1.65, 4.8);
+        perspectiveControls.target.copy(loadedCenter);
+        perspective.position.copy(loadedCenter).add(new THREE.Vector3(1, 1.2, 0.72).normalize().multiplyScalar(distance));
+        perspective.up.set(0, 0, 1);
+        perspective.lookAt(loadedCenter);
+        perspectiveControls.update();
+      }
       Object.values(cameras).forEach((camera) => (camera as THREE.PerspectiveCamera).updateProjectionMatrix());
       renderers.forEach((renderer, index) => {
         const viewId = VIEWS[index]?.id;
@@ -136,7 +153,9 @@ export default function RhinoViewportTrainer3D(props: Props) {
       if (view.id === "Perspective") {
         // Framing inicial más cercano: el modelo debe ocupar el viewport incluso al maximizar.
         const perspective = new THREE.PerspectiveCamera(38, aspect, 0.1, 100);
-        perspective.position.set(2.65, 1.85, 3.2);
+        // Sistema Rhino Z-up: cámara y órbita usan Z como vertical.
+        perspective.up.set(0, 0, 1);
+        perspective.position.set(2.65, 3.2, 1.85);
         perspective.lookAt(0, 0, 0);
         camera = perspective;
         const controls = new OrbitControls(perspective, renderer.domElement);
@@ -155,10 +174,18 @@ export default function RhinoViewportTrainer3D(props: Props) {
         controlsRefs.current[view.id] = controls;
       } else {
         const ortho = new THREE.OrthographicCamera(-2.1 * aspect, 2.1 * aspect, 2.1, -2.1, 0.1, 100);
-        if (view.id === "Top") ortho.position.set(0, 10, 0.01);
-        if (view.id === "Front") ortho.position.set(0, 0.01, 10);
-        if (view.id === "Right") ortho.position.set(10, 0.01, 0);
-        if (view.id === "Top") ortho.up.set(0, 0, 1);
+        if (view.id === "Top") {
+          ortho.position.set(0, 0, 10);
+          ortho.up.set(0, 1, 0);
+        }
+        if (view.id === "Front") {
+          ortho.position.set(0, -10, 0.01);
+          ortho.up.set(0, 0, 1);
+        }
+        if (view.id === "Right") {
+          ortho.position.set(10, 0, 0.01);
+          ortho.up.set(0, 0, 1);
+        }
         ortho.lookAt(0, 0, 0);
         camera = ortho;
         const controls = new OrbitControls(ortho, renderer.domElement);
