@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -71,6 +71,7 @@ function makeJewelryScene() {
 }
 
 export default function RhinoViewportTrainer3D(props: Props) {
+  const [modelLoadError, setModelLoadError] = useState(false);
   const hostRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const controlsRefs = useRef<Record<string, OrbitControls | null>>({});
   const cameraRefs = useRef<Record<string, THREE.Camera | null>>({});
@@ -99,18 +100,26 @@ export default function RhinoViewportTrainer3D(props: Props) {
         return;
       }
       const model = gltf.scene;
+      // glTF suele venir con Y-up; Rhino trabaja Z-up. Rotamos el modelo
+      // antes de calcular bounds para que el anillo y sus vistas coincidan.
+      model.rotation.x = -Math.PI / 2;
       model.updateMatrixWorld(true);
-      const bounds = new THREE.Box3().setFromObject(model);
-      const size = bounds.getSize(new THREE.Vector3());
-      const center = bounds.getCenter(new THREE.Vector3());
-      const maxDimension = Math.max(size.x, size.y, size.z);
-      if (Number.isFinite(maxDimension) && maxDimension > 0) {
-        const fitScale = 3.2 / maxDimension;
-        model.scale.setScalar(fitScale);
-        model.position.set(-center.x * fitScale, -center.y * fitScale, -center.z * fitScale);
+      const sourceBounds = new THREE.Box3().setFromObject(model);
+      const sourceSize = sourceBounds.getSize(new THREE.Vector3());
+      const sourceCenter = sourceBounds.getCenter(new THREE.Vector3());
+      const maxDimension = Math.max(sourceSize.x, sourceSize.y, sourceSize.z);
+      if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
+        console.error("[Rhino Viewport Trainer] GLB cargado, pero su geometría tiene dimensiones inválidas.");
+        setModelLoadError(true);
+        return;
       }
+      const fitScale = 3.2 / maxDimension;
+      model.scale.setScalar(fitScale);
+      model.position.set(-sourceCenter.x * fitScale, -sourceCenter.y * fitScale, -sourceCenter.z * fitScale);
+      model.updateMatrixWorld(true);
       sceneData.modelRoot.add(model);
-      // Reencuadrar el modelo al terminar la carga para que nunca quede fuera de cámara.
+
+      // Encuadrar las cuatro vistas usando el modelo ya convertido a Z-up.
       const loadedBounds = new THREE.Box3().setFromObject(model);
       const loadedCenter = loadedBounds.getCenter(new THREE.Vector3());
       const loadedSize = loadedBounds.getSize(new THREE.Vector3());
@@ -118,20 +127,48 @@ export default function RhinoViewportTrainer3D(props: Props) {
       const perspective = cameras.Perspective as THREE.PerspectiveCamera | undefined;
       const perspectiveControls = controlsRefs.current.Perspective;
       if (perspective && perspectiveControls) {
-        const distance = Math.max(loadedRadius * 1.65, 4.8);
+        const distance = Math.max(loadedRadius * 1.8, 4.4);
         perspectiveControls.target.copy(loadedCenter);
-        perspective.position.copy(loadedCenter).add(new THREE.Vector3(1, 1.2, 0.72).normalize().multiplyScalar(distance));
+        perspective.position.copy(loadedCenter).add(new THREE.Vector3(1.1, -1.4, 0.9).normalize().multiplyScalar(distance));
         perspective.up.set(0, 0, 1);
         perspective.lookAt(loadedCenter);
         perspectiveControls.update();
       }
-      Object.values(cameras).forEach((camera) => (camera as THREE.PerspectiveCamera).updateProjectionMatrix());
+      const top = cameras.Top as THREE.OrthographicCamera | undefined;
+      const topControls = controlsRefs.current.Top;
+      if (top && topControls) {
+        top.position.copy(loadedCenter).add(new THREE.Vector3(0, 0, 10));
+        top.up.set(0, 1, 0);
+        topControls.target.copy(loadedCenter);
+        top.lookAt(loadedCenter);
+        topControls.update();
+      }
+      const front = cameras.Front as THREE.OrthographicCamera | undefined;
+      const frontControls = controlsRefs.current.Front;
+      if (front && frontControls) {
+        front.position.copy(loadedCenter).add(new THREE.Vector3(0, -10, 0));
+        front.up.set(0, 0, 1);
+        frontControls.target.copy(loadedCenter);
+        front.lookAt(loadedCenter);
+        frontControls.update();
+      }
+      const right = cameras.Right as THREE.OrthographicCamera | undefined;
+      const rightControls = controlsRefs.current.Right;
+      if (right && rightControls) {
+        right.position.copy(loadedCenter).add(new THREE.Vector3(10, 0, 0));
+        right.up.set(0, 0, 1);
+        rightControls.target.copy(loadedCenter);
+        right.lookAt(loadedCenter);
+        rightControls.update();
+      }
+      Object.values(cameras).forEach((camera) => camera.updateProjectionMatrix());
       renderers.forEach((renderer, index) => {
         const viewId = VIEWS[index]?.id;
         const camera = viewId ? cameras[viewId] : undefined;
         if (camera) renderer.render(sceneData.scene, camera);
       });
     }, undefined, (error) => {
+      setModelLoadError(true);
       console.error("[Rhino Viewport Trainer] No se pudo cargar el modelo oficial de Mini AURUM RENDER.", error);
     });
 
@@ -380,7 +417,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
           if (controls && item.id !== "Perspective") { controls.mouseButtons.RIGHT = THREE.MOUSE.PAN; controls.enableRotate = false; }
           if (!start || Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)<5) return; }} onDoubleClick={() => { const restoring = props.maximized === item.id; props.onMaximize(item.id); props.onAction(restoring ? "restore" : "maximize"); }} className="relative min-h-0 flex-1 bg-[#10161e]" style={{ touchAction: "none" }}>
         <div className="pointer-events-none absolute bottom-2 left-3 z-10 text-[10px] font-medium uppercase tracking-wider text-slate-500">{item.id === "Perspective" ? "PERSPECTIVE · ACTIVE CAMERA" : item.id.toUpperCase() + " · ORTHOGRAPHIC"}</div>
-        {item.id === "Perspective" && <div className="pointer-events-none absolute right-2 top-2 z-10 rounded-md border border-white/10 bg-black/25 px-2 py-1 text-[9px] text-slate-400">Rhino · RMB orbit · Shift+RMB pan · Ctrl+RMB zoom · wheel zoom</div>}{props.demoAction && ((props.demoAction === "panTop" || props.demoAction === "zoomOrtho") ? item.id === "Top" : item.id === "Perspective") && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center"><div className="rounded-full border border-amber-200/50 bg-[#c5a15a]/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.16em] text-amber-100 backdrop-blur-sm">Demostración · observa el movimiento</div></div>}
+        {item.id === "Perspective" && <div className="pointer-events-none absolute right-2 top-2 z-10 rounded-md border border-white/10 bg-black/25 px-2 py-1 text-[9px] text-slate-400">Rhino · RMB orbit · Shift+RMB pan · Ctrl+RMB zoom · wheel zoom</div>}{modelLoadError && <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center"><div className="rounded-lg border border-red-400/30 bg-red-950/75 px-4 py-3 text-center text-xs text-red-200">No se pudo cargar o encuadrar el modelo 3D. Comprueba el archivo GLB.</div></div>}{props.demoAction && ((props.demoAction === "panTop" || props.demoAction === "zoomOrtho") ? item.id === "Top" : item.id === "Perspective") && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center"><div className="rounded-full border border-amber-200/50 bg-[#c5a15a]/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.16em] text-amber-100 backdrop-blur-sm">Demostración · observa el movimiento</div></div>}
       </div>
     </section>;
   };
