@@ -271,33 +271,31 @@ export function ConfiguracionIdentidadComercial() {
     if (file.size > 5 * 1024 * 1024) { toast.error("El logo no puede superar 5 MB."); return; }
 
     setGuardando(true);
-    let archivo = file;
-    let extension = file.type === "image/png" ? "png" : "jpg";
-    let contentType = file.type === "image/webp" ? "image/png" : file.type;
-
-    if (file.type === "image/webp") {
-      try {
-        const bitmap = await createImageBitmap(file);
-        const canvas = document.createElement("canvas");
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        const context = canvas.getContext("2d");
-        if (!context) throw new Error("No se pudo preparar el logo.");
-        context.drawImage(bitmap, 0, 0);
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-        bitmap.close();
-        if (!blob) throw new Error("No se pudo convertir el logo WebP.");
-        archivo = new File([blob], file.name.replace(/\.webp$/i, ".png"), { type: "image/png" });
-        extension = "png";
-        contentType = "image/png";
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "No se pudo convertir el logo WebP.");
-        setGuardando(false);
-        return;
-      }
+    let archivo: Blob = file;
+    let extension = "webp";
+    let contentType = "image/webp";
+    try {
+      const bitmap = await createImageBitmap(file);
+      const escala = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * escala));
+      canvas.height = Math.max(1, Math.round(bitmap.height * escala));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("No se pudo preparar el logo.");
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.88));
+      if (!webp) throw new Error("El navegador no pudo generar WebP.");
+      archivo = webp;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo optimizar el logo.");
+      setGuardando(false);
+      return;
     }
 
-    const path = form.participante_id + "/" + form.id + "/logo." + extension;
+    const path = form.participante_id + "/" + form.id + "/logo.webp";
     const { error: uploadError } = await supabase.storage.from("identidades-comerciales").upload(path, archivo, {
       upsert: true, contentType, cacheControl: "3600"
     });
@@ -455,7 +453,13 @@ export function ConfiguracionIdentidadComercial() {
         const { data: catalogoConfig } = await supabase.from("catalogo_configuracion")
           .select("id").eq("participante_id", identidad.participante_id).maybeSingle();
         if (catalogoConfig?.id) {
-          await supabase.from("catalogo_configuracion").update({ logo_url: nuevaUrl }).eq("id", catalogoConfig.id);
+          const { error: catalogUpdateError } = await supabase.from("catalogo_configuracion")
+            .update({ logo_url: nuevaUrl }).eq("id", catalogoConfig.id);
+          if (catalogUpdateError) {
+            await supabase.from("identidades_comerciales").update({ logo_url: url }).eq("id", identidad.id);
+            if (pathOriginal !== nuevoPath) await supabase.storage.from("identidades-comerciales").remove([nuevoPath]);
+            throw catalogUpdateError;
+          }
         }
         if (pathOriginal !== nuevoPath) await supabase.storage.from("identidades-comerciales").remove([pathOriginal]);
         optimizados++;
