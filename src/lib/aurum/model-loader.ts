@@ -9,6 +9,30 @@ import { applyAurumVoxelRemeshExperiment } from "./voxel-remesh-experiment";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { captureAurumGlbQualitySnapshot, evaluateAurumGlbQuality } from "./core/glb-quality-gate";
 
+/**
+ * Rhino3dmLoader may report worker failures as plain objects instead of Error
+ * instances. Avoid the unhelpful "[object Object]" detail in the UI.
+ */
+function formatRhinoLoaderError(error: unknown): string {
+  if (error instanceof Error) return error.message || error.name;
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object") {
+    const record = error as Record<string, unknown>;
+    const candidates = [record.message, record.error, record.reason, record.code, record.statusText]
+      .filter((value) => typeof value === "string" && value.trim());
+    if (candidates.length) return candidates.join(" · ");
+    try {
+      return JSON.stringify(error, (_key, value) => {
+        if (typeof value === "string" && value.length > 1000) return value.slice(0, 1000) + "…";
+        return value;
+      }).slice(0, 2000);
+    } catch {
+      return Object.prototype.toString.call(error);
+    }
+  }
+  return String(error ?? "Error desconocido");
+}
+
 // Reuse one Draco decoder across GLB loads. Decoder assets are served locally
 // from the versioned, Apache-2.0 Google Draco distribution in public/.
 let aurumDracoLoaderPromise: Promise<any> | null = null;
@@ -691,7 +715,7 @@ export async function parseAurumInput(file: File, ext: string, fallbackMaterial:
       buffer = new ArrayBuffer(0);
       resolve(model);
     }, (error:any) => {
-      const message = String(error?.message ?? error);
+      const message = formatRhinoLoaderError(error);
       auditStep("rhino-parse-error", { message, fileBytes: file.size, large3dmMode });
       // Release the original file buffer on failed parse as well.
       buffer = new ArrayBuffer(0);
