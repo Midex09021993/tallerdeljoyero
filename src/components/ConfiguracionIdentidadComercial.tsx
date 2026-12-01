@@ -385,7 +385,7 @@ export function ConfiguracionIdentidadComercial() {
 
     const { data, error } = await supabase
       .from("identidades_comerciales")
-      .insert(nuevo(participanteObjetivo))
+      .insert({ ...nuevo(participanteObjetivo), metadata: nuevo(participanteObjetivo).metadata ?? {} })
       .select(CAMPOS)
       .single();
     if (error) toast.error(error.message);
@@ -451,7 +451,7 @@ export function ConfiguracionIdentidadComercial() {
           throw updateError;
         }
         const { data: catalogoConfig } = await supabase.from("catalogo_configuracion")
-          .select("id").eq("participante_id", identidad.participante_id).maybeSingle();
+          .select("id").eq("participante_id", identidad.participante_id ?? "").maybeSingle();
         if (catalogoConfig?.id) {
           const { error: catalogUpdateError } = await supabase.from("catalogo_configuracion")
             .update({ logo_url: nuevaUrl }).eq("id", catalogoConfig.id);

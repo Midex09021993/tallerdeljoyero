@@ -53,7 +53,7 @@ export const Route = createFileRoute("/")({
 });
 
 const soluciones = [
-  { titulo: "AURUM RENDER", texto: "Diseño y presentación profesional de joyería en 3D.", icono: Gem, to: "#aurum-render" as const },
+  { titulo: "AURUM RENDER", texto: "Diseño y presentación profesional de joyería en 3D.", icono: Gem, to: "/" as const, hash: "aurum-render" },
   { titulo: "Herramientas técnicas", texto: "Calculadoras y recursos especializados para el trabajo joyero.", icono: Calculator, to: "/herramientas-publicas" as const },
   { titulo: "Gestión de tu taller", texto: "Clientes, cotizaciones, pedidos, ventas y producción en un solo lugar.", icono: ChartNoAxesCombined, to: "/auth" as const },
   { titulo: "Mi Nube y catálogo digital", texto: "Organiza tus archivos y presenta tus diseños y colecciones.", icono: Cloud, to: "/auth" as const },
@@ -184,7 +184,7 @@ function PlanesPublicos() {
                     <button type="button" onClick={event => { event.stopPropagation(); setPlanCapacidadesAbierto(null); }} aria-label="Cerrar capacidades" className="shrink-0 rounded-lg p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"><X className="size-5" /></button>
                   </div>
                   <div className="mt-5 grid flex-1 content-start grid-cols-2 gap-3">
-                    {campos.map((campo, index) => { const Icono = [Gem, ChartNoAxesCombined, Cloud, Calculator][index]; return <div key={campo.label} className="rounded-xl border border-white/10 bg-white/[.06] p-3 shadow-inner"><div className="mb-2 flex size-7 items-center justify-center rounded-lg bg-[#d4aa19]/15 text-[#f2c94c]"><Icono className="size-4" /></div><p className="text-[10px] leading-4 text-slate-300">{campo.label}</p><p className="mt-1 text-2xl font-bold tabular-nums text-white">{campo.value}</p></div>; })}
+                    {campos.map((campo, index) => { const Icono = [Gem, ChartNoAxesCombined, Cloud, Calculator][index]; return <div key={campo.label} className="rounded-xl border border-white/10 bg-white/[.06] p-3 shadow-inner"><div className="mb-2 flex size-7 items-center justify-center rounded-lg bg-[#d4aa19]/15 text-[#f2c94c]">{Icono ? <Icono className="size-4" /> : null}</div><p className="text-[10px] leading-4 text-slate-300">{campo.label}</p><p className="mt-1 text-2xl font-bold tabular-nums text-white">{campo.value}</p></div>; })}
                   </div>
                   <div className="mt-4 flex justify-end"><button type="button" onClick={event => { event.stopPropagation(); setPlanCapacidadesAbierto(null); }} className="rounded-xl border border-[#d4aa19]/40 bg-[#d4aa19] px-5 py-2.5 text-xs font-bold text-[#17232d] transition hover:bg-[#f2c94c]">Volver al plan</button></div>
                 </div>;
@@ -927,7 +927,7 @@ function InicioPublico() {
                 {soluciones.map((solucion) => {
                   const IconoSolucion = solucion.icono;
                   return (
-                    <Link key={solucion.titulo} to={solucion.to} className="group flex min-w-0 items-center gap-4 py-5 transition-colors hover:bg-white/60 sm:py-6">
+                    <Link key={solucion.titulo} to={solucion.to} {..."hash" in solucion ? { hash: solucion.hash } : {}} className="group flex min-w-0 items-center gap-4 py-5 transition-colors hover:bg-white/60 sm:py-6">
                       <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e8e9ff] text-[#4f46e5] transition-colors group-hover:bg-[#dedfff] group-hover:text-[#3730a3]">
                         <IconoSolucion aria-hidden="true" className="size-5" />
                       </span>
@@ -1068,7 +1068,7 @@ function InicioPublico() {
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#17232d] sm:text-lg [&::-webkit-details-marker]:hidden"><span>¿Cómo funciona AURUM RENDER?</span><span className="text-xl font-medium text-[#4542d8] transition-transform group-open:rotate-45">+</span></summary>
                 <p className="mt-3 text-sm leading-7 text-slate-600">AURUM RENDER convierte tus modelos 3D de joyería en imágenes de presentación profesional con materiales, gemas e iluminación especializados.</p>
-                <Link to="#aurum-render" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#344b8e] hover:text-[#987400]">Conocer AURUM RENDER <ArrowRight className="size-4" /></Link>
+                <Link to="/" hash="aurum-render" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#344b8e] hover:text-[#987400]">Conocer AURUM RENDER <ArrowRight className="size-4" /></Link>
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#17232d] sm:text-lg [&::-webkit-details-marker]:hidden"><span>¿Puedo probar las herramientas sin crear una cuenta?</span><span className="text-xl font-medium text-[#4542d8] transition-transform group-open:rotate-45">+</span></summary>

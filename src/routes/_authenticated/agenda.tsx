@@ -375,7 +375,7 @@ function AgendaPage() {
   });
 
   return (
-    <AppShell atrasMovil={{ to: "/inicio" }}>
+    <AppShell titulo="Agenda" atrasMovil={{ to: "/inicio" }}>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-3 pb-3 pt-1 sm:px-4 sm:pt-2 md:gap-4 md:px-5 md:pb-5 md:pt-2">
         <header className="rounded-2xl border border-gold/20 bg-gradient-to-br from-card via-card to-gold/5 p-5 md:p-7">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-deep">AURUM LAB · ACOMPAÑAMIENTO</p>

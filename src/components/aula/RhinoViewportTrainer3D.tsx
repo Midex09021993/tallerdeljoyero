@@ -108,7 +108,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
         model.position.set(-center.x * fitScale, -center.y * fitScale, -center.z * fitScale);
       }
       sceneData.modelRoot.add(model);
-      Object.values(cameras).forEach((camera) => camera.updateProjectionMatrix());
+      Object.values(cameras).forEach((camera) => (camera as THREE.PerspectiveCamera).updateProjectionMatrix());
       renderers.forEach((renderer, index) => {
         const viewId = VIEWS[index]?.id;
         const camera = viewId ? cameras[viewId] : undefined;
