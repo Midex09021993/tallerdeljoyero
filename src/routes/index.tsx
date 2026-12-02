@@ -26,7 +26,7 @@ function esPCDeEscritorio() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AURUM LAB | Software para talleres de joyería" },
+      { title: "Software para talleres de joyería: gestión y 3D | AURUM LAB" },
       {
         name: "description",
         content:
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/")({
       { name: "application-name", content: "AURUM LAB" },
       { property: "og:site_name", content: "AURUM LAB | Taller del Joyero" },
       { property: "og:locale", content: "es_PE" },
-      { property: "og:title", content: "AURUM LAB | Software para talleres de joyería" },
+      { property: "og:title", content: "Software para talleres de joyería: gestión y 3D | AURUM LAB" },
       {
         property: "og:description",
         content: "Software para talleres de joyería: gestión, calculadoras técnicas, diseño CAD y renderizado 3D profesional con AURUM LAB.",
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "AURUM LAB | Software para talleres de joyería" },
+      { name: "twitter:title", content: "Software para talleres de joyería: gestión y 3D | AURUM LAB" },
       { name: "twitter:description", content: "Software para talleres de joyería: gestión, calculadoras técnicas, diseño CAD y renderizado 3D profesional." },
       { name: "twitter:image", content: "https://www.tallerdeljoyero.com/taller_del_joyero_web_cabello.webp" },
       { name: "twitter:image:alt", content: "AURUM LAB, plataforma digital para gestión y diseño 3D de joyería" },

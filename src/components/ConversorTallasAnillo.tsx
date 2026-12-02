@@ -269,7 +269,7 @@ function MedidorAnillo({
           aria-live="polite"
         >
           <Check className="size-4" aria-hidden="true" />
-          {calibrada ? "✓ Pantalla calibrada" : "Confirmar calibración"}
+          {calibrada ? "Pantalla calibrada" : "Confirmar calibración"}
         </button>
         {calibrada ? (
           <p className="mt-2 text-center text-[10px] font-medium text-success">

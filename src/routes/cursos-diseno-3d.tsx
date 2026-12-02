@@ -13,7 +13,7 @@ export const Route = createFileRoute("/cursos-diseno-3d")({
       { title: "Diseño CAD 3D para Joyería con IA – Nivel 1 | AURUM LAB" },
       {
         name: "description",
-        content: "Aprende CAD 3D para joyería con docente, laboratorios interactivos y AURI Tutor, el asistente inteligente de AURUM LAB.",
+        content: "Aprende CAD 3D para joyería con docente en vivo, laboratorios interactivos y AURI Tutor, el asistente inteligente de AURUM LAB. Reserva tu cupo.",
       },
       { property: "og:title", content: "Diseño CAD 3D para Joyería con IA – Nivel 1 | AURUM LAB" },
       { property: "og:description", content: "Curso online en vivo de Rhinoceros para joyería, con docente, 10 sesiones y laboratorios interactivos." },

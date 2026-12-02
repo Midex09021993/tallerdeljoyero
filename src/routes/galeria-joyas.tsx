@@ -39,15 +39,17 @@ export const Route = createFileRoute("/galeria-joyas")({
       { title: "Tienda 3D · Archivos digitales para joyería | AURUM LAB" },
       {
         name: "description",
-        content: "Tienda de modelos 3D, archivos CAD, imágenes y planos técnicos para profesionales de la joyería.",
+        content: "Compra modelos 3D, archivos CAD, imágenes y planos técnicos para joyería. Descarga digital lista para fabricar, de creadores de la comunidad AURUM LAB.",
       },
       { name: "robots", content: "index, follow" },
+      { property: "og:url", content: "https://www.tallerdeljoyero.com/galeria-joyas" },
       { property: "og:title", content: "Tienda 3D · Archivos digitales para joyería | AURUM LAB" },
       {
         property: "og:description",
         content: "Archivos digitales para profesionales de la joyería: modelos 3D, archivos CAD y planos técnicos.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/galeria-joyas" }],
   }),
   component: MarketplaceArchivosPage,
 });
@@ -169,7 +171,7 @@ function MarketplaceArchivosPage() {
               return (
                 <article key={archivo.archivo_id} className="group overflow-hidden rounded-2xl border border-[#b89b5e]/25 bg-white/80 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#b89b5e]/60 hover:shadow-xl">
                   <div className="relative aspect-square overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#fff,#e7dfd1)]">
-                    {archivo.imagen_portada_url ? <img src={archivo.imagen_portada_url} alt={`Vista previa de ${archivo.titulo}`} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /> : <div className="grid h-full place-items-center text-[#a88952]"><Icono className="size-16" strokeWidth={1} /><span className="mt-2 text-xs text-[#81766a]">Recurso digital</span></div>}
+                    {archivo.imagen_portada_url ? <img src={archivo.imagen_portada_url} alt={`Vista previa de ${archivo.titulo}`} width={600} height={450} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /> : <div className="grid h-full place-items-center text-[#a88952]"><Icono className="size-16" strokeWidth={1} /><span className="mt-2 text-xs text-[#81766a]">Recurso digital</span></div>}
                     <span className="absolute left-3 top-3 rounded-full bg-[#211d19]/90 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#e8d3a4]">{archivo.categoria}</span>
                   </div>
                   <div className="p-5">
