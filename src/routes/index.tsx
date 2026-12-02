@@ -10,7 +10,7 @@ const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton")
 import { AurumProductShowcase } from "@/components/AurumProductShowcase";
 import { SolicitarDemo } from "@/components/SolicitarDemo";
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
-import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Gem, Menu, MonitorSmartphone, Sparkles, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send } from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Sparkles, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
 const heroTallerConnected = "/taller_del_joyero_web_cabello.webp";
 
@@ -1107,6 +1107,9 @@ function InicioPublico() {
                 <span className="text-[10px] font-bold uppercase tracking-[.18em] text-[#8299a2]">Síguenos</span>
                 <a href="https://www.facebook.com/profile.php?id=61596634979205" target="_blank" rel="noopener noreferrer" aria-label="AURUM LAB en Facebook" title="Facebook" className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 text-[#a9bac1] transition hover:border-[#c5a36b]/60 hover:bg-white/5 hover:text-[#d9b76a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a36b]">
                   <Facebook aria-hidden="true" className="size-[17px]" />
+                </a>
+                <a href="https://www.youtube.com/@AURUMLAB-c6f3c" target="_blank" rel="noopener noreferrer" aria-label="AURUM LAB en YouTube" title="YouTube" className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 text-[#a9bac1] transition hover:border-[#c5a36b]/60 hover:bg-white/5 hover:text-[#d9b76a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a36b]">
+                  <Youtube aria-hidden="true" className="size-[17px]" />
                 </a>
               </div>
             </div>
