@@ -265,11 +265,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
       const controls = controlsRefs.current[view.id];
       const onControlsChange = () => {
         draw();
-        if (commandModeRef.current && (targetMoved || camera.position.distanceTo(start.position) > 0.035 || Math.abs((camera instanceof THREE.OrthographicCamera ? camera.zoom : 1) - start.zoom) > 0.03)) {
-          onActionRef.current(commandModeRef.current === "pan" ? "commandPan" : "commandZoom");
-          commandModeRef.current = null;
-          controls.mouseButtons.LEFT = undefined;
-        } else if (camera instanceof THREE.PerspectiveCamera && view.id === "Perspective") {
+        if (camera instanceof THREE.PerspectiveCamera && view.id === "Perspective") {
           const distance = camera.position.distanceTo(controls?.target ?? new THREE.Vector3());
           onZoomRef.current(Math.max(0.35, Math.min(2.2, 5.6 / Math.max(0.001, distance))));
         } else if (camera instanceof THREE.OrthographicCamera) {
