@@ -100,9 +100,9 @@ export default function RhinoViewportTrainer3D(props: Props) {
         return;
       }
       const model = gltf.scene;
-      // glTF suele venir con Y-up; Rhino trabaja Z-up. Rotamos el modelo
-      // antes de calcular bounds para que el anillo y sus vistas coincidan.
-      model.rotation.x = -Math.PI / 2;
+      // El GLB oficial usa Y-up; Rhino trabaja Z-up. La rotación positiva
+      // convierte +Y en +Z y mantiene el engaste del anillo hacia arriba.
+      model.rotation.x = Math.PI / 2;
       model.updateMatrixWorld(true);
       const sourceBounds = new THREE.Box3().setFromObject(model);
       const sourceSize = sourceBounds.getSize(new THREE.Vector3());
