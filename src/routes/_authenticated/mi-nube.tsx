@@ -2102,31 +2102,40 @@ function MiNubePage() {
                       {proyecto.tieneStl && <span className="rounded-md bg-muted/70 px-2 py-1 text-[10px] font-medium text-muted-foreground">STL</span>}
                       {proyecto.tienePdf && <span className="rounded-md bg-muted/70 px-2 py-1 text-[10px] font-medium text-muted-foreground">PDF</span>}
                     </div>
-                    <button type="button" onClick={async () => {
-                      const original3dm = proyecto.archivos.find((item) => item.origen === "supabase" && item.nombre.toLowerCase().endsWith(".3dm"));
-                      if (!original3dm) { toast.error("Este proyecto no contiene un 3DM original disponible para Aurum Render."); return; }
-                      try {
-                        const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(original3dm.ruta, 600);
-                        if (urlError || !data?.signedUrl) throw urlError ?? new Error("No se pudo preparar el 3DM para Aurum Render.");
-                        const rutaCarpeta = original3dm.ruta.slice(0, original3dm.ruta.lastIndexOf("/"));
-                        const { data: glbData } = await supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/01-modelo.glb`, 600);
-                        const { data: configuracionData } = await supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/02-configuracion-aurum.json`, 600);
-                        sessionStorage.setItem("aurum-render-archivo-pendiente", JSON.stringify({
-                          url: data.signedUrl,
-                          glbUrl: glbData?.signedUrl ?? null,
-                          configuracionUrl: configuracionData?.signedUrl ?? null,
-                          nombre: nombreVisible(original3dm.nombre),
-                          rutaArchivoOriginal: original3dm.ruta,
-                          rutaCarpeta,
-                          archivoTamano: original3dm.bytes,
-                        }));
-                        window.location.assign("/aurum-render?desde-mi-nube=1");
-                      } catch (cause) {
-                        toast.error(cause instanceof Error ? cause.message : "No se pudo abrir el proyecto en Aurum Render.");
-                      }
-                    }} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-3 py-2 text-xs font-semibold leading-tight text-foreground transition-colors hover:bg-[#c5a15d]/[0.17]">
-                      Abrir en Aurum Render
-                    </button>
+                    {(() => {
+                      const formatosRender = [".3dm", ".glb", ".stl", ".obj", ".fbx"];
+                      const candidatos = proyecto.archivos
+                        .filter((item) => item.origen === "supabase" && formatosRender.some((ext) => item.nombre.toLowerCase().endsWith(ext)))
+                        .sort((a, b) => formatosRender.findIndex((ext) => a.nombre.toLowerCase().endsWith(ext)) - formatosRender.findIndex((ext) => b.nombre.toLowerCase().endsWith(ext)));
+                      const archivoRender = candidatos[0];
+                      if (!archivoRender) return null;
+                      return <button type="button" onClick={async () => {
+                        try {
+                          const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivoRender.ruta, 600);
+                          if (urlError || !data?.signedUrl) throw urlError ?? new Error("No se pudo preparar el modelo para Aurum Render.");
+                          const rutaCarpeta = archivoRender.ruta.slice(0, archivoRender.ruta.lastIndexOf("/"));
+                          const es3dm = archivoRender.nombre.toLowerCase().endsWith(".3dm");
+                          const [{ data: glbData }, { data: configuracionData }] = es3dm ? await Promise.all([
+                            supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/01-modelo.glb`, 600),
+                            supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/02-configuracion-aurum.json`, 600),
+                          ]) : [{ data: null }, { data: null }];
+                          sessionStorage.setItem("aurum-render-archivo-pendiente", JSON.stringify({
+                            url: data.signedUrl,
+                            glbUrl: glbData?.signedUrl ?? null,
+                            configuracionUrl: configuracionData?.signedUrl ?? null,
+                            nombre: nombreVisible(archivoRender.nombre),
+                            rutaArchivoOriginal: archivoRender.ruta,
+                            rutaCarpeta,
+                            archivoTamano: archivoRender.bytes,
+                          }));
+                          window.location.assign("/aurum-render?desde-mi-nube=1");
+                        } catch (cause) {
+                          toast.error(cause instanceof Error ? cause.message : "No se pudo abrir el proyecto en Aurum Render.");
+                        }
+                      }} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-3 py-2 text-xs font-semibold leading-tight text-foreground transition-colors hover:bg-[#c5a15d]/[0.17]">
+                        Abrir en Aurum Render
+                      </button>;
+                    })()}
                     {compartiendo === proyecto.nombre && <p role="status" className="rounded-lg bg-gold/10 px-3 py-2 text-xs text-muted-foreground">{progresoCompartir || "Preparando transferencia…"}</p>}
                     {errorCompartir?.proyecto === proyecto.nombre && <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">{errorCompartir.mensaje}<button type="button" onClick={() => setErrorCompartir(null)} className="ml-2 underline">Cerrar</button></div>}
                     <button
@@ -2296,7 +2305,27 @@ function MiNubePage() {
                               {archivo.categoria === "documentos" && archivo.nombre.toLowerCase().endsWith(".pdf") && archivo.origen === "supabase" && <button type="button" disabled={anadiendoCatalogo !== null} onClick={async () => { if (!participanteId || !usuarioId) { toast.error("No se encontró tu taller activo."); return; } setAnadiendoCatalogo(archivo.ruta); try { const { data: signed, error: signedError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (signedError || !signed?.signedUrl) throw signedError ?? new Error("No se pudo leer el PDF compartido."); const response = await fetch(signed.signedUrl); if (!response.ok) throw new Error("No se pudo descargar el PDF compartido."); const blob = await response.blob(); if (blob.size > 10 * 1024 * 1024) throw new Error("El PDF supera el límite de 10 MB para análisis con IA."); const destino = `${participanteId}/${usuarioId}/compartidos/${crypto.randomUUID()}-${nombreSeguro(nombreVisible(archivo.nombre))}`; const { error: uploadError } = await supabase.storage.from(BUCKET).upload(destino, blob, { contentType: "application/pdf", upsert: false }); if (uploadError) throw uploadError; await anadirImagenAlCatalogo(null, undefined, { ...archivo, ruta: destino, origen: "supabase" }); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "No se pudo preparar el PDF compartido para el catálogo."); } finally { setAnadiendoCatalogo(null); } }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17] disabled:opacity-50">{anadiendoCatalogo === archivo.ruta ? "Preparando PDF…" : "Analizar PDF con IA / catálogo"}</button>}
                               {archivo.nombre.toLowerCase().endsWith(".stl") && <button type="button" onClick={async () => { const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (urlError || !data?.signedUrl) { toast.error("No se pudo preparar el STL para el visor."); return; } const destino = new URL("/herramientas", window.location.origin); destino.searchParams.set("archivoUrl", data.signedUrl); destino.searchParams.set("archivoNombre", nombreVisible(archivo.nombre)); destino.searchParams.set("archivoRuta", archivo.ruta); destino.searchParams.set("proyectoNombre", archivo.carpeta); destino.searchParams.set("herramienta", "peso"); window.location.assign(destino.toString()); }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17]">Abrir en Visualizador y peso 3D</button>}
                               {archivo.nombre.toLowerCase().endsWith(".stl") && <button type="button" onClick={async () => { const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (urlError || !data?.signedUrl) { toast.error("No se pudo preparar el STL para inspección."); return; } const destino = new URL("/herramientas", window.location.origin); destino.searchParams.set("archivoUrl", data.signedUrl); destino.searchParams.set("archivoNombre", nombreVisible(archivo.nombre)); destino.searchParams.set("asistente", "1"); window.location.assign(destino.toString()); }} className="rounded-lg border border-gold/50 bg-gold/[0.08] px-2.5 py-2 text-[11px] font-semibold hover:bg-gold/[0.14]">Inspeccionar para impresión 3D</button>}
-                              {archivo.nombre.toLowerCase().endsWith(".3dm") && <button type="button" onClick={async () => { try { const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (urlError || !data?.signedUrl) throw urlError ?? new Error("No se pudo preparar el 3DM compartido para Aurum Render."); sessionStorage.setItem("aurum-render-archivo-pendiente", JSON.stringify({ url: data.signedUrl, nombre: nombreVisible(archivo.nombre), rutaArchivoOriginal: archivo.ruta, rutaCarpeta: archivo.ruta.slice(0, archivo.ruta.lastIndexOf("/")) })); window.location.assign("/aurum-render?desde-mi-nube=1"); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "No se pudo abrir el 3DM en Aurum Render."); } }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17]">Abrir en Aurum Render</button>}
+                              {archivo.origen === "supabase" && [".3dm", ".glb", ".stl", ".obj", ".fbx"].some((ext) => archivo.nombre.toLowerCase().endsWith(ext)) && <button type="button" onClick={async () => {
+                                try {
+                                  const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 600);
+                                  if (urlError || !data?.signedUrl) throw urlError ?? new Error("No se pudo preparar el modelo para Aurum Render.");
+                                  const rutaCarpeta = archivo.ruta.slice(0, archivo.ruta.lastIndexOf("/"));
+                                  const es3dm = archivo.nombre.toLowerCase().endsWith(".3dm");
+                                  const [{ data: glbData }, { data: configuracionData }] = es3dm ? await Promise.all([
+                                    supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/01-modelo.glb`, 600),
+                                    supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/02-configuracion-aurum.json`, 600),
+                                  ]) : [{ data: null }, { data: null }];
+                                  sessionStorage.setItem("aurum-render-archivo-pendiente", JSON.stringify({
+                                    url: data.signedUrl, glbUrl: glbData?.signedUrl ?? null,
+                                    configuracionUrl: configuracionData?.signedUrl ?? null,
+                                    nombre: nombreVisible(archivo.nombre), rutaArchivoOriginal: archivo.ruta,
+                                    rutaCarpeta, archivoTamano: archivo.bytes,
+                                  }));
+                                  window.location.assign("/aurum-render?desde-mi-nube=1");
+                                } catch (cause) {
+                                  toast.error(cause instanceof Error ? cause.message : "No se pudo abrir el modelo en Aurum Render.");
+                                }
+                              }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17]">Abrir en Aurum Render</button>}
                               <button type="button" onClick={() => void abrirArchivo(archivo)} className="rounded-lg border border-border/80 bg-background px-2.5 py-2 text-[11px] font-medium hover:border-gold/45">Abrir / descargar</button>
                             </div>
                           </div>)}
