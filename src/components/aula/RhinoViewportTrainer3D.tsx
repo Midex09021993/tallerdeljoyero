@@ -89,7 +89,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
   const selectionHelperRef = useRef<THREE.BoxHelper | null>(null);
   const drawCallbacksRef = useRef<Record<string, () => void>>({});
   const viewHistoryRef = useRef<Record<string, Array<{ position: THREE.Vector3; target: THREE.Vector3; zoom: number }>>>({});
-  const commandModeRef = useRef<"pan" | "zoom" | null>(null);
+  const commandModeRef = useRef<{ mode: "pan" | "zoom"; viewId: string; originalLeft: OrbitControls["mouseButtons"]["LEFT"] } | null>(null);
   useEffect(() => {
     const renderers: THREE.WebGLRenderer[] = [];
     const observers: ResizeObserver[] = [];
@@ -292,10 +292,16 @@ export default function RhinoViewportTrainer3D(props: Props) {
         const targetMoved = start.target.distanceTo(controls.target) > 0.035;
         const commandCameraMoved = camera.position.distanceTo(start.position) > 0.035;
         const commandZoomChanged = camera instanceof THREE.OrthographicCamera && Math.abs(camera.zoom - start.zoom) > 0.03;
-        if (commandModeRef.current && (targetMoved || commandCameraMoved || commandZoomChanged)) {
-          onActionRef.current(commandModeRef.current === "pan" ? "commandPan" : "commandZoom");
+        const commandMode = commandModeRef.current?.viewId === view.id ? commandModeRef.current : null;
+        if (commandMode) {
+          const changed = commandMode.mode === "pan"
+            ? targetMoved || commandCameraMoved
+            : targetMoved || commandCameraMoved || commandZoomChanged;
+          controls.mouseButtons.LEFT = commandMode.originalLeft;
           commandModeRef.current = null;
-          controls.mouseButtons.LEFT = undefined;
+          onActionRef.current(changed
+            ? commandMode.mode === "pan" ? "commandPan" : "commandZoom"
+            : "commandNoMovement");
         } else if (camera instanceof THREE.PerspectiveCamera && view.id === "Perspective") {
           const distance = camera.position.distanceTo(controls.target);
           const gesture = pointerStart.current[view.id];
@@ -508,7 +514,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
     } else if (command === "pan" || command === "zoom") {
       const controls = controlsRefs.current[request.view];
       if (!controls) { onActionRef.current("commandFailed"); return; }
-      commandModeRef.current = command;
+      commandModeRef.current = { mode: command, viewId: request.view, originalLeft: controls.mouseButtons.LEFT };
       controls.mouseButtons.LEFT = command === "pan" ? THREE.MOUSE.PAN : THREE.MOUSE.DOLLY;
       onActionRef.current(command === "pan" ? "panMode" : "zoomMode");
     }
@@ -530,7 +536,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
     const isActive = props.activeView === item.id;
     const isMax = props.maximized === item.id;
     return <section key={item.id} className={"group flex min-h-[210px] min-w-0 flex-col overflow-hidden rounded-xl border bg-[#171d25] transition " + (isActive ? "border-[#c9a15c] ring-1 ring-[#c9a15c]/20" : "border-white/10") + (props.demoAction && ((props.demoAction === "panTop" || props.demoAction === "zoomOrtho") ? item.id === "Top" : item.id === "Perspective") ? " shadow-[0_0_0_2px_rgba(217,182,111,.45)]" : "")}>
-      <button type="button" onClick={() => props.onActivate(item.id)} onDoubleClick={() => { const restoring = props.maximized === item.id; props.onMaximize(item.id); props.onAction(restoring ? "restore" : "maximize"); }} className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#242b35] px-3 py-2 text-left">
+      <button type="button" onClick={() => props.onActivate(item.id)} className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#242b35] px-3 py-2 text-left">
         <span className="text-[10px] font-bold tracking-[.13em] text-slate-200">{item.title}</span><span className="text-[9px] text-slate-500">{item.subtitle}</span>
       </button>
       <div ref={el => { hostRefs.current[item.id] = el; }} onWheelCapture={() => { lastWheelAtRef.current[item.id] = Date.now(); }} onPointerDownCapture={(e) => {
@@ -591,6 +597,13 @@ export default function RhinoViewportTrainer3D(props: Props) {
           if (gesture.moved) onActionRef.current("panPerspective");
         }} onPointerCancelCapture={(e) => {
           if (manualPanRef.current?.pointerId === e.pointerId) manualPanRef.current = null;
+          const commandMode = commandModeRef.current;
+          if (commandMode?.viewId === item.id) {
+            const controls = controlsRefs.current[item.id];
+            if (controls) controls.mouseButtons.LEFT = commandMode.originalLeft;
+            commandModeRef.current = null;
+            onActionRef.current("commandCancelled");
+          }
         }} onContextMenu={(e) => e.preventDefault()} onPointerUp={(e) => { const start = pointerStart.current[item.id];
           const controls = controlsRefs.current[item.id];
           if (start && e.button === 0 && Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)<5) {
