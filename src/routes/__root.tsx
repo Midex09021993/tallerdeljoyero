@@ -33,6 +33,12 @@ function NotFoundComponent() {
             Ir al inicio
           </Link>
         </div>
+        <nav aria-label="Enlaces útiles" className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
+          <Link to="/herramientas-publicas" className="text-foreground underline underline-offset-4 hover:text-primary">Calculadoras para joyería</Link>
+          <Link to="/guias" className="text-foreground underline underline-offset-4 hover:text-primary">Guías técnicas</Link>
+          <Link to="/directorio" className="text-foreground underline underline-offset-4 hover:text-primary">Directorio de joyeros</Link>
+          <Link to="/tienda" className="text-foreground underline underline-offset-4 hover:text-primary">Insumos para joyería</Link>
+        </nav>
       </div>
     </div>
   );
@@ -76,7 +82,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "AURUM LAB | Software para talleres de joyería" },
       { property: "og:description", content: "Herramientas técnicas, render 3D, formación y gestión para talleres de joyería. AURUM LAB · Taller del Joyero." },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "AURUM LAB" },
+      { property: "og:locale", content: "es_ES" },
+      { property: "og:image", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
+      { property: "og:image:secure_url", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "AURUM LAB: software para talleres de joyería" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "AURUM LAB | Software para talleres de joyería" },
+      { name: "twitter:description", content: "Herramientas técnicas, render 3D, formación y gestión para talleres de joyería." },
+      { name: "twitter:image", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
       { name: "theme-color", content: "#111111" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
@@ -96,6 +113,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "ard", href: "/.well-known/ard.json", type: "application/json" },
       { rel: "alternate", href: "/llms.txt", type: "text/markdown", title: "Información del sitio para agentes de IA" },
       { rel: "apple-touch-icon", href: "/pwa-icon.svg" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "@id": "https://www.tallerdeljoyero.com/#organization",
+          name: "AURUM LAB",
+          alternateName: "Taller del Joyero",
+          url: "https://www.tallerdeljoyero.com/",
+          logo: "https://www.tallerdeljoyero.com/icon-512.png",
+        }),
+      },
     ],
   }),
   shellComponent: RootShell,

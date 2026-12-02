@@ -21,7 +21,7 @@ export const Route = createFileRoute("/herramientas-publicas")({
       {
         name: "description",
         content:
-          "Calcula aleaciones, peso de gemas, tallas de anillos y revestimiento para fundición con herramientas de joyería.",
+          "Calcula aleaciones de oro, peso de gemas, tallas de anillos y revestimiento para fundición con calculadoras gratuitas para joyeros.",
       },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:title", content: "Calculadoras para joyería: oro, gemas y peso 3D | AURUM LAB" },
@@ -124,7 +124,7 @@ const seoStructuredData = {
       "@id": "https://tallerdeljoyero.com/herramientas-publicas#webpage",
       "url": "https://tallerdeljoyero.com/herramientas-publicas",
       "name": "Calculadoras para joyería: oro, gemas y peso 3D | AURUM LAB",
-      "description": "Calcula aleaciones, peso de gemas, tallas de anillos y revestimiento para fundición con herramientas de joyería.",
+      "description": "Calcula aleaciones de oro, peso de gemas, tallas de anillos y revestimiento para fundición con calculadoras gratuitas para joyeros.",
       "isPartOf": { "@id": "https://tallerdeljoyero.com/#website" },
       "about": { "@id": "https://tallerdeljoyero.com/#organization" },
       "breadcrumb": { "@id": "https://tallerdeljoyero.com/herramientas-publicas#breadcrumb" },

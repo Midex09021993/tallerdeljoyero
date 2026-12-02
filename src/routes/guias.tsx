@@ -30,7 +30,7 @@ const guideFaq = [
 export const Route = createFileRoute("/guias")({
   head: () => ({
     meta: [
-      { title: "Guías técnicas para joyeros | AURUM LAB" },
+      { title: "Guías técnicas para joyeros: oro, gemas y 3D | AURUM LAB" },
       { name: "description", content: "17 guías técnicas de joyería sobre aleaciones de oro, diseño y fabricación 3D, gemología, tallas, organización del taller y fundición." },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:title", content: "Guías técnicas para joyeros | AURUM LAB" },

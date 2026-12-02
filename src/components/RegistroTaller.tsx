@@ -157,7 +157,7 @@ export function RegistroTaller({ className = "" }: Props) {
                     <span className="relative mt-2 block">
                       <select required autoComplete="country-name" value={form.pais} onChange={(e) => setForm((v) => ({ ...v, pais: e.target.value }))} className="w-full min-h-[46px] appearance-none rounded-xl border border-slate-200 bg-white px-3 text-sm text-[#17232d] outline-none transition focus:border-[#c59a18] focus:ring-2 focus:ring-[#f8c928]/25">
                         {PAISES_TELEFONO.map((item) => <option key={item.iso} value={item.nombre}>{item.bandera} {item.nombre}</option>)}
-                        <option value="Otro país">🌐 Otro país</option>
+                        <option value="Otro país">Otro país</option>
                       </select>
                     </span>
                   </label>

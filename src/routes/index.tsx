@@ -26,7 +26,7 @@ function esPCDeEscritorio() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AURUM LAB | Software para talleres de joyería" },
+      { title: "Software para talleres de joyería: gestión y 3D | AURUM LAB" },
       {
         name: "description",
         content:
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/")({
       { name: "application-name", content: "AURUM LAB" },
       { property: "og:site_name", content: "AURUM LAB | Taller del Joyero" },
       { property: "og:locale", content: "es_PE" },
-      { property: "og:title", content: "AURUM LAB | Software para talleres de joyería" },
+      { property: "og:title", content: "Software para talleres de joyería: gestión y 3D | AURUM LAB" },
       {
         property: "og:description",
         content: "Gestiona tu taller, calcula materiales y crea presentaciones 3D de joyería con AURUM LAB.",
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "AURUM LAB | Software para talleres de joyería" },
+      { name: "twitter:title", content: "Software para talleres de joyería: gestión y 3D | AURUM LAB" },
       { name: "twitter:description", content: "Gestión de talleres, calculadoras joyeras y render 3D profesional en una sola plataforma." },
     ],
     links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/" }],

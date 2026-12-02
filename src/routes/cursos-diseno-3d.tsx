@@ -3,7 +3,7 @@ import { registrarVisitaAfiliado } from "@/lib/aurum-afiliados-referral";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight, BookOpen, Bot, CalendarDays, CheckCircle2, Clock3, Gem, GraduationCap,
-  Layers3, Monitor, MousePointer2, PenTool, Ruler, ShieldCheck, UsersRound,
+  Gift, Layers3, Monitor, MousePointer2, PenTool, Ruler, ShieldCheck, UsersRound,
   Sparkles, Target, X,
 } from "lucide-react";
 
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/cursos-diseno-3d")({
       { title: "Diseño CAD 3D para Joyería con IA – Nivel 1 | AURUM LAB" },
       {
         name: "description",
-        content: "Aprende CAD 3D para joyería con docente, laboratorios interactivos y AURI Tutor, el asistente inteligente de AURUM LAB.",
+        content: "Aprende CAD 3D para joyería con docente en vivo, laboratorios interactivos y AURI Tutor, el asistente inteligente de AURUM LAB. Reserva tu cupo.",
       },
       { property: "og:title", content: "Diseño CAD 3D para Joyería con IA – Nivel 1 | AURUM LAB" },
       { property: "og:description", content: "Curso online en vivo de Rhinoceros para joyería, con docente, 10 sesiones y laboratorios interactivos." },
@@ -243,7 +243,7 @@ function CursosDiseno3DPage() {
               <span className="rounded-full bg-[#e0f5eb] px-2.5 py-1 text-[11px] font-bold text-[#176b49]">Ahorras US$20</span>
             </div>
             <button type="button" onClick={() => setBonoAbierto(true)} aria-haspopup="dialog" aria-expanded={bonoAbierto} className="mt-3 w-full rounded-xl border border-[#e6d4a5] px-3 py-3 text-left transition hover:border-[#c9a227] hover:bg-[#fffaf0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b58b37]">
-              <p className="text-sm font-bold text-[#24374a]">🎁 12 meses del Plan Profesional incluidos</p>
+              <p className="text-sm font-bold text-[#24374a]"><Gift className="mr-1.5 inline size-4 align-text-bottom text-[#98712a]" aria-hidden="true" />12 meses del Plan Profesional incluidos</p>
               <p className="mt-1 text-xs leading-4 text-[#627487]">Exclusivo para las primeras 5 matrículas con pago completo de US$230. No aplica a reservas de US$20.</p>
               <p className="mt-2 text-[11px] font-semibold text-[#98712a]">Toca para conocer todo lo que incluye ↗</p>
             </button>
