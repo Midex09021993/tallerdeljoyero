@@ -81,6 +81,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
   onZoomRef.current = props.onZoom;
   onActionRef.current = props.onAction;
   const interactionStartRef = useRef<Record<string, { position: THREE.Vector3; target: THREE.Vector3; distance: number; zoom: number } | null>>({});
+  const lastWheelAtRef = useRef<Record<string, number>>({});
   useEffect(() => {
     const renderers: THREE.WebGLRenderer[] = [];
     const observers: ResizeObserver[] = [];
@@ -274,13 +275,18 @@ export default function RhinoViewportTrainer3D(props: Props) {
         const targetMoved = start.target.distanceTo(controls.target) > 0.035;
         if (camera instanceof THREE.PerspectiveCamera && view.id === "Perspective") {
           const distance = camera.position.distanceTo(controls.target);
-          const gesture = pointerStartRef.current[view.id];
+          const gesture = pointerStart.current[view.id];
           const shiftRightPan = gesture?.button === 2 && gesture.shift;
+          const wheelZoom = Date.now() - (lastWheelAtRef.current[view.id] ?? 0) < 300;
+          const cameraMoved = start.position.distanceTo(camera.position) > 0.015;
 
-          // La combinación Shift + RMB selecciona PAN al iniciar el gesto.
-          // Clasificarla explícitamente evita que pequeños cambios de cámara
-          // durante el damping se confundan con una órbita.
-          if (shiftRightPan) {
+          // zoomToCursor también puede mover el target. Si el gesto comenzó
+          // con la rueda, debe clasificarse como zoom y nunca como pan.
+          if (wheelZoom) {
+            if (cameraMoved || targetMoved || Math.abs(distance - start.distance) > 0.015) {
+              onActionRef.current("zoomPerspective");
+            }
+          } else if (shiftRightPan) {
             if (targetMoved) onActionRef.current("panPerspective");
           } else if (Math.abs(distance - start.distance) > 0.08) {
             onActionRef.current("zoomPerspective");
@@ -407,7 +413,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
       <button type="button" onClick={() => props.onActivate(item.id)} onDoubleClick={() => { const restoring = props.maximized === item.id; props.onMaximize(item.id); props.onAction(restoring ? "restore" : "maximize"); }} className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#242b35] px-3 py-2 text-left">
         <span className="text-[10px] font-bold tracking-[.13em] text-slate-200">{item.title}</span><span className="text-[9px] text-slate-500">{item.subtitle}</span>
       </button>
-      <div ref={el => { hostRefs.current[item.id] = el; }} onPointerDownCapture={(e) => { props.onActivate(item.id); pointerStart.current[item.id] = { x: e.clientX, y: e.clientY, shift: e.shiftKey, button: e.button };
+      <div ref={el => { hostRefs.current[item.id] = el; }} onWheelCapture={() => { lastWheelAtRef.current[item.id] = Date.now(); }} onPointerDownCapture={(e) => { props.onActivate(item.id); lastWheelAtRef.current[item.id] = 0; pointerStart.current[item.id] = { x: e.clientX, y: e.clientY, shift: e.shiftKey, button: e.button };
           const controls = controlsRefs.current[item.id];
           if (controls && e.button === 2) {
             if (item.id === "Perspective") {
