@@ -45,15 +45,24 @@ async function responderRecursoEstatico(request, url) {
   const cached = await cache.match(request);
   if (cached) return cached;
 
-  const response = await fetch(request);
-  if (response.ok && response.type === "basic" && url.origin === self.location.origin) {
-    try {
-      await cache.put(request, response.clone());
-    } catch {
-      // Un fallo de cuota de caché no debe bloquear la descarga del recurso.
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.type === "basic" && url.origin === self.location.origin) {
+      try {
+        await cache.put(request, response.clone());
+      } catch {
+        // Un fallo de cuota de caché no debe bloquear la descarga del recurso.
+      }
     }
+    return response;
+  } catch {
+    const fallback = await cache.match(request);
+    if (fallback) return fallback;
+    return new Response("Recurso temporalmente no disponible.", {
+      status: 504,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
   }
-  return response;
 }
 
 self.addEventListener("fetch", (event) => {
@@ -71,9 +80,7 @@ self.addEventListener("fetch", (event) => {
   // Sólo se guardan recursos estáticos del mismo origen. Nunca se cachean
   // respuestas de Supabase, autenticación, funciones, ni datos privados.
   if (url.pathname.startsWith("/assets/") || STATIC_ASSET_PATTERN.test(url.pathname)) {
-    event.respondWith(
-      responderRecursoEstatico(request, url).catch(() => caches.match(request)),
-    );
+    event.respondWith(responderRecursoEstatico(request, url));
   }
 });
 
