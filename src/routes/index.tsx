@@ -30,7 +30,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "AURUM LAB reúne software de gestión para joyerías, calculadoras de aleaciones y peso, diseño CAD y renderizado 3D de joyas. Organiza clientes, cotizaciones y pedidos de tu taller en una sola plataforma.",
+          "Software para talleres de joyería: gestiona clientes y pedidos, calcula aleaciones y diseña joyas con CAD y renderizado 3D en AURUM LAB.",
       },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
       { name: "application-name", content: "AURUM LAB" },
