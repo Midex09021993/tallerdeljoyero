@@ -35,6 +35,15 @@ export function SolicitarDemo({ className = "", origen = "homepage" }: Props) {
   const [form, setForm] = useState({ empresa: "", nombre: "", telefono: "", email: "", interes: intereses[4], sitio: "" });
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("interes") !== "curso") return;
+    setForm((actual) => ({ ...actual, interes: intereses[1] }));
+    params.delete("interes");
+    const query = params.toString();
+    window.history.replaceState(window.history.state, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
+  }, []);
+
+  useEffect(() => {
     if (!abierto) return;
     let activo = true;
     setCargandoHorarios(true);
@@ -100,7 +109,7 @@ export function SolicitarDemo({ className = "", origen = "homepage" }: Props) {
 
   return (
     <>
-      <button type="button" onClick={() => { setAbierto(true); setHorarioSeleccionado(""); registrarEvento("demo_request_started", { source: origen }); }}
+      <button id="solicitar-demostracion" type="button" onClick={() => { setAbierto(true); setHorarioSeleccionado(""); registrarEvento("demo_request_started", { source: origen }); }}
         className={className || "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#f8c928] px-6 py-3 text-sm font-bold text-[#17232d] shadow-lg shadow-amber-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffdf65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] focus-visible:ring-offset-2"}>
         Solicitar una demostración <ArrowRight className="size-4" />
       </button>
