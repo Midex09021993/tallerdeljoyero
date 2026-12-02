@@ -2621,6 +2621,8 @@ function AulaFormacionPage() {
                 else if (action === "commandZoom" && retoNavPaso === 10) completar("Zoom: cambio real de acercamiento aplicado.");
                 else if (action === "selectionRequired" && retoNavPaso === 7) setRetoNavMensaje("Primero selecciona una pieza del modelo haciendo clic sobre ella y después ejecuta ZS.");
                 else if (action === "commandFailed") setRetoNavMensaje("No se pudo ejecutar la operación. Comprueba que el modelo esté cargado y que exista una vista o selección válida.");
+                else if (action === "commandNoMovement") setRetoNavMensaje("Comando activado, pero no se detectó desplazamiento. Arrastra dentro del viewport para completar la misión.");
+                else if (action === "commandCancelled") setRetoNavMensaje("Operación cancelada. Los controles de navegación se han restablecido; puedes volver a ejecutar el comando.");
                 else if (["zoomPerspective","zoomOrtho","panTop","panOrtho","orbit","panPerspective","maximize","restore","ze","zea","zs","undoView","commandPan","commandZoom"].includes(action)) setRetoNavMensaje("Acción detectada, pero no corresponde al objetivo actual. Lee la instrucción y prueba en la vista indicada.");
               }}
             />
