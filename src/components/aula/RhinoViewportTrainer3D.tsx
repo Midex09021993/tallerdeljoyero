@@ -18,6 +18,7 @@ type Props = {
   onPan: (pan: { x: number; y: number }) => void;
   demoAction?: string | null;
   demoToken?: number;
+  commandRequest?: { command: string; token: number; view: string } | null;
 };
 
 const VIEWS: { id: ViewId; title: string; subtitle: string }[] = [
@@ -82,11 +83,20 @@ export default function RhinoViewportTrainer3D(props: Props) {
   onActionRef.current = props.onAction;
   const interactionStartRef = useRef<Record<string, { position: THREE.Vector3; target: THREE.Vector3; distance: number; zoom: number } | null>>({});
   const lastWheelAtRef = useRef<Record<string, number>>({});
+  const modelRootRef = useRef<THREE.Group | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const selectedMeshesRef = useRef<THREE.Mesh[]>([]);
+  const selectionHelperRef = useRef<THREE.BoxHelper | null>(null);
+  const drawCallbacksRef = useRef<Record<string, () => void>>({});
+  const viewHistoryRef = useRef<Record<string, Array<{ position: THREE.Vector3; target: THREE.Vector3; zoom: number }>>>({});
+  const commandModeRef = useRef<"pan" | "zoom" | null>(null);
   useEffect(() => {
     const renderers: THREE.WebGLRenderer[] = [];
     const observers: ResizeObserver[] = [];
     const cameras: Record<string, THREE.Camera> = {};
     const sceneData = makeJewelryScene();
+    sceneRef.current = sceneData.scene;
+    modelRootRef.current = sceneData.modelRoot;
     let disposed = false;
     const gltfLoader = new GLTFLoader();
     gltfLoader.load("/models/diseno-de-joyeria.glb", (gltf) => {
@@ -251,10 +261,15 @@ export default function RhinoViewportTrainer3D(props: Props) {
       const draw = () => {
         if (host.clientWidth > 0 && host.clientHeight > 0) renderer.render(sceneData.scene, camera);
       };
+      drawCallbacksRef.current[view.id] = draw;
       const controls = controlsRefs.current[view.id];
       const onControlsChange = () => {
         draw();
-        if (camera instanceof THREE.PerspectiveCamera && view.id === "Perspective") {
+        if (commandModeRef.current && (targetMoved || camera.position.distanceTo(start.position) > 0.035 || Math.abs((camera instanceof THREE.OrthographicCamera ? camera.zoom : 1) - start.zoom) > 0.03)) {
+          onActionRef.current(commandModeRef.current === "pan" ? "commandPan" : "commandZoom");
+          commandModeRef.current = null;
+          controls.mouseButtons.LEFT = undefined;
+        } else if (camera instanceof THREE.PerspectiveCamera && view.id === "Perspective") {
           const distance = camera.position.distanceTo(controls?.target ?? new THREE.Vector3());
           onZoomRef.current(Math.max(0.35, Math.min(2.2, 5.6 / Math.max(0.001, distance))));
         } else if (camera instanceof THREE.OrthographicCamera) {
@@ -262,6 +277,9 @@ export default function RhinoViewportTrainer3D(props: Props) {
         }
       };
       const onControlsStart = () => {
+        const history = viewHistoryRef.current[view.id] ?? (viewHistoryRef.current[view.id] = []);
+        history.push({ position: camera.position.clone(), target: controls?.target.clone() ?? new THREE.Vector3(), zoom: camera instanceof THREE.OrthographicCamera ? camera.zoom : 1 });
+        if (history.length > 30) history.shift();
         interactionStartRef.current[view.id] = {
           position: camera.position.clone(),
           target: controls?.target.clone() ?? new THREE.Vector3(),
@@ -351,8 +369,18 @@ export default function RhinoViewportTrainer3D(props: Props) {
       });
       observers.forEach(o => { (o as ResizeObserver & { __cancel?: () => void }).__cancel?.(); o.disconnect(); });
       Object.values(controlsRefs.current).forEach(c => c?.dispose());
+      selectionHelperRef.current?.geometry.dispose();
+      if (selectionHelperRef.current) {
+        const material = selectionHelperRef.current.material;
+        if (Array.isArray(material)) material.forEach(item => item.dispose()); else material.dispose();
+      }
+      selectionHelperRef.current = null;
+      selectedMeshesRef.current = [];
       controlsRefs.current = {};
       cameraRefs.current = {};
+      drawCallbacksRef.current = {};
+      modelRootRef.current = null;
+      sceneRef.current = null;
       renderers.forEach(r => { r.dispose(); r.domElement.remove(); });
       sceneData.scene.traverse(obj => {
         if (obj instanceof THREE.Mesh) { obj.geometry.dispose(); const m = obj.material; if (Array.isArray(m)) m.forEach(x => x.dispose()); else m.dispose(); }
@@ -409,6 +437,81 @@ export default function RhinoViewportTrainer3D(props: Props) {
     return () => { if (demoFrameRef.current !== null) cancelAnimationFrame(demoFrameRef.current); demoFrameRef.current = null; controls.enableDamping = originalDamping; };
   }, [props.demoAction, props.demoToken]);
 
+  useEffect(() => {
+    const request = props.commandRequest;
+    if (!request) return;
+    const command = request.command.toLowerCase();
+    const viewIds = request.view === "All" ? VIEWS.map(view => view.id) : [request.view];
+    const getBounds = (objects: THREE.Object3D[]) => {
+      const bounds = new THREE.Box3();
+      objects.forEach(object => bounds.expandByObject(object));
+      return bounds;
+    };
+    const save = (id: string, camera: THREE.Camera, controls: OrbitControls) => {
+      const history = viewHistoryRef.current[id] ?? (viewHistoryRef.current[id] = []);
+      history.push({ position: camera.position.clone(), target: controls.target.clone(), zoom: camera instanceof THREE.OrthographicCamera ? camera.zoom : 1 });
+      if (history.length > 30) history.shift();
+    };
+    const fit = (id: string, bounds: THREE.Box3) => {
+      const camera = cameraRefs.current[id];
+      const controls = controlsRefs.current[id];
+      if (!camera || !controls || bounds.isEmpty()) return false;
+      save(id, camera, controls);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      const radius = Math.max(size.length() * 0.5, 0.15);
+      controls.target.copy(center);
+      if (camera instanceof THREE.PerspectiveCamera) {
+        const distance = Math.max(radius / Math.sin(THREE.MathUtils.degToRad(camera.fov * 0.5)) * 1.18, 1.5);
+        const direction = camera.position.clone().sub(controls.target).normalize();
+        if (direction.lengthSq() < 0.001) direction.set(1, -1, 0.7).normalize();
+        camera.position.copy(center).add(direction.multiplyScalar(distance));
+      } else if (camera instanceof THREE.OrthographicCamera) {
+        const largest = Math.max(size.x, size.y, size.z, 0.2);
+        camera.zoom = THREE.MathUtils.clamp(2.8 / (largest * 0.72), 0.25, 8);
+        camera.updateProjectionMatrix();
+      }
+      camera.lookAt(center);
+      controls.update();
+      drawCallbacksRef.current[id]?.();
+      return true;
+    };
+    if (command === "ze" || command === "zea") {
+      const model = modelRootRef.current;
+      if (!model) { onActionRef.current("commandFailed"); return; }
+      const bounds = getBounds([model]);
+      const targets = command === "zea" ? VIEWS.map(view => view.id) : viewIds;
+      const applied = targets.filter(id => fit(id, bounds)).length;
+      onActionRef.current(command === "ze" && applied === 1 ? "ze" : command === "zea" && applied === 4 ? "zea" : "commandFailed");
+    } else if (command === "zs") {
+      if (!selectedMeshesRef.current.length) { onActionRef.current("selectionRequired"); return; }
+      const applied = fit(request.view, getBounds(selectedMeshesRef.current));
+      onActionRef.current(applied ? "zs" : "commandFailed");
+    } else if (command === "undoview") {
+      let restored = 0;
+      viewIds.forEach(id => {
+        const camera = cameraRefs.current[id];
+        const controls = controlsRefs.current[id];
+        const previous = viewHistoryRef.current[id]?.pop();
+        if (!camera || !controls || !previous) return;
+        camera.position.copy(previous.position);
+        controls.target.copy(previous.target);
+        if (camera instanceof THREE.OrthographicCamera) { camera.zoom = previous.zoom; camera.updateProjectionMatrix(); }
+        camera.lookAt(controls.target);
+        controls.update();
+        drawCallbacksRef.current[id]?.();
+        restored += 1;
+      });
+      onActionRef.current(restored ? "undoView" : "commandFailed");
+    } else if (command === "pan" || command === "zoom") {
+      const controls = controlsRefs.current[request.view];
+      if (!controls) { onActionRef.current("commandFailed"); return; }
+      commandModeRef.current = command;
+      controls.mouseButtons.LEFT = command === "pan" ? THREE.MOUSE.PAN : THREE.MOUSE.DOLLY;
+      onActionRef.current(command === "pan" ? "panMode" : "zoomMode");
+    }
+  }, [props.commandRequest?.token]);
+
   // El zoom es informativo; no sincronizarlo entre viewports evita que el estado React
   // reposicione la cámara durante un gesto y produzca saltos o pérdida de control.
   const pointerStart = useRef<Record<string, { x: number; y: number; shift: boolean; button: number } | null>>({});
@@ -437,6 +540,33 @@ export default function RhinoViewportTrainer3D(props: Props) {
             }
           } }} onContextMenu={(e) => e.preventDefault()} onPointerUp={(e) => { const start = pointerStart.current[item.id];
           const controls = controlsRefs.current[item.id];
+          if (start && e.button === 0 && Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)<5) {
+            const camera = cameraRefs.current[item.id];
+            const model = modelRootRef.current;
+            const host = hostRefs.current[item.id];
+            if (camera && model && host) {
+              const rect = host.getBoundingClientRect();
+              const pointer = new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1, -((e.clientY-rect.top)/rect.height)*2+1);
+              const raycaster = new THREE.Raycaster();
+              raycaster.setFromCamera(pointer, camera);
+              const hits = raycaster.intersectObject(model, true);
+              if (hits.length && hits[0].object instanceof THREE.Mesh) {
+                const mesh = hits[0].object;
+                selectedMeshesRef.current = e.shiftKey
+                  ? (selectedMeshesRef.current.includes(mesh) ? selectedMeshesRef.current.filter(item => item !== mesh) : [...selectedMeshesRef.current, mesh])
+                  : [mesh];
+                if (selectionHelperRef.current && sceneRef.current) {
+                  sceneRef.current.remove(selectionHelperRef.current);
+                  selectionHelperRef.current.geometry.dispose();
+                  const material = selectionHelperRef.current.material;
+                  if (Array.isArray(material)) material.forEach(item => item.dispose()); else material.dispose();
+                }
+                selectionHelperRef.current = new THREE.BoxHelper(mesh, 0xffcc66);
+                sceneRef.current?.add(selectionHelperRef.current);
+                Object.values(drawCallbacksRef.current).forEach(draw => draw());
+              }
+            }
+          }
           if (controls && item.id === "Perspective") controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
           if (controls && item.id !== "Perspective") { controls.mouseButtons.RIGHT = THREE.MOUSE.PAN; controls.enableRotate = false; }
           if (!start || Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)<5) return; }} onDoubleClick={() => { const restoring = props.maximized === item.id; props.onMaximize(item.id); props.onAction(restoring ? "restore" : "maximize"); }} className="relative min-h-0 flex-1 bg-[#10161e]" style={{ touchAction: "none" }}>
