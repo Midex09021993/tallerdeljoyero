@@ -124,8 +124,8 @@ export default function RhinoViewportTrainer3D(props: Props) {
       const loadedCenter = loadedBounds.getCenter(new THREE.Vector3());
       const loadedSize = loadedBounds.getSize(new THREE.Vector3());
       const loadedRadius = Math.max(loadedSize.x, loadedSize.y, loadedSize.z, 0.1);
-      const perspective = cameras.Perspective as THREE.PerspectiveCamera | undefined;
-      const perspectiveControls = controlsRefs.current.Perspective;
+      const perspective = cameras["Perspective"] as THREE.PerspectiveCamera | undefined;
+      const perspectiveControls = controlsRefs.current["Perspective"];
       if (perspective && perspectiveControls) {
         const distance = Math.max(loadedRadius * 1.8, 4.4);
         perspectiveControls.target.copy(loadedCenter);
@@ -134,8 +134,8 @@ export default function RhinoViewportTrainer3D(props: Props) {
         perspective.lookAt(loadedCenter);
         perspectiveControls.update();
       }
-      const top = cameras.Top as THREE.OrthographicCamera | undefined;
-      const topControls = controlsRefs.current.Top;
+      const top = cameras["Top"] as THREE.OrthographicCamera | undefined;
+      const topControls = controlsRefs.current["Top"];
       if (top && topControls) {
         top.position.copy(loadedCenter).add(new THREE.Vector3(0, 0, 10));
         top.up.set(0, 1, 0);
@@ -143,8 +143,8 @@ export default function RhinoViewportTrainer3D(props: Props) {
         top.lookAt(loadedCenter);
         topControls.update();
       }
-      const front = cameras.Front as THREE.OrthographicCamera | undefined;
-      const frontControls = controlsRefs.current.Front;
+      const front = cameras["Front"] as THREE.OrthographicCamera | undefined;
+      const frontControls = controlsRefs.current["Front"];
       if (front && frontControls) {
         front.position.copy(loadedCenter).add(new THREE.Vector3(0, -10, 0));
         front.up.set(0, 0, 1);
@@ -152,8 +152,8 @@ export default function RhinoViewportTrainer3D(props: Props) {
         front.lookAt(loadedCenter);
         frontControls.update();
       }
-      const right = cameras.Right as THREE.OrthographicCamera | undefined;
-      const rightControls = controlsRefs.current.Right;
+      const right = cameras["Right"] as THREE.OrthographicCamera | undefined;
+      const rightControls = controlsRefs.current["Right"];
       if (right && rightControls) {
         right.position.copy(loadedCenter).add(new THREE.Vector3(10, 0, 0));
         right.up.set(0, 0, 1);
