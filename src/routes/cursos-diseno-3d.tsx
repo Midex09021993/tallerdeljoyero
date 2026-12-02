@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { registrarVisitaAfiliado } from "@/lib/aurum-afiliados-referral";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowRight, BookOpen, Bot, CalendarDays, CheckCircle2, Clock3, Gem, GraduationCap,
-  Layers3, Monitor, MousePointer2, PenTool, Ruler, ShieldCheck, UsersRound,
+  ArrowRight, BookOpen, Bot, Clock3, Gem, GraduationCap,
+  Layers3, Monitor, MousePointer2, PenTool, Ruler, ShieldCheck,
   Sparkles, Target,
 } from "lucide-react";
 
