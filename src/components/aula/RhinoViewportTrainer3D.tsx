@@ -294,7 +294,13 @@ export default function RhinoViewportTrainer3D(props: Props) {
           return;
         }
         const targetMoved = start.target.distanceTo(controls.target) > 0.035;
-        if (camera instanceof THREE.PerspectiveCamera && view.id === "Perspective") {
+        const commandCameraMoved = camera.position.distanceTo(start.position) > 0.035;
+        const commandZoomChanged = camera instanceof THREE.OrthographicCamera && Math.abs(camera.zoom - start.zoom) > 0.03;
+        if (commandModeRef.current && (targetMoved || commandCameraMoved || commandZoomChanged)) {
+          onActionRef.current(commandModeRef.current === "pan" ? "commandPan" : "commandZoom");
+          commandModeRef.current = null;
+          controls.mouseButtons.LEFT = undefined;
+        } else if (camera instanceof THREE.PerspectiveCamera && view.id === "Perspective") {
           const distance = camera.position.distanceTo(controls.target);
           const gesture = pointerStart.current[view.id];
           const shiftRightPan = gesture?.button === 2 && gesture.shift;
