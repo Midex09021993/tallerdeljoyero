@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight, BookOpen, Bot, CalendarDays, CheckCircle2, Clock3, Gem, GraduationCap,
   Layers3, Monitor, MousePointer2, PenTool, Ruler, ShieldCheck, UsersRound,
-  Sparkles, Target, X,
+  Sparkles, Target,
 } from "lucide-react";
 
 export const Route = createFileRoute("/cursos-diseno-3d")({
@@ -41,14 +41,7 @@ const courseStructuredData = {
   "hasCourseInstance": {
     "@type": "CourseInstance",
     "courseWorkload": "10 sesiones · 20 horas académicas",
-    "courseMode": "Online",
-    "startDate": "2026-12-02"
-  },
-  "offers": {
-    "@type": "Offer",
-    "price": "230",
-    "priceCurrency": "USD",
-    "url": "https://www.tallerdeljoyero.com/cursos-diseno-3d#inversion"
+    "courseMode": "Online"
   }
 } as const;
 
@@ -81,9 +74,7 @@ const complementos = [
 ] as const;
 
 function CursosDiseno3DPage() {
-  const culqiReservaUrl = "https://express.culqi.com/pago/3EC9A474CD";
   const [programaAbierto, setProgramaAbierto] = useState(false);
-  const [bonoAbierto, setBonoAbierto] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -136,12 +127,12 @@ function CursosDiseno3DPage() {
             <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-[1.02] tracking-tight text-[#1d2b39] sm:text-5xl lg:text-[3.15rem] xl:text-[3.55rem]">Diseño CAD 3D para Joyería y Manufactura Aditiva con Inteligencia Artificial – Nivel 1</h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-[#52677b] sm:text-lg sm:leading-7">Formación profesional en diseño 3D, modelado de joyería, fabricación digital e inteligencia artificial aplicada.</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#ead7a5] bg-[#fff8e6] px-3 py-2 text-xs font-bold text-[#8d6926]"><Clock3 className="size-4" /> Inicio de clases: miércoles 2 de diciembre · 7:00 p. m. (hora Perú)</span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#ead7a5] bg-[#fff8e6] px-3 py-2 text-xs font-bold text-[#8d6926]"><Clock3 className="size-4" /> Convocatoria de hoy: matrícula cerrada · consulta las próximas fechas</span>
               <span className="inline-flex items-center gap-2 rounded-full border border-[#dce7ef] bg-white px-3 py-2 text-xs font-semibold text-[#40576c]"><Monitor className="size-4 text-[#a17a2e]" /> Clases online en vivo con docente</span>
               <a href="#auri-tutor" className="inline-flex items-center gap-2 rounded-full border border-[#d8e4ed] bg-[#f5f9fc] px-3 py-2 text-xs font-bold text-[#36536b] transition hover:border-[#b58b37]"><Bot className="size-4 text-[#a17a2e]" /> Incluye AURI Tutor · IA propia</a>
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link to="/auth" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] shadow-md shadow-[#b58b37]/15 transition hover:-translate-y-0.5 hover:bg-[#dfb83e]">Registrarme gratis <ArrowRight className="size-4" /></Link>
+              <a href="mailto:fabricaciondigital@hotmail.com?subject=Consulta%20de%20pr%C3%B3ximas%20fechas%20del%20curso%20CAD%203D" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] shadow-md shadow-[#b58b37]/15 transition hover:-translate-y-0.5 hover:bg-[#dfb83e]">Consultar próximas fechas <ArrowRight className="size-4" /></a>
               <button type="button" aria-expanded={programaAbierto} aria-controls="programa" onClick={() => setProgramaAbierto((abierto) => !abierto)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e0e6] bg-white px-5 text-sm font-semibold text-[#33485b] transition hover:border-[#c5a45a]">{programaAbierto ? "Ocultar programa" : "Ver las 10 sesiones"} <span aria-hidden="true" className={`transition-transform ${programaAbierto ? "rotate-180" : ""}`}>⌄</span></button>
             </div>
             <p className="mt-5 max-w-[22rem] text-xs leading-5 text-[#738397]">Crear tu cuenta en AURUM LAB es gratuito. La matrícula del curso es independiente.</p>
@@ -226,104 +217,33 @@ function CursosDiseno3DPage() {
             <div className="mt-4 grid gap-3 sm:grid-cols-3">{complementos.map(({icon:Icon,title,desc})=><div key={title} className="rounded-xl border border-[#e5e8e9] bg-white p-4"><Icon className="size-5 text-[#a17a2e]" /><h3 className="mt-3 text-sm font-bold text-[#2a3d4f]">{title}</h3><p className="mt-1 text-xs leading-5 text-[#718196]">{desc}</p></div>)}</div>
           </div>
           <aside id="inversion" className="scroll-mt-24 rounded-[1.6rem] border border-[#e4d5ad] bg-white p-4 shadow-[0_18px_55px_rgba(31,45,58,.09)] sm:p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9b762e]">Matrícula · Lanzamiento</p>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9b762e]">Próxima convocatoria</p>
             <h2 className="mt-1 text-lg font-bold text-[#24374a]">Curso de Diseño CAD 3D para Joyería</h2>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-xl border border-[#ead7a5] bg-[#fffaf0] px-3 py-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-[#98712a]">Inicio</p>
-                <p className="text-sm font-bold text-[#26394b]">Mié. 2 dic. · 7:00 p. m.</p>
+              <div className="rounded-xl border border-[#ead7a5] bg-[#fffaf0] px-3 py-3">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-[#98712a]">Nueva fecha</p>
+                <p className="mt-1 text-sm font-bold text-[#26394b]">Por confirmar</p>
               </div>
-              <div className="rounded-xl border border-[#ead7a5] bg-[#fffaf0] px-3 py-2.5">
+              <div className="rounded-xl border border-[#ead7a5] bg-[#fffaf0] px-3 py-3">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-[#98712a]">Vacantes</p>
-                <p className="text-sm font-bold text-[#26394b]">8 disponibles</p>
+                <p className="mt-1 text-sm font-bold text-[#26394b]">0 · Cupos completos</p>
               </div>
             </div>
-            <div className="mt-3 flex items-end justify-between gap-3 rounded-xl bg-[#fff8e7] p-3">
-              <div><p className="text-xs text-[#718196] line-through">US$ 250</p><p className="text-xs font-semibold text-[#9b762e]">Precio promocional</p><p className="text-3xl font-extrabold tracking-tight text-[#1e3042]">US$ 230</p></div>
-              <span className="rounded-full bg-[#e0f5eb] px-2.5 py-1 text-[11px] font-bold text-[#176b49]">Ahorras US$20</span>
+            <div className="mt-4 rounded-xl border border-[#eadcb7] bg-[#fffaf0] p-4">
+              <p className="text-sm font-bold text-[#24374a]">La convocatoria que inicia hoy ya cerró sus inscripciones.</p>
+              <p className="mt-2 text-xs leading-5 text-[#627487]">Déjanos tu consulta por correo y te informaremos cuando anunciemos las próximas fechas de inicio y matrícula.</p>
+              <a href="mailto:fabricaciondigital@hotmail.com?subject=Consulta%20de%20pr%C3%B3ximas%20fechas%20del%20curso%20CAD%203D&body=Hola%2C%20quisiera%20recibir%20informaci%C3%B3n%20sobre%20las%20pr%C3%B3ximas%20fechas%20del%20curso%20de%20Dise%C3%B1o%20CAD%203D%20para%20Joyer%C3%ADa." className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d9a51e] to-[#b98213] px-4 text-sm font-bold text-white shadow-[0_8px_18px_rgba(181,139,55,.22)] transition hover:-translate-y-0.5 hover:brightness-105">Escribir para consultar nuevas fechas <ArrowRight className="size-4" /></a>
             </div>
-            <button type="button" onClick={() => setBonoAbierto(true)} aria-haspopup="dialog" aria-expanded={bonoAbierto} className="mt-3 w-full rounded-xl border border-[#e6d4a5] px-3 py-3 text-left transition hover:border-[#c9a227] hover:bg-[#fffaf0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b58b37]">
-              <p className="text-sm font-bold text-[#24374a]">🎁 12 meses del Plan Profesional incluidos</p>
-              <p className="mt-1 text-xs leading-4 text-[#627487]">Exclusivo para las primeras 5 matrículas con pago completo de US$230. No aplica a reservas de US$20.</p>
-              <p className="mt-2 text-[11px] font-semibold text-[#98712a]">Toca para conocer todo lo que incluye ↗</p>
-            </button>
-            <ul className="mt-3 space-y-1.5 text-xs text-[#5d7183]">
-              <li className="flex gap-2"><CheckCircle2 className="size-3.5 shrink-0 text-[#a17a2e]" /> 10 sesiones en vivo · 20 horas</li>
-              <li className="flex gap-2"><CheckCircle2 className="size-3.5 shrink-0 text-[#a17a2e]" /> Prácticas y laboratorios interactivos</li>
-              <li className="flex gap-2"><CheckCircle2 className="size-3.5 shrink-0 text-[#a17a2e]" /> AURI Tutor durante tu formación</li>
-            </ul>
-            <div className="mt-4 rounded-xl border border-[#d9c18a] bg-[#fffaf0] p-3">
-              <div className="flex items-center justify-between gap-3">
-                <div><p className="text-[10px] font-bold uppercase tracking-wide text-[#98712a]">Reserva tu vacante</p><p className="text-2xl font-extrabold text-[#1e3042]">US$ 20</p></div>
-                <p className="text-right text-xs text-[#718196]">Saldo restante<br/><strong className="text-base text-[#24374a]">US$ 210</strong></p>
-              </div>
-              <p className="mt-1 text-[11px] text-[#627487]">Separa hoy y paga el saldo antes del inicio.</p>
-              {culqiReservaUrl ? <a href={culqiReservaUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d9a51e] to-[#b98213] px-4 text-sm font-bold text-white shadow-[0_8px_18px_rgba(181,139,55,.22)] transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b58b37]">Reservar con Culqi · US$ 20 <ArrowRight className="size-4" /></a> : <button type="button" disabled className="mt-3 inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-[#c9b78a] px-4 text-sm font-bold text-white opacity-80">Pago pendiente de configurar</button>}
-            </div>
-            <Link to="/auth" className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#d6bd7e] bg-white px-4 text-xs font-bold text-[#76591e] transition hover:bg-[#fff4d7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b58b37]">Crear cuenta gratuita <ArrowRight className="size-3.5" /></Link>
           </aside>
         </div>
       </section>
 
       <section className="border-t border-[#e5e1d8] bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:px-7 md:flex-row md:items-center md:justify-between lg:px-10">
-          <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9b762e]">Empieza hoy</p><h2 className="mt-2 font-display text-2xl font-semibold text-[#1d2b39]">Da el siguiente paso en tu formación joyera</h2><p className="mt-2 text-sm text-[#687b8d]">Regístrate gratis en AURUM LAB y conoce el acceso al programa.</p></div>
-          <Link to="/auth" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] hover:bg-[#dfb83e]">Crear mi cuenta gratis <ArrowRight className="size-4" /></Link>
+          <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9b762e]">Próxima convocatoria</p><h2 className="mt-2 font-display text-2xl font-semibold text-[#1d2b39]">Prepárate para la siguiente edición</h2><p className="mt-2 text-sm text-[#687b8d]">Consulta por correo las próximas fechas del curso de Diseño CAD 3D para Joyería.</p></div>
+          <a href="mailto:fabricaciondigital@hotmail.com?subject=Consulta%20de%20pr%C3%B3ximas%20fechas%20del%20curso%20CAD%203D" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] hover:bg-[#dfb83e]">Consultar próximas fechas <ArrowRight className="size-4" /></a>
         </div>
       </section>
-      {bonoAbierto && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#142333]/65 p-3 backdrop-blur-sm sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) setBonoAbierto(false); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="bono-modal-titulo" className="relative my-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-[#e4d5ad] bg-white shadow-[0_28px_90px_rgba(10,20,30,.32)]">
-            <div className="relative bg-gradient-to-r from-[#fff7df] via-white to-[#eaf0f5] px-5 py-5 sm:px-8 sm:py-6">
-              <button type="button" aria-label="Cerrar detalles del Plan Profesional" onClick={() => setBonoAbierto(false)} className="absolute right-4 top-4 grid size-9 place-items-center rounded-full border border-[#e2d8c4] bg-white/90 text-[#526273] transition hover:bg-white"><X className="size-4" /></button>
-              <div className="flex flex-col gap-5 pr-10 sm:flex-row sm:items-center sm:justify-between">
-                <div className="max-w-2xl">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#98712a]">Bono de lanzamiento · 5 beneficiarios</p>
-                  <h2 id="bono-modal-titulo" className="mt-2 font-display text-3xl font-semibold leading-tight text-[#1d2b39] sm:text-4xl">Un año para profesionalizar tu taller</h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5d7183]">Las primeras 5 personas que paguen el curso completo (US$230) al matricularse reciben 12 meses del Plan Profesional de AURUM LAB. No aplica a pagos de reserva.</p>
-                </div>
-                <div className="inline-flex shrink-0 items-center gap-3 self-start rounded-2xl border border-[#e4d2a5] bg-white/90 px-4 py-3 sm:self-center">
-                  <span className="grid size-11 place-items-center rounded-xl bg-[#fff0c4] text-[#98712a]"><Sparkles className="size-5" /></span>
-                  <span><span className="block text-2xl font-extrabold text-[#24374a]">12 meses</span><span className="block text-[10px] font-bold uppercase tracking-wider text-[#98712a]">Plan Profesional incluidos</span></span>
-                </div>
-              </div>
-            </div>
-            <div className="px-5 py-5 sm:px-8 sm:py-6">
-              <div className="flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <h3 className="text-base font-bold text-[#24374a]">Toda esta capacidad para tu taller</h3>
-                  <p className="mt-1 text-xs text-[#738397]">Recursos incluidos en el Plan Profesional.</p>
-                </div>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#98712a]">5 capacidades clave</span>
-              </div>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                {[
-                  { value: "1.000", label: "productos en catálogo", detail: "Organiza y presenta tus joyas." },
-                  { value: "1.500", label: "operaciones al mes", detail: "Gestiona la actividad comercial." },
-                  { value: "10 GB", label: "Mi Nube", detail: "Almacena archivos y proyectos." },
-                  { value: "200", label: "carpetas", detail: "Clasifica trabajos y documentos." },
-                  { value: "Ilimitado", label: "AURUM RENDER", detail: "Renderiza sin límite mensual de usos." },
-                ].map((item) => <div key={item.label} className="rounded-xl border border-[#e7e9e9] bg-[#fbfcfd] p-3 sm:p-3.5">
-                  <p className="text-2xl font-extrabold tracking-tight text-[#24374a]">{item.value}</p>
-                  <p className="mt-1 text-[11px] font-bold text-[#9a742d]">{item.label}</p>
-                  <p className="mt-1 text-[10px] leading-4 text-[#718196]">{item.detail}</p>
-                </div>)}
-              </div>
-              <div className="mt-3 flex flex-col gap-2 rounded-xl border border-[#e7e1d4] bg-[#fffaf0] px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-                <h3 className="shrink-0 text-sm font-bold text-[#24374a]">Herramientas de gestión</h3>
-                <p className="text-xs leading-5 text-[#627487]">Clientes · Cotizaciones · Pedidos · Contratos · Ventas · Catálogo digital</p>
-              </div>
-              <div className="mt-3 flex flex-col gap-3 border-t border-[#edf0f2] pt-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="flex max-w-2xl items-start gap-2 text-[10px] leading-4 text-[#718196]"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#98712a]" /><span>Válido solo para las primeras cinco matrículas con pago completo de US$230. Las reservas de US$20 no califican. Beneficio por 12 meses, sin renovación automática. Si ya tienes el Plan Profesional, se amplía tu vencimiento vigente.</span></p>
-                <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
-                  <button type="button" onClick={() => setBonoAbierto(false)} className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#d9e0e6] px-4 text-xs font-semibold text-[#40576c] hover:bg-[#f7f8f9]">Cerrar</button>
-                  <Link to="/auth" onClick={() => setBonoAbierto(false)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-4 text-xs font-bold text-[#202b35] shadow-sm transition hover:bg-[#dfb83e]">Quiero matricularme <ArrowRight className="size-4" /></Link>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
       <footer className="bg-[#203243] text-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-white/65 sm:px-7 lg:px-10"><span>AURUM LAB · Formación para profesionales de la joyería</span><span>El arte de crear. La inteligencia de gestionar.</span></div></footer>
     </main>
     </>
