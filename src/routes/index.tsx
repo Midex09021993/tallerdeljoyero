@@ -30,7 +30,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Gestiona tu taller de joyería con AURUM LAB. Organiza clientes y pedidos, calcula aleaciones y pesos, y presenta tus diseños con render 3D profesional.",
+          "AURUM LAB reúne software de gestión para joyerías, calculadoras de aleaciones y peso, diseño CAD y renderizado 3D de joyas. Organiza clientes, cotizaciones y pedidos de tu taller en una sola plataforma.",
       },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
       { name: "application-name", content: "AURUM LAB" },
@@ -39,13 +39,18 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "AURUM LAB | Software para talleres de joyería" },
       {
         property: "og:description",
-        content: "Gestiona tu taller, calcula materiales y crea presentaciones 3D de joyería con AURUM LAB.",
+        content: "Software para talleres de joyería: gestión, calculadoras técnicas, diseño CAD y renderizado 3D profesional con AURUM LAB.",
       },
+      { property: "og:image", content: "https://www.tallerdeljoyero.com/taller_del_joyero_web_cabello.webp" },
+      { property: "og:image:alt", content: "AURUM LAB, plataforma digital para gestión y diseño 3D de joyería" },
+      { property: "og:image:type", content: "image/webp" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "AURUM LAB | Software para talleres de joyería" },
-      { name: "twitter:description", content: "Gestión de talleres, calculadoras joyeras y render 3D profesional en una sola plataforma." },
+      { name: "twitter:description", content: "Software para talleres de joyería: gestión, calculadoras técnicas, diseño CAD y renderizado 3D profesional." },
+      { name: "twitter:image", content: "https://www.tallerdeljoyero.com/taller_del_joyero_web_cabello.webp" },
+      { name: "twitter:image:alt", content: "AURUM LAB, plataforma digital para gestión y diseño 3D de joyería" },
     ],
     links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/" }],
   }),
@@ -784,7 +789,7 @@ function InicioPublico() {
                   <span className={`mb-4 grid size-12 place-items-center rounded-2xl ${ficha.color === "green" ? "bg-[#20c56a] text-white" : ficha.color === "gold" ? "bg-[#f6c94b] text-white" : "bg-[#5559ed] text-white"}`}>
                     <Icono className="size-6" aria-hidden="true" />
                   </span>
-                  <h3 className="text-xl font-black tracking-tight text-[#17233f]">{ficha.titulo}</h3>
+                  <p className="text-xl font-black tracking-tight text-[#17233f]">{ficha.titulo}</p>
                   <p className="mt-2 text-sm font-normal leading-6 text-slate-600 sm:text-base">{ficha.texto}</p>
                 </article>
               );
