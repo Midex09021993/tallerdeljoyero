@@ -517,6 +517,15 @@ export default function RhinoViewportTrainer3D(props: Props) {
   // El zoom es informativo; no sincronizarlo entre viewports evita que el estado React
   // reposicione la cámara durante un gesto y produzca saltos o pérdida de control.
   const pointerStart = useRef<Record<string, { x: number; y: number; shift: boolean; button: number } | null>>({});
+  const manualPanRef = useRef<{ pointerId: number; viewId: string; startX: number; startY: number; lastX: number; lastY: number; moved: boolean } | null>(null);
+  const getPerspectivePanOffset = (camera: THREE.PerspectiveCamera, target: THREE.Vector3, deltaX: number, deltaY: number, viewportHeight: number) => {
+    camera.updateMatrixWorld(true);
+    const distance = Math.max(camera.position.distanceTo(target), camera.near);
+    const worldUnitsPerPixel = (2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5))) / Math.max(viewportHeight, 1);
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+    return right.multiplyScalar(-deltaX * worldUnitsPerPixel).add(up.multiplyScalar(deltaY * worldUnitsPerPixel));
+  };
   const view = (item: (typeof VIEWS)[number]) => {
     const isActive = props.activeView === item.id;
     const isMax = props.maximized === item.id;
@@ -524,23 +533,65 @@ export default function RhinoViewportTrainer3D(props: Props) {
       <button type="button" onClick={() => props.onActivate(item.id)} onDoubleClick={() => { const restoring = props.maximized === item.id; props.onMaximize(item.id); props.onAction(restoring ? "restore" : "maximize"); }} className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#242b35] px-3 py-2 text-left">
         <span className="text-[10px] font-bold tracking-[.13em] text-slate-200">{item.title}</span><span className="text-[9px] text-slate-500">{item.subtitle}</span>
       </button>
-      <div ref={el => { hostRefs.current[item.id] = el; }} onWheelCapture={() => { lastWheelAtRef.current[item.id] = Date.now(); }} onPointerDownCapture={(e) => { props.onActivate(item.id); lastWheelAtRef.current[item.id] = 0; pointerStart.current[item.id] = { x: e.clientX, y: e.clientY, shift: e.shiftKey, button: e.button };
+      <div ref={el => { hostRefs.current[item.id] = el; }} onWheelCapture={() => { lastWheelAtRef.current[item.id] = Date.now(); }} onPointerDownCapture={(e) => {
+          props.onActivate(item.id);
+          lastWheelAtRef.current[item.id] = 0;
           const controls = controlsRefs.current[item.id];
+          if (item.id === "Perspective" && e.button === 2 && e.shiftKey && cameraRefs.current[item.id] instanceof THREE.PerspectiveCamera && controls) {
+            e.preventDefault();
+            e.stopPropagation();
+            pointerStart.current[item.id] = null;
+            manualPanRef.current = { pointerId: e.pointerId, viewId: item.id, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, moved: false };
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch { manualPanRef.current = null; }
+            return;
+          }
+          pointerStart.current[item.id] = { x: e.clientX, y: e.clientY, shift: e.shiftKey, button: e.button };
           if (controls && e.button === 2) {
             if (item.id === "Perspective") {
-              // Rhino: RMB orbita, Shift+RMB pan, Ctrl+RMB zoom.
-              controls.mouseButtons.RIGHT = e.ctrlKey
-                ? THREE.MOUSE.DOLLY
-                : e.shiftKey
-                  ? THREE.MOUSE.PAN
-                  : THREE.MOUSE.ROTATE;
+              // Rhino: RMB orbita, Ctrl+RMB zoom. Shift+RMB se gestiona
+              // explícitamente en el viewport para no depender del estado interno del damping.
+              controls.mouseButtons.RIGHT = e.ctrlKey ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE;
             } else {
               // En vistas paralelas RMB desplaza; Ctrl+Shift+RMB permite rotar.
               const rotateParallel = e.ctrlKey && e.shiftKey;
               controls.mouseButtons.RIGHT = rotateParallel ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
               controls.enableRotate = rotateParallel;
             }
-          } }} onContextMenu={(e) => e.preventDefault()} onPointerUp={(e) => { const start = pointerStart.current[item.id];
+          }
+        }} onPointerMoveCapture={(e) => {
+          const gesture = manualPanRef.current;
+          if (!gesture || gesture.pointerId !== e.pointerId || gesture.viewId !== item.id) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const camera = cameraRefs.current[item.id];
+          const controls = controlsRefs.current[item.id];
+          const host = hostRefs.current[item.id];
+          if (!(camera instanceof THREE.PerspectiveCamera) || !controls || !host) return;
+          const deltaX = e.clientX - gesture.lastX;
+          const deltaY = e.clientY - gesture.lastY;
+          if (Math.abs(e.clientX - gesture.startX) + Math.abs(e.clientY - gesture.startY) > 3) gesture.moved = true;
+          if (deltaX !== 0 || deltaY !== 0) {
+            const offset = getPerspectivePanOffset(camera, controls.target, deltaX, deltaY, host.clientHeight);
+            camera.position.add(offset);
+            controls.target.add(offset);
+            camera.lookAt(controls.target);
+            camera.updateMatrixWorld(true);
+            controls.update();
+            drawCallbacksRef.current[item.id]?.();
+          }
+          gesture.lastX = e.clientX;
+          gesture.lastY = e.clientY;
+        }} onPointerUpCapture={(e) => {
+          const gesture = manualPanRef.current;
+          if (!gesture || gesture.pointerId !== e.pointerId || gesture.viewId !== item.id) return;
+          e.preventDefault();
+          e.stopPropagation();
+          manualPanRef.current = null;
+          try { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* El navegador puede liberar la captura antes del evento. */ }
+          if (gesture.moved) onActionRef.current("panPerspective");
+        }} onPointerCancelCapture={(e) => {
+          if (manualPanRef.current?.pointerId === e.pointerId) manualPanRef.current = null;
+        }} onContextMenu={(e) => e.preventDefault()} onPointerUp={(e) => { const start = pointerStart.current[item.id];
           const controls = controlsRefs.current[item.id];
           if (start && e.button === 0 && Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)<5) {
             const camera = cameraRefs.current[item.id];
