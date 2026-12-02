@@ -132,7 +132,7 @@ function CursosDiseno3DPage() {
               <a href="#auri-tutor" className="inline-flex items-center gap-2 rounded-full border border-[#d8e4ed] bg-[#f5f9fc] px-3 py-2 text-xs font-bold text-[#36536b] transition hover:border-[#b58b37]"><Bot className="size-4 text-[#a17a2e]" /> Incluye AURI Tutor · IA propia</a>
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a href="mailto:fabricaciondigital@hotmail.com?subject=Consulta%20de%20pr%C3%B3ximas%20fechas%20del%20curso%20CAD%203D" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] shadow-md shadow-[#b58b37]/15 transition hover:-translate-y-0.5 hover:bg-[#dfb83e]">Consultar próximas fechas <ArrowRight className="size-4" /></a>
+              <a href="/?interes=curso#solicitar-demostracion" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] shadow-md shadow-[#b58b37]/15 transition hover:-translate-y-0.5 hover:bg-[#dfb83e]">Solicitar información del curso <ArrowRight className="size-4" /></a>
               <button type="button" aria-expanded={programaAbierto} aria-controls="programa" onClick={() => setProgramaAbierto((abierto) => !abierto)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e0e6] bg-white px-5 text-sm font-semibold text-[#33485b] transition hover:border-[#c5a45a]">{programaAbierto ? "Ocultar programa" : "Ver las 10 sesiones"} <span aria-hidden="true" className={`transition-transform ${programaAbierto ? "rotate-180" : ""}`}>⌄</span></button>
             </div>
             <p className="mt-5 max-w-[22rem] text-xs leading-5 text-[#738397]">Crear tu cuenta en AURUM LAB es gratuito. La matrícula del curso es independiente.</p>
@@ -231,8 +231,8 @@ function CursosDiseno3DPage() {
             </div>
             <div className="mt-4 rounded-xl border border-[#eadcb7] bg-[#fffaf0] p-4">
               <p className="text-sm font-bold text-[#24374a]">La convocatoria que inicia hoy ya cerró sus inscripciones.</p>
-              <p className="mt-2 text-xs leading-5 text-[#627487]">Déjanos tu consulta por correo y te informaremos cuando anunciemos las próximas fechas de inicio y matrícula.</p>
-              <a href="mailto:fabricaciondigital@hotmail.com?subject=Consulta%20de%20pr%C3%B3ximas%20fechas%20del%20curso%20CAD%203D&body=Hola%2C%20quisiera%20recibir%20informaci%C3%B3n%20sobre%20las%20pr%C3%B3ximas%20fechas%20del%20curso%20de%20Dise%C3%B1o%20CAD%203D%20para%20Joyer%C3%ADa." className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d9a51e] to-[#b98213] px-4 text-sm font-bold text-white shadow-[0_8px_18px_rgba(181,139,55,.22)] transition hover:-translate-y-0.5 hover:brightness-105">Escribir para consultar nuevas fechas <ArrowRight className="size-4" /></a>
+              <p className="mt-2 text-xs leading-5 text-[#627487]">Solicita información desde el formulario de AURUM LAB. El interés por el curso aparecerá seleccionado para que puedas consultar las próximas fechas.</p>
+              <a href="/?interes=curso#solicitar-demostracion" className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d9a51e] to-[#b98213] px-4 text-sm font-bold text-white shadow-[0_8px_18px_rgba(181,139,55,.22)] transition hover:-translate-y-0.5 hover:brightness-105">Escribir para consultar nuevas fechas <ArrowRight className="size-4" /></a>
             </div>
           </aside>
         </div>
@@ -241,7 +241,7 @@ function CursosDiseno3DPage() {
       <section className="border-t border-[#e5e1d8] bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-10 sm:px-7 md:flex-row md:items-center md:justify-between lg:px-10">
           <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9b762e]">Próxima convocatoria</p><h2 className="mt-2 font-display text-2xl font-semibold text-[#1d2b39]">Prepárate para la siguiente edición</h2><p className="mt-2 text-sm text-[#687b8d]">Consulta por correo las próximas fechas del curso de Diseño CAD 3D para Joyería.</p></div>
-          <a href="mailto:fabricaciondigital@hotmail.com?subject=Consulta%20de%20pr%C3%B3ximas%20fechas%20del%20curso%20CAD%203D" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] hover:bg-[#dfb83e]">Consultar próximas fechas <ArrowRight className="size-4" /></a>
+          <a href="/?interes=curso#solicitar-demostracion" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] hover:bg-[#dfb83e]">Consultar próximas fechas <ArrowRight className="size-4" /></a>
         </div>
       </section>
       <footer className="bg-[#203243] text-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-white/65 sm:px-7 lg:px-10"><span>AURUM LAB · Formación para profesionales de la joyería</span><span>El arte de crear. La inteligencia de gestionar.</span></div></footer>
