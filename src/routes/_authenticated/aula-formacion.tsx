@@ -558,6 +558,8 @@ function AulaFormacionPage() {
   const [retoNavDemoAction, setRetoNavDemoAction] = useState<string | null>(null);
   const [retoNavDemoToken, setRetoNavDemoToken] = useState(0);
   const [retoNavComando, setRetoNavComando] = useState("");
+  const [retoNavCommandRequest, setRetoNavCommandRequest] = useState<{ command: string; token: number; view: string } | null>(null);
+  const retoNavCommandTokenRef = useRef(0);
   const [retoNavMensaje, setRetoNavMensaje] = useState("Selecciona «Iniciar laboratorio» y sigue las instrucciones para manipular las vistas.");
   const retoNavDragRef = useRef<{ x: number; y: number; vista: string; shift: boolean } | null>(null);
   const [errorImagenesApoyo, setErrorImagenesApoyo] = useState("");
@@ -2537,10 +2539,10 @@ function AulaFormacionPage() {
       { titulo: "Maximizar y restaurar una vista", instruccion: "Haz doble clic en el título de Top para maximizarla. Repite el doble clic para recuperar las cuatro vistas.", pista: "Debes maximizar y después restaurar la distribución de viewports.", comando: "Doble clic en el título" },
       { titulo: "Recuperar el encuadre de una vista", instruccion: "Escribe ZE en la línea de comandos y pulsa Enter para encuadrar todos los objetos en la vista activa.", pista: "Prueba el comando ZE.", comando: "ZE · Zoom Extents" },
       { titulo: "Encuadrar todas las vistas", instruccion: "Escribe ZEA y pulsa Enter para encuadrar los objetos en las cuatro vistas.", pista: "Prueba el comando ZEA.", comando: "ZEA · Zoom All Extents" },
-      { titulo: "Encuadrar los objetos seleccionados", instruccion: "Escribe ZS y pulsa Enter para acercar el encuadre a los objetos seleccionados.", pista: "Prueba el comando ZS.", comando: "ZS · Zoom Selected" },
+      { titulo: "Encuadrar los objetos seleccionados", instruccion: "Haz clic sobre una pieza de la joya para seleccionarla. Después escribe ZS y pulsa Enter: la vista activa encuadrará únicamente la selección.", pista: "Haz clic en una parte visible del modelo. Mantén Shift al hacer clic para añadir o quitar piezas de la selección.", comando: "Seleccionar objeto · ZS" },
       { titulo: "Volver a la vista anterior", instruccion: "Escribe UndoView y pulsa Enter para recuperar el encuadre anterior.", pista: "Prueba UndoView.", comando: "UndoView" },
-      { titulo: "Desplazar mediante comando", instruccion: "Escribe Pan y pulsa Enter. El laboratorio activará el modo de desplazamiento de la vista.", pista: "Prueba Pan en la línea de comandos.", comando: "Pan" },
-      { titulo: "Controlar el acercamiento por comando", instruccion: "Escribe Zoom y pulsa Enter para activar el comando de acercamiento.", pista: "Prueba Zoom en la línea de comandos.", comando: "Zoom" },
+      { titulo: "Desplazar mediante comando", instruccion: "Escribe Pan y pulsa Enter. Después mantén el botón izquierdo y arrastra dentro del viewport activo para desplazar el encuadre.", pista: "Pan activa el modo de desplazamiento temporal. Arrastra con el botón izquierdo para aplicarlo.", comando: "Pan · botón izquierdo + arrastrar" },
+      { titulo: "Controlar el acercamiento por comando", instruccion: "Escribe Zoom y pulsa Enter. Después mantén el botón izquierdo y arrastra verticalmente dentro del viewport activo para acercar o alejar.", pista: "Arrastra hacia arriba para acercar y hacia abajo para alejar.", comando: "Zoom · botón izquierdo + arrastrar" },
     ] as const;
     const total = tareas.length;
     const terminado = retoNavPaso >= total;
@@ -2564,13 +2566,15 @@ function AulaFormacionPage() {
         setRetoNavMensaje("Comando no esperado para este ejercicio. Revisa la instrucción y vuelve a intentarlo.");
         return;
       }
-      if (cmd === "ze" || cmd === "zea") { setRetoNavZoom(1); setRetoNavPan({ x: 0, y: 0 }); }
-      if (cmd === "zs") { setRetoNavZoom(1.55); setRetoNavPan({ x: 0, y: 0 }); }
-      if (cmd === "undoview") { setRetoNavZoom(1); setRetoNavPan({ x: 0, y: 0 }); setRetoNavOrbit(0); }
-      if (cmd === "pan") setRetoNavVistaActiva("Perspective");
-      if (cmd === "zoom") setRetoNavZoom(v => Math.min(2.2, v + 0.2));
+      const view = cmd === "zea" ? "All" : retoNavVistaActiva;
+      retoNavCommandTokenRef.current += 1;
+      setRetoNavCommandRequest({ command: cmd, token: retoNavCommandTokenRef.current, view });
       setRetoNavComando("");
-      completar("Comando " + (cmd === "undoview" ? "UndoView" : cmd.toUpperCase()) + " reconocido. Has aplicado la función correspondiente.");
+      setRetoNavMensaje(cmd === "zs"
+        ? "Selecciona una pieza de la joya y ejecuta ZS para encuadrarla."
+        : cmd === "pan" || cmd === "zoom"
+          ? "Modo " + cmd.toUpperCase() + " activado. Arrastra con el botón izquierdo dentro de la vista activa."
+          : "Ejecutando " + cmd.toUpperCase() + " sobre " + (view === "All" ? "las cuatro vistas" : view) + "…");
     };
     return <section className="mt-7 overflow-hidden rounded-2xl border border-[#B99552]/35 bg-gradient-to-br from-[#171B21] via-[#111820] to-[#0C1219] text-white shadow-xl">
       {!retoNavegacionAbierto ? <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
@@ -2599,6 +2603,7 @@ function AulaFormacionPage() {
               onPan={setRetoNavPan}
               demoAction={retoNavDemoAction}
               demoToken={retoNavDemoToken}
+              commandRequest={retoNavCommandRequest}
               onAction={(action) => {
                 if (action === "zoomPerspective" && retoNavPaso === 0) completar("Zoom detectado en Perspective. Objetivo validado.");
                 else if (action === "panTop" && retoNavPaso === 1) completar("Desplazamiento detectado en Top. Objetivo validado.");
@@ -2606,7 +2611,17 @@ function AulaFormacionPage() {
                 else if (action === "panPerspective" && retoNavPaso === 3) completar("Desplazamiento detectado en Perspective sin cambiar la orientación. Objetivo validado.");
                 else if (action === "maximize" && retoNavPaso === 4) { setRetoNavMaxClicks(1); setRetoNavMensaje("Vista maximizada. Ahora restaura la distribución de cuatro viewports para completar esta misión."); }
                 else if (action === "restore" && retoNavPaso === 4 && retoNavMaxClicks > 0) completar("Maximización y restauración detectadas. Objetivo validado.");
-                else if (["zoomPerspective","zoomOrtho","panTop","panOrtho","orbit","panPerspective","maximize","restore"].includes(action)) setRetoNavMensaje("Acción detectada, pero no corresponde al objetivo actual. Lee la instrucción y prueba en la vista indicada.");
+                else if (action === "ze" && retoNavPaso === 5) completar("ZE: encuadre del modelo aplicado a la vista activa.");
+                else if (action === "zea" && retoNavPaso === 6) completar("ZEA: encuadre aplicado a las cuatro vistas.");
+                else if (action === "zs" && retoNavPaso === 7) completar("ZS: encuadre aplicado a los objetos seleccionados.");
+                else if (action === "undoView" && retoNavPaso === 8) completar("UndoView: se recuperó el encuadre anterior.");
+                else if (action === "panMode" && retoNavPaso === 9) setRetoNavMensaje("Modo Pan activo. Arrastra con el botón izquierdo; la misión se validará cuando la cámara se desplace.");
+                else if (action === "commandPan" && retoNavPaso === 9) completar("Pan: desplazamiento real aplicado a la cámara.");
+                else if (action === "zoomMode" && retoNavPaso === 10) setRetoNavMensaje("Modo Zoom activo. Arrastra verticalmente con el botón izquierdo para cambiar la escala de vista.");
+                else if (action === "commandZoom" && retoNavPaso === 10) completar("Zoom: cambio real de acercamiento aplicado.");
+                else if (action === "selectionRequired" && retoNavPaso === 7) setRetoNavMensaje("Primero selecciona una pieza del modelo haciendo clic sobre ella y después ejecuta ZS.");
+                else if (action === "commandFailed") setRetoNavMensaje("No se pudo ejecutar la operación. Comprueba que el modelo esté cargado y que exista una vista o selección válida.");
+                else if (["zoomPerspective","zoomOrtho","panTop","panOrtho","orbit","panPerspective","maximize","restore","ze","zea","zs","undoView","commandPan","commandZoom"].includes(action)) setRetoNavMensaje("Acción detectada, pero no corresponde al objetivo actual. Lee la instrucción y prueba en la vista indicada.");
               }}
             />
             <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-[#171B21] p-2.5"><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Línea de comandos</span><code className="rounded bg-black/20 px-2 py-1 text-[10px] text-amber-200">_</code><input value={retoNavComando} onChange={e => setRetoNavComando(e.target.value)} onKeyDown={e => { if (e.key === "Enter") ejecutarComando(); }} placeholder="Escribe ZE, ZEA, ZS, UndoView, Pan o Zoom…" className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm text-white outline-none placeholder:text-slate-600"/><button type="button" onClick={ejecutarComando} className="rounded-md bg-[#C4A15A] px-3 py-2 text-xs font-bold text-[#17130B]">Ejecutar ↵</button></div>
