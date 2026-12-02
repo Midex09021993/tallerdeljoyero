@@ -536,7 +536,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
     const isActive = props.activeView === item.id;
     const isMax = props.maximized === item.id;
     return <section key={item.id} className={"group flex min-h-[210px] min-w-0 flex-col overflow-hidden rounded-xl border bg-[#171d25] transition " + (isActive ? "border-[#c9a15c] ring-1 ring-[#c9a15c]/20" : "border-white/10") + (props.demoAction && ((props.demoAction === "panTop" || props.demoAction === "zoomOrtho") ? item.id === "Top" : item.id === "Perspective") ? " shadow-[0_0_0_2px_rgba(217,182,111,.45)]" : "")}>
-      <button type="button" onClick={() => props.onActivate(item.id)} className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#242b35] px-3 py-2 text-left">
+      <button type="button" onClick={() => props.onActivate(item.id)} onDoubleClick={() => { const restoring = props.maximized === item.id; props.onMaximize(item.id); props.onAction(restoring ? "restore" : "maximize"); }} className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#242b35] px-3 py-2 text-left">
         <span className="text-[10px] font-bold tracking-[.13em] text-slate-200">{item.title}</span><span className="text-[9px] text-slate-500">{item.subtitle}</span>
       </button>
       <div ref={el => { hostRefs.current[item.id] = el; }} onWheelCapture={() => { lastWheelAtRef.current[item.id] = Date.now(); }} onPointerDownCapture={(e) => {
@@ -635,7 +635,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
           }
           if (controls && item.id === "Perspective") controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
           if (controls && item.id !== "Perspective") { controls.mouseButtons.RIGHT = THREE.MOUSE.PAN; controls.enableRotate = false; }
-          if (!start || Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)<5) return; }} onDoubleClick={() => { const restoring = props.maximized === item.id; props.onMaximize(item.id); props.onAction(restoring ? "restore" : "maximize"); }} className="relative min-h-0 flex-1 bg-[#10161e]" style={{ touchAction: "none" }}>
+          if (!start || Math.abs(e.clientX-start.x)+Math.abs(e.clientY-start.y)<5) return; }} className="relative min-h-0 flex-1 bg-[#10161e]" style={{ touchAction: "none" }}>
         <div className="pointer-events-none absolute bottom-2 left-3 z-10 text-[10px] font-medium uppercase tracking-wider text-slate-500">{item.id === "Perspective" ? "PERSPECTIVE · ACTIVE CAMERA" : item.id.toUpperCase() + " · ORTHOGRAPHIC"}</div>
         {item.id === "Perspective" && <div className="pointer-events-none absolute right-2 top-2 z-10 rounded-md border border-white/10 bg-black/25 px-2 py-1 text-[9px] text-slate-400">Rhino · RMB orbit · Shift+RMB pan · Ctrl+RMB zoom · wheel zoom</div>}{modelLoadError && <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center"><div className="rounded-lg border border-red-400/30 bg-red-950/75 px-4 py-3 text-center text-xs text-red-200">No se pudo cargar o encuadrar el modelo 3D. Comprueba el archivo GLB.</div></div>}{props.demoAction && ((props.demoAction === "panTop" || props.demoAction === "zoomOrtho") ? item.id === "Top" : item.id === "Perspective") && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center"><div className="rounded-full border border-amber-200/50 bg-[#c5a15a]/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[.16em] text-amber-100 backdrop-blur-sm">Demostración · observa el movimiento</div></div>}
       </div>
