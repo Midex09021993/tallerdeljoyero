@@ -271,7 +271,10 @@ export default function RhinoViewportTrainer3D(props: Props) {
       };
       const onControlsEnd = () => {
         const start = interactionStartRef.current[view.id];
-        if (!start || !controls) return;
+        if (!start || !controls) {
+          pointerStart.current[view.id] = null;
+          return;
+        }
         const targetMoved = start.target.distanceTo(controls.target) > 0.035;
         if (camera instanceof THREE.PerspectiveCamera && view.id === "Perspective") {
           const distance = camera.position.distanceTo(controls.target);
@@ -300,6 +303,9 @@ export default function RhinoViewportTrainer3D(props: Props) {
           else if (targetMoved || camera.position.distanceTo(start.position) > 0.035) onActionRef.current(view.id === "Top" ? "panTop" : "panOrtho");
         }
         interactionStartRef.current[view.id] = null;
+        // Conservar el modificador Shift y el botón hasta que OrbitControls
+        // emita "end"; el pointerup en fase capture ocurre antes que ese evento.
+        pointerStart.current[view.id] = null;
       };
       controls?.addEventListener("change", onControlsChange);
       controls?.addEventListener("start", onControlsStart);
@@ -429,7 +435,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
               controls.mouseButtons.RIGHT = rotateParallel ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
               controls.enableRotate = rotateParallel;
             }
-          } }} onContextMenu={(e) => e.preventDefault()} onPointerUp={(e) => { const start = pointerStart.current[item.id]; pointerStart.current[item.id] = null;
+          } }} onContextMenu={(e) => e.preventDefault()} onPointerUp={(e) => { const start = pointerStart.current[item.id];
           const controls = controlsRefs.current[item.id];
           if (controls && item.id === "Perspective") controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
           if (controls && item.id !== "Perspective") { controls.mouseButtons.RIGHT = THREE.MOUSE.PAN; controls.enableRotate = false; }
