@@ -25,6 +25,7 @@ export type FadilabViewport3DProps = {
   layerAssignments?: Record<string, "Metal 01" | "Gem 01">;
   layerVisibility?: Partial<Record<"Metal 01" | "Gem 01", boolean>>;
   lockedObjectIds?: string[];
+  selectionResetToken?: number;
 };
 
 const VIEWS: { id: ViewId; title: string; subtitle: string }[] = [
@@ -86,6 +87,7 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
   const onZoomRef = useRef(props.onZoom);
   const onActionRef = useRef(props.onAction);
   const onSelectionChangeRef = useRef(props.onSelectionChange);
+  const selectionResetRef = useRef(props.selectionResetToken ?? 0);
   onZoomRef.current = props.onZoom;
   onActionRef.current = props.onAction;
   onSelectionChangeRef.current = props.onSelectionChange;
@@ -395,7 +397,6 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
       }
       selectionHelperRef.current = null;
       selectedMeshesRef.current = [];
-      onSelectionChangeRef.current?.([]);
       controlsRefs.current = {};
       cameraRefs.current = {};
       drawCallbacksRef.current = {};
@@ -456,6 +457,22 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
     demoFrameRef.current = requestAnimationFrame(tick);
     return () => { if (demoFrameRef.current !== null) cancelAnimationFrame(demoFrameRef.current); demoFrameRef.current = null; controls.enableDamping = originalDamping; };
   }, [props.demoAction, props.demoToken]);
+
+  useEffect(() => {
+    const token = props.selectionResetToken ?? 0;
+    if (selectionResetRef.current === token) return;
+    selectionResetRef.current = token;
+    selectedMeshesRef.current = [];
+    if (selectionHelperRef.current && sceneRef.current) {
+      sceneRef.current.remove(selectionHelperRef.current);
+      selectionHelperRef.current.geometry.dispose();
+      const material = selectionHelperRef.current.material;
+      if (Array.isArray(material)) material.forEach(item => item.dispose()); else material.dispose();
+      selectionHelperRef.current = null;
+    }
+    onSelectionChangeRef.current?.([]);
+    Object.values(drawCallbacksRef.current).forEach(draw => draw());
+  }, [props.selectionResetToken]);
 
   useEffect(() => {
     const root = modelRootRef.current;
