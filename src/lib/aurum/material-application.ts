@@ -739,7 +739,8 @@ export function applyAurumGemToTarget(target:any,gemConfig:any,applyGemEnvironme
           // White 1 is the shared optical reference for all neutral white diamonds.
           // Preserve source .dmat values in the catalog, but normalize active material
           // metadata before the BVH reads it.
-          dispersion:Math.max(0,Number(gemConfig?.dispersion??sourceDiamondParameters.dispersion??0.01)),
+          dispersion:0.01,
+          transmission:0,
           gammaFactor:1,
           reflectivity:0.5,
         } : sourceDiamondParameters;
