@@ -464,7 +464,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         sourceGemMaterialsRef.current = new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>();
         model.traverse((object) => {
           if (!(object instanceof THREE.Mesh) || !object.material) return;
-          const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
+          const family = object.userData?.["aurumPublicInferredGem"] ? "gema" : object.userData?.["aurumPublicDefaultMetal"] ? "metal" : classifyMesh(object);
           if (family !== "gema") return;
           const materials = Array.isArray(object.material) ? object.material : [object.material];
           const snapshots = materials.map((material) => material.clone());
@@ -890,6 +890,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
       console.info("[PUBLIC VIEWER][GEM BVH READY]", {
         selectedFamily,
         selectedGemId: gemId,
+        whiteDiamondDmat: isWhiteDiamondPath ? selectedGem.diamondMaterialParameters ?? null : undefined,
         ...bvhDiagnostics,
       });
       diamondBvhRuntimeRef.current = runtime;
