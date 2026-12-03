@@ -14,6 +14,7 @@ import LaboratorioCurveEditor from "@/components/aula/LaboratorioCurveEditor";
 import LaboratorioCurvasBasicas from "@/components/aula/LaboratorioCurvasBasicas";
 import RhinoObjectExplorer from "@/components/aula/RhinoObjectExplorer";
 import RhinoViewportTrainer3D from "@/components/aula/RhinoViewportTrainer3D";
+import FadilabViewport3D from "@/components/aula/FadilabViewport3D";
 import GeometryLabViewport3D from "@/components/aula/GeometryLabViewport3D";
 import { useSesion } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -2506,7 +2507,7 @@ function AulaFormacionPage() {
             <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-white/65">Modelo 3D real · vista frontal · zoom</span>
           </div>
           <div className="min-h-0 flex-1">
-            <RhinoViewportTrainer3D
+            <FadilabViewport3D
               zoom={retoNavZoom}
               orbit={retoNavOrbit}
               pan={retoNavPan}
