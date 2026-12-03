@@ -118,7 +118,7 @@ test("white diamond BVH keeps catalog reflectivity 0.50 and gamma 1.00 at every 
   expect(runtime).toContain('activeGemId === "diamante_inclusiones"');
   expect(runtime).toContain('(isWhiteDiamondProfile ? 0.5 : 0.46)');
   expect(runtime).toContain('(isWhiteDiamondProfile ? 1 : isPinkDiamond ? 0.90 : 1.09)');
-  expect(runtime).toContain('const isWhiteDiamondProfile = ["diamante_natural", "diamante_vs", "diamante_inclusiones"].includes(profileId)');
+  expect(runtime).toContain('const isWhiteDiamondProfile = ["diamante_natural", "diamante_mini_aurum", "diamante_vs", "diamante_inclusiones"].includes(profileId)');
   expect(runtime).toContain("const nextReflectivity = isWhiteDiamondProfile ? 0.5 : resolvedOptics.reflectivity;");
   expect(runtime).toContain("const nextGamma = isWhiteDiamondProfile ? 1 : resolvedOptics.gamma;");
   expect(runtime).toContain("const reflectivity = baseDiamondReflectivity;");
@@ -135,7 +135,7 @@ test("white catalog resolver keeps raw source values out of active material meta
     gammaFactor: 1.09, reflectivity: 0.46, dispersion: 0.01,
   });
   expect(resolveAurumDiamondCatalogParameters(sourceProfile)).toEqual({
-    gammaFactor: 1, reflectivity: 0.5, dispersion: 0.01,
+    gammaFactor: 1, reflectivity: 0.5, dispersion: 0.01, transmission: 0,
   });
 });
 
@@ -160,7 +160,7 @@ test("White 3 source metadata is preserved but active optics normalize to White 
   expect(white3.diamondMaterialParameters.transmission).toBe(1);
   // The runtime resolver applies the approved White 1 optical baseline.
   expect(resolveAurumDiamondCatalogParameters(white3)).toEqual({
-    dispersion: 0,
+    dispersion: 0.01,
     gammaFactor: 1,
     reflectivity: 0.5,
     transmission: 0,
