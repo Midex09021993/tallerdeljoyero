@@ -1111,7 +1111,7 @@ test("all white diamond profiles replace stale .dmat optics with the shared Whit
     application.indexOf('const isWhiteDiamondProfile='),
     application.indexOf('// Applying a gem to a MatrixGold layer', application.indexOf('const isWhiteDiamondProfile='))
   );
-  expect(whiteProfileBlock).toContain('["diamante_natural","diamante_mini_aurum","diamante_vs","diamante_inclusiones"]');
+  expect(whiteProfileBlock).toContain('["diamante_natural","diamante_vs","diamante_inclusiones"]');
   expect(whiteProfileBlock).toContain('...(isWhiteDiamondProfile ? catalogParameters : {})');
   expect(whiteProfileBlock).toContain('profileId==="diamante_vs"');
   expect(whiteProfileBlock).toContain("dispersion:profileId");
