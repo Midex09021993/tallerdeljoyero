@@ -146,6 +146,10 @@ declare
   v_talleres_activos integer := 0;
   v_talleres_hoy integer := 0;
   v_talleres_sin_actividad integer := 0;
+  v_visitas_anonimas bigint := 0;
+  v_sesiones_anonimas bigint := 0;
+  v_interacciones_anonimas bigint := 0;
+  v_contactos_anonimos bigint := 0;
   v_lista jsonb := '[]'::jsonb;
 begin
   if auth.uid() is null
@@ -175,6 +179,19 @@ begin
   where ep.tipo_participante = 'organizacion'
     and ep.sede_id is not null
     and ep.estado = 'activo';
+
+  -- Prospectos anónimos: se cuentan únicamente eventos registrados como
+  -- audience=anonymous desde la instrumentación nueva. No se intenta inferir
+  -- ni reclasificar el histórico anterior, que no guardaba esta dimensión.
+  select
+    count(*) filter (where event_name = 'page_view')::bigint,
+    count(distinct session_id)::bigint,
+    count(*)::bigint,
+    count(*) filter (where event_name in ('contact_submitted', 'access_request_submitted'))::bigint
+  into v_visitas_anonimas, v_sesiones_anonimas, v_interacciones_anonimas, v_contactos_anonimos
+  from public.aurum_analytics_events
+  where created_at >= v_desde
+    and metadata ->> 'audience' = 'anonymous';
 
   select coalesce(jsonb_agg(
     jsonb_build_object(
@@ -229,6 +246,12 @@ begin
     'talleres_activos', v_talleres_activos,
     'talleres_hoy', v_talleres_hoy,
     'talleres_sin_actividad', v_talleres_sin_actividad,
+    'visitantes_anonimos', jsonb_build_object(
+      'visitas', v_visitas_anonimas,
+      'sesiones', v_sesiones_anonimas,
+      'interacciones', v_interacciones_anonimas,
+      'consultas', v_contactos_anonimos
+    ),
     'talleres', v_lista
   );
 end;
