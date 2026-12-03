@@ -155,6 +155,18 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
   const cameraRef = useRef<THREE.Camera | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const diamondBvhRuntimeRef = useRef<Awaited<ReturnType<typeof createAurumDiamondBvhRuntime>> | null>(null);
+  const sourceGemMaterialsRef = useRef(new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>());
+  const restoreSourceGemMaterial = (mesh: THREE.Mesh) => {
+    const source = sourceGemMaterialsRef.current.get(mesh);
+    if (!source) return false;
+    const sourceMaterials = Array.isArray(source) ? source : [source];
+    const currentMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    currentMaterials.forEach((material) => {
+      if (material && !sourceMaterials.includes(material)) material.dispose();
+    });
+    mesh.material = Array.isArray(source) ? source.map((material) => material.clone()) : source.clone();
+    return true;
+  };
   const gemEnvironmentReadyRef = useRef<Promise<THREE.Texture | null> | null>(null);
   const bvhCameraStateRef = useRef<Float64Array | null>(null);
   const [modelLoadedVersion, setModelLoadedVersion] = useState(0);
@@ -203,11 +215,13 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
       model.traverse((object: any) => {
         if (!object.isMesh || !object.material) return;
         const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
-        const originalMaterials = Array.isArray(object.material) ? object.material : [object.material];
         const isWhiteDiamondSelection = gem.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() === "diamante";
+        if (family === "gema" && isWhiteDiamondSelection) {
+          restoreSourceGemMaterial(object);
+          return;
+        }
+        const originalMaterials = Array.isArray(object.material) ? object.material : [object.material];
         const next = originalMaterials.map((original: any) => {
-          // Keep the imported GLB material unchanged for the white diamond.
-          if (family === "gema" && isWhiteDiamondSelection) return original;
           // Do not replace a live gemstone BVH shader when a metal selection or HDR callback reapplies profiles.
           if (family === "gema" && diamondBvhRuntimeRef.current) return original;
           const material = family === "gema" ? ensurePhysicalGemMaterial(original) : original;
@@ -384,6 +398,17 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         // on the plain physical fallback (the opaque-white failure seen in catalog).
         const inferredGemCount = inferGemMeshes(model, {
           allowCentralInferenceAlongsideExplicitGems: true,
+        });
+        // Preserve a private copy of every imported gemstone material before any
+        // public catalog profile or BVH runtime can mutate it.
+        sourceGemMaterialsRef.current = new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>();
+        model.traverse((object) => {
+          if (!(object instanceof THREE.Mesh) || !object.material) return;
+          const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
+          if (family !== "gema") return;
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          const snapshots = materials.map((material) => material.clone());
+          sourceGemMaterialsRef.current.set(object, Array.isArray(object.material) ? snapshots : snapshots[0]);
         });
         const gemClassificationAudit = {
           modelName,
@@ -707,10 +732,16 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         studioShadow = null;
       }
       if (model) model.traverse((object: any) => {
+        if (object.isMesh) {
+          const source = sourceGemMaterialsRef.current.get(object);
+          const sourceMaterials = Array.isArray(source) ? source : source ? [source] : [];
+          sourceMaterials.forEach((material) => material.dispose());
+        }
         object.geometry?.dispose?.();
         const materials = Array.isArray(object.material) ? object.material : [object.material];
         materials.forEach((material: any) => material?.dispose?.());
       });
+      sourceGemMaterialsRef.current = new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>();
       if (renderer) disposeAurumViewer({ node: host, renderer, controls });
       if (environment && environment !== roomEnvironmentTexture) environment.dispose?.();
       if (gemEnvironment && gemEnvironment !== environment && gemEnvironment !== roomEnvironmentTexture) gemEnvironment.dispose?.();
@@ -734,7 +765,15 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
     const selectedGem = GEMAS.find((item) => item.id === gemId);
     const selectedFamily = selectedGem?.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
     const bvhFamilies = ["esmeralda", "rubi", "zafiro", "amatista"];
-    // Public white diamond is kept on its source GLB material during the reset.
+    // Restore the exact imported gemstone material whenever white diamond is selected,
+    // including after switching away from a colored catalog profile.
+    if (model && selectedFamily === "diamante") {
+      model.traverse((object: any) => {
+        if (!object.isMesh || !object.material) return;
+        const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
+        if (family === "gema") restoreSourceGemMaterial(object);
+      });
+    }
     if (!model || !camera || !selectedGem || !selectedFamily || selectedFamily === "diamante" || !bvhFamilies.includes(selectedFamily)) {
       setGemOpticsLoading(false);
       return () => { cancelled = true; };
@@ -819,14 +858,17 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
       const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
       const originalMaterials = Array.isArray(object.material) ? object.material : [object.material];
       if (family === "gema") {
+        const isWhiteDiamond = gem.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() === "diamante";
+        if (isWhiteDiamond) {
+          restoreSourceGemMaterial(object);
+          return;
+        }
         object.userData = {
           ...(object.userData ?? {}),
           aurumActiveGemId: gem.id,
           aurumActiveGemFamily: gem.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase(),
         };
-        const isWhiteDiamond = gem.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() === "diamante";
-        // Keep the imported GLB material unchanged for the white diamond.
-        if (isWhiteDiamond || diamondBvhRuntimeRef.current) return;
+        if (diamondBvhRuntimeRef.current) return;
       }
       const materials = originalMaterials.map((material: any) => family === "gema" ? ensurePhysicalGemMaterial(material) : material);
       object.material = Array.isArray(object.material) ? materials : materials[0];
