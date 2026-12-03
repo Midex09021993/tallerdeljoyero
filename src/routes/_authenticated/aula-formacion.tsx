@@ -714,6 +714,7 @@ function AulaFormacionPage() {
   const [capaMetalBloqueada, setCapaMetalBloqueada] = useState(false);
   const [capaGemBloqueada, setCapaGemBloqueada] = useState(false);
   const [selectedViewportMeshes, setSelectedViewportMeshes] = useState<Array<{ id: string; name: string }>>([]);
+  const [viewportModelMeshes, setViewportModelMeshes] = useState<Array<{ id: string; name: string }>>([]);
   const [meshLayerAssignments, setMeshLayerAssignments] = useState<Record<string, "Metal 01" | "Gem 01">>({});
   const [capaDestinoCapas, setCapaDestinoCapas] = useState<"Metal 01" | "Gem 01">("Metal 01");
   const [mensajeCapas, setMensajeCapas] = useState("");
@@ -2494,7 +2495,7 @@ function AulaFormacionPage() {
                   <button type="button" aria-label={layer.locked ? "Desbloquear capa" : "Bloquear capa"} title={layer.locked ? "Desbloquear capa" : "Bloquear capa"} disabled={assignedCount === 0} onClick={() => { layer.setLocked(value => !value); setCapaBloqueoPracticada(true); }} className="rounded p-1.5 text-white/75 hover:bg-white/10 disabled:opacity-30">{layer.locked ? <Lock size={13}/> : <Unlock size={13}/>}</button>
                 </div>
                 <button type="button" onClick={() => setCapaDestinoCapas(layer.name)} aria-pressed={isCurrent} className={`mt-2 w-full rounded-md border px-2 py-1.5 text-[10px] font-semibold ${isCurrent ? "border-[#d8b979]/60 bg-[#d8b979]/15 text-[#f0d99f]" : "border-white/10 text-white/65 hover:bg-white/5"}`}> {isCurrent ? "Capa de destino actual" : "Establecer como destino"} </button>
-                <button type="button" disabled={selectedViewportMeshes.length === 0} onClick={() => {
+                <button type="button" disabled={selectedViewportMeshes.length === 0 || layer.locked} onClick={() => {
                   const next = Object.fromEntries(selectedViewportMeshes.map(item => [item.id, layer.name])) as Record<string, "Metal 01" | "Gem 01">;
                   setMeshLayerAssignments(previous => ({ ...previous, ...next }));
                   setMensajeCapas(`${selectedViewportMeshes.length} malla(s) asignada(s) a ${layer.name}.`);
@@ -2502,6 +2503,10 @@ function AulaFormacionPage() {
                 }} className="mt-1.5 w-full rounded-md bg-white/10 px-2 py-2 text-[10px] font-semibold text-white hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-30">Asignar selección a {layer.name}</button>
               </div>;
             })}
+          </div>
+          <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2">
+            <div className="flex items-center justify-between text-[10px]"><span className="text-white/55">Mallas detectadas en el GLB</span><span className="font-semibold text-white/80">{viewportModelMeshes.length}</span></div>
+            <p className="mt-1 text-[9px] leading-4 text-white/45">{viewportModelMeshes.length === 1 ? "El archivo expone una sola malla. Para separar metal y gema de forma independiente habrá que separar esas piezas en el modelo de origen." : viewportModelMeshes.length > 1 ? "El modelo contiene mallas independientes que pueden asignarse a capas." : "Esperando la carga del modelo 3D…"} </p>
           </div>
           <div className="mt-3 border-t border-white/15 pt-3">
             <div className="flex items-center justify-between"><p className="text-xs font-semibold text-white/85">Selección del viewport</p><span className="text-[10px] text-white/50">{selectedViewportMeshes.length} seleccionadas</span></div>
@@ -2551,6 +2556,7 @@ function AulaFormacionPage() {
                 if (action === "selectionRequired") setMensajeCapas("Selecciona primero una pieza del modelo 3D.");
               }}
               onSelectionChange={setSelectedViewportMeshes}
+              onModelMeshesChange={setViewportModelMeshes}
               layerAssignments={meshLayerAssignments}
               layerVisibility={{ "Metal 01": capaMetalVisible, "Gem 01": capaGemVisible }}
               lockedObjectIds={lockedObjectIds}
