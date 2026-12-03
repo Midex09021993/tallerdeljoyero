@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Eye, EyeOff, Grid3X3, RotateCcw, Scan } from "lucide-react";
+import { Eye, EyeOff, RotateCcw, Scan } from "lucide-react";
 
 type Props = { moduleIndex: number };
 const GOLD = "#D8B979";
@@ -110,11 +110,11 @@ function buildSolids(scene: THREE.Scene) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2, 0.32, 28, 96), gold);
   ring.position.z = 1; scene.add(ring);
   const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.42, 0.62, 48), gold);
-  shoulder.position.z = 1.45; shoulder.scale.set(1.15, 1.15, 1); scene.add(shoulder);
+  shoulder.rotation.x = Math.PI / 2; shoulder.position.z = 1.45; shoulder.scale.set(1.15, 1.15, 1); scene.add(shoulder);
   const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.7, 0.18, 48), new THREE.MeshStandardMaterial({
     color: "#e7cc8b", metalness: 0.88, roughness: 0.2,
   }));
-  bezel.position.z = 1.84; scene.add(bezel);
+  bezel.rotation.x = Math.PI / 2; bezel.position.z = 1.84; scene.add(bezel);
   const stone = new THREE.Mesh(new THREE.OctahedronGeometry(0.43, 1), new THREE.MeshStandardMaterial({
     color: "#b8d5eb", metalness: 0.05, roughness: 0.12, transparent: true, opacity: 0.92,
   }));
