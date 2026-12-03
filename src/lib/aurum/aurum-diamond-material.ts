@@ -95,7 +95,7 @@ export function activateAurumDiamondMaterial<T = any>(material: T, preset?: Reco
       variant: String(preset?.["variante"] ?? "Natural"),
       inclusions: hasInclusions,
       roughness: Number(preset?.["roughness"] ?? AURUM_DIAMOND_MATERIAL_DEFAULTS.roughness),
-      dispersion: Number(preset?.["dispersion"] ?? AURUM_DIAMOND_MATERIAL_DEFAULTS.dispersion),
+      dispersion: Number(source["dispersion"] ?? preset?.["dispersion"] ?? AURUM_DIAMOND_MATERIAL_DEFAULTS.dispersion),
       environmentIntensity: Number(preset?.["envMapIntensity"] ?? 1.3),
       attenuationDistance: Number(preset?.["attenuationDistance"] ?? 100),
     },
