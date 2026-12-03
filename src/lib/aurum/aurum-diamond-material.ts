@@ -50,7 +50,7 @@ export function resolveAurumDiamondCatalogParameters(preset?: Record<string, any
     // metadata from producing a flat, gray facet response.
     gammaFactor: 1,
     reflectivity: 0.5,
-    dispersion: 0,
+    dispersion: 0.01,
     transmission: 0,
   };
 }
@@ -72,6 +72,7 @@ export function activateAurumDiamondMaterial<T = any>(material: T, preset?: Reco
       // MeshPhysicalMaterial IOR remains independently controlled by the catalog.
       refractiveIndex: Number(source["refractiveIndex"] ?? supplied["refractiveIndex"] ?? AURUM_DIAMOND_MATERIAL_DEFAULTS.refractiveIndex),
       dispersion: Number(source["dispersion"] ?? supplied["dispersion"] ?? AURUM_DIAMOND_MATERIAL_DEFAULTS.dispersion),
+      transmission: Number(source["transmission"] ?? supplied["transmission"] ?? 0),
       reflectivity: Number(source["reflectivity"] ?? supplied["reflectivity"] ?? AURUM_DIAMOND_MATERIAL_DEFAULTS.reflectivity),
       gammaFactor: Number(source["gammaFactor"] ?? supplied["gammaFactor"] ?? 1),
       geometryFactor: Number(source["geometryFactor"] ?? supplied["geometryFactor"] ?? 0.5),
