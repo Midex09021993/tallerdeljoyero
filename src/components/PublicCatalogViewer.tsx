@@ -752,46 +752,51 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
     }
     setGemOpticsLoading(true);
 
-    // The public viewer keeps the original five choices, but each choice must
-    // activate its own AURUM BVH optical family—not the diamond shader for all stones.
-    model.traverse((object: any) => {
-      if (!object.isMesh || !object.material) return;
-      const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
-      if (family !== "gema") return;
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      if (materials.length !== 1) return;
-      materials[0].userData = { ...(materials[0].userData ?? {}), aurumGemFamily: selectedFamily };
-      object.userData = {
-        ...(object.userData ?? {}),
-        aurumActiveGemId: gemId,
-        aurumActiveGemFamily: selectedFamily,
-      };
-    });
-
+    const isWhiteDiamondPath = selectedFamily === "diamante";
+    if (isWhiteDiamondPath) {
+      const miniDiamondTargets = identifyMiniAurumDiamondMeshes(model);
+      miniDiamondTargets.forEach((mesh) => {
+        const original = mesh.userData?.aurumMiniOriginalMaterial;
+        if (original?.clone) mesh.material = original.clone();
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        if (materials.length === 1) materials[0].userData = { ...(materials[0].userData ?? {}), aurumGemFamily: "diamante" };
+        mesh.userData = { ...(mesh.userData ?? {}), aurumActiveGemId: "diamante_natural", aurumActiveGemFamily: "diamante", aurumMiniDiamondTarget: true };
+      });
+      if (miniDiamondTargets.length === 0) {
+        setGemOpticsLoading(false);
+        console.error("[PUBLIC VIEWER] Mini AURUM no identificó una malla de diamante aislada.");
+        return () => { cancelled = true; };
+      }
+    } else {
+      model.traverse((object: any) => {
+        if (!object.isMesh || !object.material) return;
+        const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
+        if (family !== "gema") return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        if (materials.length !== 1) return;
+        materials[0].userData = { ...(materials[0].userData ?? {}), aurumGemFamily: selectedFamily };
+        object.userData = { ...(object.userData ?? {}), aurumActiveGemId: gemId, aurumActiveGemFamily: selectedFamily };
+      });
+    }
     void (async () => {
-      const sharedEnvironmentMap = await gemEnvironmentReadyRef.current;
+      const sharedEnvironmentMap = isWhiteDiamondPath ? null : await gemEnvironmentReadyRef.current;
       if (cancelled || modelRef.current !== model || gemIdRef.current !== gemId) return;
-      const isWhiteDiamondPath = selectedFamily === "diamante";
       const runtime = await createAurumDiamondBvhRuntime({
         THREE,
         RGBELoader,
         EXRLoader,
-        // Reuse the exact EXR source and dedicated calibration used by Mini AURUM Render.
         url: isWhiteDiamondPath
           ? "https://playground.ijewel3d.com/assetspro/hdrmaps/gem/env-gem-010.exr"
           : getAurumGemHdriUrl("ijewelGem"),
-        ...(!isWhiteDiamondPath && sharedEnvironmentMap
-          ? { environmentMap: sharedEnvironmentMap, ownsEnvironmentMap: false }
-          : {}),
-        // Mini AURUM Render uses the runtime's default zero-degree master rotation.
+        ...(!isWhiteDiamondPath && sharedEnvironmentMap ? { environmentMap: sharedEnvironmentMap, ownsEnvironmentMap: false } : {}),
         ...(!isWhiteDiamondPath ? { environmentRotationRadians: Math.PI / 2 } : {}),
         camera,
-        getViewportHeight: () => rendererRef.current?.domElement.height ?? hostRef.current?.clientHeight ?? 1,
-        quality: "high",
+        ...(!isWhiteDiamondPath ? { getViewportHeight: () => rendererRef.current?.domElement.height ?? hostRef.current?.clientHeight ?? 1 } : {}),
+        quality: isWhiteDiamondPath ? "interactive" : "high",
         targetFamilies: [selectedFamily],
-        diamondCenterOnly: false,
+        ...(!isWhiteDiamondPath ? { diamondCenterOnly: false } : {}),
         ...(isWhiteDiamondPath ? { miniAurumDiamondMaterialReference: true } : {}),
-        onError: (cause) => console.warn("[PUBLIC VIEWER] BVH AURUM para " + selectedFamily + ": se conserva el material AURUM como respaldo.", cause),
+        onError: (cause) => console.warn("[PUBLIC VIEWER] BVH AURUM para " + selectedFamily + ": se conserva el material original.", cause),
       });
       if (cancelled || modelRef.current !== model || gemIdRef.current !== gemId) {
         runtime.dispose();
