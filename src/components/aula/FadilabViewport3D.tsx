@@ -21,6 +21,10 @@ export type FadilabViewport3DProps = {
   commandRequest?: { command: string; token: number; view: string } | null;
   /** Renderiza una sola vista ortográfica para laboratorios de vista única. */
   singleView?: ViewId;
+  onSelectionChange?: (items: Array<{ id: string; name: string }>) => void;
+  layerAssignments?: Record<string, "Metal 01" | "Gem 01">;
+  layerVisibility?: Partial<Record<"Metal 01" | "Gem 01", boolean>>;
+  lockedObjectIds?: string[];
 };
 
 const VIEWS: { id: ViewId; title: string; subtitle: string }[] = [
@@ -81,8 +85,10 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
   const viewStateRefs = useRef<Record<string, { position: [number, number, number]; target: [number, number, number]; zoom?: number | undefined }>>({});
   const onZoomRef = useRef(props.onZoom);
   const onActionRef = useRef(props.onAction);
+  const onSelectionChangeRef = useRef(props.onSelectionChange);
   onZoomRef.current = props.onZoom;
   onActionRef.current = props.onAction;
+  onSelectionChangeRef.current = props.onSelectionChange;
   const interactionStartRef = useRef<Record<string, { position: THREE.Vector3; target: THREE.Vector3; distance: number; zoom: number } | null>>({});
   const lastWheelAtRef = useRef<Record<string, number>>({});
   const modelRootRef = useRef<THREE.Group | null>(null);
@@ -131,6 +137,9 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
       model.position.set(-sourceCenter.x * fitScale, -sourceCenter.y * fitScale, -sourceCenter.z * fitScale);
       model.updateMatrixWorld(true);
       sceneData.modelRoot.add(model);
+      model.traverse((object) => {
+        if (object instanceof THREE.Mesh) object.userData["fadilabSelectable"] = true;
+      });
 
       // Encuadrar las cuatro vistas usando el modelo ya convertido a Z-up.
       const loadedBounds = new THREE.Box3().setFromObject(model);
@@ -386,6 +395,7 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
       }
       selectionHelperRef.current = null;
       selectedMeshesRef.current = [];
+      onSelectionChangeRef.current?.([]);
       controlsRefs.current = {};
       cameraRefs.current = {};
       drawCallbacksRef.current = {};
@@ -446,6 +456,34 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
     demoFrameRef.current = requestAnimationFrame(tick);
     return () => { if (demoFrameRef.current !== null) cancelAnimationFrame(demoFrameRef.current); demoFrameRef.current = null; controls.enableDamping = originalDamping; };
   }, [props.demoAction, props.demoToken]);
+
+  useEffect(() => {
+    const root = modelRootRef.current;
+    if (!root) return;
+    const assignments = props.layerAssignments ?? {};
+    const visibility = props.layerVisibility ?? {};
+    const locked = new Set(props.lockedObjectIds ?? []);
+    root.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const layer = assignments[object.uuid];
+      object.userData["fadilabLayer"] = layer ?? null;
+      object.userData["fadilabLocked"] = locked.has(object.uuid);
+      object.visible = !layer || visibility[layer] !== false;
+    });
+    const visibleSelection = selectedMeshesRef.current.filter(mesh => mesh.visible && !locked.has(mesh.uuid));
+    if (visibleSelection.length !== selectedMeshesRef.current.length) {
+      selectedMeshesRef.current = visibleSelection;
+      onSelectionChangeRef.current?.(visibleSelection.map(mesh => ({ id: mesh.uuid, name: mesh.name || "Malla sin nombre" })));
+      if (selectionHelperRef.current && sceneRef.current) {
+        sceneRef.current.remove(selectionHelperRef.current);
+        selectionHelperRef.current.geometry.dispose();
+        const material = selectionHelperRef.current.material;
+        if (Array.isArray(material)) material.forEach(item => item.dispose()); else material.dispose();
+        selectionHelperRef.current = null;
+      }
+    }
+    Object.values(drawCallbacksRef.current).forEach(draw => draw());
+  }, [props.layerAssignments, props.layerVisibility, props.lockedObjectIds]);
 
   useEffect(() => {
     const request = props.commandRequest;
@@ -617,8 +655,9 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
               const pointer = new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1, -((e.clientY-rect.top)/rect.height)*2+1);
               const raycaster = new THREE.Raycaster();
               raycaster.setFromCamera(pointer, camera);
+              const lockedIds = new Set(props.lockedObjectIds ?? []);
               const hits = raycaster.intersectObject(model, true);
-              const firstHit = hits[0];
+              const firstHit = hits.find(hit => hit.object instanceof THREE.Mesh && !lockedIds.has(hit.object.uuid));
               if (firstHit && firstHit.object instanceof THREE.Mesh) {
                 const mesh = firstHit.object;
                 selectedMeshesRef.current = e.shiftKey
@@ -632,6 +671,18 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
                 }
                 selectionHelperRef.current = new THREE.BoxHelper(mesh, 0xffcc66);
                 sceneRef.current?.add(selectionHelperRef.current);
+                onSelectionChangeRef.current?.(selectedMeshesRef.current.map(item => ({ id: item.uuid, name: item.name || "Malla sin nombre" })));
+                Object.values(drawCallbacksRef.current).forEach(draw => draw());
+              } else if (!e.shiftKey) {
+                selectedMeshesRef.current = [];
+                if (selectionHelperRef.current && sceneRef.current) {
+                  sceneRef.current.remove(selectionHelperRef.current);
+                  selectionHelperRef.current.geometry.dispose();
+                  const material = selectionHelperRef.current.material;
+                  if (Array.isArray(material)) material.forEach(item => item.dispose()); else material.dispose();
+                  selectionHelperRef.current = null;
+                }
+                onSelectionChangeRef.current?.([]);
                 Object.values(drawCallbacksRef.current).forEach(draw => draw());
               }
             }
