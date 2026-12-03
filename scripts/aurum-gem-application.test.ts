@@ -889,6 +889,8 @@ test("public viewer preserves the source GLB material and applies source DMAT op
   expect(viewer).toContain("sourceGemMaterialsRef.current.set(object");
   expect(viewer).toContain("restorePublicWhiteDiamondMaterial");
   expect(viewer).toContain("aurumIJEWELParameters: optical");
+  expect(viewer).toContain("catalogEnvironmentIntensity * 1.5");
+  expect(viewer).toContain("envMapIntensity: effectiveEnvironmentIntensity");
   expect(viewer).toContain("rayBounces: Math.max(1, Math.min(8");
   expect(viewer).toContain('const bvhFamilies = ["diamante", "esmeralda", "rubi", "zafiro", "amatista"]');
   expect(viewer).toContain("const isWhiteDiamondPath = selectedFamily === \"diamante\"");
