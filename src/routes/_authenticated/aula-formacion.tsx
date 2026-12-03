@@ -2502,18 +2502,19 @@ function AulaFormacionPage() {
         </aside>
         <main className="flex min-h-[620px] min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#10161e] p-3 text-white xl:h-full xl:min-h-0">
           <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
-            <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#d8b979]">FADILAB VIEWPORT · MODELO 3D</p><h4 className="mt-0.5 text-sm font-semibold">Entorno de trabajo Rhino · 4 vistas</h4></div>
-            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-white/65">GLB real · órbita · zoom · selección</span>
+            <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#d8b979]">FADILAB VIEWPORT · MODELO 3D</p><h4 className="mt-0.5 text-sm font-semibold">Entorno CAD · vista frontal ortográfica</h4></div>
+            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-white/65">Modelo 3D real · vista frontal · zoom</span>
           </div>
           <div className="min-h-0 flex-1">
             <RhinoViewportTrainer3D
               zoom={retoNavZoom}
               orbit={retoNavOrbit}
               pan={retoNavPan}
-              activeView={retoNavVistaActiva}
-              maximized={retoNavVistaMaximizada}
-              onActivate={setRetoNavVistaActiva}
-              onMaximize={(view) => setRetoNavVistaMaximizada(current => current === view ? null : view)}
+              singleView="Front"
+              activeView="Front"
+              maximized={null}
+              onActivate={() => setRetoNavVistaActiva("Front")}
+              onMaximize={() => undefined}
               onAction={(action) => {
                 if (action === "commandFailed") setMensajeSolidos("No se pudo completar la acción en el viewport. Comprueba que el modelo 3D esté cargado.");
                 if (action === "selectionRequired") setMensajeSolidos("Selecciona primero una pieza del modelo 3D.");
@@ -2526,7 +2527,7 @@ function AulaFormacionPage() {
               commandRequest={null}
             />
           </div>
-          <p className="mt-2 shrink-0 text-[10px] leading-4 text-white/55">Viewport tridimensional de FADILAB con el modelo GLB de la biblioteca y las vistas Top, Perspective, Front y Right. El trabajo se realiza directamente sobre el modelo 3D.</p>
+          <p className="mt-2 shrink-0 text-[10px] leading-4 text-white/55">Vista frontal ortográfica única de FADILAB VIEWPORT. El modelo 3D real ocupa el área de trabajo; puedes acercar, alejar y desplazar la cámara para inspeccionar la joya.</p>
         </main>
 
       </div>
