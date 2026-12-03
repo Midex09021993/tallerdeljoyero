@@ -190,7 +190,6 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
     const catalogEnvironmentIntensity = Math.max(0, Number(profile.envMapIntensity ?? 1.3));
     const isNeutralWhiteDiamondProfile = [
       "diamante_natural",
-      "diamante_mini_aurum",
       "diamante_vs",
       "diamante_inclusiones",
     ].includes(profile.id);
