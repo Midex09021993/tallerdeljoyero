@@ -158,7 +158,7 @@ test("white catalog resolver keeps raw source values out of active material meta
   });
 });
 
-test("White 3 source metadata is preserved but active optics normalize to White 1", () => {
+test("White 3 preserves its official .dmat dispersion while retaining AURUM's active opaque-diamond mapping", () => {
   const white3 = {
     id: "diamante_inclusiones",
     envMapIntensity: 1.3,
@@ -179,7 +179,7 @@ test("White 3 source metadata is preserved but active optics normalize to White 
   expect(white3.diamondMaterialParameters.transmission).toBe(1);
   // The runtime resolver applies the approved White 1 optical baseline.
   expect(resolveAurumDiamondCatalogParameters(white3)).toEqual({
-    dispersion: 0.01,
+    dispersion: 0,
     gammaFactor: 1,
     reflectivity: 0.5,
     transmission: 0,
