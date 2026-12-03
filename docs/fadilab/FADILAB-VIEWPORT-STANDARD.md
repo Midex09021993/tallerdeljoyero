@@ -31,6 +31,20 @@ En vistas ortográficas, cuando un laboratorio las incorpore:
 - Ctrl + Mayús + botón derecho: órbita temporal.
 - Rueda: zoom.
 
+## Selección común tipo Rhino
+Todos los laboratorios que utilicen FADILAB VIEWPORT deben compartir estas reglas:
+
+- Clic izquierdo: seleccionar el objeto o punto bajo el cursor.
+- Arrastrar de izquierda a derecha: selección por ventana (azul); solo entran elementos completamente contenidos en el rectángulo.
+- Arrastrar de derecha a izquierda: selección por captura (verde); entran elementos cuyos límites proyectados intersectan el rectángulo.
+- Ctrl + clic: alternar un elemento en la selección sin perder el resto.
+- Ctrl + arrastre: añadir los elementos encontrados a la selección actual.
+- Esc: cancelar el rectángulo de selección activo sin alterar la selección anterior.
+- La selección debe tener realimentación visual y mostrar cuántos elementos están seleccionados.
+- Cada escena registra explícitamente qué objetos son seleccionables; ejes, cuadrícula, etiquetas y ayudas no participan.
+
+La selección pertenece al viewport compartido, no a cada ejercicio. Cada laboratorio decide qué geometrías expone como seleccionables, mientras FADILAB VIEWPORT gestiona los gestos, la ventana/captura y la realimentación común.
+
 ## Controles visuales comunes
 - Cuadrícula configurable.
 - Ejes X rojo, Y verde, Z azul.
@@ -40,7 +54,7 @@ En vistas ortográficas, cuando un laboratorio las incorpore:
 - ResizeObserver, limpieza de recursos GPU y renderizado sin bucles permanentes innecesarios.
 
 ## Arquitectura
-El viewport proporciona navegación, cámara, cuadrícula y controles visuales. Cada laboratorio conserva la propiedad de su escena, geometría, ejercicios, selección, evaluación y progreso. Los cambios en el viewport compartido no deben modificar la geometría de los archivos 3DM ni el motor óptico protegido de AURUM RENDER.
+El viewport proporciona navegación, cámara, cuadrícula, selección por clic/ventana/captura y controles visuales. Cada laboratorio conserva la propiedad de su escena, geometría, ejercicios, evaluación y progreso; solo marca los objetos que pueden seleccionarse. Los cambios en el viewport compartido no deben modificar la geometría de los archivos 3DM ni el motor óptico protegido de AURUM RENDER.
 
 ## Implementación inicial
 - Plantilla de referencia: `src/components/aula/GeometryLabViewport3D.tsx`
