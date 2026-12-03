@@ -31,7 +31,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     opacity: .06,
     depthWrite: false
   });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), material);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), material);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = -.02;
   mesh.renderOrder = -1;
@@ -57,7 +57,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   let mirrorStrength = 0.72;
   let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" = "porcelain";
   const removeMirror = () => { if (!mirrorSurface) return; scene.remove(mirrorSurface); mirrorSurface.geometry?.dispose?.(); mirrorSurface.material?.dispose?.(); mirrorSurface = null; };
-  const createMirror = () => { removeMirror(); mirrorSurface = new Reflector(new THREE.PlaneGeometry(40,40), {clipBias:0.003, textureWidth:1024, textureHeight:1024, color:new THREE.Color(Math.round(255*mirrorStrength)*0x010101)}); mirrorSurface.rotation.x=-Math.PI/2; mirrorSurface.position.y=mesh.position.y+0.001; mirrorSurface.renderOrder=-0.25; mirrorSurface.visible=mesh.visible; scene.add(mirrorSurface); };
+  const createMirror = (opacity = 1) => { removeMirror(); mirrorSurface = new Reflector(new THREE.PlaneGeometry(200,200), {clipBias:0.003, textureWidth:1024, textureHeight:1024, color:new THREE.Color(Math.round(255*mirrorStrength)*0x010101)}); mirrorSurface.rotation.x=-Math.PI/2; mirrorSurface.position.y=mesh.position.y+0.003; mirrorSurface.renderOrder=-0.25; mirrorSurface.visible=mesh.visible; if (mirrorSurface.material) { mirrorSurface.material.transparent = opacity < 1; mirrorSurface.material.opacity = opacity; mirrorSurface.material.depthWrite = opacity >= 1; mirrorSurface.material.needsUpdate = true; } scene.add(mirrorSurface); };
   let hdriGroundTexture:any = null;
   let bakedShadowUserVisible = true;
   let bakedShadowPositioned = false;
@@ -165,6 +165,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.clearcoatRoughness = 1;
         createMirror();
       } else if (preset === "porcelain") {
+        mirrorStrength = 0.28;
         mesh.material.color.setHex(0xffffff);
         mesh.material.map = porcelainBaseColor;
         mesh.material.roughnessMap = porcelainRoughness;
@@ -174,6 +175,9 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.metalness = 0;
         mesh.material.clearcoat = 0.82;
         mesh.material.clearcoatRoughness = 0.2;
+        // A low-opacity planar reflection gives polished porcelain a real,
+        // softened image of the jewelry instead of relying on clearcoat alone.
+        createMirror(0.22);
       } else if (preset === "satin") {
         mesh.material.color.setHex(0xecebe8);
         mesh.material.roughness = 0.42;
@@ -248,6 +252,8 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.metalness = 0;
         mesh.material.clearcoat = .82;
         mesh.material.clearcoatRoughness = .2;
+        mirrorStrength = 0.28;
+        createMirror(0.22);
       } else if (activeSurfacePreset === "mirror") {
         mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 0;
@@ -272,8 +278,10 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       if (!box) return;
       const size = new THREE.Vector3();
       box.getSize(size);
-      mesh.position.y = box.min.y - Math.max(size.y * .035, .015);
-      if (mirrorSurface) mirrorSurface.position.y=mesh.position.y+0.001;
+      // Place the top face directly at the model's lowest bound. The former
+      // negative offset visibly floated the jewelry above its photographic floor.
+      mesh.position.y = box.min.y + 0.001;
+      if (mirrorSurface) mirrorSurface.position.y=mesh.position.y+0.003;
     },
     dispose() {
       removeMirror();
