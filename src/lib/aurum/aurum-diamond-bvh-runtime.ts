@@ -667,8 +667,17 @@ export async function createAurumDiamondBvhRuntime(options: {
       // White catalog profiles define reflectivity/gamma for every stone,
       // including the explicitly protected center. Do not fall back to the
       // legacy 0.46 / 1.09 values merely because center calibration is protected.
-      const diamondSourceParameters = (calibrateSecondaryDiamond || isWhiteDiamondProfile || activeGemId === "diamante_rosa_2")
+      const rawDiamondSourceParameters = (calibrateSecondaryDiamond || isWhiteDiamondProfile || activeGemId === "diamante_rosa_2")
         ? currentMaterial?.userData?.aurumIJEWELParameters ?? null
+        : null;
+      // Resolve catalog optics before the first BVH build as well as on profile
+      // switches. White 2's source gamma/reflectivity must not bypass the
+      // shared White 1 calibration during initialization.
+      const diamondSourceParameters = rawDiamondSourceParameters
+        ? resolveAurumDiamondCatalogParameters({
+            id: activeGemId,
+            diamondMaterialParameters: rawDiamondSourceParameters,
+          })
         : null;
       const initialDiamondParameters = currentMaterial?.userData?.aurumIJEWELParameters ?? {};
       const initialDiamondTransmission = miniAurumDiamondMaterialReference ? 0 : Math.max(0, Math.min(1, Number(currentMaterial?.transmission ?? initialDiamondParameters.transmission ?? 0)));
