@@ -1174,3 +1174,21 @@ test("White 2 preserves source .dmat metadata but normalizes active optics to Wh
   });
   material.dispose();
 });
+
+test("White 2 preserves zero dispersion while White 1 keeps its visible fire effect", () => {
+  const white1 = resolveAurumDiamondCatalogParameters({
+    id: "diamante_natural",
+    dispersion: 0.01,
+    diamondMaterialParameters: { dispersion: 0.01, gammaFactor: 1, reflectivity: 0.5 },
+  });
+  const white2 = resolveAurumDiamondCatalogParameters({
+    id: "diamante_vs",
+    dispersion: 0,
+    diamondMaterialParameters: { dispersion: 0, gammaFactor: 1.09, reflectivity: 0.46 },
+  });
+
+  expect(white1.dispersion).toBe(0.01);
+  expect(white2.dispersion).toBe(0);
+  expect(white2.gammaFactor).toBe(1);
+  expect(white2.reflectivity).toBe(0.5);
+});
