@@ -882,20 +882,15 @@ test("each diamond EXR orientation is compensated from its geometry-derived tabl
 });
 
 
-test("public viewer applies the calibrated center white-diamond BVH optical frame", () => {
+test("public viewer preserves the source GLB material and bypasses the white-diamond pipeline", () => {
   const viewer = readFileSync("src/components/PublicCatalogViewer.tsx", "utf8");
-  const runtime = readFileSync("src/lib/aurum/aurum-diamond-bvh-runtime.ts", "utf8");
-
-  expect(viewer).toContain("environmentRotationRadians: Math.PI / 2");
-  expect(viewer).toContain('quality: "high"');
-  expect(viewer).toContain("getViewportHeight: () => rendererRef.current?.domElement.height ?? hostRef.current?.clientHeight ?? 1");
-  expect(viewer).toContain("diamondCenterOnly: false");
-  expect(viewer).not.toContain("calibrateSecondaryDiamonds: true");
-  expect(runtime).toContain('quality: family === "diamante" ? "high"');
-  expect(runtime).toContain('calibrateSecondaryDiamond ? 2.417 : 2.6');
-  expect(runtime).toContain("dispersion: family === \"diamante\"");
-  expect(runtime).toContain("environmentIntensity: family === \"diamante\"");
-  expect(runtime).toContain('"catalog-dmat-secondary-profile"');
+  expect(viewer).toContain('selectedFamily === "diamante"');
+  expect(viewer).toContain("if (family === \"gema\" && isWhiteDiamondSelection) return original;");
+  expect(viewer).toContain("if (isWhiteDiamond || diamondBvhRuntimeRef.current) return;");
+  expect(viewer).not.toContain("identifyMiniAurumDiamondMeshes");
+  expect(viewer).not.toContain("miniAurumDiamondMaterialReference");
+  expect(viewer).not.toContain("camera.layers.enable(1)");
+  expect(viewer).not.toContain("applyPublicDiamondCatalogOptics");
 });
 
 
@@ -911,18 +906,17 @@ test("public viewer decodes the shared gem EXR as FloatType before BVH consumes 
 });
 
 
-test("public viewer infers an unnamed center diamond even when side diamonds have explicit metadata", () => {
+test("public viewer retains central-gem classification without applying a white-diamond BVH", () => {
   const viewer = readFileSync("src/components/PublicCatalogViewer.tsx", "utf8");
   expect(viewer).toContain("allowCentralInferenceAlongsideExplicitGems: true");
   expect(viewer).toContain("const hasExplicitMetalSlot = materials.some");
-  expect(viewer).not.toContain("if (materials.length !== 1) return;\n    object.updateWorldMatrix(true, false);");
   expect(viewer).toContain("const inferredGemCount = inferGemMeshes(model,");
   expect(viewer).toContain("[PUBLIC VIEWER][GEM CLASSIFICATION]");
-  expect(viewer).toContain("const hasSelectedDiamond = selectedFamily !== \"diamante\" || bvhDiagnostics.diamondMeshes > 0");
-  expect(viewer).toContain("[PUBLIC VIEWER][BVH READY]");
-  expect(viewer).toContain("protectedCenterDiamonds");
-  expect(viewer).toContain("[PUBLIC VIEWER][BVH AUDIT]");
+  expect(viewer).toContain('selectedFamily === "diamante"');
+  expect(viewer).not.toContain("[PUBLIC VIEWER][BVH READY]");
+  expect(viewer).toContain("[PUBLIC VIEWER][GEM BVH READY]");
 });
+
 
 test("catalog DiamondMaterial source parameters reach secondary shader and BVH while center calibration stays isolated", () => {
   const catalog = readFileSync("src/lib/aurum/catalog.ts", "utf8");
@@ -1116,24 +1110,14 @@ test("all white diamond profiles replace stale .dmat optics with the shared Whit
 });
 
 
-test("public viewer applies the complete White 1 optical calibration to White 2 before BVH refresh", () => {
+test("public viewer no longer applies catalog optical calibration to white diamonds", () => {
   const viewer = readFileSync("src/components/PublicCatalogViewer.tsx", "utf8");
-  const catalog = readFileSync("src/lib/aurum/catalog.ts", "utf8");
-  const helper = viewer.slice(
-    viewer.indexOf("const applyPublicDiamondCatalogOptics"),
-    viewer.indexOf("const ensurePhysicalGemMaterial")
-  );
-  expect(viewer).toContain("applyPublicDiamondCatalogOptics(materials[0], selectedGem)");
-  expect(viewer).toContain("applyPublicDiamondCatalogOptics(material, gem)");
-  expect(helper).toContain('["diamante_natural", "diamante_vs", "diamante_inclusiones"]');
-  expect(helper).toContain("gammaFactor: Number(source.gammaFactor ?? 1)");
-  expect(helper).toContain("reflectivity: Number(source.reflectivity ?? 0.5)");
-  expect(helper).toContain("geometryFactor: Number(source.geometryFactor ?? 0.5)");
-  expect(helper).toContain("squashFactor: Number(source.squashFactor ?? 0.98)");
-  expect(helper).toContain("absorptionFactor: Number(source.absorptionFactor ?? 1)");
-  expect(helper).toContain("rayBounces: Number(source.rayBounces ?? 5)");
-  expect(catalog).toContain('id:"diamante_vs", familia:"Diamante", nombre:"Diamante blanco 2"');
-  expect(catalog).toContain('dispersion:.01, iridescence:0, inclusionStyle:"ninguna", inclusionStrength:0, diamondMaterialParameters:{ envMapIndex:0, envMapRotationOffset:0, dispersion:0.01');
+  expect(viewer).toContain('const isWhiteDiamondSelection = gem.familia.normalize("NFD")');
+  expect(viewer).toContain("if (family === \"gema\" && isWhiteDiamondSelection) return original;");
+  expect(viewer).toContain('const isWhiteDiamond = gem.familia.normalize("NFD")');
+  expect(viewer).toContain("if (isWhiteDiamond || diamondBvhRuntimeRef.current) return;");
+  expect(viewer).not.toContain("applyPublicDiamondCatalogOptics");
+  expect(viewer).not.toContain("miniAurumDiamondMaterialReference");
 });
 
 
