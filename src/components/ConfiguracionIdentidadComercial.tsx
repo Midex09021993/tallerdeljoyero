@@ -272,8 +272,8 @@ export function ConfiguracionIdentidadComercial() {
 
     setGuardando(true);
     let archivo: Blob = file;
-    let extension = "webp";
-    let contentType = "image/webp";
+    const extension = "webp";
+    const contentType = "image/webp";
     try {
       const bitmap = await createImageBitmap(file);
       const escala = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
