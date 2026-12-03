@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import {
   AmbientLight, AxesHelper, Box3, BoxGeometry, BufferGeometry, EdgesGeometry,
   Color, DirectionalLight, Float32BufferAttribute, ExtrudeGeometry, GridHelper, Group, HemisphereLight, IcosahedronGeometry,
@@ -459,11 +460,10 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
   };
 
 
-  const onViewportPointerDownCapture = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onViewportPointerDownCapture = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button === 0) {
       event.currentTarget.focus();
       selectionGestureRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, ctrlKey: event.ctrlKey, moved: false };
-      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { selectionGestureRef.current = null; }
       return;
     }
     if (event.button !== 2) return;
@@ -481,7 +481,7 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
     const selection = selectionGestureRef.current;
     if (selection?.pointerId === event.pointerId) {
       const delta = Math.abs(event.clientX - selection.startX) + Math.abs(event.clientY - selection.startY);
-      if (delta > 5) selection.moved = true;
+      if (delta > 5 && !selection.moved) { selection.moved = true; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { selectionGestureRef.current = null; return; } }
       if (selection.moved) {
         const rect = event.currentTarget.getBoundingClientRect();
         setSelectionRect({
