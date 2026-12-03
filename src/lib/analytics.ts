@@ -52,26 +52,66 @@ export function registrarEvento(
     // El píxel nunca debe romper la app.
   }
 
-  const payload = {
-    event_name: event,
-    session_id: sessionId(),
-    path: window.location.pathname,
-    referrer: document.referrer || null,
-    metadata: {
+  // Separa el embudo público anónimo de la actividad de cuentas registradas.
+  // La RPC del taller resuelve y valida la organización en servidor; el cliente
+  // nunca envía un participante_id que pueda atribuirse arbitrariamente.
+  void (async () => {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const autenticado = Boolean(sessionData.session?.user);
+    const metadataPublica = {
       ...metadata,
+      audience: autenticado ? "authenticated" : "anonymous",
       language: navigator.language || null,
       viewport: `${window.innerWidth}x${window.innerHeight}`,
-    },
-  };
+    };
 
-  void supabase
-    .from("aurum_analytics_events" as never)
-    .insert(payload as never)
-    .then(({ error }) => {
-      if (error && import.meta.env.DEV) {
-        console.debug("[Aurum Analytics]", error.message);
-      }
-    });
+    const payload = {
+      event_name: event,
+      session_id: sessionId(),
+      path: window.location.pathname,
+      referrer: document.referrer || null,
+      metadata: metadataPublica,
+    };
+
+    const insercion = supabase
+      .from("aurum_analytics_events" as never)
+      .insert(payload as never)
+      .then(({ error }) => {
+        if (error && import.meta.env.DEV) {
+          console.debug("[Aurum Analytics]", error.message);
+        }
+      });
+
+    const eventosTaller = new Set([
+      "page_view", "tool_opened", "render_opened", "catalog_opened",
+      "product_viewed", "whatsapp_clicked", "access_request_submitted",
+      "contact_submitted", "registration_completed", "login_completed",
+    ]);
+    const registrarTaller = autenticado && eventosTaller.has(event)
+      ? (supabase as unknown as {
+          rpc: (name: string, args: { _evento: string; _ruta: string; _tool_id: string | null }) =>
+            Promise<{ error: { message: string } | null }>;
+        }).rpc("aurum_registrar_actividad_taller", {
+          _evento: event,
+          _ruta: window.location.pathname,
+          _tool_id: typeof metadata["tool_id"] === "string"
+            ? metadata["tool_id"].slice(0, 120)
+            : typeof metadata["tool"] === "string"
+              ? metadata["tool"].slice(0, 120)
+              : typeof metadata["tool_name"] === "string"
+                ? metadata["tool_name"].slice(0, 120)
+                : null,
+        }).then(({ error }) => {
+          if (error && import.meta.env.DEV) {
+            console.debug("[Aurum Taller Analytics]", error.message);
+          }
+        })
+      : Promise.resolve();
+
+    await Promise.all([insercion, registrarTaller]);
+  })().catch((error) => {
+    if (import.meta.env.DEV) console.debug("[Aurum Analytics]", error);
+  });
 }
 
 export function marcarInicioLogin(): void {
