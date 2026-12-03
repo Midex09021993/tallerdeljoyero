@@ -19,6 +19,8 @@ type Props = {
   demoAction?: string | null;
   demoToken?: number;
   commandRequest?: { command: string; token: number; view: string } | null;
+  /** Renderiza una sola vista ortográfica para laboratorios de vista única. */
+  singleView?: ViewId;
 };
 
 const VIEWS: { id: ViewId; title: string; subtitle: string }[] = [
@@ -642,5 +644,6 @@ export default function RhinoViewportTrainer3D(props: Props) {
       </div>
     </section>;
   };
-  return <div className={"grid min-h-0 gap-2 " + (props.maximized ? "h-[min(84vh,calc(100dvh-150px))] min-h-[360px] grid-cols-1" : "grid-cols-1 md:grid-cols-2")}>{VIEWS.filter(v => !props.maximized || v.id === props.maximized).map(view)}</div>;
+  const visibleViews = props.singleView ? VIEWS.filter(v => v.id === props.singleView) : VIEWS.filter(v => !props.maximized || v.id === props.maximized);
+  return <div className={"grid min-h-0 gap-2 " + (props.singleView ? "h-full min-h-[480px] grid-cols-1" : props.maximized ? "h-[min(84vh,calc(100dvh-150px))] min-h-[360px] grid-cols-1" : "grid-cols-1 md:grid-cols-2")}>{visibleViews.map(view)}</div>;
 }
