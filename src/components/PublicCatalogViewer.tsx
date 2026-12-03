@@ -37,13 +37,19 @@ export const classifyMesh = (mesh: any): "metal" | "gema" | "otro" => {
   return "otro";
 };
 
+// The public viewer has a more restrained display pipeline than the editor. Give
+// white diamonds a small, isolated environment-energy compensation without
+// lifting scene exposure or changing the metal lighting.
+const PUBLIC_VIEWER_WHITE_DIAMOND_ENVIRONMENT_SCALE = 1.2;
+
 const applyPublicDiamondCatalogOptics = (material: any, gem: any) => {
-  if (!material || String(gem?.familia ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() !== "diamante") return;
+  if (!material || String(gem?.familia ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase() !== "diamante") return;
   const source = gem?.diamondMaterialParameters ?? {};
   const isWhiteDiamond = ["diamante_natural", "diamante_vs", "diamante_inclusiones"].includes(String(gem?.id ?? ""));
   if (!isWhiteDiamond) return;
   const dispersion = Math.max(0, Number(gem?.dispersion ?? source.dispersion ?? 0));
-  material.envMapIntensity = Math.max(0, Number(gem?.envMapIntensity ?? 1.3));
+  const catalogEnvironmentIntensity = Math.max(0, Number(gem?.envMapIntensity ?? 1.3));
+  material.envMapIntensity = Math.min(2.0, catalogEnvironmentIntensity * PUBLIC_VIEWER_WHITE_DIAMOND_ENVIRONMENT_SCALE);
   material.ior = Math.max(1, Number(source.refractiveIndex ?? gem?.ior ?? 2.6));
   material.dispersion = dispersion;
   material.userData = {
