@@ -1107,6 +1107,8 @@ test("all white diamond profiles replace stale .dmat optics with the shared Whit
   );
   expect(whiteProfileBlock).toContain('["diamante_natural","diamante_mini_aurum","diamante_vs","diamante_inclusiones"]');
   expect(whiteProfileBlock).toContain('...(isWhiteDiamondProfile ? catalogParameters : {})');
+  expect(whiteProfileBlock).toContain("dispersion:0.01");
+  expect(whiteProfileBlock).toContain("transmission:0");
   expect(whiteProfileBlock).toContain('gammaFactor:1');
   expect(whiteProfileBlock).toContain("reflectivity:0.5");
   expect(whiteProfileBlock).toContain('next.envMapIntensity=Math.max(0,Number(gemConfig?.envMapIntensity??1.3))');
