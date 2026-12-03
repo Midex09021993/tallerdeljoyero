@@ -165,6 +165,9 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
   const [orientationStatus, setOrientationStatus] = useState("Esperando archivo");
   const [challengeAnswer, setChallengeAnswer] = useState<number | null>(null);
   const [challengeChecked, setChallengeChecked] = useState(false);
+  const [selectionRect, setSelectionRect] = useState<{ left: number; top: number; width: number; height: number; crossing: boolean } | null>(null);
+  const manualPanRef = useRef<{ pointerId: number; lastX: number; lastY: number } | null>(null);
+  const selectionGestureRef = useRef<{ pointerId: number; startX: number; startY: number; ctrlKey: boolean; moved: boolean } | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const orientationRef = useRef<HTMLDivElement>(null);
   const orientationSceneRef = useRef<Scene | null>(null);
@@ -238,7 +241,13 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
     scene.add(new AxesHelper(3));
 
     const controls = new OrbitControls(camera, renderer.domElement);
+    // FADILAB VIEWPORT: navegación tipo Rhino, alineada con la Sesión 01.
+    controls.mouseButtons.LEFT = undefined;
+    controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
     controls.enableDamping = true; controls.dampingFactor = 0.075; controls.screenSpacePanning = true;
+    controls.enableRotate = true; controls.enablePan = true; controls.enableZoom = true;
+    controls.zoomToCursor = true;
+    controls.minDistance = 2; controls.maxDistance = 180;
     controls.target.set(0, 0, 0);
     camera.position.set(42, -56, 43); camera.lookAt(controls.target);
     cameraRef.current = camera; controlsRef.current = controls; sceneRef.current = scene;
@@ -289,6 +298,7 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
     return () => {
       disposed = true; window.cancelAnimationFrame(frame);
       renderer.domElement.removeEventListener("click", handlePick);
+      manualPanRef.current = null; selectionGestureRef.current = null; setSelectionRect(null);
       observer.disconnect(); controls.dispose();
       scene.traverse(object => {
         const item = object as Mesh;
@@ -448,6 +458,110 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
     });
   };
 
+
+  const onViewportPointerDownCapture = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button === 0) {
+      event.currentTarget.focus();
+      selectionGestureRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, ctrlKey: event.ctrlKey, moved: false };
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { selectionGestureRef.current = null; }
+      return;
+    }
+    if (event.button !== 2) return;
+    const controls = controlsRef.current;
+    if (!controls) return;
+    if (event.ctrlKey) { controls.mouseButtons.RIGHT = THREE.MOUSE.DOLLY; return; }
+    if (event.shiftKey) {
+      event.preventDefault(); event.stopPropagation();
+      manualPanRef.current = { pointerId: event.pointerId, lastX: event.clientX, lastY: event.clientY };
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { manualPanRef.current = null; }
+    }
+  };
+
+  const onViewportPointerMoveCapture = (event: React.PointerEvent<HTMLDivElement>) => {
+    const selection = selectionGestureRef.current;
+    if (selection?.pointerId === event.pointerId) {
+      const delta = Math.abs(event.clientX - selection.startX) + Math.abs(event.clientY - selection.startY);
+      if (delta > 5) selection.moved = true;
+      if (selection.moved) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        setSelectionRect({
+          left: Math.min(selection.startX, event.clientX) - rect.left,
+          top: Math.min(selection.startY, event.clientY) - rect.top,
+          width: Math.abs(event.clientX - selection.startX),
+          height: Math.abs(event.clientY - selection.startY),
+          crossing: event.clientX < selection.startX,
+        });
+      }
+      return;
+    }
+    const pan = manualPanRef.current;
+    if (!pan || pan.pointerId !== event.pointerId) return;
+    event.preventDefault(); event.stopPropagation();
+    const camera = cameraRef.current, controls = controlsRef.current, host = viewportRef.current;
+    if (!camera || !controls || !host) return;
+    const dx = event.clientX - pan.lastX, dy = event.clientY - pan.lastY;
+    if (dx || dy) {
+      camera.updateMatrixWorld(true);
+      const distance = Math.max(camera.position.distanceTo(controls.target), camera.near);
+      const worldPerPixel = (2 * distance * Math.tan(camera.fov * Math.PI / 360)) / Math.max(host.clientHeight, 1);
+      const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+      const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+      const offset = right.multiplyScalar(-dx * worldPerPixel).add(up.multiplyScalar(dy * worldPerPixel));
+      camera.position.add(offset); controls.target.add(offset); camera.lookAt(controls.target); controls.update();
+    }
+    pan.lastX = event.clientX; pan.lastY = event.clientY;
+  };
+
+  const onViewportPointerUpCapture = (event: React.PointerEvent<HTMLDivElement>) => {
+    const selection = selectionGestureRef.current;
+    if (selection?.pointerId === event.pointerId) {
+      selectionGestureRef.current = null; setSelectionRect(null);
+      if (selection.moved) {
+        const host = viewportRef.current, camera = cameraRef.current;
+        if (host && camera) {
+          const rect = host.getBoundingClientRect();
+          const left = Math.min(selection.startX, event.clientX), right = Math.max(selection.startX, event.clientX);
+          const top = Math.min(selection.startY, event.clientY), bottom = Math.max(selection.startY, event.clientY);
+          const crossing = event.clientX < selection.startX;
+          camera.updateMatrixWorld(true);
+          const matches = entries.filter(entry => {
+            const bounds = new Box3().setFromObject(entry.object);
+            if (bounds.isEmpty()) return false;
+            const corners = [
+              new Vector3(bounds.min.x,bounds.min.y,bounds.min.z), new Vector3(bounds.min.x,bounds.min.y,bounds.max.z),
+              new Vector3(bounds.min.x,bounds.max.y,bounds.min.z), new Vector3(bounds.min.x,bounds.max.y,bounds.max.z),
+              new Vector3(bounds.max.x,bounds.min.y,bounds.min.z), new Vector3(bounds.max.x,bounds.min.y,bounds.max.z),
+              new Vector3(bounds.max.x,bounds.max.y,bounds.min.z), new Vector3(bounds.max.x,bounds.max.y,bounds.max.z),
+            ];
+            const projected = corners.map(point => point.project(camera)).filter(point => point.z >= -1 && point.z <= 1);
+            if (!projected.length) return false;
+            const xs = projected.map(point => rect.left + (point.x + 1) * 0.5 * rect.width);
+            const ys = projected.map(point => rect.top + (1 - point.y) * 0.5 * rect.height);
+            const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+            return crossing
+              ? maxX >= left && minX <= right && maxY >= top && minY <= bottom
+              : projected.length === 8 && minX >= left && maxX <= right && minY >= top && maxY <= bottom;
+          });
+          if (matches[0]) { setSelectedId(matches[0].object.uuid); setChallengeAnswer(null); setChallengeChecked(false); }
+        }
+      }
+      try { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* Pointer capture may already be released. */ }
+      return;
+    }
+    const pan = manualPanRef.current;
+    if (pan?.pointerId === event.pointerId) {
+      event.preventDefault(); event.stopPropagation(); manualPanRef.current = null;
+      try { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* Pointer capture may already be released. */ }
+    }
+    if (event.button === 2 && controlsRef.current) controlsRef.current.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+  };
+
+  const onViewportPointerCancelCapture = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (selectionGestureRef.current?.pointerId === event.pointerId) { selectionGestureRef.current = null; setSelectionRect(null); }
+    if (manualPanRef.current?.pointerId === event.pointerId) manualPanRef.current = null;
+    if (controlsRef.current) controlsRef.current.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+  };
+
   if (!visible) return null;
   return <>
     <section className="mt-5 overflow-hidden rounded-2xl border border-[#C6A15B]/35 bg-gradient-to-br from-[#222B36] via-[#1D2630] to-[#171C24] p-4 text-white shadow-lg sm:p-5">
@@ -464,13 +578,17 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
       </header>
       <nav className="flex shrink-0 gap-2 overflow-x-auto border-b border-white/10 bg-[#1B242E] px-4 py-2.5 sm:px-6">{CATEGORIES.map(item => <button key={item.id} type="button" onClick={() => { setCategory(item.id); const target = entries.find(entry => entry.category === item.id); if (target) { setSelectedId(target.object.uuid); setChallengeAnswer(null); setChallengeChecked(false); } }} aria-pressed={category === item.id} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${category === item.id ? "border-[#C6A15B] bg-[#C6A15B]/15 text-[#E5C47C]" : "border-white/10 bg-[#26313D] text-[#B9C5D1]"}`}>{item.label} <span className="ml-1 opacity-70">{counts[item.id] ?? 0}</span></button>)}</nav>
       <div className="grid min-h-0 flex-1 gap-3 overflow-hidden p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="relative min-h-[260px] overflow-hidden rounded-xl border border-white/10 bg-[#141B24]"><div ref={viewportRef} className="absolute inset-0"/><div className="pointer-events-none absolute left-4 top-4 z-10 rounded-lg border border-white/15 bg-[#202A35]/90 px-3 py-2 shadow-lg"><p className="text-[10px] font-bold tracking-[.16em] text-[#E6C77D]">PERSPECTIVA</p><p className="mt-0.5 text-[9px] text-[#AAB7C5]">Área de trabajo · 40 × 40 mm</p></div>
+        <section className="relative min-h-[260px] overflow-hidden rounded-xl border border-white/10 bg-[#141B24]"><div ref={viewportRef} className="absolute inset-0" style={{ touchAction: "none" }} tabIndex={0}
+          onPointerDownCapture={onViewportPointerDownCapture} onPointerMoveCapture={onViewportPointerMoveCapture}
+          onPointerUpCapture={onViewportPointerUpCapture} onPointerCancelCapture={onViewportPointerCancelCapture}
+          onKeyDown={event => { if (event.key === "Escape" && selectionGestureRef.current) { event.preventDefault(); selectionGestureRef.current = null; setSelectionRect(null); } }}
+          onContextMenu={event => event.preventDefault()}/>{selectionRect && <div className="pointer-events-none absolute z-20 border" style={{ left: selectionRect.left, top: selectionRect.top, width: selectionRect.width, height: selectionRect.height, borderColor: selectionRect.crossing ? "#55C78B" : "#65A9F2", backgroundColor: selectionRect.crossing ? "rgba(85,199,139,.12)" : "rgba(101,169,242,.12)", borderStyle: selectionRect.crossing ? "dashed" : "solid" }}><span className="absolute left-1 top-0.5 text-[9px] font-semibold uppercase tracking-wider text-white drop-shadow">{selectionRect.crossing ? "Captura" : "Ventana"}</span></div>} <div className="pointer-events-none absolute left-4 top-4 z-10 rounded-lg border border-white/15 bg-[#202A35]/90 px-3 py-2 shadow-lg"><p className="text-[10px] font-bold tracking-[.16em] text-[#E6C77D]">FADILAB VIEWPORT</p><p className="mt-0.5 text-[9px] text-[#AAB7C5]">Perspectiva · Rhino Z-up · 40 × 40 mm</p></div>
           <div className="pointer-events-none absolute bottom-4 left-4 z-10 flex items-center gap-2 rounded-xl border border-white/10 bg-[#202A35]/85 px-3 py-2 shadow-lg">
             <svg viewBox="0 0 76 64" className="h-12 w-14" aria-label="Ejes globales X Y Z"><circle cx="25" cy="39" r="3" fill="#E8EDF2"/><path d="M25 39 L57 39" stroke="#EF4444" strokeWidth="2.5"/><path d="M25 39 L7 19" stroke="#22C55E" strokeWidth="2.5"/><path d="M25 39 L25 5" stroke="#3B82F6" strokeWidth="2.5"/><g fontSize="10" fontWeight="700"><text x="62" y="43" fill="#F87171">X</text><text x="1" y="15" fill="#4ADE80">Y</text><text x="30" y="10" fill="#60A5FA">Z</text></g></svg>
             <span className="text-[10px] leading-4 text-[#C4CED8]">Ejes del mundo<br/><b className="font-semibold text-[#E8EDF2]">X · Y · Z</b></span>
           </div>
           <div className="pointer-events-none absolute right-3 top-3 z-10 flex h-[128px] w-[128px] flex-col items-center justify-center gap-0.5 overflow-hidden rounded-full border border-[#D8B979]/50 bg-[#202A35]/90 shadow-xl"><div ref={orientationRef} className="h-[86px] w-[86px]" /><span className="text-[8px] font-bold tracking-[.12em] text-[#D8B979]">ORIENTACIÓN</span><span className="max-w-[112px] truncate text-center text-[7px] text-[#AAB7C5]">{orientationStatus}</span></div>
-          <div className="pointer-events-none absolute bottom-3 right-3 rounded-lg border border-white/10 bg-[#202A35]/80 px-3 py-2 text-[10px] text-[#AAB7C5]">Arrastra para orbitar · Rueda para zoom · Clic para seleccionar</div>
+          <div className="pointer-events-none absolute bottom-3 right-3 rounded-lg border border-white/10 bg-[#202A35]/80 px-3 py-2 text-[10px] text-[#AAB7C5]">RMB orbitar · Shift+RMB desplazar · Ctrl+RMB zoom · Clic seleccionar</div>
         </section>
         <aside className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#202A35]">
           <div className="shrink-0 border-b border-white/10 px-4 py-3"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#D8B979]">Objeto seleccionado</p>{selected ? <><p className="mt-1 truncate text-sm font-semibold text-[#E8EDF2]">{selected.name}</p><p className="mt-1 truncate text-[10px] text-[#9EADBC]">{selected.type}</p></> : <p className="mt-1 text-xs text-[#9EADBC]">Haz clic en un objeto de la escena 3D para explorarlo.</p>}</div>
@@ -483,7 +601,7 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
           </div> : <p className="text-xs text-[#9EADBC]">Selecciona una geometría en la escena o en la lista para comenzar.</p>}</div>
           </aside>
       </div>
-      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#202A35] px-4 py-2 text-[10px] text-[#9EADBC]"><span>Modelos visuales ilustrativos · No son objetos nativos editables de Rhino · 40 × 40 mm</span><span>{visibleEntries.length} visibles / {entries.length} totales</span></footer>
+      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#202A35] px-4 py-2 text-[10px] text-[#9EADBC]"><span>FADILAB VIEWPORT · Clic: seleccionar · Izq.→der.: ventana · Der.→izq.: captura · Esc: cancelar · Rueda: zoom</span><span>{visibleEntries.length} visibles / {entries.length} totales</span></footer>
     </div>}
   </>;
 }
