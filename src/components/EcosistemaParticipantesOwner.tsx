@@ -126,8 +126,8 @@ export function EcosistemaParticipantesOwner(){
   const actualDesde = typeof p.metadata?.["plan_fecha_inicio"] === "string" ? p.metadata["plan_fecha_inicio"] as string : "";
   const actualHasta = typeof p.metadata?.["plan_fecha_fin"] === "string" ? p.metadata["plan_fecha_fin"] as string : "";
   const fechas = fechasPlanEdit[p.id] ?? { desde: actualDesde, hasta: actualHasta };
-  if (fechas.desde && !/^\\d{4}-\\d{2}-\\d{2}$/.test(fechas.desde)) { toast.error("La fecha de inicio no es válida."); return; }
-  if (fechas.hasta && !/^\\d{4}-\\d{2}-\\d{2}$/.test(fechas.hasta)) { toast.error("La fecha de vencimiento no es válida."); return; }
+  if (fechas.desde && !/^\d{4}-\d{2}-\d{2}$/.test(fechas.desde)) { toast.error("La fecha de inicio no es válida."); return; }
+  if (fechas.hasta && !/^\d{4}-\d{2}-\d{2}$/.test(fechas.hasta)) { toast.error("La fecha de vencimiento no es válida."); return; }
   if (fechas.desde && fechas.hasta && fechas.hasta < fechas.desde) { toast.error("La fecha de vencimiento no puede ser anterior al inicio."); return; }
   try {
     const metadata = { ...(p.metadata ?? {}), plan_fecha_inicio: fechas.desde || null, plan_fecha_fin: fechas.hasta || null };
