@@ -22,6 +22,7 @@ export type FadilabViewport3DProps = {
   /** Renderiza una sola vista ortográfica para laboratorios de vista única. */
   singleView?: ViewId;
   onSelectionChange?: (items: Array<{ id: string; name: string }>) => void;
+  onModelMeshesChange?: (items: Array<{ id: string; name: string }>) => void;
   layerAssignments?: Record<string, "Metal 01" | "Gem 01">;
   layerVisibility?: Partial<Record<"Metal 01" | "Gem 01", boolean>>;
   lockedObjectIds?: string[];
@@ -87,10 +88,12 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
   const onZoomRef = useRef(props.onZoom);
   const onActionRef = useRef(props.onAction);
   const onSelectionChangeRef = useRef(props.onSelectionChange);
+  const onModelMeshesChangeRef = useRef(props.onModelMeshesChange);
   const selectionResetRef = useRef(props.selectionResetToken ?? 0);
   onZoomRef.current = props.onZoom;
   onActionRef.current = props.onAction;
   onSelectionChangeRef.current = props.onSelectionChange;
+  onModelMeshesChangeRef.current = props.onModelMeshesChange;
   const interactionStartRef = useRef<Record<string, { position: THREE.Vector3; target: THREE.Vector3; distance: number; zoom: number } | null>>({});
   const lastWheelAtRef = useRef<Record<string, number>>({});
   const modelRootRef = useRef<THREE.Group | null>(null);
@@ -139,9 +142,18 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
       model.position.set(-sourceCenter.x * fitScale, -sourceCenter.y * fitScale, -sourceCenter.z * fitScale);
       model.updateMatrixWorld(true);
       sceneData.modelRoot.add(model);
+      const modelMeshes: Array<{ id: string; name: string }> = [];
+      let meshIndex = 0;
       model.traverse((object) => {
-        if (object instanceof THREE.Mesh) object.userData["fadilabSelectable"] = true;
+        if (object instanceof THREE.Mesh) {
+          meshIndex += 1;
+          const stableId = `mesh-${String(meshIndex).padStart(4, "0")}`;
+          object.userData["fadilabSelectable"] = true;
+          object.userData["fadilabId"] = stableId;
+          modelMeshes.push({ id: stableId, name: object.name || `Malla ${meshIndex}` });
+        }
       });
+      onModelMeshesChangeRef.current?.(modelMeshes);
 
       // Encuadrar las cuatro vistas usando el modelo ya convertido a Z-up.
       const loadedBounds = new THREE.Box3().setFromObject(model);
@@ -482,15 +494,16 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
     const locked = new Set(props.lockedObjectIds ?? []);
     root.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
-      const layer = assignments[object.uuid];
+      const meshId = String(object.userData["fadilabId"] ?? object.uuid);
+      const layer = assignments[meshId];
       object.userData["fadilabLayer"] = layer ?? null;
-      object.userData["fadilabLocked"] = locked.has(object.uuid);
+      object.userData["fadilabLocked"] = locked.has(meshId);
       object.visible = !layer || visibility[layer] !== false;
     });
-    const visibleSelection = selectedMeshesRef.current.filter(mesh => mesh.visible && !locked.has(mesh.uuid));
+    const visibleSelection = selectedMeshesRef.current.filter(mesh => mesh.visible && !locked.has(String(mesh.userData["fadilabId"] ?? mesh.uuid)));
     if (visibleSelection.length !== selectedMeshesRef.current.length) {
       selectedMeshesRef.current = visibleSelection;
-      onSelectionChangeRef.current?.(visibleSelection.map(mesh => ({ id: mesh.uuid, name: mesh.name || "Malla sin nombre" })));
+      onSelectionChangeRef.current?.(visibleSelection.map(mesh => ({ id: String(mesh.userData["fadilabId"] ?? mesh.uuid), name: mesh.name || "Malla sin nombre" })));
       if (selectionHelperRef.current && sceneRef.current) {
         sceneRef.current.remove(selectionHelperRef.current);
         selectionHelperRef.current.geometry.dispose();
@@ -674,7 +687,7 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
               raycaster.setFromCamera(pointer, camera);
               const lockedIds = new Set(props.lockedObjectIds ?? []);
               const hits = raycaster.intersectObject(model, true);
-              const firstHit = hits.find(hit => hit.object instanceof THREE.Mesh && !lockedIds.has(hit.object.uuid));
+              const firstHit = hits.find(hit => hit.object instanceof THREE.Mesh && !lockedIds.has(String(hit.object.userData["fadilabId"] ?? hit.object.uuid)));
               if (firstHit && firstHit.object instanceof THREE.Mesh) {
                 const mesh = firstHit.object;
                 selectedMeshesRef.current = e.shiftKey
@@ -688,7 +701,7 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
                 }
                 selectionHelperRef.current = new THREE.BoxHelper(mesh, 0xffcc66);
                 sceneRef.current?.add(selectionHelperRef.current);
-                onSelectionChangeRef.current?.(selectedMeshesRef.current.map(item => ({ id: item.uuid, name: item.name || "Malla sin nombre" })));
+                onSelectionChangeRef.current?.(selectedMeshesRef.current.map(item => ({ id: String(item.userData["fadilabId"] ?? item.uuid), name: item.name || "Malla sin nombre" })));
                 Object.values(drawCallbacksRef.current).forEach(draw => draw());
               } else if (!e.shiftKey) {
                 selectedMeshesRef.current = [];
