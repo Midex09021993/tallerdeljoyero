@@ -277,7 +277,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         const family = object.userData?.["aurumPublicInferredGem"] ? "gema" : object.userData?.["aurumPublicDefaultMetal"] ? "metal" : classifyMesh(object);
         const isWhiteDiamondSelection = gem.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() === "diamante";
         if (family === "gema" && isWhiteDiamondSelection) {
-          restorePublicWhiteDiamondMaterial(object, gem);
+          if (!diamondBvhRuntimeRef.current) restorePublicWhiteDiamondMaterial(object, gem);
           return;
         }
         const originalMaterials = Array.isArray(object.material) ? object.material : [object.material];
@@ -827,7 +827,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
     const bvhFamilies = ["diamante", "esmeralda", "rubi", "zafiro", "amatista"];
     // Restore the exact imported gemstone material whenever white diamond is selected,
     // including after switching away from a colored catalog profile.
-    if (model && selectedFamily === "diamante") {
+    if (model && selectedGem && selectedFamily === "diamante") {
       model.traverse((object: any) => {
         if (!object.isMesh || !object.material) return;
         const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
