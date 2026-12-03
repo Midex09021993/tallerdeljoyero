@@ -24,9 +24,9 @@ const blanco2CatalogProfile = {
   id: "diamante_vs",
   nombre: "Diamante blanco 2",
   envMapIntensity: 1.3,
-  dispersion: 0.01,
+  dispersion: 0,
   diamondMaterialParameters: {
-    dispersion: 0.01,
+    dispersion: 0,
     gammaFactor: 1.09,
     reflectivity: 0.46,
     geometryFactor: 0.5,
@@ -37,7 +37,7 @@ const blanco2CatalogProfile = {
   },
 };
 
-test("Blanco 2 resolves to the same complete optical profile as Blanco 1", () => {
+test("Blanco 2 preserves zero dispersion while sharing the approved white-diamond baseline", () => {
   const startupBaseline = {
     profileId: "diamante_natural",
     dispersion: 0.01,
@@ -65,7 +65,7 @@ test("Blanco 2 resolves to the same complete optical profile as Blanco 1", () =>
   });
 
   const blanco2 = resolveAurumDiamondProfileOptics(blanco2CatalogProfile, startupBaseline);
-  expect(blanco2).toEqual(initialBlanco1);
+  expect(blanco2).toEqual({ ...initialBlanco1, dispersion: 0 });
 
   const restoredBlanco1 = resolveAurumDiamondProfileOptics(blanco1CatalogProfile, startupBaseline);
   expect(restoredBlanco1).toEqual(initialBlanco1);
@@ -85,7 +85,12 @@ test("white diamond profile switches preserve the gem-family HDR reflection mult
     transmission: 0,
   };
 
-  for (const profile of [blanco1CatalogProfile, blanco2CatalogProfile]) {
+  for (const profile of [blanco1CatalogProfile, blanco2CatalogProfile, {
+    id: "diamante_inclusiones",
+    envMapIntensity: 1.3,
+    dispersion: 0,
+    diamondMaterialParameters: { dispersion: 0, gammaFactor: 1, reflectivity: 0.5 },
+  }]) {
     expect(resolveAurumDiamondProfileOptics(profile, baseline).environmentIntensity).toBe(1.95);
   }
 });
@@ -177,7 +182,7 @@ test("White 3 preserves its official .dmat dispersion while retaining AURUM's ac
   // The source catalog remains unchanged for traceability.
   expect(white3.diamondMaterialParameters.dispersion).toBe(0);
   expect(white3.diamondMaterialParameters.transmission).toBe(1);
-  // The runtime resolver applies the approved White 1 optical baseline.
+  // AURUM preserves source dispersion while retaining its active transmission mapping.
   expect(resolveAurumDiamondCatalogParameters(white3)).toEqual({
     dispersion: 0,
     gammaFactor: 1,
