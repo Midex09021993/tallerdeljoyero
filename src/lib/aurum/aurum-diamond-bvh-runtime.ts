@@ -671,9 +671,9 @@ export async function createAurumDiamondBvhRuntime(options: {
       const calibrateSecondaryDiamond = options.calibrateSecondaryDiamonds === true
         && family === "diamante"
         && !explicitlyProtected;
-      // White diamond profiles share the calibrated White 1 dispersion (0.010).
-      // Catalog metadata is authoritative; the fallback must preserve the same
-      // value even if a material arrives without its attached .dmat parameters.
+      // White diamond profiles preserve their own official .dmat dispersion.
+      // Catalog metadata is authoritative; the fallback uses the profile's
+      // catalog value when a material arrives without attached source parameters.
       // Other secondary diamond profiles retain their existing 0.006 baseline.
       // Secondary stones consume the exact catalog/.dmat parameters attached
       // to their physical material. The protected center normally retains its
