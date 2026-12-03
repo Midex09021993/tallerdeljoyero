@@ -10,7 +10,7 @@ const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton")
 import { AurumProductShowcase } from "@/components/AurumProductShowcase";
 import { SolicitarDemo } from "@/components/SolicitarDemo";
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
-import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Sparkles, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send } from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
 const heroTallerConnected = "/taller_del_joyero_web_cabello.webp";
 
@@ -775,10 +775,10 @@ function InicioPublico() {
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:top-0 lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:-translate-y-1/2 lg:px-12 lg:py-0">
           <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {[
-              { titulo: "100% joyería", texto: "Especializado en tu oficio", icono: Gem, color: "indigo" },
-              { titulo: "En minutos", texto: "Agiliza cálculos y cotizaciones", icono: Calculator, color: "blue" },
-              { titulo: "Gratis", texto: "Herramientas para comenzar", icono: Sparkles, color: "green" },
-              { titulo: "Todo en 1", texto: "Tu taller en un solo lugar", icono: ChartNoAxesCombined, color: "gold" },
+              { titulo: "Diseñado para joyeros", texto: "Tecnología especializada en el trabajo real de la joyería.", icono: Gem, color: "indigo" },
+              { titulo: "Más agilidad", texto: "Optimiza cálculos, cotizaciones y procesos de trabajo.", icono: Calculator, color: "blue" },
+              { titulo: "Diseño y fabricación", texto: "Conecta diseño CAD 3D, render profesional y fabricación de joyería.", icono: Layers3, color: "green" },
+              { titulo: "Gestión integral", texto: "Clientes, cotizaciones, pedidos y ventas en un solo espacio.", icono: ChartNoAxesCombined, color: "gold" },
             ].map((ficha) => {
               const Icono = ficha.icono;
               return (
