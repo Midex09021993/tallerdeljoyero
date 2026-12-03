@@ -5,7 +5,7 @@ import {
   Color, DirectionalLight, Float32BufferAttribute, ExtrudeGeometry, GridHelper, Group, HemisphereLight, IcosahedronGeometry,
   Line, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera,
   PlaneGeometry, Points, PointsMaterial, Raycaster, Scene, Shape, Sphere, SphereGeometry, TorusGeometry,
-  SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+  MOUSE, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Rhino3dmLoader } from "three/addons/loaders/3DMLoader.js";
@@ -244,7 +244,7 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
     const controls = new OrbitControls(camera, renderer.domElement);
     // FADILAB VIEWPORT: navegación tipo Rhino, alineada con la Sesión 01.
     controls.mouseButtons.LEFT = undefined;
-    controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+    controls.mouseButtons.RIGHT = MOUSE.ROTATE;
     controls.enableDamping = true; controls.dampingFactor = 0.075; controls.screenSpacePanning = true;
     controls.enableRotate = true; controls.enablePan = true; controls.enableZoom = true;
     controls.zoomToCursor = true;
@@ -469,7 +469,7 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
     if (event.button !== 2) return;
     const controls = controlsRef.current;
     if (!controls) return;
-    if (event.ctrlKey) { controls.mouseButtons.RIGHT = THREE.MOUSE.DOLLY; return; }
+    if (event.ctrlKey) { controls.mouseButtons.RIGHT = MOUSE.DOLLY; return; }
     if (event.shiftKey) {
       event.preventDefault(); event.stopPropagation();
       manualPanRef.current = { pointerId: event.pointerId, lastX: event.clientX, lastY: event.clientY };
@@ -553,13 +553,13 @@ export default function RhinoObjectExplorer({ visible, materials }: Props) {
       event.preventDefault(); event.stopPropagation(); manualPanRef.current = null;
       try { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* Pointer capture may already be released. */ }
     }
-    if (event.button === 2 && controlsRef.current) controlsRef.current.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+    if (event.button === 2 && controlsRef.current) controlsRef.current.mouseButtons.RIGHT = MOUSE.ROTATE;
   };
 
   const onViewportPointerCancelCapture = (event: React.PointerEvent<HTMLDivElement>) => {
     if (selectionGestureRef.current?.pointerId === event.pointerId) { selectionGestureRef.current = null; setSelectionRect(null); }
     if (manualPanRef.current?.pointerId === event.pointerId) manualPanRef.current = null;
-    if (controlsRef.current) controlsRef.current.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+    if (controlsRef.current) controlsRef.current.mouseButtons.RIGHT = MOUSE.ROTATE;
   };
 
   if (!visible) return null;
