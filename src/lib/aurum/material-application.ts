@@ -736,10 +736,11 @@ export function applyAurumGemToTarget(target:any,gemConfig:any,applyGemEnvironme
         // White 1, White 2 and White 3 before the shader/BVH reads the material.
         const catalogParameters=isWhiteDiamondProfile ? {
           ...sourceDiamondParameters,
-          // White 1 is the shared optical reference for all neutral white diamonds.
-          // Preserve source .dmat values in the catalog, but normalize active material
-          // metadata before the BVH reads it.
-          dispersion:0.01,
+          // White 1 is the shared baseline; White 2 deliberately keeps its
+          // source dispersion at zero so the BVH renders no chromatic fire.
+          dispersion:profileId==="diamante_vs"
+            ? Math.max(0,Number(sourceDiamondParameters.dispersion??gemConfig?.dispersion??0))
+            : 0.01,
           transmission:0,
           gammaFactor:1,
           reflectivity:0.5,
