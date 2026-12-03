@@ -15,6 +15,7 @@ function line(scene: THREE.Scene, points: THREE.Vector3[], color = GOLD, dashed 
     ? new THREE.LineDashedMaterial({ color, dashSize: 0.16, gapSize: 0.1, transparent: true, opacity: 0.8 })
     : new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 });
   const object = new THREE.Line(geometry, material);
+  object.userData.selectable = true;
   if (dashed) object.computeLineDistances();
   scene.add(object);
 }
@@ -52,7 +53,7 @@ function buildPoint(scene: THREE.Scene) {
   const marker = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 18), new THREE.MeshStandardMaterial({
     color: GOLD, metalness: 0.45, roughness: 0.28, emissive: "#493719", emissiveIntensity: 0.25,
   }));
-  marker.position.copy(p); scene.add(marker);
+  marker.position.copy(p); marker.userData.selectable = true; scene.add(marker);
   line(scene, [p, new THREE.Vector3(p.x, p.y, 0)], GOLD, true);
   line(scene, [new THREE.Vector3(0, p.y, 0), new THREE.Vector3(p.x, p.y, 0)], "#8FB8D8", true);
   line(scene, [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, p.y, 0)], "#8FB8D8", true);
@@ -94,9 +95,11 @@ function buildSurface(scene: THREE.Scene) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices); geometry.computeVertexNormals();
-  scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+  const surface = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
     color: "#8FB8D8", metalness: 0.12, roughness: 0.42, side: THREE.DoubleSide, transparent: true, opacity: 0.88,
-  })));
+  }));
+  surface.userData.selectable = true;
+  scene.add(surface);
   scene.add(new THREE.LineSegments(new THREE.WireframeGeometry(geometry), new THREE.LineBasicMaterial({
     color: "#d4e5f3", transparent: true, opacity: 0.2,
   })));
@@ -167,8 +170,103 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.Camera | null>(null);
   const manualPanRef = useRef<{ pointerId: number; lastX: number; lastY: number; moved: boolean } | null>(null);
+  const selectionGestureRef = useRef<{ pointerId: number; startX: number; startY: number; lastX: number; lastY: number; ctrlKey: boolean; moved: boolean } | null>(null);
+  const selectedObjectsRef = useRef<THREE.Object3D[]>([]);
+  const selectionHelpersRef = useRef<THREE.Box3Helper[]>([]);
+  const [selectionRect, setSelectionRect] = useState<{ left: number; top: number; width: number; height: number; crossing: boolean } | null>(null);
+  const [selectedCount, setSelectedCount] = useState(0);
   const [showGrid, setShowGrid] = useState(true);
   const [wireframe, setWireframe] = useState(false);
+
+  const clearSelectionHelpers = () => {
+    const scene = sceneRef.current;
+    selectionHelpersRef.current.forEach((helper) => {
+      scene?.remove(helper);
+      helper.geometry.dispose();
+      const material = helper.material;
+      if (Array.isArray(material)) material.forEach((item) => item.dispose());
+      else material.dispose();
+    });
+    selectionHelpersRef.current = [];
+  };
+
+  const applySelection = (objects: THREE.Object3D[], additive: boolean) => {
+    const next = additive
+      ? [...selectedObjectsRef.current, ...objects.filter((object) => !selectedObjectsRef.current.includes(object))]
+      : objects;
+    selectedObjectsRef.current = next;
+    clearSelectionHelpers();
+    const scene = sceneRef.current;
+    next.forEach((object) => {
+      const bounds = new THREE.Box3().setFromObject(object);
+      if (bounds.isEmpty()) return;
+      const helper = new THREE.Box3Helper(bounds, 0xffcc66);
+      helper.userData.selectionHelper = true;
+      scene?.add(helper);
+      selectionHelpersRef.current.push(helper);
+    });
+    setSelectedCount(next.length);
+  };
+
+  const selectByClick = (clientX: number, clientY: number, additive: boolean) => {
+    const host = hostRef.current;
+    const camera = cameraRef.current;
+    const scene = sceneRef.current;
+    if (!host || !camera || !scene) return;
+    const rect = host.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const pointer = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    const selectable: THREE.Object3D[] = [];
+    scene.traverse((object) => { if (object.userData.selectable === true && object.visible) selectable.push(object); });
+    const raycaster = new THREE.Raycaster();
+    raycaster.params.Line = { threshold: 0.12 };
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects(selectable, false)[0]?.object;
+    if (hit) {
+      if (additive && selectedObjectsRef.current.includes(hit)) {
+        applySelection(selectedObjectsRef.current.filter((object) => object !== hit), false);
+      } else {
+        applySelection(additive ? [...selectedObjectsRef.current, hit] : [hit], false);
+      }
+    } else if (!additive) {
+      applySelection([], false);
+    }
+  };
+
+  const selectByWindow = (startX: number, startY: number, endX: number, endY: number, additive: boolean) => {
+    const host = hostRef.current;
+    const camera = cameraRef.current;
+    const scene = sceneRef.current;
+    if (!host || !camera || !scene) return;
+    const hostRect = host.getBoundingClientRect();
+    if (!hostRect.width || !hostRect.height) return;
+    const left = Math.min(startX, endX), right = Math.max(startX, endX);
+    const top = Math.min(startY, endY), bottom = Math.max(startY, endY);
+    const crossing = endX < startX;
+    camera.updateMatrixWorld(true);
+    const selectable: THREE.Object3D[] = [];
+    scene.traverse((object) => { if (object.userData.selectable === true && object.visible) selectable.push(object); });
+    const matches = selectable.filter((object) => {
+      object.updateWorldMatrix(true, false);
+      const bounds = new THREE.Box3().setFromObject(object);
+      if (bounds.isEmpty()) return false;
+      const corners = [
+        new THREE.Vector3(bounds.min.x, bounds.min.y, bounds.min.z), new THREE.Vector3(bounds.min.x, bounds.min.y, bounds.max.z),
+        new THREE.Vector3(bounds.min.x, bounds.max.y, bounds.min.z), new THREE.Vector3(bounds.min.x, bounds.max.y, bounds.max.z),
+        new THREE.Vector3(bounds.max.x, bounds.min.y, bounds.min.z), new THREE.Vector3(bounds.max.x, bounds.min.y, bounds.max.z),
+        new THREE.Vector3(bounds.max.x, bounds.max.y, bounds.min.z), new THREE.Vector3(bounds.max.x, bounds.max.y, bounds.max.z),
+      ];
+      const projected = corners.map((corner) => corner.project(camera)).filter((point) => point.z >= -1 && point.z <= 1);
+      if (!projected.length) return false;
+      const xs = projected.map((point) => hostRect.left + (point.x + 1) * 0.5 * hostRect.width);
+      const ys = projected.map((point) => hostRect.top + (1 - point.y) * 0.5 * hostRect.height);
+      const objectLeft = Math.min(...xs), objectRight = Math.max(...xs);
+      const objectTop = Math.min(...ys), objectBottom = Math.max(...ys);
+      if (crossing) return objectRight >= left && objectLeft <= right && objectBottom >= top && objectTop <= bottom;
+      return projected.length === 8 && objectLeft >= left && objectRight <= right && objectTop >= top && objectBottom <= bottom;
+    });
+    applySelection(matches, additive);
+  };
 
   useEffect(() => {
     if (moduleIndex === 3) return;
@@ -227,7 +325,7 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
 
     return () => {
       disposed = true; cancelAnimationFrame(frame); observer.disconnect(); controls.dispose();
-      resetRef.current = null; controlsRef.current = null; cameraRef.current = null; manualPanRef.current = null; sceneRef.current = null; gridRef.current = null;
+      resetRef.current = null; controlsRef.current = null; cameraRef.current = null; manualPanRef.current = null; selectionGestureRef.current = null; selectedObjectsRef.current = []; selectionHelpersRef.current = []; setSelectionRect(null); setSelectedCount(0); sceneRef.current = null; gridRef.current = null;
       scene.traverse((object) => {
         const renderable = object as THREE.Object3D & { geometry?: THREE.BufferGeometry; material?: THREE.Material | THREE.Material[] };
         renderable.geometry?.dispose?.();
@@ -274,8 +372,22 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
         ref={hostRef}
         className="relative min-h-0 flex-1 overflow-hidden"
         style={{ touchAction: "none" }}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && selectionGestureRef.current) {
+            event.preventDefault();
+            selectionGestureRef.current = null;
+            setSelectionRect(null);
+          }
+        }}
         onContextMenu={(event) => event.preventDefault()}
         onPointerDownCapture={(event) => {
+          if (event.button === 0) {
+            event.currentTarget.focus();
+            selectionGestureRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, ctrlKey: event.ctrlKey, moved: false };
+            try { event.currentTarget.setPointerCapture(event.pointerId); } catch { selectionGestureRef.current = null; }
+            return;
+          }
           if (event.button !== 2) return;
           const controls = controlsRef.current;
           if (!controls) return;
@@ -299,6 +411,20 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
           }
         }}
         onPointerMoveCapture={(event) => {
+          const selection = selectionGestureRef.current;
+          if (selection?.pointerId === event.pointerId) {
+            const delta = Math.abs(event.clientX - selection.startX) + Math.abs(event.clientY - selection.startY);
+            if (delta > 5) selection.moved = true;
+            selection.lastX = event.clientX;
+            selection.lastY = event.clientY;
+            if (selection.moved) {
+              const hostRect = event.currentTarget.getBoundingClientRect();
+              const left = Math.min(selection.startX, event.clientX) - hostRect.left;
+              const top = Math.min(selection.startY, event.clientY) - hostRect.top;
+              setSelectionRect({ left, top, width: Math.abs(event.clientX - selection.startX), height: Math.abs(event.clientY - selection.startY), crossing: event.clientX < selection.startX });
+            }
+            return;
+          }
           const gesture = manualPanRef.current;
           if (!gesture || gesture.pointerId !== event.pointerId) return;
           event.preventDefault();
@@ -327,6 +453,17 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
           gesture.lastY = event.clientY;
         }}
         onPointerUpCapture={(event) => {
+          const selection = selectionGestureRef.current;
+          if (selection?.pointerId === event.pointerId) {
+            event.preventDefault();
+            event.stopPropagation();
+            selectionGestureRef.current = null;
+            setSelectionRect(null);
+            if (selection.moved) selectByWindow(selection.startX, selection.startY, event.clientX, event.clientY, selection.ctrlKey);
+            else selectByClick(event.clientX, event.clientY, selection.ctrlKey);
+            try { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* Pointer capture may already be released. */ }
+            return;
+          }
           const gesture = manualPanRef.current;
           if (gesture?.pointerId === event.pointerId) {
             event.preventDefault();
@@ -337,12 +474,33 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
           if (event.button === 2 && controlsRef.current) controlsRef.current.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
         }}
         onPointerCancelCapture={(event) => {
+          if (selectionGestureRef.current?.pointerId === event.pointerId) {
+            selectionGestureRef.current = null;
+            setSelectionRect(null);
+          }
           if (manualPanRef.current?.pointerId === event.pointerId) manualPanRef.current = null;
           if (controlsRef.current) controlsRef.current.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
         }}
-      />
+      >
+        {selectionRect && (
+          <div
+            className="pointer-events-none absolute z-20 border"
+            style={{
+              left: selectionRect.left,
+              top: selectionRect.top,
+              width: selectionRect.width,
+              height: selectionRect.height,
+              borderColor: selectionRect.crossing ? "#55C78B" : "#65A9F2",
+              backgroundColor: selectionRect.crossing ? "rgba(85,199,139,.12)" : "rgba(101,169,242,.12)",
+              borderStyle: selectionRect.crossing ? "dashed" : "solid",
+            }}
+          >
+            <span className="absolute left-1 top-0.5 text-[9px] font-semibold uppercase tracking-wider text-white drop-shadow">{selectionRect.crossing ? "Captura" : "Ventana"}</span>
+          </div>
+        )}
+      </div>
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#1D2630] px-3 py-2 text-[10px] text-[#AAB7C5]">
-        <span>Botón derecho: orbitar · Mayús + botón derecho: desplazar · Ctrl + botón derecho / rueda: zoom</span><span className="text-[#D8B979]">X rojo · Y verde · Z azul</span>
+        <span>Clic: seleccionar · Izq.→der.: ventana · Der.→izq.: captura · Ctrl: añadir/quitar · RMB: orbitar · Shift+RMB: desplazar · Ctrl+RMB/rueda: zoom{selectedCount > 0 ? ` · ${selectedCount} seleccionados` : ""}</span><span className="text-[#D8B979]">X rojo · Y verde · Z azul</span>
       </div>
     </div>
   );
