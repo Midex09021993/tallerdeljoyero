@@ -186,7 +186,7 @@ begin
   select
     count(*) filter (where event_name = 'page_view')::bigint,
     count(distinct session_id)::bigint,
-    count(*)::bigint,
+    count(*) filter (where event_name <> 'page_view')::bigint,
     count(*) filter (where event_name in ('contact_submitted', 'access_request_submitted'))::bigint
   into v_visitas_anonimas, v_sesiones_anonimas, v_interacciones_anonimas, v_contactos_anonimos
   from public.aurum_analytics_events
