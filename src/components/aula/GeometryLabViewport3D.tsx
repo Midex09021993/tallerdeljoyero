@@ -15,7 +15,7 @@ function line(scene: THREE.Scene, points: THREE.Vector3[], color = GOLD, dashed 
     ? new THREE.LineDashedMaterial({ color, dashSize: 0.16, gapSize: 0.1, transparent: true, opacity: 0.8 })
     : new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 });
   const object = new THREE.Line(geometry, material);
-  object.userData.selectable = true;
+  object.userData["selectable"] = true;
   if (dashed) object.computeLineDistances();
   scene.add(object);
 }
@@ -53,7 +53,7 @@ function buildPoint(scene: THREE.Scene) {
   const marker = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 18), new THREE.MeshStandardMaterial({
     color: GOLD, metalness: 0.45, roughness: 0.28, emissive: "#493719", emissiveIntensity: 0.25,
   }));
-  marker.position.copy(p); marker.userData.selectable = true; scene.add(marker);
+  marker.position.copy(p); marker.userData["selectable"] = true; scene.add(marker);
   line(scene, [p, new THREE.Vector3(p.x, p.y, 0)], GOLD, true);
   line(scene, [new THREE.Vector3(0, p.y, 0), new THREE.Vector3(p.x, p.y, 0)], "#8FB8D8", true);
   line(scene, [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, p.y, 0)], "#8FB8D8", true);
@@ -98,7 +98,7 @@ function buildSurface(scene: THREE.Scene) {
   const surface = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
     color: "#8FB8D8", metalness: 0.12, roughness: 0.42, side: THREE.DoubleSide, transparent: true, opacity: 0.88,
   }));
-  surface.userData.selectable = true;
+  surface.userData["selectable"] = true;
   scene.add(surface);
   scene.add(new THREE.LineSegments(new THREE.WireframeGeometry(geometry), new THREE.LineBasicMaterial({
     color: "#d4e5f3", transparent: true, opacity: 0.2,
@@ -201,7 +201,7 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
       const bounds = new THREE.Box3().setFromObject(object);
       if (bounds.isEmpty()) return;
       const helper = new THREE.Box3Helper(bounds, 0xffcc66);
-      helper.userData.selectionHelper = true;
+      helper.userData["selectionHelper"] = true;
       scene?.add(helper);
       selectionHelpersRef.current.push(helper);
     });
@@ -217,7 +217,7 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
     if (!rect.width || !rect.height) return;
     const pointer = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     const selectable: THREE.Object3D[] = [];
-    scene.traverse((object) => { if (object.userData.selectable === true && object.visible) selectable.push(object); });
+    scene.traverse((object) => { if (object.userData["selectable"] === true && object.visible) selectable.push(object); });
     const raycaster = new THREE.Raycaster();
     raycaster.params.Line = { threshold: 0.12 };
     raycaster.setFromCamera(pointer, camera);
@@ -245,7 +245,7 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
     const crossing = endX < startX;
     camera.updateMatrixWorld(true);
     const selectable: THREE.Object3D[] = [];
-    scene.traverse((object) => { if (object.userData.selectable === true && object.visible) selectable.push(object); });
+    scene.traverse((object) => { if (object.userData["selectable"] === true && object.visible) selectable.push(object); });
     const matches = selectable.filter((object) => {
       object.updateWorldMatrix(true, false);
       const bounds = new THREE.Box3().setFromObject(object);
