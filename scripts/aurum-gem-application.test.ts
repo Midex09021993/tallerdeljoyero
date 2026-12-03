@@ -1116,6 +1116,9 @@ test("public viewer no longer applies catalog optical calibration to white diamo
   expect(viewer).toContain("if (family === \"gema\" && isWhiteDiamondSelection) return original;");
   expect(viewer).toContain('const isWhiteDiamond = gem.familia.normalize("NFD")');
   expect(viewer).toContain("if (isWhiteDiamond || diamondBvhRuntimeRef.current) return;");
+  expect(viewer).toContain("sourceGemMaterialsRef.current = new WeakMap");
+  expect(viewer).toContain("restoreSourceGemMaterial(object)");
+  expect(viewer).toContain("sourceGemMaterialsRef.current.set(object");
   expect(viewer).not.toContain("applyPublicDiamondCatalogOptics");
   expect(viewer).not.toContain("miniAurumDiamondMaterialReference");
 });
