@@ -699,8 +699,13 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
                   const material = selectionHelperRef.current.material;
                   if (Array.isArray(material)) material.forEach(item => item.dispose()); else material.dispose();
                 }
-                selectionHelperRef.current = new THREE.BoxHelper(mesh, 0xffcc66);
-                sceneRef.current?.add(selectionHelperRef.current);
+                const helperTarget = selectedMeshesRef.current[0];
+                if (helperTarget) {
+                  selectionHelperRef.current = new THREE.BoxHelper(helperTarget, 0xffcc66);
+                  sceneRef.current?.add(selectionHelperRef.current);
+                } else {
+                  selectionHelperRef.current = null;
+                }
                 onSelectionChangeRef.current?.(selectedMeshesRef.current.map(item => ({ id: String(item.userData["fadilabId"] ?? item.uuid), name: item.name || "Malla sin nombre" })));
                 Object.values(drawCallbacksRef.current).forEach(draw => draw());
               } else if (!e.shiftKey) {
