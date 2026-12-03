@@ -616,8 +616,9 @@ export default function RhinoViewportTrainer3D(props: Props) {
               const raycaster = new THREE.Raycaster();
               raycaster.setFromCamera(pointer, camera);
               const hits = raycaster.intersectObject(model, true);
-              if (hits.length && hits[0].object instanceof THREE.Mesh) {
-                const mesh = hits[0].object;
+              const firstHit = hits[0];
+              if (firstHit && firstHit.object instanceof THREE.Mesh) {
+                const mesh = firstHit.object;
                 selectedMeshesRef.current = e.shiftKey
                   ? (selectedMeshesRef.current.includes(mesh) ? selectedMeshesRef.current.filter(item => item !== mesh) : [...selectedMeshesRef.current, mesh])
                   : [mesh];
