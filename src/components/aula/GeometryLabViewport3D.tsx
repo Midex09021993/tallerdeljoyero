@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Eye, EyeOff, RotateCcw, Scan } from "lucide-react";
-import { supabasePublic } from "@/integrations/supabase/client";
-import { PublicCatalogViewer } from "@/components/PublicCatalogViewer";
 
 type Props = { moduleIndex: number };
 const GOLD = "#D8B979";
@@ -111,55 +109,59 @@ function buildSurface(scene: THREE.Scene) {
 }
 
 
-const PUBLIC_DIAMOND_REFERENCE_TOKEN = "0efbba97f2db36709ce24c97";
+function buildSolids(scene: THREE.Scene) {
+  const solids: Array<{
+    name: string;
+    geometry: THREE.BufferGeometry;
+    color: string;
+    position: THREE.Vector3;
+  }> = [
+    {
+      name: "Cubo · 6 caras planas",
+      geometry: new THREE.BoxGeometry(1.65, 1.65, 1.65),
+      color: "#D8B979",
+      position: new THREE.Vector3(-2.35, 0, 0.9),
+    },
+    {
+      name: "Cilindro · 2 bases y lateral",
+      geometry: new THREE.CylinderGeometry(0.82, 0.82, 1.75, 48, 1, false),
+      color: "#8FB8D8",
+      position: new THREE.Vector3(0, 0, 0.95),
+    },
+    {
+      name: "Esfera · superficie cerrada",
+      geometry: new THREE.SphereGeometry(0.94, 40, 28),
+      color: "#78B99A",
+      position: new THREE.Vector3(2.35, 0, 0.94),
+    },
+  ];
 
-function PublicDiamondReference() {
-  const [model, setModel] = useState<{ url: string; name: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    void supabasePublic.functions.invoke("resolver-enlace-visor-3d", {
-      body: { token: PUBLIC_DIAMOND_REFERENCE_TOKEN },
-    }).then(({ data, error: invokeError }) => {
-      if (!active) return;
-      if (invokeError || data?.ok !== true || typeof data?.url !== "string" || !data.url.startsWith("https://") || typeof data?.nombre !== "string") {
-        setError("No se pudo resolver el modelo de referencia. Comprueba que el enlace público siga vigente.");
-        return;
-      }
-      setModel({ url: data.url, name: data.nombre });
-    }).catch(() => {
-      if (active) setError("No se pudo conectar con el visor público para cargar el modelo.");
+  solids.forEach(({ name, geometry, color, position }) => {
+    const material = new THREE.MeshStandardMaterial({
+      color,
+      metalness: 0.22,
+      roughness: 0.34,
+      flatShading: false,
     });
-    return () => { active = false; };
-  }, []);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.copy(position);
+    mesh.userData["selectable"] = true;
+    mesh.userData["solidName"] = name;
+    scene.add(mesh);
 
-  return (
-    <div className="flex h-full min-h-[260px] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#171C24]">
-      <div className="shrink-0 border-b border-white/10 bg-[#1D2630] px-3 py-2">
-        <p className="text-[9px] font-bold uppercase tracking-[.16em] text-[#D8B979]">AURUM · Referencia pública real</p>
-        <p className="text-[11px] text-[#AAB7C5]">Mismo modelo GLB, geometría y pipeline óptico del visor compartido</p>
-      </div>
-      <div className="relative min-h-0 flex-1 bg-white">
-        {model ? (
-          <PublicCatalogViewer
-            modelUrl={model.url}
-            modelName={model.name}
-            materialId="oro18a_ijewel_premium"
-            gemId="diamante_natural"
-            hideControls
-          />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center bg-[#f7f6f2] px-5 text-center text-sm text-[#77756f]">
-            {error ?? "Resolviendo enlace seguro y preparando el diamante Mini AURUM…"}
-          </div>
-        )}
-      </div>
-      <div className="shrink-0 border-t border-white/10 bg-[#1D2630] px-3 py-2 text-[10px] text-[#AAB7C5]">
-        El diamante se procesa con el mismo selector Mini AURUM, HDR de gemas y runtime BVH del visor público
-      </div>
-    </div>
-  );
+    const edgeGeometry = new THREE.EdgesGeometry(geometry, 28);
+    const edgeMaterial = new THREE.LineBasicMaterial({
+      color: "#F0E4C8",
+      transparent: true,
+      opacity: 0.42,
+    });
+    const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial);
+    edges.position.copy(position);
+    edges.userData["solidDecoration"] = true;
+    scene.add(edges);
+
+    axisLabel(scene, name, color, position.clone().add(new THREE.Vector3(0, 0, 1.35)));
+  });
 }
 
 export default function GeometryLabViewport3D({ moduleIndex }: Props) {
@@ -269,7 +271,6 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
   };
 
   useEffect(() => {
-    if (moduleIndex === 3) return;
     const host = hostRef.current;
     if (!host) return;
     let disposed = false, frame = 0;
@@ -294,6 +295,7 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
     if (moduleIndex === 0) buildPoint(scene);
     else if (moduleIndex === 1) buildCurves(scene);
     else if (moduleIndex === 2) buildSurface(scene);
+    else if (moduleIndex === 3) buildSolids(scene);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     // Match the navigation gestures taught in Session 01 RhinoViewportTrainer3D.
@@ -351,8 +353,6 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
       });
     });
   }, [wireframe, moduleIndex]);
-
-  if (moduleIndex === 3) return <PublicDiamondReference />;
 
   return (
     <div className="flex h-full min-h-[260px] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#171C24]">
