@@ -166,6 +166,9 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
   const sceneRef = useRef<THREE.Scene | null>(null);
   const gridRef = useRef<THREE.Object3D | null>(null);
   const resetRef = useRef<(() => void) | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const cameraRef = useRef<THREE.Camera | null>(null);
+  const manualPanRef = useRef<{ pointerId: number; lastX: number; lastY: number; moved: boolean } | null>(null);
   const [showGrid, setShowGrid] = useState(true);
   const [wireframe, setWireframe] = useState(false);
 
@@ -197,9 +200,20 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
     else if (moduleIndex === 2) buildSurface(scene);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0, 0.8); controls.enableDamping = true; controls.dampingFactor = 0.075;
-    controls.screenSpacePanning = true; controls.minDistance = 4; controls.maxDistance = 24;
-    controls.maxPolarAngle = Math.PI * 0.495; controls.update();
+    // Match the navigation gestures taught in Session 01 RhinoViewportTrainer3D.
+    // LMB is reserved for future object/point selection; RMB orbits by default.
+    controls.mouseButtons.LEFT = undefined;
+    controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+    controls.enableDamping = true; controls.dampingFactor = 0.075;
+    controls.enableRotate = true; controls.enablePan = true; controls.enableZoom = true;
+    controls.zoomToCursor = true; controls.screenSpacePanning = true;
+    controls.minDistance = 1.25; controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.touches.ONE = THREE.TOUCH.ROTATE;
+    controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
+    controls.update();
+    controlsRef.current = controls;
+    cameraRef.current = camera;
 
     const resize = () => {
       if (disposed) return;
@@ -215,7 +229,7 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
 
     return () => {
       disposed = true; cancelAnimationFrame(frame); observer.disconnect(); controls.dispose();
-      resetRef.current = null; sceneRef.current = null; gridRef.current = null;
+      resetRef.current = null; controlsRef.current = null; cameraRef.current = null; manualPanRef.current = null; sceneRef.current = null; gridRef.current = null;
       scene.traverse((object) => {
         const renderable = object as THREE.Object3D & { geometry?: THREE.BufferGeometry; material?: THREE.Material | THREE.Material[] };
         renderable.geometry?.dispose?.();
@@ -256,9 +270,79 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
           <button type="button" onClick={() => resetRef.current?.()} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1.5 text-[10px] font-semibold text-[#AAB7C5]"><RotateCcw className="size-3.5"/> Encuadrar</button>
         </div>
       </div>
-      <div ref={hostRef} className="relative min-h-0 flex-1 overflow-hidden"/>
+      <div
+        ref={hostRef}
+        className="relative min-h-0 flex-1 overflow-hidden"
+        style={{ touchAction: "none" }}
+        onContextMenu={(event) => event.preventDefault()}
+        onPointerDownCapture={(event) => {
+          if (event.button !== 2) return;
+          const controls = controlsRef.current;
+          if (!controls) return;
+          if (event.ctrlKey) {
+            controls.mouseButtons.RIGHT = THREE.MOUSE.DOLLY;
+            return;
+          }
+          if (event.shiftKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            const camera = cameraRef.current;
+            const host = hostRef.current;
+            if (!(camera instanceof THREE.PerspectiveCamera) || !host) return;
+            manualPanRef.current = {
+              pointerId: event.pointerId,
+              lastX: event.clientX,
+              lastY: event.clientY,
+              moved: false,
+            };
+            try { event.currentTarget.setPointerCapture(event.pointerId); } catch { manualPanRef.current = null; }
+          }
+        }}
+        onPointerMoveCapture={(event) => {
+          const gesture = manualPanRef.current;
+          if (!gesture || gesture.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const camera = cameraRef.current;
+          const controls = controlsRef.current;
+          const host = hostRef.current;
+          if (!(camera instanceof THREE.PerspectiveCamera) || !controls || !host) return;
+          const deltaX = event.clientX - gesture.lastX;
+          const deltaY = event.clientY - gesture.lastY;
+          if (Math.abs(event.clientX - gesture.lastX) + Math.abs(event.clientY - gesture.lastY) > 0) gesture.moved = true;
+          if (deltaX !== 0 || deltaY !== 0) {
+            camera.updateMatrixWorld(true);
+            const distance = Math.max(camera.position.distanceTo(controls.target), camera.near);
+            const worldUnitsPerPixel = (2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5))) / Math.max(host.clientHeight, 1);
+            const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+            const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+            const offset = right.multiplyScalar(-deltaX * worldUnitsPerPixel).add(up.multiplyScalar(deltaY * worldUnitsPerPixel));
+            camera.position.add(offset);
+            controls.target.add(offset);
+            camera.lookAt(controls.target);
+            camera.updateMatrixWorld(true);
+            controls.update();
+          }
+          gesture.lastX = event.clientX;
+          gesture.lastY = event.clientY;
+        }}
+        onPointerUpCapture={(event) => {
+          const gesture = manualPanRef.current;
+          if (gesture?.pointerId === event.pointerId) {
+            event.preventDefault();
+            event.stopPropagation();
+            manualPanRef.current = null;
+            try { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* Pointer may already be released. */ }
+          }
+          if (event.button === 2 && controlsRef.current) controlsRef.current.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+        }}
+        onPointerCancelCapture={(event) => {
+          if (manualPanRef.current?.pointerId === event.pointerId) manualPanRef.current = null;
+          if (controlsRef.current) controlsRef.current.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
+        }}
+      />
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#1D2630] px-3 py-2 text-[10px] text-[#AAB7C5]">
-        <span>Arrastra para orbitar · Rueda para acercar · Botón derecho para desplazar</span><span className="text-[#D8B979]">X rojo · Y verde · Z azul</span>
+        <span>Botón derecho: orbitar · Mayús + botón derecho: desplazar · Ctrl + botón derecho / rueda: zoom</span><span className="text-[#D8B979]">X rojo · Y verde · Z azul</span>
       </div>
     </div>
   );
