@@ -188,12 +188,18 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
       transmission: 0,
     };
     const catalogEnvironmentIntensity = Math.max(0, Number(profile.envMapIntensity ?? 1.3));
-    // Keep the public white-diamond path aligned with gem-environment.ts:
-    // white diamonds receive the same 1.5 family reflection multiplier before
-    // the value is handed to both the physical fallback and the BVH runtime.
-    const effectiveEnvironmentIntensity = Math.round(
-      Math.max(0.55, Math.min(2.35, catalogEnvironmentIntensity * 1.5)) * 1000,
-    ) / 1000;
+    const isNeutralWhiteDiamondProfile = [
+      "diamante_natural",
+      "diamante_mini_aurum",
+      "diamante_vs",
+      "diamante_inclusiones",
+    ].includes(profile.id);
+    // The 1.5 family reflection multiplier is part of the calibrated neutral
+    // white-diamond path only. Colored diamonds keep their own catalog/BVH
+    // energy calibration and must not inherit the white-diamond correction.
+    const effectiveEnvironmentIntensity = isNeutralWhiteDiamondProfile
+      ? Math.round(Math.max(0.55, Math.min(2.35, catalogEnvironmentIntensity * 1.5)) * 1000) / 1000
+      : catalogEnvironmentIntensity;
     const optical = {
       ...source,
       color: Number(profile.color ?? 0xffffff),
