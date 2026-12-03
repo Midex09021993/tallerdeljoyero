@@ -131,8 +131,6 @@ function PublicDiamondReference() {
     return () => { active = false; };
   }, []);
 
-  if (moduleIndex === 3) return <PublicDiamondReference />;
-
   return (
     <div className="flex h-full min-h-[260px] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#171C24]">
       <div className="shrink-0 border-b border-white/10 bg-[#1D2630] px-3 py-2">
@@ -255,6 +253,8 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
       });
     });
   }, [wireframe, moduleIndex]);
+
+  if (moduleIndex === 3) return <PublicDiamondReference />;
 
   return (
     <div className="flex h-full min-h-[260px] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#171C24]">
