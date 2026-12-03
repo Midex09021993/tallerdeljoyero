@@ -157,7 +157,7 @@ export function resolveAurumDiamondProfileOptics(
   // BVH shader and retained physical material with the same effective value.
   const catalogEnvironmentIntensity = Math.max(0, Number(profile?.envMapIntensity ?? 1.3));
   const environmentIntensity = isWhiteDiamondProfile
-    ? Math.max(0.55, Math.min(2.35, catalogEnvironmentIntensity * 1.5))
+    ? Math.round(Math.max(0.55, Math.min(2.35, catalogEnvironmentIntensity * 1.5)) * 1000) / 1000
     : catalogEnvironmentIntensity;
   return {
     dispersion: Math.max(0, Math.min(0.1, Number(parameters.dispersion ?? profile?.dispersion ?? 0))),
