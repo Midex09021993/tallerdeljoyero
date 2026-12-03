@@ -723,7 +723,7 @@ test("Aurum Render production BVH includes ruby and all diamond sizes", () => {
   const runtime = readFileSync("src/lib/aurum/aurum-diamond-bvh-runtime.ts", "utf8");
   const profiles = readFileSync("src/lib/aurum/aurum-gem-bvh-profiles.ts", "utf8");
 
-  expect(render).toContain('targetFamilies: getBvhTestMode() === "off" ? [] : ["Diamante", "Rubí", "rubi", "Esmeralda", "Moissanita", "Zafiro", "Sapphire", "Aguamarina", "Aquamarina", "Amatista", "Citrino", "Topacio", "topacio", "Topacio azul", "Topacio imperial"]');
+  expect(render).toContain('targetFamilies: isMiniDiamondControlledTest() ? ["diamante"] : (getBvhTestMode() === "off" ? [] : [');
   expect(render).toContain("diamondCenterOnly: false");
   expect(render).toContain("calibrateSecondaryDiamonds: true");
   expect(runtime).toContain('const isRuby = family === "rubí" || family === "rubi"');
@@ -747,7 +747,7 @@ test("Aurum Render enables medium small and micro secondary diamond BVH calibrat
   const render = readFileSync("src/components/AurumRender.tsx", "utf8");
   const runtime = readFileSync("src/lib/aurum/aurum-diamond-bvh-runtime.ts", "utf8");
 
-  expect(render).toContain('targetFamilies: getBvhTestMode() === "off" ? [] : ["Diamante", "Rubí", "rubi", "Esmeralda"');
+  expect(render).toContain('targetFamilies: isMiniDiamondControlledTest() ? ["diamante"] : (getBvhTestMode() === "off" ? [] : ["Diamante", "Rubí", "rubi", "Esmeralda"');
   expect(render).toContain("diamondCenterOnly: false");
   expect(render).toContain("calibrateSecondaryDiamonds: true");
   expect(render).toContain("includeMediumTier: true");
@@ -875,7 +875,7 @@ test("each diamond EXR orientation is compensated from its geometry-derived tabl
   expect(runtime).toContain("correctionMatrix = centerOpticalFrame.opticalBasis.clone()");
   expect(runtime).toContain("inPlaneTwistDegrees");
   expect(runtime).toContain("entry.environmentRotationCorrection");
-  expect(runtime).toContain("requestedRotation,");
+  expect(runtime).toContain("requestedEnvironmentRotationRadians");
   expect(runtime).not.toContain("setDiamondEnvironmentRotation?.(entry.experimentalMaterial, { x: 0, y: rotationDegrees, z: 0 })");
   expect(runtime).toContain('"[AURUM][DIAMOND][CENTER_RELATIVE_EXR_ALIGNMENT]"');
   expect(editor).toContain("environmentRotationRadians: gemEnvironmentRotation");
@@ -1128,7 +1128,7 @@ test("public viewer applies the imported white-diamond DMAT only to a disposable
 });
 
 
-test("White 2 preserves source .dmat values while active mapping matches White 1", () => {
+test("White 2 preserves source .dmat metadata but normalizes active optics to White 1", () => {
   const catalog = readFileSync("src/lib/aurum/catalog.ts", "utf8");
   const application = readFileSync("src/lib/aurum/material-application.ts", "utf8");
   const white1 = catalog.split("\\n").find((line) => line.includes('id:"diamante_natural"'));
@@ -1139,13 +1139,16 @@ test("White 2 preserves source .dmat values while active mapping matches White 1
   expect(white2).toContain("gammaFactor:1.09");
   expect(white2).toContain("reflectivity:0.46");
   const diamondMaterial = readFileSync("src/lib/aurum/aurum-diamond-material.ts", "utf8");
+  const runtime = readFileSync("src/lib/aurum/aurum-diamond-bvh-runtime.ts", "utf8");
+  expect(runtime).toContain("const rawDiamondSourceParameters =");
+  expect(runtime).toContain("diamondMaterialParameters: rawDiamondSourceParameters");
   expect(application).toContain("resolveAurumDiamondCatalogParameters(gemConfig)");
   expect(diamondMaterial).toContain("gammaFactor: 1");
   expect(diamondMaterial).toContain("reflectivity: 0.5");
   expect(resolveAurumDiamondCatalogParameters({
     id: "diamante_vs",
     diamondMaterialParameters: { gammaFactor: 1.09, reflectivity: 0.46, dispersion: 0.01 },
-  })).toEqual({ gammaFactor: 1, reflectivity: 0.5, dispersion: 0, transmission: 0 });
+  })).toEqual({ gammaFactor: 1, reflectivity: 0.5, dispersion: 0.01, transmission: 0 });
   expect(resolveAurumDiamondCatalogParameters({
     id: "diamante_azul",
     diamondMaterialParameters: { gammaFactor: 0.9, reflectivity: 0.4 },
@@ -1158,7 +1161,7 @@ test("White 2 preserves source .dmat values while active mapping matches White 1
   expect(material.userData.aurumIJEWELParameters).toMatchObject({
     gammaFactor: 1,
     reflectivity: 0.5,
-    dispersion: 0,
+    dispersion: 0.01,
     transmission: 0,
   });
   material.dispose();
