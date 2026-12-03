@@ -259,7 +259,7 @@ export default function GeometryLabViewport3D({ moduleIndex }: Props) {
   return (
     <div className="flex h-full min-h-[260px] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#171C24]">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#1D2630] px-3 py-2">
-        <div><p className="text-[9px] font-bold uppercase tracking-[.16em] text-[#D8B979]">Three.js · Rhino Z-up</p><p className="text-[11px] text-[#AAB7C5]">Viewport 3D · escena didáctica</p></div>
+        <div><p className="text-[9px] font-bold uppercase tracking-[.16em] text-[#D8B979]">Perspectiva · Rhino Z-up</p><p className="text-[11px] text-[#AAB7C5]">Proyección en perspectiva · escena didáctica</p></div>
         <div className="flex items-center gap-1.5">
           <button type="button" onClick={() => setShowGrid((value) => !value)} aria-pressed={showGrid} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold ${showGrid ? "border-[#C6A15B]/50 bg-[#C6A15B]/10 text-[#D8B979]" : "border-white/15 text-[#AAB7C5]"}`}>
             {showGrid ? <Eye className="size-3.5"/> : <EyeOff className="size-3.5"/>} Cuadrícula
