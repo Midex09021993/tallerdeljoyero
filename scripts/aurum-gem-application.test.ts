@@ -884,9 +884,12 @@ test("each diamond EXR orientation is compensated from its geometry-derived tabl
 
 test("public viewer preserves the source GLB material and bypasses the white-diamond pipeline", () => {
   const viewer = readFileSync("src/components/PublicCatalogViewer.tsx", "utf8");
-  expect(viewer).toContain('selectedFamily === "diamante"');
-  expect(viewer).toContain("if (family === \"gema\" && isWhiteDiamondSelection) return original;");
-  expect(viewer).toContain("if (isWhiteDiamond || diamondBvhRuntimeRef.current) return;");
+  expect(viewer).toContain("sourceGemMaterialsRef.current = new WeakMap");
+  expect(viewer).toContain("restoreSourceGemMaterial(object)");
+  expect(viewer).toContain("sourceGemMaterialsRef.current.set(object");
+  expect(viewer).toContain('if (isWhiteDiamond) {');
+  expect(viewer).toContain("restoreSourceGemMaterial(object);");
+  expect(viewer).not.toContain("identifyMiniAurumDiamondMeshes");
   expect(viewer).not.toContain("identifyMiniAurumDiamondMeshes");
   expect(viewer).not.toContain("miniAurumDiamondMaterialReference");
   expect(viewer).not.toContain("camera.layers.enable(1)");
@@ -1112,8 +1115,8 @@ test("all white diamond profiles replace stale .dmat optics with the shared Whit
 
 test("public viewer no longer applies catalog optical calibration to white diamonds", () => {
   const viewer = readFileSync("src/components/PublicCatalogViewer.tsx", "utf8");
-  expect(viewer).toContain('const isWhiteDiamondSelection = gem.familia.normalize("NFD")');
-  expect(viewer).toContain("if (family === \"gema\" && isWhiteDiamondSelection) return original;");
+  expect(viewer).toContain("sourceGemMaterialsRef.current = new WeakMap");
+  expect(viewer).toContain("restoreSourceGemMaterial(object)");
   expect(viewer).toContain('const isWhiteDiamond = gem.familia.normalize("NFD")');
   expect(viewer).toContain("if (isWhiteDiamond || diamondBvhRuntimeRef.current) return;");
   expect(viewer).toContain("sourceGemMaterialsRef.current = new WeakMap");
