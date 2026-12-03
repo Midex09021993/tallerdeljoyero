@@ -20,10 +20,13 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   // Seamless studio floor: on the standard white presentation backdrop the
   // finite plane must not reveal a hard polygon edge. Reflection presets can
   // explicitly restore their authored floor appearance below.
-  const material = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     metalness: 0,
     roughness: 1,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+    envMapIntensity: 0.75,
     transparent: true,
     opacity: .06,
     depthWrite: false
@@ -46,7 +49,9 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   porcelainNormal.colorSpace = THREE.NoColorSpace;
   for (const texture of [porcelainBaseColor, porcelainRoughness, porcelainNormal]) {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(3, 3);
+    // Keep the ceramic grain extremely fine across the studio floor; the
+    // previous 3x3 tiling made the surface read as a tiled bathroom floor.
+    texture.repeat.set(1.15, 1.15);
     texture.anisotropy = 8;
   }
   let mirrorStrength = 0.72;
@@ -65,9 +70,11 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   material.map = porcelainBaseColor;
   material.roughnessMap = porcelainRoughness;
   material.normalMap = porcelainNormal;
-  material.normalScale?.set?.(0.18, 0.18);
-  material.roughness = 0.82;
+  material.normalScale?.set?.(0.045, 0.045);
+  material.roughness = 0.24;
   material.metalness = 0;
+  material.clearcoat = 0.82;
+  material.clearcoatRoughness = 0.2;
   material.color.setHex(0xffffff);
   material.transparent = false;
   material.opacity = 1;
@@ -154,23 +161,31 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 0;
         mesh.material.metalness = 0;
+        mesh.material.clearcoat = 0;
+        mesh.material.clearcoatRoughness = 1;
         createMirror();
       } else if (preset === "porcelain") {
         mesh.material.color.setHex(0xffffff);
         mesh.material.map = porcelainBaseColor;
         mesh.material.roughnessMap = porcelainRoughness;
         mesh.material.normalMap = porcelainNormal;
-        mesh.material.normalScale?.set?.(0.18, 0.18);
-        mesh.material.roughness = 0.82;
+        mesh.material.normalScale?.set?.(0.045, 0.045);
+        mesh.material.roughness = 0.24;
         mesh.material.metalness = 0;
+        mesh.material.clearcoat = 0.82;
+        mesh.material.clearcoatRoughness = 0.2;
       } else if (preset === "satin") {
         mesh.material.color.setHex(0xecebe8);
-        mesh.material.roughness = 0.58;
+        mesh.material.roughness = 0.42;
         mesh.material.metalness = 0;
+        mesh.material.clearcoat = 0.16;
+        mesh.material.clearcoatRoughness = 0.38;
       } else {
         mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 1;
         mesh.material.metalness = 0;
+        mesh.material.clearcoat = 0;
+        mesh.material.clearcoatRoughness = 1;
       }
       mesh.material.needsUpdate = true;
       syncGroundVisibility();
@@ -214,6 +229,8 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mesh.material.color.setHex(preset.ground ?? 0xffffff);
       mesh.material.roughness = preset.groundRoughness ?? .82;
       mesh.material.metalness = preset.groundMetalness ?? 0;
+      mesh.material.clearcoat = 0;
+      mesh.material.clearcoatRoughness = 1;
       mesh.material.map = null;
       mesh.material.roughnessMap = null;
       mesh.material.normalMap = null;
@@ -226,9 +243,11 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.map = porcelainBaseColor;
         mesh.material.roughnessMap = porcelainRoughness;
         mesh.material.normalMap = porcelainNormal;
-        mesh.material.normalScale?.set?.(0.18, 0.18);
-        mesh.material.roughness = .82;
+        mesh.material.normalScale?.set?.(0.045, 0.045);
+        mesh.material.roughness = .24;
         mesh.material.metalness = 0;
+        mesh.material.clearcoat = .82;
+        mesh.material.clearcoatRoughness = .2;
       } else if (activeSurfacePreset === "mirror") {
         mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 0;
