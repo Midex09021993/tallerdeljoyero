@@ -1215,6 +1215,11 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
       };
       const getActiveDiamondBvhEnvironmentUrl = () => isMiniDiamondControlledTest() ? MINI_AURUM_DIAMOND_HDR : gemEnvironmentUrl;
       const getActiveDiamondBvhRotation = () => isMiniDiamondControlledTest() ? getMiniDiamondTestRotation() : gemEnvironmentRotation;
+      const getMiniDiamondTestIntensityMultiplier = () => {
+        if (typeof window === "undefined") return 1.5;
+        const requested = Number(new URLSearchParams(window.location.search).get("aurumDiamondTestMultiplier") ?? 1.5);
+        return Number.isFinite(requested) ? Math.max(0.5, Math.min(2, requested)) : 1.5;
+      };
       const getActiveDiamondBvhIntensityScale = () => isMiniDiamondControlledTest() ? 1 : gemEnvironmentIntensityScale;
       // Exact Mini AURUM RENDER lighting rig for the controlled diamond test.
       // Hide existing scene lights only in this opt-in mode, preserving production lighting.
@@ -1463,7 +1468,10 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
             camera: camara,
             getViewportHeight: () => renderer.domElement.height,
             quality: "interactive",
-            ...(isMiniDiamondControlledTest() ? { miniAurumDiamondMaterialReference: true } : {}),
+            ...(isMiniDiamondControlledTest() ? {
+              miniAurumDiamondMaterialReference: true,
+              miniAurumEnvironmentIntensityMultiplier: getMiniDiamondTestIntensityMultiplier(),
+            } : {}),
             // Production BVH covers every compatible diamond size (MICRO,
             // SMALL and BRILLIANT), plus rubies through their dedicated profile.
             // Screen-space tiers keep secondary melee optics controlled without
