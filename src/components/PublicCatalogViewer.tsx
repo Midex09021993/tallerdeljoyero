@@ -187,10 +187,17 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
       boostFactors: { x: 1, y: 1, z: 1 },
       transmission: 0,
     };
+    const catalogEnvironmentIntensity = Math.max(0, Number(profile.envMapIntensity ?? 1.3));
+    // Keep the public white-diamond path aligned with gem-environment.ts:
+    // white diamonds receive the same 1.5 family reflection multiplier before
+    // the value is handed to both the physical fallback and the BVH runtime.
+    const effectiveEnvironmentIntensity = Math.round(
+      Math.max(0.55, Math.min(2.35, catalogEnvironmentIntensity * 1.5)) * 1000,
+    ) / 1000;
     const optical = {
       ...source,
       color: Number(profile.color ?? 0xffffff),
-      envMapIntensity: Number(profile.envMapIntensity ?? 1.3),
+      envMapIntensity: effectiveEnvironmentIntensity,
       dispersion: Number(source.dispersion ?? profile.dispersion ?? 0.01),
       squashFactor: Number(source.squashFactor ?? 0.98),
       geometryFactor: Number(source.geometryFactor ?? 0.5),
