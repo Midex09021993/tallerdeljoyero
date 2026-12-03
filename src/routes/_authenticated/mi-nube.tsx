@@ -45,6 +45,9 @@ import { supabase } from "@/integrations/supabase/client";
 const PublicJewelConfigurator = lazy(() => import("@/components/PublicJewelConfigurator").then((m) => ({ default: m.PublicJewelConfigurator })));
 
 type EnlaceVisor3d = { token: string; expira_en: string; nombre: string };
+
+// Marketplace panels remain intentionally hidden until their release is enabled.
+const MOSTRAR_ACCIONES_MARKETPLACE = false;
 const rpcObtenerEnlaceVisor3d = (args: { _modelo_ruta: string; _nombre: string }) =>
   (supabase.rpc as unknown as (fn: string, a: typeof args) => Promise<{ data: EnlaceVisor3d[] | null; error: Error | null }>)("obtener_enlace_visor_3d", args);
 
@@ -1947,10 +1950,10 @@ function MiNubePage() {
               <p className="mt-1 text-sm text-muted-foreground">{archivos.length} archivo(s) · {carpetas.length} carpeta(s)</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {false && (              <Link to="/marketplace-mis-compras" className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-muted">
+              {MOSTRAR_ACCIONES_MARKETPLACE && (              <Link to="/marketplace-mis-compras" className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-muted">
                 <HardDrive className="size-4" /> Mis compras
               </Link>)}
-              {false && (              <button type="button" onClick={() => { const siguiente = !mostrarMisVentas; setMostrarMisVentas(siguiente); if (siguiente) void cargarMisVentas(); }} className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-muted">
+              {MOSTRAR_ACCIONES_MARKETPLACE && (              <button type="button" onClick={() => { const siguiente = !mostrarMisVentas; setMostrarMisVentas(siguiente); if (siguiente) void cargarMisVentas(); }} className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-muted">
                 <Store className="size-4" /> Mis ventas
               </button>)}
               <button type="button" disabled={preparandoPresentacion} onClick={async () => {
@@ -1987,7 +1990,7 @@ function MiNubePage() {
             </div>
           </div>
 
-          {false && mostrarMisVentas ? (
+          {MOSTRAR_ACCIONES_MARKETPLACE && mostrarMisVentas ? (
             <section className="mt-5 rounded-xl border border-gold/25 bg-background p-4 sm:p-5" aria-label="Mis ventas">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
