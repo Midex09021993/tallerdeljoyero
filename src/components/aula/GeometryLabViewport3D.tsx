@@ -145,6 +145,8 @@ function buildSolids(scene: THREE.Scene) {
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.copy(position);
+    // Three.js cylinders are Y-up by default; FADILAB/Rhino uses Z-up.
+    if (name.startsWith("Cilindro")) mesh.rotation.x = Math.PI / 2;
     mesh.userData["selectable"] = true;
     mesh.userData["solidName"] = name;
     scene.add(mesh);
@@ -157,6 +159,7 @@ function buildSolids(scene: THREE.Scene) {
     });
     const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial);
     edges.position.copy(position);
+    if (name.startsWith("Cilindro")) edges.rotation.x = Math.PI / 2;
     edges.userData["solidDecoration"] = true;
     scene.add(edges);
 
