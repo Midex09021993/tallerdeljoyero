@@ -214,7 +214,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
       const gem = GEMAS.find((item) => item.id === gemIdRef.current) ?? GEMAS.find((item) => item.id === "diamante_natural")!
       model.traverse((object: any) => {
         if (!object.isMesh || !object.material) return;
-        const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
+        const family = object.userData?.["aurumPublicInferredGem"] ? "gema" : object.userData?.["aurumPublicDefaultMetal"] ? "metal" : classifyMesh(object);
         const isWhiteDiamondSelection = gem.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() === "diamante";
         if (family === "gema" && isWhiteDiamondSelection) {
           restoreSourceGemMaterial(object);
