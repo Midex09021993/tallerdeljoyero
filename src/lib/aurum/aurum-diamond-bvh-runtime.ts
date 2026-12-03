@@ -146,9 +146,22 @@ export function resolveAurumDiamondProfileOptics(
     };
   }
   const boostFactors = parameters.boostFactors ?? profile?.boostFactors;
+  const isWhiteDiamondProfile = [
+    "diamante_natural",
+    "diamante_mini_aurum",
+    "diamante_vs",
+    "diamante_inclusiones",
+  ].includes(profileId);
+  // Match gem-environment.ts: neutral diamonds receive the family reflection
+  // multiplier after their catalog intensity. Profile switches must update the
+  // BVH shader and retained physical material with the same effective value.
+  const catalogEnvironmentIntensity = Math.max(0, Number(profile?.envMapIntensity ?? 1.3));
+  const environmentIntensity = isWhiteDiamondProfile
+    ? Math.max(0.55, Math.min(2.35, catalogEnvironmentIntensity * 1.5))
+    : catalogEnvironmentIntensity;
   return {
     dispersion: Math.max(0, Math.min(0.1, Number(parameters.dispersion ?? profile?.dispersion ?? 0))),
-    environmentIntensity: Math.max(0, Number(profile?.envMapIntensity ?? 1.3)),
+    environmentIntensity,
     reflectivity: Number(parameters.reflectivity ?? 0.5),
     gamma: Number(parameters.gammaFactor ?? 1),
     geometryFactor: Number(parameters.geometryFactor ?? 0.5),
