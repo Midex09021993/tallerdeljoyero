@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Eye, MousePointerClick, MessageCircle, Send, Sparkles, Users, Wrench } from "lucide-react";
+import { Activity, Building2, Clock3, Eye, MousePointerClick, MessageCircle, Send, Sparkles, Users, Wrench } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Panel } from "@/components/AppShell";
 
@@ -11,6 +11,32 @@ type AnalyticsSummary = {
   eventos: Record<string, number>;
   herramientas: Array<{ tool_id: string; eventos: number }>;
   diario: Array<{ fecha: string; eventos: number; sesiones: number }>;
+};
+
+type TallerActividad = {
+  participante_id: string;
+  nombre: string;
+  ciudad: string | null;
+  plan: string;
+  interacciones: number;
+  usuarios_activos: number;
+  ultima_actividad: string | null;
+  herramientas: Array<{ tool_id: string; eventos: number }>;
+};
+
+type AnaliticaTalleres = {
+  dias: number;
+  talleres_total: number;
+  talleres_activos: number;
+  talleres_hoy: number;
+  talleres_sin_actividad: number;
+  visitantes_anonimos: {
+    visitas: number;
+    sesiones: number;
+    interacciones: number;
+    consultas: number;
+  };
+  talleres: TallerActividad[];
 };
 
 const EVENT_LABELS: Record<string, string> = {
@@ -67,6 +93,26 @@ export function AnaliticaAurumLab() {
     staleTime: 60_000,
   });
 
+  const {
+    data: actividadTalleres,
+    isLoading: cargandoTalleres,
+    error: errorTalleres,
+    refetch: recargarTalleres,
+    isFetching: actualizandoTalleres,
+  } = useQuery<AnaliticaTalleres>({
+    queryKey: ["analitica-interaccion-talleres", 30],
+    queryFn: async () => {
+      const analyticsClient = supabase as unknown as {
+        rpc: (name: string, args: { _dias: number }) =>
+          Promise<{ data: unknown; error: { message: string } | null }>;
+      };
+      const { data, error } = await analyticsClient.rpc("aurum_analitica_interaccion_talleres", { _dias: 30 });
+      if (error) throw new Error(error.message);
+      return data as AnaliticaTalleres;
+    },
+    staleTime: 60_000,
+  });
+
   const eventos = data?.eventos ?? {};
   const visitas = eventos["page_view"] ?? 0;
   const solicitudes = eventos["access_request_submitted"] ?? 0;
@@ -117,6 +163,99 @@ export function AnaliticaAurumLab() {
             <Kpi icon={Users} label="Registros nuevos" value={registros} />
             <Kpi icon={Send} label="Consultas recibidas" value={contactos} />
           </div>
+
+          <Panel titulo="Talleres con interacción">
+            <div className="space-y-4 p-4 sm:p-5">
+              {cargandoTalleres ? (
+                <p className="text-sm text-muted-foreground">Cargando actividad de talleres…</p>
+              ) : null}
+              {errorTalleres ? (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+                  <p className="text-sm font-semibold">La medición por taller necesita su SQL de activación.</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Aplica supabase/sql/aurum_analytics_interaccion_talleres.sql en Supabase SQL Editor.
+                    La analítica pública existente seguirá funcionando mientras tanto.
+                  </p>
+                  <button type="button" onClick={() => void recargarTalleres()} disabled={actualizandoTalleres}
+                    className="mt-3 rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-surface-muted disabled:opacity-50">
+                    {actualizandoTalleres ? "Comprobando…" : "Volver a comprobar"}
+                  </button>
+                </div>
+              ) : null}
+              {actividadTalleres ? (
+                <>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <Kpi icon={Building2} label="Talleres integrados" value={actividadTalleres.talleres_total} />
+                    <Kpi icon={Activity} label="Con actividad · 30 días" value={actividadTalleres.talleres_activos} />
+                    <Kpi icon={Clock3} label="Con actividad hoy" value={actividadTalleres.talleres_hoy} />
+                    <Kpi icon={Users} label="Sin actividad · 30 días" value={actividadTalleres.talleres_sin_actividad} />
+                  </div>
+
+                  <div className="rounded-xl border border-border">
+                    <div className="border-b border-border px-4 py-3">
+                      <p className="text-sm font-semibold">Actividad de organizaciones registradas</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Accesos y acciones de cuentas vinculadas al taller. Ordenado por interacciones en los últimos 30 días.
+                      </p>
+                    </div>
+                    {actividadTalleres.talleres.length === 0 ? (
+                      <p className="p-4 text-sm text-muted-foreground">No hay organizaciones integradas para mostrar.</p>
+                    ) : (
+                      <div className="divide-y divide-border">
+                        {actividadTalleres.talleres.map((taller) => (
+                          <div key={taller.participante_id} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1.5fr)_auto_auto_minmax(130px,1fr)] sm:items-center">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold">{taller.nombre}</p>
+                              <p className="text-xs text-muted-foreground">{taller.ciudad || "Ciudad no registrada"} · {etiquetaPlan(taller.plan)}</p>
+                            </div>
+                            <div className="sm:text-right">
+                              <p className="text-sm font-semibold tabular-nums">{taller.interacciones.toLocaleString("es-PE")}</p>
+                              <p className="text-[10px] text-muted-foreground">interacciones</p>
+                            </div>
+                            <div className="sm:text-right">
+                              <p className="text-sm font-semibold tabular-nums">{taller.usuarios_activos}</p>
+                              <p className="text-[10px] text-muted-foreground">usuarios activos</p>
+                            </div>
+                            <div className="sm:text-right">
+                              <p className="text-xs">{taller.ultima_actividad ? new Date(taller.ultima_actividad).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" }) : "Sin actividad registrada"}</p>
+                              <p className="text-[10px] text-muted-foreground">última actividad</p>
+                            </div>
+                            {taller.herramientas.length > 0 ? (
+                              <div className="flex flex-wrap gap-1 sm:col-span-4">
+                                {taller.herramientas.map((herramienta) => (
+                                  <span key={herramienta.tool_id} className="rounded-full bg-surface-muted px-2 py-1 text-[10px] text-muted-foreground">
+                                    {etiquetaHerramienta(herramienta.tool_id)} · {herramienta.eventos}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-border bg-surface-muted/30 p-4">
+                    <div className="mb-3">
+                      <p className="text-sm font-semibold">Visitantes públicos sin cuenta</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Datos anónimos agregados; no se identifican personas ni se atribuyen visitas a talleres.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      <MiniKpi label="Visitas" value={actividadTalleres.visitantes_anonimos.visitas} />
+                      <MiniKpi label="Sesiones" value={actividadTalleres.visitantes_anonimos.sesiones} />
+                      <MiniKpi label="Interacciones" value={actividadTalleres.visitantes_anonimos.interacciones} />
+                      <MiniKpi label="Consultas / solicitudes" value={actividadTalleres.visitantes_anonimos.consultas} />
+                    </div>
+                    <p className="mt-3 text-[10px] text-muted-foreground">
+                      La segmentación anónima comienza con esta actualización. Los registros históricos no se pueden clasificar retroactivamente.
+                    </p>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </Panel>
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Panel titulo="Conversión">
@@ -198,6 +337,37 @@ export function AnaliticaAurumLab() {
           </Panel>
         </>
       ) : null}
+    </div>
+  );
+}
+
+function etiquetaPlan(plan: string) {
+  const nombres: Record<string, string> = {
+    emprendedor: "Emprendedor",
+    taller: "Taller",
+    profesional: "Profesional",
+    empresarial: "Empresarial",
+  };
+  return nombres[plan] ?? plan;
+}
+
+function etiquetaHerramienta(toolId: string) {
+  const nombres: Record<string, string> = {
+    yeso: "Yeso / Agua",
+    oro: "Aleación de oro",
+    tallas: "Conversor de tallas",
+    peso: "Visualizador y peso 3D",
+    gemas: "Peso de gemas",
+    stl: "Generador STL",
+  };
+  return nombres[toolId] ?? toolId;
+}
+
+function MiniKpi({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <p className="text-xl font-semibold tabular-nums">{value.toLocaleString("es-PE")}</p>
+      <p className="text-[10px] text-muted-foreground">{label}</p>
     </div>
   );
 }
