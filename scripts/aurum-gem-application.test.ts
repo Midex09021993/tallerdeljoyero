@@ -1114,14 +1114,14 @@ test("all white diamond profiles replace stale .dmat optics with the shared Whit
 });
 
 
-test("public viewer no longer applies catalog optical calibration to white diamonds", () => {
+test("public viewer applies the imported white-diamond DMAT only to a disposable GLB material clone", () => {
   const viewer = readFileSync("src/components/PublicCatalogViewer.tsx", "utf8");
   expect(viewer).toContain("sourceGemMaterialsRef.current = new WeakMap");
-  expect(viewer).toContain("restoreSourceGemMaterial(object)");
+  expect(viewer).toContain("restoreSourceGemMaterial(mesh)");
+  expect(viewer).toContain("restorePublicWhiteDiamondMaterial");
   expect(viewer).toContain('const isWhiteDiamond = gem.familia.normalize("NFD")');
-  expect(viewer).toContain("if (isWhiteDiamond || diamondBvhRuntimeRef.current) return;");
-  expect(viewer).toContain("sourceGemMaterialsRef.current = new WeakMap");
-  expect(viewer).toContain("restoreSourceGemMaterial(object)");
+  expect(viewer).toContain("aurumIJEWELParameters: optical");
+  expect(viewer).toContain('const bvhFamilies = ["diamante", "esmeralda", "rubi", "zafiro", "amatista"]');
   expect(viewer).toContain("sourceGemMaterialsRef.current.set(object");
   expect(viewer).not.toContain("applyPublicDiamondCatalogOptics");
   expect(viewer).not.toContain("miniAurumDiamondMaterialReference");
@@ -1145,7 +1145,7 @@ test("White 2 preserves source .dmat values while active mapping matches White 1
   expect(resolveAurumDiamondCatalogParameters({
     id: "diamante_vs",
     diamondMaterialParameters: { gammaFactor: 1.09, reflectivity: 0.46, dispersion: 0.01 },
-  })).toEqual({ gammaFactor: 1, reflectivity: 0.5, dispersion: 0.01 });
+  })).toEqual({ gammaFactor: 1, reflectivity: 0.5, dispersion: 0, transmission: 0 });
   expect(resolveAurumDiamondCatalogParameters({
     id: "diamante_azul",
     diamondMaterialParameters: { gammaFactor: 0.9, reflectivity: 0.4 },
