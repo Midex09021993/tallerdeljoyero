@@ -935,8 +935,10 @@ test("catalog DiamondMaterial source parameters reach secondary shader and BVH w
   const runtime = readFileSync("src/lib/aurum/aurum-diamond-bvh-runtime.ts", "utf8");
   const micro = readFileSync("src/lib/aurum/diamond-micro-pipeline.ts", "utf8");
 
-  expect(catalog).toContain('diamondMaterialParameters:{ envMapIndex:0, envMapRotationOffset:0, dispersion:0.01');
-  expect(catalog).toContain('diamondMaterialParameters:{ envMapIndex:0, envMapRotationOffset:0, dispersion:0.01,');
+  expect(catalog).toContain('id:"diamante_natural"');
+  expect(catalog).toContain('id:"diamante_vs"');
+  expect(catalog).toContain('id:"diamante_vs", familia:"Diamante", nombre:"Diamante blanco 2"');
+  expect(catalog).toContain('diamondMaterialParameters:{ envMapIndex:0, envMapRotationOffset:0, dispersion:0,');
   expect(application).toContain('...(g.diamondMaterialParameters ? { diamondMaterialParameters:g.diamondMaterialParameters } : {})');
   expect(activation).toContain('const source = preset?.["diamondMaterialParameters"] ?? {};');
   expect(activation).toContain('refractiveIndex: Number(source["refractiveIndex"]');
@@ -1111,13 +1113,14 @@ test("all white diamond profiles replace stale .dmat optics with the shared Whit
   );
   expect(whiteProfileBlock).toContain('["diamante_natural","diamante_mini_aurum","diamante_vs","diamante_inclusiones"]');
   expect(whiteProfileBlock).toContain('...(isWhiteDiamondProfile ? catalogParameters : {})');
-  expect(whiteProfileBlock).toContain("dispersion:0.01");
+  expect(whiteProfileBlock).toContain('profileId==="diamante_vs"');
+  expect(whiteProfileBlock).toContain("dispersion:profileId");
   expect(whiteProfileBlock).toContain("transmission:0");
   expect(whiteProfileBlock).toContain('gammaFactor:1');
   expect(whiteProfileBlock).toContain("reflectivity:0.5");
   expect(whiteProfileBlock).toContain('next.envMapIntensity=Math.max(0,Number(gemConfig?.envMapIntensity??1.3))');
   expect(runtime).toContain("isWhiteDiamondProfile");
-  expect(runtime).not.toContain('activeGemId === "diamante_vs"\n                ? 0');
+  expect(runtime).toContain('activeGemId === "diamante_vs" ? 0');
   expect(runtime).toContain("resolveAurumDiamondCatalogParameters");
 });
 
@@ -1136,7 +1139,7 @@ test("public viewer applies the imported white-diamond DMAT only to a disposable
 });
 
 
-test("White 2 preserves source .dmat metadata but normalizes active optics to White 1", () => {
+test("White 2 preserves zero dispersion while sharing White 1 gamma and reflectivity", () => {
   const catalog = readFileSync("src/lib/aurum/catalog.ts", "utf8");
   const application = readFileSync("src/lib/aurum/material-application.ts", "utf8");
   const white1 = catalog.split("\\n").find((line) => line.includes('id:"diamante_natural"'));
@@ -1156,7 +1159,7 @@ test("White 2 preserves source .dmat metadata but normalizes active optics to Wh
   expect(resolveAurumDiamondCatalogParameters({
     id: "diamante_vs",
     diamondMaterialParameters: { gammaFactor: 1.09, reflectivity: 0.46, dispersion: 0.01 },
-  })).toEqual({ gammaFactor: 1, reflectivity: 0.5, dispersion: 0.01, transmission: 0 });
+  })).toEqual({ gammaFactor: 1, reflectivity: 0.5, dispersion: 0, transmission: 0 });
   expect(resolveAurumDiamondCatalogParameters({
     id: "diamante_azul",
     diamondMaterialParameters: { gammaFactor: 0.9, reflectivity: 0.4 },
@@ -1164,12 +1167,12 @@ test("White 2 preserves source .dmat metadata but normalizes active optics to Wh
   const material = new THREE.MeshPhysicalMaterial();
   activateAurumDiamondMaterial(material, {
     id: "diamante_vs",
-    diamondMaterialParameters: { gammaFactor: 1.09, reflectivity: 0.46, dispersion: 0.01 },
+    diamondMaterialParameters: { gammaFactor: 1.09, reflectivity: 0.46, dispersion: 0 },
   });
   expect(material.userData.aurumIJEWELParameters).toMatchObject({
     gammaFactor: 1,
     reflectivity: 0.5,
-    dispersion: 0.01,
+    dispersion: 0,
     transmission: 0,
   });
   material.dispose();
