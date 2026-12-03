@@ -12,6 +12,7 @@ import { MATERIALES, GEMAS } from "@/lib/aurum/catalog";
 import { getAurumHdriUrl, getAurumGemHdriUrl } from "@/lib/aurum-photographic-scene-engine";
 import { createAurumDiamondBvhRuntime } from "@/lib/aurum/aurum-diamond-bvh-runtime";
 import { getAurumGemEnvironmentProfile } from "@/lib/aurum/gem-environment";
+import { identifyMiniAurumDiamondMeshes } from "@/lib/aurum/mini-diamond-targets";
 
 type Props = { modelUrl: string; modelName: string; materialId: string; gemId: string; onReady?: () => void; onError?: (message: string) => void; hideControls?: boolean; onResetViewReady?: (reset: (() => void) | null) => void };
 export const classifyMesh = (mesh: any): "metal" | "gema" | "otro" => {
@@ -205,6 +206,11 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
         const originalMaterials = Array.isArray(object.material) ? object.material : [object.material];
         const next = originalMaterials.map((original: any) => {
+          // The white diamond keeps its original GLB material as Mini AURUM BVH fallback.
+          if (family === "gema" && gem.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() === "diamante" && object.userData?.aurumMiniDiamondTarget) {
+            const miniOriginal = object.userData?.aurumMiniOriginalMaterial;
+            return miniOriginal?.clone ? miniOriginal.clone() : original;
+          }
           // Do not replace a live BVH shader when a metal selection or HDR callback reapplies profiles.
           if (family === "gema" && diamondBvhRuntimeRef.current) return original;
           const material = family === "gema" ? ensurePhysicalGemMaterial(original) : original;
@@ -556,6 +562,15 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         setCameraReady(true);
         scene.add(model);
         modelRef.current = model;
+        // Snapshot original GLB materials before public catalog profiles touch them.
+        // This selector is shared with Mini AURUM Render.
+        const miniDiamondTargets = identifyMiniAurumDiamondMeshes(model);
+        miniDiamondTargets.forEach((mesh) => {
+          const sourceMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          if (!mesh.userData?.aurumMiniOriginalMaterial && sourceMaterials[0]?.clone) {
+            mesh.userData = { ...(mesh.userData ?? {}), aurumMiniOriginalMaterial: sourceMaterials[0].clone() };
+          }
+        });
         applyProfiles();
 
         cameraRef.current = camera;
