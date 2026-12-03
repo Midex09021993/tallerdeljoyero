@@ -13,7 +13,8 @@ import AuriTutorCurso from "@/components/aula/AuriTutorCurso";
 import LaboratorioCurveEditor from "@/components/aula/LaboratorioCurveEditor";
 import LaboratorioCurvasBasicas from "@/components/aula/LaboratorioCurvasBasicas";
 import RhinoObjectExplorer from "@/components/aula/RhinoObjectExplorer";
-import RhinoViewportTrainer3D from "@/components/aula/RhinoViewportTrainer3D";\nimport GeometryLabViewport3D from "@/components/aula/GeometryLabViewport3D";
+import RhinoViewportTrainer3D from "@/components/aula/RhinoViewportTrainer3D";
+import GeometryLabViewport3D from "@/components/aula/GeometryLabViewport3D";
 import { useSesion } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
