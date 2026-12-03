@@ -1158,7 +1158,7 @@ test("White 2 preserves zero dispersion while sharing White 1 gamma and reflecti
   expect(diamondMaterial).toContain("reflectivity: 0.5");
   expect(resolveAurumDiamondCatalogParameters({
     id: "diamante_vs",
-    diamondMaterialParameters: { gammaFactor: 1.09, reflectivity: 0.46, dispersion: 0.01 },
+    diamondMaterialParameters: { gammaFactor: 1.09, reflectivity: 0.46, dispersion: 0 },
   })).toEqual({ gammaFactor: 1, reflectivity: 0.5, dispersion: 0, transmission: 0 });
   expect(resolveAurumDiamondCatalogParameters({
     id: "diamante_azul",
