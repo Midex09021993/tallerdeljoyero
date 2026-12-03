@@ -1204,8 +1204,17 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
       const isMiniDiamondControlledTest = () => typeof window !== "undefined"
         && new URLSearchParams(window.location.search).get("aurumDiamondMiniTest") === "1";
       const MINI_AURUM_DIAMOND_HDR = "https://playground.ijewel3d.com/assetspro/hdrmaps/gem/env-gem-010.exr";
+      const getMiniDiamondTestRotation = () => {
+        if (typeof window === "undefined") return 0;
+        const requestedDegrees = Number(new URLSearchParams(window.location.search).get("aurumDiamondTestRotation") ?? 0);
+        // Keep the controlled comparison deterministic and limit it to quarter turns.
+        const normalizedDegrees = Number.isFinite(requestedDegrees)
+          ? ((Math.round(requestedDegrees / 90) * 90) % 360 + 360) % 360
+          : 0;
+        return normalizedDegrees * Math.PI / 180;
+      };
       const getActiveDiamondBvhEnvironmentUrl = () => isMiniDiamondControlledTest() ? MINI_AURUM_DIAMOND_HDR : gemEnvironmentUrl;
-      const getActiveDiamondBvhRotation = () => isMiniDiamondControlledTest() ? 0 : gemEnvironmentRotation;
+      const getActiveDiamondBvhRotation = () => isMiniDiamondControlledTest() ? getMiniDiamondTestRotation() : gemEnvironmentRotation;
       const getActiveDiamondBvhIntensityScale = () => isMiniDiamondControlledTest() ? 1 : gemEnvironmentIntensityScale;
       // Exact Mini AURUM RENDER lighting rig for the controlled diamond test.
       // Hide existing scene lights only in this opt-in mode, preserving production lighting.
@@ -1448,9 +1457,8 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
             RGBELoader,
             EXRLoader,
             url: requestedEnvironmentUrl,
-            ...(isMiniDiamondControlledTest() ? {} : { environmentRotationRadians: gemEnvironmentRotation }),
-            // Production keeps its diagnostic rotation; controlled mode uses Mini's exact 0° default.
-            ...(isMiniDiamondControlledTest() ? {} : { diamondEnvironmentRotationOffsetRadians: -Math.PI / 2 }),
+            environmentRotationRadians: getActiveDiamondBvhRotation(),
+            // Production keeps its diagnostic offset; controlled Mini comparison has no extra offset.
             camera: camara,
             getViewportHeight: () => renderer.domElement.height,
             quality: "interactive",
