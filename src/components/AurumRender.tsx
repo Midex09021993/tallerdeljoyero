@@ -1459,6 +1459,7 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
             url: requestedEnvironmentUrl,
             environmentRotationRadians: getActiveDiamondBvhRotation(),
             // Production keeps its diagnostic offset; controlled Mini comparison has no extra offset.
+            ...(isMiniDiamondControlledTest() ? {} : { diamondEnvironmentRotationOffsetRadians: -Math.PI / 2 }),
             camera: camara,
             getViewportHeight: () => renderer.domElement.height,
             quality: "interactive",
