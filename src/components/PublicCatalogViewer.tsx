@@ -213,7 +213,6 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
             material.envMap = environment;
           } else if (family === "gema") {
             applyAurumGem(material, gemPresetFromConfig(gem), Math.max(.015, Number(object.userData?.aurumOpticalProfile?.thickness ?? 1)));
-            applyPublicDiamondCatalogOptics(material, gem);
             material.envMap = gemEnvironment ?? environment;
             // Match the approved AURUM Render gem EXR orientation: 0° base
             // plus the same per-family correction used by its gem controller.
@@ -855,7 +854,6 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         if (family === "metal") applyAurumMetal(material, metalPresetFromConfig(metal));
         if (family === "gema") {
           applyAurumGem(material, gemPresetFromConfig(gem), Math.max(.015, Number(object.userData?.aurumOpticalProfile?.thickness ?? 1)));
-          applyPublicDiamondCatalogOptics(material, gem);
           material.userData = {
             ...(material.userData ?? {}),
             aurumOpticalProfile: gemPresetFromConfig(gem),
