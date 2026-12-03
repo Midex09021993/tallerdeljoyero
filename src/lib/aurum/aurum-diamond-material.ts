@@ -32,8 +32,8 @@ export const AURUM_WHITE_DIAMOND_PROFILE_IDS = Object.freeze([
 
 /**
  * Resolve the active optical parameters for a catalog diamond.
- * White 1 is the optical reference: White 2/3 retain their source catalog
- * metadata, but every application path receives the same active gamma/reflection.
+ * White profiles preserve each imported source dispersion while sharing the
+ * approved active gamma/reflection and the renderer's opaque-diamond mapping.
  */
 export function resolveAurumDiamondCatalogParameters(preset?: Record<string, any>): Record<string, any> {
   const source = preset?.["diamondMaterialParameters"] ?? {};
@@ -43,15 +43,12 @@ export function resolveAurumDiamondCatalogParameters(preset?: Record<string, any
   }
   return {
     ...source,
-    // White 1 is the shared baseline for white-diamond geometry and energy,
-    // but White 2 intentionally retains its source dispersion of 0.000 so
-    // its fire-free appearance remains visibly distinct from White 1.
+    // Each white diamond keeps its own official .dmat dispersion:
+    // White 1 = 0.010; White 2 = 0.000; White 3 = 0.000.
     // Gamma/reflectivity remain normalized to the approved white calibration.
     gammaFactor: 1,
     reflectivity: 0.5,
-    dispersion: profileId === "diamante_vs"
-      ? Math.max(0, Number(source.dispersion ?? preset?.["dispersion"] ?? 0))
-      : 0.01,
+    dispersion: Math.max(0, Number(source.dispersion ?? preset?.["dispersion"] ?? 0)),
     transmission: 0,
   };
 }
