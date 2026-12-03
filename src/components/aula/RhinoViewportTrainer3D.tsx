@@ -97,7 +97,7 @@ export default function RhinoViewportTrainer3D(props: Props) {
     const sceneData = makeJewelryScene();
     sceneRef.current = sceneData.scene;
     modelRootRef.current = sceneData.modelRoot;
-    let disposed = false;
+    const disposed = false;
     const gltfLoader = new GLTFLoader();
     gltfLoader.load("/models/diseno-de-joyeria.glb", (gltf) => {
       if (disposed) {
