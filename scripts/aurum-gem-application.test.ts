@@ -1158,7 +1158,8 @@ test("White 2 preserves source .dmat values while active mapping matches White 1
   expect(material.userData.aurumIJEWELParameters).toMatchObject({
     gammaFactor: 1,
     reflectivity: 0.5,
-    dispersion: 0.01,
+    dispersion: 0,
+    transmission: 0,
   });
   material.dispose();
 });
