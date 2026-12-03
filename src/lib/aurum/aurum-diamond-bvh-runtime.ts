@@ -704,8 +704,9 @@ export async function createAurumDiamondBvhRuntime(options: {
           ? Math.max(0, Number(diamondSourceParameters.dispersion ?? 0.006))
           : !calibrateSecondaryDiamond
             ? (activeGemId === "diamante_vs" ? 0 : 0.010)
-            : (activeGemId === "diamante_vs" ? 0
-              : activeGemId === "diamante_natural"
+            : activeGemId === "diamante_vs"
+              ? 0
+              : (activeGemId === "diamante_natural"
                 || activeGemId === "diamante_mini_aurum"
                 || activeGemId === "diamante_inclusiones")
                 ? 0.010
