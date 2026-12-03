@@ -37,42 +37,6 @@ export const classifyMesh = (mesh: any): "metal" | "gema" | "otro" => {
   return "otro";
 };
 
-// The public viewer has a more restrained display pipeline than the editor. Give
-// white diamonds a small, isolated environment-energy compensation without
-// lifting scene exposure or changing the metal lighting.
-const PUBLIC_VIEWER_WHITE_DIAMOND_ENVIRONMENT_SCALE = 1.2;
-
-const applyPublicDiamondCatalogOptics = (material: any, gem: any) => {
-  if (!material || String(gem?.familia ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() !== "diamante") return;
-  const source = gem?.diamondMaterialParameters ?? {};
-  const isWhiteDiamond = ["diamante_natural", "diamante_vs", "diamante_inclusiones"].includes(String(gem?.id ?? ""));
-  if (!isWhiteDiamond) return;
-  const dispersion = Math.max(0, Number(gem?.dispersion ?? source.dispersion ?? 0));
-  const catalogEnvironmentIntensity = Math.max(0, Number(gem?.envMapIntensity ?? 1.3));
-  material.envMapIntensity = Math.min(2.0, catalogEnvironmentIntensity * PUBLIC_VIEWER_WHITE_DIAMOND_ENVIRONMENT_SCALE);
-  material.ior = Math.max(1, Number(source.refractiveIndex ?? gem?.ior ?? 2.6));
-  material.dispersion = dispersion;
-  material.userData = {
-    ...(material.userData ?? {}),
-    aurumGemFamily: "Diamante",
-    aurumDiamondCatalogProfile: String(gem?.id ?? ""),
-    aurumIJEWELParameters: {
-      ...(material.userData?.aurumIJEWELParameters ?? {}),
-      ...source,
-      color: Number(gem?.color ?? 0xffffff),
-      dispersion,
-      gammaFactor: Number(source.gammaFactor ?? 1),
-      reflectivity: Number(source.reflectivity ?? 0.5),
-      geometryFactor: Number(source.geometryFactor ?? 0.5),
-      squashFactor: Number(source.squashFactor ?? 0.98),
-      absorptionFactor: Number(source.absorptionFactor ?? 1),
-      refractiveIndex: Number(source.refractiveIndex ?? gem?.ior ?? 2.6),
-      rayBounces: Number(source.rayBounces ?? 5),
-      boostFactors: source.boostFactors ?? { x: 1, y: 1, z: 1 },
-    },
-  };
-};
-
 const ensurePhysicalGemMaterial = (material: any): THREE.MeshPhysicalMaterial => {
   if (material?.isMeshPhysicalMaterial) return material as THREE.MeshPhysicalMaterial;
 
@@ -782,7 +746,6 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
       if (family !== "gema") return;
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       if (materials.length !== 1) return;
-      applyPublicDiamondCatalogOptics(materials[0], selectedGem);
       materials[0].userData = { ...(materials[0].userData ?? {}), aurumGemFamily: selectedFamily };
       object.userData = {
         ...(object.userData ?? {}),
@@ -794,20 +757,26 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
     void (async () => {
       const sharedEnvironmentMap = await gemEnvironmentReadyRef.current;
       if (cancelled || modelRef.current !== model || gemIdRef.current !== gemId) return;
+      const isWhiteDiamondPath = selectedFamily === "diamante";
       const runtime = await createAurumDiamondBvhRuntime({
         THREE,
         RGBELoader,
         EXRLoader,
-        url: getAurumGemHdriUrl("ijewelGem"),
-        ...(sharedEnvironmentMap ? { environmentMap: sharedEnvironmentMap, ownsEnvironmentMap: false } : {}),
-        // Match the approved AURUM Render gem EXR master orientation: +90°.
-        // The BVH runtime retains its geometry-derived per-stone optical-frame correction.
-        environmentRotationRadians: Math.PI / 2,
+        // Reuse the exact EXR source and dedicated calibration used by Mini AURUM Render.
+        url: isWhiteDiamondPath
+          ? "https://playground.ijewel3d.com/assetspro/hdrmaps/gem/env-gem-010.exr"
+          : getAurumGemHdriUrl("ijewelGem"),
+        ...(!isWhiteDiamondPath && sharedEnvironmentMap
+          ? { environmentMap: sharedEnvironmentMap, ownsEnvironmentMap: false }
+          : {}),
+        // Mini AURUM Render uses the runtime's default zero-degree master rotation.
+        ...(!isWhiteDiamondPath ? { environmentRotationRadians: Math.PI / 2 } : {}),
         camera,
         getViewportHeight: () => rendererRef.current?.domElement.height ?? hostRef.current?.clientHeight ?? 1,
         quality: "high",
         targetFamilies: [selectedFamily],
         diamondCenterOnly: false,
+        ...(isWhiteDiamondPath ? { miniAurumDiamondMaterialReference: true } : {}),
         onError: (cause) => console.warn("[PUBLIC VIEWER] BVH AURUM para " + selectedFamily + ": se conserva el material AURUM como respaldo.", cause),
       });
       if (cancelled || modelRef.current !== model || gemIdRef.current !== gemId) {
