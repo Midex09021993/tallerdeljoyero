@@ -79,6 +79,10 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   material.transparent = false;
   material.opacity = 1;
   material.depthWrite = true;
+  // Porcelain is the default studio surface; enable its subtle reflection
+  // immediately so the first rendered frame matches the selected UI preset.
+  mirrorStrength = 0.28;
+  createMirror(0.22);
   const syncGroundVisibility = () => {
     const visible = groundVisibilityOverride ?? presetGroundVisible;
     mesh.visible = visible;
