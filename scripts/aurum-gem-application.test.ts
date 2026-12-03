@@ -808,7 +808,8 @@ test("editor secondary diamonds use separate calibrated profiles while the prote
   expect(runtime).toContain('const effectiveTier = isProtectedCenter() ? "brilliant" : requestedTier;');
   expect(runtime).toContain('gamma: family === "diamante" ? Number(diamondSourceParameters?.gammaFactor ?? (isWhiteDiamondProfile ? 1 : isPinkDiamond ? 0.90 : 1.09))');
   expect(runtime).toContain('"catalog-dmat-secondary-profile"');
-  expect(runtime).toContain('const diamondSourceParameters = (calibrateSecondaryDiamond || isWhiteDiamondProfile || activeGemId === "diamante_rosa_2")');
+  expect(runtime).toContain('const rawDiamondSourceParameters = (calibrateSecondaryDiamond || isWhiteDiamondProfile || activeGemId === "diamante_rosa_2")');
+  expect(runtime).toContain("const diamondSourceParameters = rawDiamondSourceParameters");
   expect(runtime).toContain('const absorption = resolvedOptics.absorptionFactor;');
   expect(runtime).toContain('diamondSourceParameters.rayBounces');
   expect(tierBlock).toContain("applyDiamondTierOptics(nextTier)");
@@ -937,7 +938,8 @@ test("catalog DiamondMaterial source parameters reach secondary shader and BVH w
   expect(activation).toContain('refractiveIndex: Number(source["refractiveIndex"]');
   expect(activation).toContain('squashFactor: Number(source["squashFactor"]');
   expect(scintillation).toContain('get("aurumDiamondTest") ?? "source"');
-  expect(runtime).toContain('const diamondSourceParameters = (calibrateSecondaryDiamond || isWhiteDiamondProfile || activeGemId === "diamante_rosa_2")');
+  expect(runtime).toContain('const rawDiamondSourceParameters = (calibrateSecondaryDiamond || isWhiteDiamondProfile || activeGemId === "diamante_rosa_2")');
+  expect(runtime).toContain("const diamondSourceParameters = rawDiamondSourceParameters");
   expect(runtime).toContain('diamondSourceParameters.environmentRotationOffset');
   expect(runtime).toContain('diamondSourceParameters.rayBounces');
   expect(runtime).toContain("const geometryFactor = resolvedOptics.geometryFactor;");
