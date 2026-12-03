@@ -203,6 +203,9 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
       const gem = GEMAS.find((item) => item.id === gemIdRef.current) ?? GEMAS.find((item) => item.id === "diamante_natural")!
       model.traverse((object: any) => {
         if (!object.isMesh || !object.material) return;
+        if (object.userData?.aurumMiniDiamondTarget && Number.isInteger(object.userData?.aurumMiniOriginalLayerMask)) {
+          object.layers.mask = object.userData.aurumMiniOriginalLayerMask;
+        }
         const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
         const originalMaterials = Array.isArray(object.material) ? object.material : [object.material];
         const next = originalMaterials.map((original: any) => {
@@ -251,6 +254,22 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         const viewer = createAurumWebGLViewer(THREE, host, { pixelRatio: viewerPixelRatio, controlsClass: OrbitControls, maxDistance: 100 });
         ({ scene, camera, renderer, controls } = viewer);
         rendererRef.current = renderer as THREE.WebGLRenderer;
+        // Mini AURUM's four-light rig is isolated to the diamond layer so the
+        // public viewer's gold lighting remains unchanged.
+        camera.layers.enable(1);
+        const miniDiamondLights = [
+          new THREE.HemisphereLight(0xeaf3ff, 0x241a08, 2.1),
+          new THREE.DirectionalLight(0xffe5a0, 4.5),
+          new THREE.DirectionalLight(0x8abfff, 3.2),
+          new THREE.PointLight(0xffffff, 22, 8),
+        ];
+        miniDiamondLights[1].position.set(-3, 4, 4);
+        miniDiamondLights[2].position.set(3, 1, -3);
+        miniDiamondLights[3].position.set(0, 1.5, 3);
+        miniDiamondLights.forEach((light) => {
+          light.layers.set(1);
+          scene.add(light);
+        });
         // Public viewer only: align highlight roll-off with the photographic reference.
         // Keep this override local; createAurumWebGLViewer is shared with Aurum Render.
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -568,7 +587,11 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         miniDiamondTargets.forEach((mesh) => {
           const sourceMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           if (!mesh.userData?.aurumMiniOriginalMaterial && sourceMaterials[0]?.clone) {
-            mesh.userData = { ...(mesh.userData ?? {}), aurumMiniOriginalMaterial: sourceMaterials[0].clone() };
+            mesh.userData = {
+              ...(mesh.userData ?? {}),
+              aurumMiniOriginalMaterial: sourceMaterials[0].clone(),
+              aurumMiniOriginalLayerMask: mesh.layers.mask,
+            };
           }
         });
         applyProfiles();
@@ -760,6 +783,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         if (original?.clone) mesh.material = original.clone();
         const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         if (materials.length === 1) materials[0].userData = { ...(materials[0].userData ?? {}), aurumGemFamily: "diamante" };
+        mesh.layers.set(1);
         mesh.userData = { ...(mesh.userData ?? {}), aurumActiveGemId: "diamante_natural", aurumActiveGemFamily: "diamante", aurumMiniDiamondTarget: true };
       });
       if (miniDiamondTargets.length === 0) {
