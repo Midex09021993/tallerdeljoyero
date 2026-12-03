@@ -882,15 +882,15 @@ test("each diamond EXR orientation is compensated from its geometry-derived tabl
 });
 
 
-test("public viewer preserves the source GLB material and bypasses the white-diamond pipeline", () => {
+test("public viewer preserves the source GLB material and applies source DMAT optics through white-diamond BVH", () => {
   const viewer = readFileSync("src/components/PublicCatalogViewer.tsx", "utf8");
   expect(viewer).toContain("sourceGemMaterialsRef.current = new WeakMap");
-  expect(viewer).toContain("restoreSourceGemMaterial(object)");
   expect(viewer).toContain("sourceGemMaterialsRef.current.set(object");
-  expect(viewer).toContain('if (isWhiteDiamond) {');
-  expect(viewer).toContain("restoreSourceGemMaterial(object);");
-  expect(viewer).not.toContain("identifyMiniAurumDiamondMeshes");
-  expect(viewer).not.toContain("identifyMiniAurumDiamondMeshes");
+  expect(viewer).toContain("restorePublicWhiteDiamondMaterial");
+  expect(viewer).toContain("aurumIJEWELParameters: optical");
+  expect(viewer).toContain("rayBounces: Math.max(1, Math.min(8");
+  expect(viewer).toContain('const bvhFamilies = ["diamante", "esmeralda", "rubi", "zafiro", "amatista"]');
+  expect(viewer).toContain("const isWhiteDiamondPath = selectedFamily === \"diamante\"");
   expect(viewer).not.toContain("miniAurumDiamondMaterialReference");
   expect(viewer).not.toContain("camera.layers.enable(1)");
   expect(viewer).not.toContain("applyPublicDiamondCatalogOptics");
@@ -909,14 +909,15 @@ test("public viewer decodes the shared gem EXR as FloatType before BVH consumes 
 });
 
 
-test("public viewer retains central-gem classification without applying a white-diamond BVH", () => {
+test("public viewer retains central-gem classification and enables white-diamond BVH independently", () => {
   const viewer = readFileSync("src/components/PublicCatalogViewer.tsx", "utf8");
   expect(viewer).toContain("allowCentralInferenceAlongsideExplicitGems: true");
   expect(viewer).toContain("const hasExplicitMetalSlot = materials.some");
   expect(viewer).toContain("const inferredGemCount = inferGemMeshes(model,");
   expect(viewer).toContain("[PUBLIC VIEWER][GEM CLASSIFICATION]");
   expect(viewer).toContain('selectedFamily === "diamante"');
-  expect(viewer).not.toContain("[PUBLIC VIEWER][BVH READY]");
+  expect(viewer).toContain('url: isWhiteDiamondPath');
+  expect(viewer).toContain('whiteDiamondDmat: isWhiteDiamondPath ? selectedGem.diamondMaterialParameters ?? null : undefined');
   expect(viewer).toContain("[PUBLIC VIEWER][GEM BVH READY]");
 });
 
