@@ -41,7 +41,7 @@ test("Blanco 2 resolves to the same complete optical profile as Blanco 1", () =>
   const startupBaseline = {
     profileId: "diamante_natural",
     dispersion: 0.01,
-    environmentIntensity: 1.3,
+    environmentIntensity: 1.95,
     reflectivity: 0.5,
     gamma: 1,
     rgbBoost: [1, 1, 1] as [number, number, number],
@@ -54,7 +54,7 @@ test("Blanco 2 resolves to the same complete optical profile as Blanco 1", () =>
   const initialBlanco1 = resolveAurumDiamondProfileOptics(blanco1CatalogProfile, startupBaseline);
   expect(initialBlanco1).toEqual({
     dispersion: 0.01,
-    environmentIntensity: 1.3,
+    environmentIntensity: 1.95,
     reflectivity: 0.5,
     gamma: 1,
     rgbBoost: [1, 1, 1],
@@ -69,6 +69,25 @@ test("Blanco 2 resolves to the same complete optical profile as Blanco 1", () =>
 
   const restoredBlanco1 = resolveAurumDiamondProfileOptics(blanco1CatalogProfile, startupBaseline);
   expect(restoredBlanco1).toEqual(initialBlanco1);
+});
+
+test("white diamond profile switches preserve the gem-family HDR reflection multiplier", () => {
+  const baseline = {
+    profileId: "diamante_natural",
+    dispersion: 0.01,
+    environmentIntensity: 1.95,
+    reflectivity: 0.5,
+    gamma: 1,
+    rgbBoost: [1, 1, 1] as [number, number, number],
+    geometryFactor: 0.5,
+    squashFactor: 0.98,
+    absorptionFactor: 1,
+    transmission: 0,
+  };
+
+  for (const profile of [blanco1CatalogProfile, blanco2CatalogProfile]) {
+    expect(resolveAurumDiamondProfileOptics(profile, baseline).environmentIntensity).toBe(1.95);
+  }
 });
 
 test("non-initial diamond profiles continue to use their own catalog values for all four controls", () => {
