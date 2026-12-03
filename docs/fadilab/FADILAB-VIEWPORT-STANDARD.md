@@ -6,9 +6,15 @@ El módulo gráfico Three.js compartido por los laboratorios se denomina **FADIL
 Este estándar se limita al viewport 3D. No renombra FADILAB ni sustituye la estructura pedagógica de cada laboratorio.
 
 ## Fuente de referencia de navegación
-La referencia funcional obligatoria es el laboratorio de navegación de la Sesión 01, implementado en:
+El motor compartido canónico vive en:
+
+- `src/components/aula/FadilabViewport3D.tsx`
+
+El laboratorio de navegación de Sesión 01 conserva el import histórico mediante un adaptador de compatibilidad:
 
 - `src/components/aula/RhinoViewportTrainer3D.tsx`
+
+Los laboratorios deben importar directamente `FadilabViewport3D`. El adaptador histórico no debe contener una implementación gráfica propia.
 
 No se debe reemplazar su comportamiento por los controles predeterminados de OrbitControls. Se deben conservar sus convenciones de navegación tipo Rhino.
 
