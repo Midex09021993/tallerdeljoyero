@@ -717,6 +717,9 @@ function AulaFormacionPage() {
   const [meshLayerAssignments, setMeshLayerAssignments] = useState<Record<string, "Metal 01" | "Gem 01">>({});
   const [capaDestinoCapas, setCapaDestinoCapas] = useState<"Metal 01" | "Gem 01">("Metal 01");
   const [mensajeCapas, setMensajeCapas] = useState("");
+  const [viewportSelectionResetToken, setViewportSelectionResetToken] = useState(0);
+  const [capaVisibilidadPracticada, setCapaVisibilidadPracticada] = useState(false);
+  const [capaBloqueoPracticada, setCapaBloqueoPracticada] = useState(false);
 
   const [retoCapasCompletado, setRetoCapasCompletado] = useState(false);
   const [respuestaRetoCapas, setRespuestaRetoCapas] = useState("");
@@ -2452,8 +2455,8 @@ function AulaFormacionPage() {
     const reiniciar = () => {
       setCapaMetalVisible(true); setCapaGemVisible(true);
       setCapaMetalBloqueada(false); setCapaGemBloqueada(false);
-      setSelectedViewportMeshes([]); setMeshLayerAssignments({});
-      setCapaDestinoCapas("Metal 01"); setMensajeCapas("");
+      setSelectedViewportMeshes([]); setMeshLayerAssignments({}); setViewportSelectionResetToken(value => value + 1);
+      setCapaDestinoCapas("Metal 01"); setMensajeCapas(""); setCapaVisibilidadPracticada(false); setCapaBloqueoPracticada(false);
       setRetoCapasCompletado(false); setRespuestaRetoCapas(""); setResultadoRetoCapas(null); setMostrarRetoCapasAlCerrar(false);
     };
     if (!laboratorioCapasAbierto) return <><section className="mt-7 rounded-2xl border border-[#b79558]/40 bg-gradient-to-br from-white via-[#fffefa] to-[#f7f3eb] text-[#24221e] p-5 sm:p-6">
@@ -2472,8 +2475,8 @@ function AulaFormacionPage() {
         <aside className="rounded-xl border border-[#45464b] bg-[#292a2f] p-3 text-white xl:h-full xl:overflow-y-auto">
           <div className="mb-3 flex items-center justify-between"><span className="text-xs font-semibold">Layers</span><span className="text-[10px] text-white/50">MatrixGold</span></div>
           <div className="mb-3 grid grid-cols-2 gap-1.5">
-            <button type="button" onClick={() => { setCapaMetalVisible(false); setCapaGemVisible(false); setSelectedViewportMeshes([]); }} className="rounded border border-white/15 bg-white/5 py-2 text-[11px] hover:bg-white/10">Hide all</button>
-            <button type="button" onClick={() => { setCapaMetalVisible(true); setCapaGemVisible(true); }} className="rounded border border-white/15 bg-white/5 py-2 text-[11px] hover:bg-white/10">Show all</button>
+            <button type="button" onClick={() => { setCapaMetalVisible(false); setCapaGemVisible(false); setSelectedViewportMeshes([]); setViewportSelectionResetToken(value => value + 1); setCapaVisibilidadPracticada(true); }} className="rounded border border-white/15 bg-white/5 py-2 text-[11px] hover:bg-white/10">Hide all</button>
+            <button type="button" onClick={() => { setCapaMetalVisible(true); setCapaGemVisible(true); setCapaVisibilidadPracticada(true); }} className="rounded border border-white/15 bg-white/5 py-2 text-[11px] hover:bg-white/10">Show all</button>
           </div>
           <div className="space-y-2">
             {[
@@ -2487,15 +2490,15 @@ function AulaFormacionPage() {
                   <span className="size-3 shrink-0 rounded-sm" style={{ backgroundColor: layer.color }}/>
                   <div className="min-w-0 flex-1"><p className="text-[10px] text-white/50">{layer.group}</p><p className="text-xs font-semibold">{layer.name}</p></div>
                   <span className="text-[10px] text-white/55">{assignedCount} obj.</span>
-                  <button type="button" aria-label={layer.visible ? "Ocultar capa" : "Mostrar capa"} title={layer.visible ? "Ocultar capa" : "Mostrar capa"} onClick={() => layer.setVisible(value => !value)} className="rounded p-1.5 text-white/75 hover:bg-white/10">{layer.visible ? "◉" : "○"}</button>
-                  <button type="button" aria-label={layer.locked ? "Desbloquear capa" : "Bloquear capa"} title={layer.locked ? "Desbloquear capa" : "Bloquear capa"} disabled={assignedCount === 0} onClick={() => layer.setLocked(value => !value)} className="rounded p-1.5 text-white/75 hover:bg-white/10 disabled:opacity-30">{layer.locked ? <Lock size={13}/> : <Unlock size={13}/>}</button>
+                  <button type="button" aria-label={layer.visible ? "Ocultar capa" : "Mostrar capa"} title={layer.visible ? "Ocultar capa" : "Mostrar capa"} onClick={() => { layer.setVisible(value => !value); setCapaVisibilidadPracticada(true); }} className="rounded p-1.5 text-white/75 hover:bg-white/10">{layer.visible ? "◉" : "○"}</button>
+                  <button type="button" aria-label={layer.locked ? "Desbloquear capa" : "Bloquear capa"} title={layer.locked ? "Desbloquear capa" : "Bloquear capa"} disabled={assignedCount === 0} onClick={() => { layer.setLocked(value => !value); setCapaBloqueoPracticada(true); }} className="rounded p-1.5 text-white/75 hover:bg-white/10 disabled:opacity-30">{layer.locked ? <Lock size={13}/> : <Unlock size={13}/>}</button>
                 </div>
                 <button type="button" onClick={() => setCapaDestinoCapas(layer.name)} aria-pressed={isCurrent} className={`mt-2 w-full rounded-md border px-2 py-1.5 text-[10px] font-semibold ${isCurrent ? "border-[#d8b979]/60 bg-[#d8b979]/15 text-[#f0d99f]" : "border-white/10 text-white/65 hover:bg-white/5"}`}> {isCurrent ? "Capa de destino actual" : "Establecer como destino"} </button>
                 <button type="button" disabled={selectedViewportMeshes.length === 0} onClick={() => {
                   const next = Object.fromEntries(selectedViewportMeshes.map(item => [item.id, layer.name])) as Record<string, "Metal 01" | "Gem 01">;
                   setMeshLayerAssignments(previous => ({ ...previous, ...next }));
                   setMensajeCapas(`${selectedViewportMeshes.length} malla(s) asignada(s) a ${layer.name}.`);
-                  setSelectedViewportMeshes([]);
+                  setViewportSelectionResetToken(value => value + 1);
                 }} className="mt-1.5 w-full rounded-md bg-white/10 px-2 py-2 text-[10px] font-semibold text-white hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-30">Asignar selección a {layer.name}</button>
               </div>;
             })}
@@ -2504,6 +2507,21 @@ function AulaFormacionPage() {
             <div className="flex items-center justify-between"><p className="text-xs font-semibold text-white/85">Selección del viewport</p><span className="text-[10px] text-white/50">{selectedViewportMeshes.length} seleccionadas</span></div>
             {selectedViewportMeshes.length ? <ul className="mt-2 space-y-1">{selectedViewportMeshes.map(item => <li key={item.id} className="truncate rounded bg-white/5 px-2 py-1.5 text-[10px] text-white/75" title={item.name}>{item.name}</li>)}</ul> : <p className="mt-2 rounded bg-white/5 px-2 py-2 text-[10px] leading-4 text-white/50">Haz clic sobre una pieza de la joya en FADILAB VIEWPORT. Usa Shift + clic para añadir o quitar piezas de la selección.</p>}
             {mensajeCapas && <p className="mt-2 rounded-lg border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-2 text-[10px] leading-4 text-emerald-100" role="status" aria-live="polite">{mensajeCapas}</p>}
+          </div>
+          <div className="mt-3 border-t border-white/15 pt-3">
+            <p className="text-xs font-semibold text-white/85">Práctica guiada</p>
+            <ol className="mt-2 space-y-2 text-[10px] leading-4">
+              {[
+                { label: "Seleccionar y asignar geometría a Metal 01", done: Object.values(meshLayerAssignments).includes("Metal 01") },
+                { label: "Asignar una pieza independiente a Gem 01", done: Object.values(meshLayerAssignments).includes("Gem 01") },
+                { label: "Probar Hide / Show de las capas", done: capaVisibilidadPracticada },
+                { label: "Bloquear y desbloquear una capa", done: capaBloqueoPracticada },
+              ].map((step, index) => <li key={step.label} className="flex items-start gap-2">
+                <span className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border text-[9px] ${step.done ? "border-emerald-400/60 bg-emerald-400/15 text-emerald-200" : "border-white/20 text-white/40"}`}>{step.done ? "✓" : index + 1}</span>
+                <span className={step.done ? "text-emerald-100" : "text-white/65"}>{step.label}</span>
+              </li>)}
+            </ol>
+            {ambasPiezasAsignadas && capaVisibilidadPracticada && capaBloqueoPracticada && <p className="mt-2 rounded-md bg-emerald-400/10 px-2 py-1.5 text-[10px] font-semibold text-emerald-100">Práctica de capas completada.</p>}
           </div>
           <div className="mt-3 border-t border-white/15 pt-3">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-white/65">Capas informativas</p>
@@ -2536,6 +2554,7 @@ function AulaFormacionPage() {
               layerAssignments={meshLayerAssignments}
               layerVisibility={{ "Metal 01": capaMetalVisible, "Gem 01": capaGemVisible }}
               lockedObjectIds={lockedObjectIds}
+              selectionResetToken={viewportSelectionResetToken}
               onZoom={setRetoNavZoom}
               onOrbit={setRetoNavOrbit}
               onPan={setRetoNavPan}
