@@ -263,9 +263,16 @@ export async function createAurumDiamondBvhRuntime(options: {
   calibrateSecondaryDiamonds?: boolean;
   /** Force the exact Mini AURUM white-diamond material calibration, independent of catalog metadata. */
   miniAurumDiamondMaterialReference?: boolean;
+  /** Controlled-test multiplier for Mini AURUM's diamond HDR energy; defaults to 1. */
+  miniAurumEnvironmentIntensityMultiplier?: number;
   onError?: (error: unknown) => void;
 }): Promise<AurumDiamondBvhRuntime> {
   const miniAurumDiamondMaterialReference = options.miniAurumDiamondMaterialReference === true;
+  const miniAurumEnvironmentIntensityMultiplier = miniAurumDiamondMaterialReference
+    ? Math.max(0.5, Math.min(2, Number.isFinite(options.miniAurumEnvironmentIntensityMultiplier)
+      ? Number(options.miniAurumEnvironmentIntensityMultiplier)
+      : 1))
+    : 1;
   const diamondRgbAuditEnabled = typeof window !== "undefined"
     && new URLSearchParams(window.location.search).get("aurumDiamondRgbAudit") === "1";
   const THREE_NS = options.THREE;
@@ -815,7 +822,7 @@ export async function createAurumDiamondBvhRuntime(options: {
           // Gamma, IOR, environment and the underlying material response stay fixed.
           rgbBoost: miniAurumDiamondMaterialReference ? [1, 1, 1] : initialRgbBoost,
           environmentIntensity: family === "diamante"
-            ? (miniAurumDiamondMaterialReference ? 1.30 : diamondSourceParameters ? Number(currentMaterial?.envMapIntensity ?? 1.30) : (!isBlueDiamond && !isPinkDiamond ? 1.30 : isBlueDiamond ? 1.30 : 1.25))
+            ? (miniAurumDiamondMaterialReference ? 1.30 * miniAurumEnvironmentIntensityMultiplier : diamondSourceParameters ? Number(currentMaterial?.envMapIntensity ?? 1.30) : (!isBlueDiamond && !isPinkDiamond ? 1.30 : isBlueDiamond ? 1.30 : 1.25))
             : useEmeraldBvhOptics ? 1 : emeraldProfile?.environmentIntensity ?? rubyProfile?.environmentIntensity ?? sapphireProfile?.environmentIntensity ?? (isEmerald ? 1.5 : isRuby ? 1.0 : isSapphire ? 1.2 : isAmethyst ? 1.35 : isAquamarine ? 1.25 : isCitrine ? 1.2 : isBlueTopaz ? 1.25 : isImperialTopaz ? 1.22 : isParaibaTourmaline ? (activeGemId === "turmalina_paraiba" ? 1.55 : 1.3) : isTanzanite ? 1.25 : isMoissanite ? 1.35 : isZircon ? 1.2 : isSpinel || isGarnet || isPeridot || isMorganite || isChrysoberyl || isQuartz || isOtherTourmaline ? 1.18 : 1.14),
           dispersion: family === "diamante"
             ? baseDiamondDispersion
@@ -879,7 +886,9 @@ export async function createAurumDiamondBvhRuntime(options: {
           const effectiveTier = isProtectedCenter() ? "brilliant" : requestedTier;
           const profile = getAurumDiamondMicroOpticalProfile(effectiveTier);
           const dispersion = miniAurumDiamondMaterialReference ? 0.01 : baseDiamondDispersion * profile.dispersionScale;
-          const environmentIntensity = miniAurumDiamondMaterialReference ? 1.30 : baseDiamondEnvironmentIntensity * profile.environmentIntensityScale;
+          const environmentIntensity = miniAurumDiamondMaterialReference
+            ? 1.30 * miniAurumEnvironmentIntensityMultiplier
+            : baseDiamondEnvironmentIntensity * profile.environmentIntensityScale;
           // Reflectivity and gamma are calibrated profile controls, not size
           // compensation. Keep their exact catalog values across MICRO/SMALL/
           // MEDIUM/BRILLIANT; size tiers continue to scale dispersion and energy.
