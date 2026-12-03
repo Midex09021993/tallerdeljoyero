@@ -703,13 +703,13 @@ export async function createAurumDiamondBvhRuntime(options: {
         : diamondSourceParameters
           ? Math.max(0, Number(diamondSourceParameters.dispersion ?? 0.006))
           : !calibrateSecondaryDiamond
-            ? 0.010
-            : (activeGemId === "diamante_natural"
-              || activeGemId === "diamante_mini_aurum"
-              || activeGemId === "diamante_vs"
-              || activeGemId === "diamante_inclusiones")
-              ? 0.010
-              : 0.006;
+            ? (activeGemId === "diamante_vs" ? 0 : 0.010)
+            : (activeGemId === "diamante_vs" ? 0
+              : activeGemId === "diamante_natural"
+                || activeGemId === "diamante_mini_aurum"
+                || activeGemId === "diamante_inclusiones")
+                ? 0.010
+                : 0.006;
       // Optional center-only mode limits eligibility, but center identification
       // above remains active in all-size production mode.
       if (family === "diamante" && options.diamondCenterOnly) {
