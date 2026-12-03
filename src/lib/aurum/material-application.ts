@@ -730,7 +730,7 @@ export function applyAurumGemToTarget(target:any,gemConfig:any,applyGemEnvironme
       if(sourceDiamondParameters){
         const currentDiamondParameters=next.userData?.["aurumIJEWELParameters"]??{};
         const profileId=String(gemConfig?.id??preset.id??"");
-        const isWhiteDiamondProfile=["diamante_natural","diamante_vs","diamante_inclusiones"].includes(profileId);
+        const isWhiteDiamondProfile=["diamante_natural","diamante_mini_aurum","diamante_vs","diamante_inclusiones"].includes(profileId);
         // White diamond profiles share one authoritative optical mapping.
         // Catalog values replace stale source .dmat metadata consistently for
         // White 1, White 2 and White 3 before the shader/BVH reads the material.
