@@ -2526,7 +2526,7 @@ function AulaFormacionPage() {
               commandRequest={null}
             />
           </div>
-          <p className="mt-2 shrink-0 text-[10px] leading-4 text-white/55">Viewport tridimensional de FADILAB con el modelo GLB de la biblioteca, vistas Top, Perspective, Front y Right. Ya no se utiliza el anillo esquemático ni una segunda vista Mini AURUM RENDER.</p>
+          <p className="mt-2 shrink-0 text-[10px] leading-4 text-white/55">Viewport tridimensional de FADILAB con el modelo GLB de la biblioteca y las vistas Top, Perspective, Front y Right. El trabajo se realiza directamente sobre el modelo 3D.</p>
         </main>
 
       </div>
