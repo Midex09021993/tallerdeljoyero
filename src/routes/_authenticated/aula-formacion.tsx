@@ -2692,117 +2692,85 @@ function AulaFormacionPage() {
           </div>
           
         </main>
-        <aside className="flex min-h-[420px] flex-col rounded-xl border border-[#45464b] bg-[#292a2f] p-3 text-white xl:h-full xl:min-h-0 xl:overflow-y-auto">
-          <div className="border-b border-white/10 pb-3">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#d8b979]">FADILAB · Práctica guiada</p>
-            <h4 className="mt-1 text-sm font-semibold">Organiza las capas de la joya</h4>
-            
-            <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-white/55">Selección del viewport</p>
-              <p className="mt-1 text-[11px] text-white/75">{mallasSeleccionadasCapas.length === 0 ? "Ninguna malla seleccionada" : mallasSeleccionadasCapas.length === 1 ? (mallasSeleccionadasCapas[0]?.name ?? "Malla seleccionada") : `${mallasSeleccionadasCapas.length} mallas seleccionadas`}</p>
-              
-            </div>
-          </div>
-          {!retoCapasCompletado || retoCapasDetallesAbiertos ? <>
-          <div className="mt-3 space-y-3">
-            <div className={asignacionCapas.aro === "Metal 01" ? "rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3" : "rounded-lg border border-white/10 bg-white/[0.03] p-3"}>
-              <div className="flex items-center gap-2">
-                <span className={asignacionCapas.aro === "Metal 01" ? "flex size-5 items-center justify-center rounded-full bg-emerald-400/20 text-[10px] text-emerald-200" : "flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/70"}>{asignacionCapas.aro === "Metal 01" ? "✓" : "1"}</span>
-                <p className="text-xs font-semibold">Asignar el cuerpo del anillo</p>
-              </div>
-              
-              <p className="mt-2 text-[10px] text-white/45">{asignacionCapas.aro === "Metal 01" ? "Cuerpo asignado correctamente." : objetoSeleccionadoCapas === "aro" ? "Pieza confirmada. Ahora pulsa la flecha de Metal 01 en Layers." : mallasSeleccionadasCapas.length === 1 ? "Verifica visualmente que la malla resaltada sea el cuerpo." : "Pendiente: seleccionar una sola malla."}</p>
+        <aside className="flex min-h-[420px] flex-col gap-3 rounded-xl border border-[#45464b] bg-[#292a2f] p-3 text-white xl:h-full xl:min-h-0 xl:overflow-y-auto">
+          <header className="border-b border-white/10 pb-3">
+            <p className="text-[9px] font-bold uppercase tracking-[.16em] text-[#d8b979]">FADILAB · Guía de práctica</p>
+            <h4 className="mt-1 text-sm font-semibold">Tu siguiente acción</h4>
+            <p className="mt-2 text-[10px] text-white/55">Selección actual</p>
+            <p className="mt-0.5 truncate text-xs font-medium text-white/85">{mallasSeleccionadasCapas.length === 0 ? "Ningún objeto seleccionado" : mallasSeleccionadasCapas.length === 1 ? (mallasSeleccionadasCapas[0]?.name ?? "Objeto seleccionado") : `${mallasSeleccionadasCapas.length} objetos seleccionados`}</p>
+          </header>
 
-            </div>
-            <div className={asignacionCapas.piedra === "Gem 01" ? "rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3" : "rounded-lg border border-white/10 bg-white/[0.03] p-3"}>
-              <div className="flex items-center gap-2">
-                <span className={asignacionCapas.piedra === "Gem 01" ? "flex size-5 items-center justify-center rounded-full bg-emerald-400/20 text-[10px] text-emerald-200" : "flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/70"}>{asignacionCapas.piedra === "Gem 01" ? "✓" : "2"}</span>
-                <p className="text-xs font-semibold">Asignar la piedra central</p>
-              </div>
-              
-              <p className="mt-2 text-[10px] text-white/45">{asignacionCapas.piedra === "Gem 01" ? "Piedra asignada correctamente." : objetoSeleccionadoCapas === "piedra" ? "Pieza confirmada. Ahora pulsa la flecha de Gem 01 en Layers." : asignacionCapas.aro !== "Metal 01" ? "Completa primero la asignación del cuerpo." : mallasSeleccionadasCapas.length === 1 ? "Verifica visualmente que la malla resaltada sea la piedra." : "Pendiente: seleccionar una sola malla."}</p>
-
-            </div>
-            <div className={ambasPiezasAsignadas ? "rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3" : "rounded-lg border border-white/10 bg-white/[0.03] p-3"}>
-              <div className="flex items-center gap-2">
-                <span className={ambasPiezasAsignadas ? "flex size-5 items-center justify-center rounded-full bg-emerald-400/20 text-[10px] text-emerald-200" : "flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/70"}>{ambasPiezasAsignadas ? "✓" : "3"}</span>
-                <p className="text-xs font-semibold">Comprueba las capas</p>
-              </div>
-              
-              <p className="mt-2 text-[10px] text-white/45">{ambasPiezasAsignadas ? "¡Listo! Ya puedes practicar con los controles de ambas capas." : "Los controles se habilitarán al completar los dos primeros pasos."}</p>
-            </div>
-          </div>
-          <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-white/55">Retos en orden · 5 etapas</p>
-            {[
-              {done:asignacionCapas.aro==="Metal 01",label:"1. Cuerpo → Metal 01"},
-              {done:asignacionCapas.piedra==="Gem 01",label:"2. Piedra → Gem 01"},
-              {done:metalVisibilidadCompletada&&gemVisibilidadCompletada,label:"3. Ocultar y mostrar ambas capas"},
-              {done:metalBloqueoCompletado&&gemBloqueoCompletado,label:"4. Bloquear y desbloquear ambas capas"},
-              {done:retoCapasCompletado,label:"5. Reto final de comprobación"},
-            ].map((task,index)=><div key={task.label} className="flex items-center gap-2 text-[10px]"><span className={task.done?"text-emerald-300":"text-white/35"}>{task.done?"✓":index+1}</span><span className={task.done?"text-emerald-100":"text-white/65"}>{task.label}</span></div>)}
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d8b979] transition-all" style={{width:(Number(asignacionCapas.aro==="Metal 01")+Number(asignacionCapas.piedra==="Gem 01")+Number(metalVisibilidadCompletada&&gemVisibilidadCompletada)+Number(metalBloqueoCompletado&&gemBloqueoCompletado)+Number(retoCapasCompletado))*20+"%"}}/></div>
-            <p className="text-right text-[10px] text-white/55">{Number(asignacionCapas.aro==="Metal 01")+Number(asignacionCapas.piedra==="Gem 01")+Number(metalVisibilidadCompletada&&gemVisibilidadCompletada)+Number(metalBloqueoCompletado&&gemBloqueoCompletado)+Number(retoCapasCompletado)} de 5 retos completados</p>
-          </div>
-          <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-            <p className="text-xs font-semibold">5. Reto final · ¿Cómo proteges la piedra?</p>
-            <p className="mt-1.5 text-[11px] leading-5 text-white/65">Quieres impedir que la piedra central pueda seleccionarse, pero mantenerla visible. Activa el candado de Gem 01. Después intenta seleccionarla en el viewport y pulsa «Verificar protección» para comprobar que la capa está realmente bloqueada.</p>
-            <div className="mt-2 space-y-1.5">
-              {[{v:"ojo",t:"Cerrar el ojo de Gem 01"},{v:"candado",t:"Activar el candado de Gem 01"},{v:"triangulo",t:"Asignar la piedra a Metal 01"}].map(option=><button key={option.v} type="button" disabled={!metalBloqueoCompletado||!gemBloqueoCompletado||retoCapasCompletado} onClick={()=>{setRespuestaRetoCapas(option.v);setResultadoRetoCapas(null);setAlertaRetoCapas("");}} className={`w-full rounded-md border px-2.5 py-2 text-left text-[10px] disabled:cursor-not-allowed disabled:opacity-35 ${respuestaRetoCapas===option.v?"border-[#d8b979]/60 bg-[#d8b979]/10":"border-white/10 bg-white/[0.03]"}`}>{option.t}</button>)}
-            </div>
-            <button type="button" disabled={!capaGemBloqueada||!capaGemVisible||!asignacionMallasCapas.piedra||retoCapasCompletado} onClick={()=>{const piedraAsignada=asignacionMallasCapas.piedra;const existeEnModelo=Boolean(piedraAsignada&&mallasModeloCapas.some(mesh=>mesh.id===piedraAsignada));if(!capaGemVisible||!capaGemBloqueada||!piedraAsignada||!existeEnModelo){setGemBloqueoSelectionAttempted(false);setAlertaRetoCapas("No se pudo verificar: comprueba que la piedra esté asignada a Gem 01, visible y con el candado activado.");return;}setGemBloqueoSelectionAttempted(true);setAlertaRetoCapas("Protección verificada: la piedra asignada existe en el modelo, Gem 01 permanece visible y su identificador está incluido en los objetos bloqueados del viewport.");}} className="mt-2 w-full rounded-md border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-[10px] font-semibold text-emerald-100 disabled:cursor-not-allowed disabled:opacity-35">Verificar protección de Gem 01</button>
-            <button type="button" disabled={!respuestaRetoCapas||!metalBloqueoCompletado||!gemBloqueoCompletado||retoCapasCompletado} onClick={()=>{if(!metalBloqueoCompletado||!gemBloqueoCompletado){setAlertaRetoCapas("Completa primero visibilidad y bloqueo de ambas capas.");return;}if(respuestaRetoCapas==="candado"&&(!capaGemVisible||!capaGemBloqueada||!gemBloqueoSelectionAttempted)){setResultadoRetoCapas("incorrecto");setAlertaRetoCapas("Primero pulsa «Verificar protección de Gem 01». El laboratorio comprobará la asignación real y el bloqueo de la capa.");return;}const ok=respuestaRetoCapas==="candado"&&capaGemVisible&&capaGemBloqueada&&gemBloqueoSelectionAttempted;setResultadoRetoCapas(ok?"correcto":"incorrecto");if(ok){setRetoCapasCompletado(true);setAlertaRetoCapas("Reto verificado: Gem 01 está visible, bloqueada y el viewport ha impedido seleccionar la piedra.");}else{setAlertaRetoCapas("Respuesta incorrecta. El ojo controla la visibilidad; el candado impide seleccionar los objetos de la capa.");}}} className="mt-2 w-full rounded-md bg-[#d8b979] px-3 py-2 text-[10px] font-semibold text-[#171717] disabled:cursor-not-allowed disabled:opacity-35">Comprobar respuesta</button>
-            {alertaRetoCapas&&<p className="mt-2 rounded-md border border-amber-300/20 bg-amber-300/10 p-2 text-[10px] leading-4 text-amber-100" role="alert">{alertaRetoCapas}</p>}
-            {retoCapasCompletado&&<p className="mt-2 rounded-md border border-emerald-300/20 bg-emerald-300/10 p-2 text-[10px] text-emerald-100" role="status">¡Reto final superado! Has completado las cinco etapas en orden.</p>}
-          </div>
-
-          </> : <div className="mt-3 rounded-lg border border-emerald-300/25 bg-emerald-300/[0.06] p-3">
-            <div className="flex items-center justify-between gap-2"><p className="text-[11px] font-semibold text-emerald-100">✓ Reto 1 · Capas completado</p><span className="text-[10px] text-emerald-200/70">5/5 etapas</span></div>
-            <p className="mt-1 text-[10px] leading-4 text-white/60">Las piezas están asignadas y verificaste visibilidad, bloqueo y protección de la piedra.</p>
-            <button type="button" onClick={() => setRetoCapasDetallesAbiertos(true)} className="mt-2 w-full rounded-md border border-emerald-200/20 bg-white/[0.04] px-2.5 py-2 text-[10px] font-medium text-emerald-100 hover:bg-white/[0.08]">Consultar retos de capas completados</button>
-          </div>}
-          <div className="mt-3 rounded-lg border border-[#d8b979]/30 bg-[#d8b979]/[0.06] p-3">
+          {!retoCapasCompletado || retoCapasDetallesAbiertos ? <section className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#d8b979]">RETO 2 · SÓLIDOS</p>
-                <p className="mt-0.5 text-sm font-bold text-white">{guiaRetoSolidos.etapa}</p>
-              </div>
-              <span className="shrink-0 text-xs font-semibold tabular-nums text-[#f0d79f]">{retoSolidosPaso}/9</span>
+              <div><p className="text-[9px] font-bold uppercase tracking-wider text-[#d8b979]">Reto 1 · Capas</p><p className="mt-0.5 text-xs font-semibold">Organiza las dos piezas</p></div>
+              <span className="text-[10px] font-semibold tabular-nums text-white/65">{Number(asignacionCapas.aro === "Metal 01") + Number(asignacionCapas.piedra === "Gem 01") + Number(metalVisibilidadCompletada && gemVisibilidadCompletada) + Number(metalBloqueoCompletado && gemBloqueoCompletado) + Number(retoCapasCompletado)}/5</span>
             </div>
-            <div className="mt-2 grid grid-cols-9 gap-1" role="progressbar" aria-label="Progreso del reto de sólidos" aria-valuemin={0} aria-valuemax={9} aria-valuenow={retoSolidosPaso}>
-              {Array.from({length:9},(_,index)=><span key={index} className={`h-1.5 rounded-full transition-colors ${index<retoSolidosPaso?"bg-emerald-400":index===retoSolidosPaso?"bg-[#d8b979]":"bg-white/15"}`}/>)}
+            <div className="mt-2 grid grid-cols-5 gap-1" role="progressbar" aria-label="Progreso del reto de capas" aria-valuemin={0} aria-valuemax={5} aria-valuenow={Number(asignacionCapas.aro === "Metal 01") + Number(asignacionCapas.piedra === "Gem 01") + Number(metalVisibilidadCompletada && gemVisibilidadCompletada) + Number(metalBloqueoCompletado && gemBloqueoCompletado) + Number(retoCapasCompletado)}>
+              {[
+                asignacionCapas.aro === "Metal 01",
+                asignacionCapas.piedra === "Gem 01",
+                metalVisibilidadCompletada && gemVisibilidadCompletada,
+                metalBloqueoCompletado && gemBloqueoCompletado,
+                retoCapasCompletado,
+              ].map((done, index) => <span key={index} className={`h-1.5 rounded-full ${done ? "bg-emerald-400" : "bg-white/15"}`}/>)}
             </div>
-            <div className="mt-3 rounded-xl border border-[#d8b979]/35 bg-[#d8b979]/[0.09] p-3" aria-live="polite">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-[#d8b979]">Tu siguiente acción</span>
-                <span className="rounded-full bg-black/20 px-2 py-1 text-[9px] font-semibold text-white/60">{guiaRetoSolidos.zona}</span>
-              </div>
-              <p className="mt-2 text-base font-semibold leading-6 text-white">{guiaRetoSolidos.como}</p>
+            {retoCapasCompletado ? <p className="mt-2 text-[10px] text-emerald-200">Reto completado · asignación, visibilidad y bloqueo verificados.</p> : <div className="mt-2 space-y-1.5">
+              {[
+                {done: asignacionCapas.aro === "Metal 01", label:"Selecciona el aro y asígnalo a Metal 01"},
+                {done: asignacionCapas.piedra === "Gem 01", label:"Selecciona la piedra y asígnala a Gem 01"},
+                {done: metalVisibilidadCompletada && gemVisibilidadCompletada, label:"Oculta y vuelve a mostrar ambas capas"},
+                {done: metalBloqueoCompletado && gemBloqueoCompletado, label:"Bloquea y desbloquea ambas capas"},
+                {done: retoCapasCompletado, label:"Verifica la protección de Gem 01"},
+              ].map((step, index) => <p key={step.label} className={`text-[10px] ${step.done ? "text-emerald-200" : "text-white/65"}`}>{step.done ? "✓" : index + 1 + "."} {step.label}</p>)}
+            </div>}
+            {retoCapasCompletado && <button type="button" onClick={() => setRetoCapasDetallesAbiertos(false)} className="mt-2 w-full rounded-md border border-emerald-200/20 px-2 py-1.5 text-[10px] text-emerald-100">Ocultar resumen</button>}
+          </section> : <section className="rounded-lg border border-emerald-300/25 bg-emerald-300/[0.06] p-3">
+            <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-semibold text-emerald-100">✓ Reto 1 · Capas completado</p><span className="text-[9px] text-emerald-200/70">5/5</span></div>
+            <p className="mt-1 text-[10px] text-white/55">Las piezas y su protección están verificadas.</p>
+            <button type="button" onClick={() => setRetoCapasDetallesAbiertos(true)} className="mt-2 w-full rounded-md border border-emerald-200/20 px-2 py-1.5 text-[10px] text-emerald-100">Ver resumen</button>
+          </section>}
+
+          <section className="flex flex-1 flex-col rounded-lg border border-[#d8b979]/35 bg-[#d8b979]/[0.06] p-3" aria-live="polite">
+            <div className="flex items-center justify-between gap-2">
+              <div><p className="text-[9px] font-bold uppercase tracking-[.14em] text-[#d8b979]">Reto 2 · Sólidos</p><p className="mt-0.5 text-sm font-bold text-white">{guiaRetoSolidos.etapa}</p></div>
+              <span className="text-xs font-semibold tabular-nums text-[#f0d79f]">{Math.min(retoSolidosPaso, 9)}/9</span>
+            </div>
+            <div className="mt-2 grid grid-cols-9 gap-1" role="progressbar" aria-label="Progreso del reto de sólidos" aria-valuemin={0} aria-valuemax={9} aria-valuenow={Math.min(retoSolidosPaso, 9)}>
+              {Array.from({length:9}, (_, index) => <span key={index} className={`h-1.5 rounded-full transition-colors ${index < retoSolidosPaso ? "bg-emerald-400" : index === retoSolidosPaso && retoSolidosPaso < 9 ? "bg-[#d8b979]" : "bg-white/15"}`}/>)}
+            </div>
+            <div className="mt-3 rounded-lg border border-[#d8b979]/30 bg-[#d8b979]/[0.09] p-3">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-[#d8b979]">{guiaRetoSolidos.zona}</p>
+              <p className="mt-1.5 text-base font-semibold leading-6 text-white">{guiaRetoSolidos.como}</p>
               <div className="mt-2 flex items-center gap-2 border-t border-white/10 pt-2">
-                <span className={retoSolidosPaso===9||solidosBloqueoVerificado?"text-emerald-300":"text-[#d8b979]"}>●</span>
-                <p className="text-[11px] font-medium text-white/75">{guiaRetoSolidos.estado}</p>
+                <span className={retoSolidosPaso >= 9 || solidosBloqueoVerificado ? "text-emerald-300" : "text-[#d8b979]"}>●</span>
+                <p className="text-[10px] font-medium text-white/75">{guiaRetoSolidos.estado}</p>
               </div>
             </div>
-            {solidoSeleccionadoId!==null&&solidosColocados.some(solid=>solid.id===solidoSeleccionadoId)&&<div className="mt-2 rounded-md border border-white/10 bg-black/10 p-2">
-              <p className="text-[10px] font-semibold text-white/80">Seleccionado: {solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.tipo} · {solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa}</p>
-              {retoSolidosPaso===5&&<div className="mt-2"><p className="mb-1 text-[9px] text-white/55">{solidoSeleccionadoEnViewport?"Selección confirmada en el viewport.":"Haz clic en un sólido del viewport para habilitar el movimiento."}</p><div className="grid grid-cols-4 gap-1">
-                {([{label:"X−",dx:-0.25,dz:0},{label:"X+",dx:0.25,dz:0},{label:"Z−",dx:0,dz:-0.25},{label:"Z+",dx:0,dz:0.25}] as const).map(move=><button key={move.label} type="button" onClick={()=>{if(!solidoSeleccionadoEnViewport){setMensajeSolidos("Selecciona primero un sólido directamente en el viewport.");return;}const selected=solidosColocados.find(solid=>solid.id===solidoSeleccionadoId);if(!selected)return;const locked=selected.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;if(locked){setMensajeSolidos("Desbloquea la capa para mover este sólido.");return;}setSolidosColocados(prev=>prev.map(solid=>solid.id===solidoSeleccionadoId?{...solid,x:solid.x+move.dx,z:solid.z+move.dz}:solid));setRetoSolidosPaso(6);setRetoSolidosMensaje("Movimiento realizado en el plano de trabajo. Continúa eliminando un sólido.");}} className="rounded border border-white/15 bg-white/10 py-1.5 text-[10px] font-semibold hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-35" disabled={!solidoSeleccionadoEnViewport}>{move.label}</button>)}
-              </div></div>}
-              {retoSolidosPaso===7&&<div className="mt-2 space-y-2">
-                <p className="text-[9px] leading-4 text-white/55">Elige la capa contraria. Si está oculta o bloqueada, el laboratorio la habilitará para que puedas continuar.</p>
+
+            {solidoSeleccionadoId !== null && solidosColocados.some(solid => solid.id === solidoSeleccionadoId) && <div className="mt-2 rounded-md border border-white/10 bg-black/10 p-2">
+              <p className="text-[10px] font-semibold text-white/80">Seleccionado: {solidosColocados.find(solid => solid.id === solidoSeleccionadoId)?.tipo} · {solidosColocados.find(solid => solid.id === solidoSeleccionadoId)?.capa}</p>
+              {retoSolidosPaso === 5 && <div className="mt-2">
+                <p className="mb-1 text-[9px] text-white/55">{solidoSeleccionadoEnViewport ? "Selección confirmada." : "Selecciona este sólido en el viewport."}</p>
+                <div className="grid grid-cols-4 gap-1">
+                  {([{label:"X−",dx:-0.25,dz:0},{label:"X+",dx:0.25,dz:0},{label:"Z−",dx:0,dz:-0.25},{label:"Z+",dx:0,dz:0.25}] as const).map(move => <button key={move.label} type="button" onClick={() => { if (!solidoSeleccionadoEnViewport) return; const selected = solidosColocados.find(solid => solid.id === solidoSeleccionadoId); if (!selected) return; const locked = selected.capa === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada; if (locked) { setMensajeSolidos("Desbloquea la capa para mover este sólido."); return; } setSolidosColocados(prev => prev.map(solid => solid.id === solidoSeleccionadoId ? {...solid,x:solid.x+move.dx,z:solid.z+move.dz} : solid)); setRetoSolidosPaso(6); setRetoSolidosMensaje("Movimiento realizado. Ahora elimina un sólido."); }} className="rounded border border-white/15 bg-white/10 py-1.5 text-[10px] font-semibold hover:bg-white/20 disabled:opacity-35" disabled={!solidoSeleccionadoEnViewport}>{move.label}</button>)}
+                </div>
+              </div>}
+              {retoSolidosPaso === 7 && <div className="mt-2 space-y-2">
                 <div className="grid grid-cols-2 gap-1.5">
-                  <button type="button" disabled={solidoSeleccionadoId===null||solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa==="Metal 01"} onClick={()=>reasignarSolidoSeleccionado("Metal 01")} className="rounded border border-emerald-300/30 bg-emerald-300/10 py-1.5 text-[10px] text-emerald-100 disabled:cursor-not-allowed disabled:opacity-35">Asignar a Metal 01</button>
-                  <button type="button" disabled={solidoSeleccionadoId===null||solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa==="Gem 01"} onClick={()=>reasignarSolidoSeleccionado("Gem 01")} className="rounded border border-blue-300/30 bg-blue-300/10 py-1.5 text-[10px] text-blue-100 disabled:cursor-not-allowed disabled:opacity-35">Asignar a Gem 01</button>
+                  <button type="button" disabled={solidoSeleccionadoId === null || solidosColocados.find(solid => solid.id === solidoSeleccionadoId)?.capa === "Metal 01"} onClick={() => reasignarSolidoSeleccionado("Metal 01")} className="rounded border border-emerald-300/30 bg-emerald-300/10 py-1.5 text-[10px] text-emerald-100 disabled:opacity-35">Metal 01</button>
+                  <button type="button" disabled={solidoSeleccionadoId === null || solidosColocados.find(solid => solid.id === solidoSeleccionadoId)?.capa === "Gem 01"} onClick={() => reasignarSolidoSeleccionado("Gem 01")} className="rounded border border-blue-300/30 bg-blue-300/10 py-1.5 text-[10px] text-blue-100 disabled:opacity-35">Gem 01</button>
                 </div>
               </div>}
             </div>}
-            {retoSolidosPaso===8&&<div className="mt-2 space-y-1.5">
-              <p className="text-[9px] leading-4 text-white/55">{solidosBloqueoVerificado?"El viewport ha rechazado la selección del sólido correcto. Confirma para finalizar.":"Bloquea la capa y haz clic directamente sobre el sólido reasignado. El reto no se completa solo por activar el candado."}</p>
-              <button type="button" disabled={!solidosBloqueoVerificado||!solidoRetoBloqueoId||!solidosColocados.some(solid=>solid.id===solidoRetoBloqueoId)||(solidosColocados.find(solid=>solid.id===solidoRetoBloqueoId)?.capa==="Metal 01"?!capaMetalBloqueada||!capaMetalVisible:!capaGemBloqueada||!capaGemVisible)} onClick={()=>{const protectedSolid=solidosColocados.find(solid=>solid.id===solidoRetoBloqueoId);if(!protectedSolid)return;const isLocked=protectedSolid.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;const isVisible=protectedSolid.capa==="Metal 01"?capaMetalVisible:capaGemVisible;if(!isLocked||!isVisible||!solidosBloqueoVerificado){setSolidosBloqueoVerificado(false);setRetoSolidosMensaje("Falta comprobar en el viewport que el sólido correcto no admite selección.");return;}setRetoSolidosPaso(9);setRetoSolidosMensaje(`Reto completado: ${protectedSolid.tipo} permanece visible y el viewport ha rechazado su selección en ${protectedSolid.capa}.`);}} className="w-full rounded-md border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-2 text-[10px] font-semibold text-emerald-100 disabled:cursor-not-allowed disabled:opacity-35">Confirmar bloqueo verificado</button>
+
+            {retoSolidosPaso === 8 && <div className="mt-2 space-y-2">
+              <p className="text-[10px] leading-4 text-white/65">{solidosBloqueoVerificado ? "El viewport rechazó la selección del sólido correcto." : "Activa el candado de su capa y haz clic en el sólido protegido."}</p>
+              <button type="button" disabled={!solidosBloqueoVerificado || !solidoRetoBloqueoId || !solidosColocados.some(solid => solid.id === solidoRetoBloqueoId) || (solidosColocados.find(solid => solid.id === solidoRetoBloqueoId)?.capa === "Metal 01" ? !capaMetalBloqueada || !capaMetalVisible : !capaGemBloqueada || !capaGemVisible)} onClick={() => { const protectedSolid = solidosColocados.find(solid => solid.id === solidoRetoBloqueoId); if (!protectedSolid) return; const isLocked = protectedSolid.capa === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada; const isVisible = protectedSolid.capa === "Metal 01" ? capaMetalVisible : capaGemVisible; if (!isLocked || !isVisible || !solidosBloqueoVerificado) { setSolidosBloqueoVerificado(false); setRetoSolidosMensaje("Falta comprobar en el viewport que el sólido correcto no admite selección."); return; } setRetoSolidosPaso(9); setRetoSolidosMensaje(`Reto completado: ${protectedSolid.tipo} permanece visible y el viewport ha rechazado su selección en ${protectedSolid.capa}.`); }} className="w-full rounded-md bg-[#d8b979] px-2.5 py-2 text-[10px] font-semibold text-[#171717] disabled:cursor-not-allowed disabled:opacity-35">Confirmar bloqueo</button>
             </div>}
-            {retoSolidosMensaje&&<p className="mt-2 rounded-md border border-white/10 bg-white/[0.04] p-2 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{retoSolidosMensaje}</p>}
-            {retoSolidosPaso===9&&solidosBloqueoVerificado&&<p className="mt-2 rounded-md border border-emerald-300/30 bg-emerald-300/10 p-2 text-[10px] font-semibold text-emerald-100" role="status">Reto completado: las cinco primitivas funcionan y el bloqueo de capa protege el sólido.</p>}
-          </div>
+
+            {retoSolidosMensaje && <p className="mt-2 rounded-md border border-white/10 bg-white/[0.04] p-2 text-[10px] leading-4 text-white/75" role="status">{retoSolidosMensaje}</p>}
+            {retoSolidosPaso === 9 && <p className="mt-2 rounded-md border border-emerald-300/30 bg-emerald-300/10 p-2 text-[10px] font-semibold text-emerald-100">Reto completado · 9/9 acciones verificadas.</p>}
+          </section>
         </aside>
 
       </div>
