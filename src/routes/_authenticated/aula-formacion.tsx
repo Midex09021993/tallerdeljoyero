@@ -726,6 +726,9 @@ function AulaFormacionPage() {
   const [mensajeSolidos, setMensajeSolidos] = useState("");
   const siguienteSolidoId = useRef(1);
   const [asignacionCapas, setAsignacionCapas] = useState<{ aro: string; piedra: string }>({ aro: "", piedra: "" });
+  const [mallasSeleccionadasCapas, setMallasSeleccionadasCapas] = useState<Array<{ id: string; name: string }>>([]);
+  const [mallasModeloCapas, setMallasModeloCapas] = useState<Array<{ id: string; name: string }>>([]);
+
   const [retoCapasCompletado, setRetoCapasCompletado] = useState(false);
   const [respuestaRetoCapas, setRespuestaRetoCapas] = useState("");
   const [resultadoRetoCapas, setResultadoRetoCapas] = useState<"correcto" | "incorrecto" | null>(null);
@@ -2526,6 +2529,11 @@ function AulaFormacionPage() {
               demoAction={null}
               demoToken={0}
               commandRequest={null}
+              onModelMeshesChange={setMallasModeloCapas}
+              onSelectionChange={(items) => {
+                setMallasSeleccionadasCapas(items);
+                setObjetoSeleccionadoCapas(null);
+              }}
             />
           </div>
           <p className="mt-2 shrink-0 text-[10px] leading-4 text-white/55">Vista frontal ortográfica única de FADILAB VIEWPORT. El modelo 3D real ocupa el área de trabajo; puedes acercar, alejar y desplazar la cámara para inspeccionar la joya.</p>
@@ -2535,6 +2543,11 @@ function AulaFormacionPage() {
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#d8b979]">FADILAB · Práctica guiada</p>
             <h4 className="mt-1 text-sm font-semibold">Organiza las capas de la joya</h4>
             <p className="mt-1.5 text-[11px] leading-5 text-white/60">Sigue los pasos en orden. Selecciona cada pieza en el viewport y asígnala a la capa que corresponde.</p>
+            <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-white/55">Selección del viewport</p>
+              <p className="mt-1 text-[11px] text-white/75">{mallasSeleccionadasCapas.length === 0 ? "Ninguna malla seleccionada" : mallasSeleccionadasCapas.length === 1 ? mallasSeleccionadasCapas[0].name : `${mallasSeleccionadasCapas.length} mallas seleccionadas`}</p>
+              <p className="mt-1 text-[10px] leading-4 text-white/45">{mallasSeleccionadasCapas.length === 1 ? "Confirma qué parte de la joya representa esta malla antes de asignarla." : mallasSeleccionadasCapas.length > 1 ? "Selecciona una sola malla para identificar cada pieza por separado." : `${mallasModeloCapas.length} mallas disponibles en el modelo. Haz clic en una pieza del viewport.`}</p>
+            </div>
           </div>
           <div className="mt-3 space-y-3">
             <div className={asignacionCapas.aro === "Metal 01" ? "rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3" : "rounded-lg border border-white/10 bg-white/[0.03] p-3"}>
@@ -2542,16 +2555,20 @@ function AulaFormacionPage() {
                 <span className={asignacionCapas.aro === "Metal 01" ? "flex size-5 items-center justify-center rounded-full bg-emerald-400/20 text-[10px] text-emerald-200" : "flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/70"}>{asignacionCapas.aro === "Metal 01" ? "✓" : "1"}</span>
                 <p className="text-xs font-semibold">Asignar el cuerpo del anillo</p>
               </div>
-              <p className="mt-2 text-[11px] leading-5 text-white/65">Haz clic en el aro del anillo y pulsa la flecha de asignación de <span className="font-semibold text-[#75c99e]">Metal 01</span> en el panel Layers.</p>
-              <p className="mt-2 text-[10px] text-white/45">{asignacionCapas.aro === "Metal 01" ? "Cuerpo asignado correctamente." : objetoSeleccionadoCapas === "aro" ? "Cuerpo seleccionado. Ahora asígnalo a Metal 01." : "Pendiente: seleccionar el cuerpo del anillo."}</p>
+              <p className="mt-2 text-[11px] leading-5 text-white/65">Selecciona una sola malla que corresponda al cuerpo del anillo. Comprueba la pieza resaltada en el viewport y confírmala aquí.</p>
+              <button type="button" disabled={mallasSeleccionadasCapas.length !== 1 || asignacionCapas.aro === "Metal 01"} onClick={() => setObjetoSeleccionadoCapas("aro")} className="mt-2 w-full rounded-md border border-[#75c99e]/30 bg-[#75c99e]/10 px-2.5 py-2 text-[10px] font-semibold text-[#a8e2c2] hover:bg-[#75c99e]/15 disabled:cursor-not-allowed disabled:opacity-35">Confirmar selección como cuerpo del anillo</button>
+              <p className="mt-2 text-[10px] text-white/45">{asignacionCapas.aro === "Metal 01" ? "Cuerpo asignado correctamente." : objetoSeleccionadoCapas === "aro" ? "Pieza confirmada. Ahora pulsa la flecha de Metal 01 en Layers." : mallasSeleccionadasCapas.length === 1 ? "Verifica visualmente que la malla resaltada sea el cuerpo." : "Pendiente: seleccionar una sola malla."}</p>
+
             </div>
             <div className={asignacionCapas.piedra === "Gem 01" ? "rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3" : "rounded-lg border border-white/10 bg-white/[0.03] p-3"}>
               <div className="flex items-center gap-2">
                 <span className={asignacionCapas.piedra === "Gem 01" ? "flex size-5 items-center justify-center rounded-full bg-emerald-400/20 text-[10px] text-emerald-200" : "flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/70"}>{asignacionCapas.piedra === "Gem 01" ? "✓" : "2"}</span>
                 <p className="text-xs font-semibold">Asignar la piedra central</p>
               </div>
-              <p className="mt-2 text-[11px] leading-5 text-white/65">Selecciona la piedra del anillo y asígnala a <span className="font-semibold text-[#7fa8f0]">Gem 01</span>.</p>
-              <p className="mt-2 text-[10px] text-white/45">{asignacionCapas.piedra === "Gem 01" ? "Piedra asignada correctamente." : objetoSeleccionadoCapas === "piedra" ? "Piedra seleccionada. Ahora asígnala a Gem 01." : "Pendiente: seleccionar la piedra central."}</p>
+              <p className="mt-2 text-[11px] leading-5 text-white/65">Selecciona una sola malla que corresponda a la piedra central. Comprueba la pieza resaltada y confírmala aquí.</p>
+              <button type="button" disabled={mallasSeleccionadasCapas.length !== 1 || asignacionCapas.aro !== "Metal 01" || asignacionCapas.piedra === "Gem 01"} onClick={() => setObjetoSeleccionadoCapas("piedra")} className="mt-2 w-full rounded-md border border-[#7fa8f0]/30 bg-[#7fa8f0]/10 px-2.5 py-2 text-[10px] font-semibold text-[#b5ccfa] hover:bg-[#7fa8f0]/15 disabled:cursor-not-allowed disabled:opacity-35">Confirmar selección como piedra central</button>
+              <p className="mt-2 text-[10px] text-white/45">{asignacionCapas.piedra === "Gem 01" ? "Piedra asignada correctamente." : objetoSeleccionadoCapas === "piedra" ? "Pieza confirmada. Ahora pulsa la flecha de Gem 01 en Layers." : asignacionCapas.aro !== "Metal 01" ? "Completa primero la asignación del cuerpo." : mallasSeleccionadasCapas.length === 1 ? "Verifica visualmente que la malla resaltada sea la piedra." : "Pendiente: seleccionar una sola malla."}</p>
+
             </div>
             <div className={ambasPiezasAsignadas ? "rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3" : "rounded-lg border border-white/10 bg-white/[0.03] p-3"}>
               <div className="flex items-center gap-2">
