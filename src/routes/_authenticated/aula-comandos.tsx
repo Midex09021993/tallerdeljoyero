@@ -35,7 +35,7 @@ function BibliotecaComandosPage() {
   if (isLoading) return <AppShell titulo="Biblioteca de comandos" subtitulo="Recursos didácticos de Rhinoceros"><div className="p-8 text-sm text-muted-foreground">Cargando aula…</div></AppShell>;
   if (!sesion?.user) return <AppShell titulo="Biblioteca de comandos" subtitulo="Recursos didácticos de Rhinoceros"><div className="mx-auto max-w-3xl p-8"><Panel titulo="Acceso requerido"><p className="text-sm">Inicia sesión para acceder a la biblioteca didáctica.</p></Panel></div></AppShell>;
 
-  return <AppShell titulo="Biblioteca de comandos" subtitulo="Aprende y consulta herramientas de Rhino aplicadas a joyería.">
+  return <AppShell titulo="Biblioteca de comandos" ocultarEncabezado>
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <a href="/aula-formacion" className="inline-flex items-center gap-2 text-xs text-muted-foreground transition hover:text-foreground"><ArrowLeft className="size-4"/> Volver al aula</a>
       <section className="rounded-xl border border-[#d8c39b]/60 bg-gradient-to-r from-[#fbf8f0] to-white px-4 py-4 sm:px-5">
