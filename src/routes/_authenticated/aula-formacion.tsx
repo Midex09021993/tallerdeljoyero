@@ -2708,7 +2708,6 @@ function AulaFormacionPage() {
             {retoSolidosMensaje&&<p className="mt-2 rounded-md border border-white/10 bg-white/[0.04] p-2 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{retoSolidosMensaje}</p>}
             {retoSolidosPaso===9&&solidosBloqueoVerificado&&<p className="mt-2 rounded-md border border-emerald-300/30 bg-emerald-300/10 p-2 text-[10px] font-semibold text-emerald-100" role="status">Reto completado: las cinco primitivas funcionan y el bloqueo de capa protege el sólido.</p>}
           </div>
-          </div>
         </aside>
 
       </div>
