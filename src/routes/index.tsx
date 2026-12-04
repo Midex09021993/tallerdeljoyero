@@ -496,12 +496,12 @@ function InicioPublico() {
       <main ref={mainRef} className="min-h-screen bg-white text-[#17232d]">
       <style>{`
         @keyframes aurum-navidad-balanceo {
-          0%, 100% { transform: rotate(-3deg); }
-          50% { transform: rotate(3deg); }
+          0%, 100% { transform: rotate(-4deg); }
+          50% { transform: rotate(4deg); }
         }
-        .aurum-navidad-colgante { transform-origin: 50% 0; animation: aurum-navidad-balanceo 4.8s ease-in-out infinite; }
-        .aurum-navidad-colgante:nth-child(2n) { animation-duration: 5.6s; animation-delay: -.8s; }
-        .aurum-navidad-colgante:nth-child(3n) { animation-duration: 6.2s; animation-delay: -1.6s; }
+        .aurum-navidad-colgante { animation: aurum-navidad-balanceo 5.4s ease-in-out infinite; }
+        .aurum-navidad-colgante:nth-of-type(2n) { animation-duration: 6.2s; animation-delay: -1s; }
+        .aurum-navidad-colgante:nth-of-type(3n) { animation-duration: 7s; animation-delay: -2s; }
         @media (prefers-reduced-motion: reduce) { .aurum-navidad-colgante { animation: none !important; } }
         @keyframes aurum-hero-enter {
           from { opacity: .94; }
@@ -756,23 +756,63 @@ function InicioPublico() {
       </header>
 
       <div aria-hidden="true" className="pointer-events-none relative z-20 h-0 overflow-visible">
-        <div className="absolute inset-x-0 top-0 mx-auto h-px max-w-[1440px] bg-gradient-to-r from-transparent via-[#d6bd83]/55 to-transparent" />
-        {[
-          { left: "8%", length: "25px", color: "#c92e35", size: "17px" },
-          { left: "23%", length: "37px", color: "#c6a15b", size: "14px" },
-          { left: "43%", length: "20px", color: "#1d8b68", size: "16px" },
-          { left: "62%", length: "34px", color: "#c92e35", size: "18px" },
-          { left: "80%", length: "23px", color: "#c6a15b", size: "14px" },
-          { left: "94%", length: "36px", color: "#1d8b68", size: "16px" },
-        ].map((ornamento, index) => (
-          <span key={index} className="aurum-navidad-colgante absolute top-0 flex flex-col items-center" style={{ left: ornamento.left }}>
-            <span className="w-px bg-gradient-to-b from-[#c6a15b]/70 to-[#c6a15b]/35" style={{ height: ornamento.length }} />
-            <span className="relative -mt-px rounded-full border border-white/80 shadow-[0_2px_5px_rgba(30,35,40,.16)]" style={{ width: ornamento.size, height: ornamento.size, background: "radial-gradient(circle at 32% 25%, #fff8df 0%, " + ornamento.color + " 35%, #76252b 100%)" }}>
-              <span className="absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-t-sm border border-[#b99b5c] bg-[#e8d29a]" />
-              <span className="absolute left-[28%] top-[22%] size-1 rounded-full bg-white/80 blur-[.3px]" />
-            </span>
-          </span>
-        ))}
+        <svg className="absolute inset-x-0 top-0 h-[76px] w-full overflow-visible drop-shadow-[0_2px_2px_rgba(22,54,35,.12)]" viewBox="0 0 1440 76" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="aurum-holiday-vine" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#39794b" />
+              <stop offset="55%" stopColor="#1e633d" />
+              <stop offset="100%" stopColor="#12472f" />
+            </linearGradient>
+            <radialGradient id="aurum-bauble-red" cx="30%" cy="24%" r="78%">
+              <stop offset="0%" stopColor="#fff4d6" />
+              <stop offset="18%" stopColor="#f28a7e" />
+              <stop offset="48%" stopColor="#c92732" />
+              <stop offset="100%" stopColor="#74151f" />
+            </radialGradient>
+            <radialGradient id="aurum-bauble-gold" cx="28%" cy="22%" r="78%">
+              <stop offset="0%" stopColor="#fff9df" />
+              <stop offset="25%" stopColor="#f4d98a" />
+              <stop offset="58%" stopColor="#c59a43" />
+              <stop offset="100%" stopColor="#806027" />
+            </radialGradient>
+            <radialGradient id="aurum-bauble-green" cx="28%" cy="22%" r="78%">
+              <stop offset="0%" stopColor="#e9ffe9" />
+              <stop offset="24%" stopColor="#70b88b" />
+              <stop offset="60%" stopColor="#176846" />
+              <stop offset="100%" stopColor="#0b3d2c" />
+            </radialGradient>
+          </defs>
+          <path d="M-10 5 C150 5 190 29 360 29 S570 5 720 5 S930 29 1080 29 S1290 5 1450 5" fill="none" stroke="#b78b4d" strokeWidth="1.2" opacity=".8" />
+          <path d="M-10 4 C150 4 190 28 360 28 S570 4 720 4 S930 28 1080 28 S1290 4 1450 4" fill="none" stroke="url(#aurum-holiday-vine)" strokeWidth="5.5" strokeLinecap="round" />
+          {[
+            [24, 5, -35], [62, 8, 32], [105, 13, -28], [148, 18, 35], [194, 22, -30], [240, 25, 28],
+            [286, 28, -32], [332, 29, 30], [378, 27, -30], [424, 22, 32], [470, 16, -28], [516, 10, 30],
+            [562, 7, -34], [608, 5, 30], [654, 4, -30], [700, 4, 32], [746, 6, -30], [792, 10, 28],
+            [838, 16, -32], [884, 22, 30], [930, 26, -28], [976, 28, 32], [1022, 29, -30], [1068, 29, 30],
+            [1114, 25, -30], [1160, 20, 30], [1206, 14, -32], [1252, 10, 30], [1298, 7, -30], [1344, 5, 32], [1390, 4, -30]
+          ].map(([x, y, angle], index) => (
+            <g key={index} transform={`translate(${x} ${y}) rotate(${angle})`}>
+              <ellipse cx="-5" cy="0" rx="8" ry="3.2" fill="#174b32" transform="rotate(-24)" />
+              <ellipse cx="5" cy="-1" rx="8" ry="3.2" fill="#3d8952" transform="rotate(24)" />
+              <path d="M-10 0 Q0 -3 10 -1" fill="none" stroke="#8fbd75" strokeWidth=".7" opacity=".75" />
+            </g>
+          ))}
+          {[
+            { x: 120, y: 5, end: 42, r: 7, fill: "url(#aurum-bauble-red)" },
+            { x: 332, y: 28, end: 59, r: 6, fill: "url(#aurum-bauble-gold)" },
+            { x: 620, y: 5, end: 43, r: 7, fill: "url(#aurum-bauble-green)" },
+            { x: 900, y: 23, end: 61, r: 7, fill: "url(#aurum-bauble-red)" },
+            { x: 1150, y: 21, end: 51, r: 6, fill: "url(#aurum-bauble-gold)" },
+            { x: 1370, y: 5, end: 45, r: 7, fill: "url(#aurum-bauble-red)" }
+          ].map((ball, index) => (
+            <g key={index} className="aurum-navidad-colgante" style={{ transformOrigin: `${ball.x}px ${ball.y}px` }}>
+              <path d={`M${ball.x} ${ball.y} v${ball.end - ball.y - ball.r - 3}`} stroke="#b99452" strokeWidth="1.1" fill="none" />
+              <rect x={ball.x - 3} y={ball.end - ball.r - 5} width="6" height="4" rx="1.5" fill="#d6bd83" stroke="#9b783d" strokeWidth=".5" />
+              <circle cx={ball.x} cy={ball.end} r={ball.r} fill={ball.fill} stroke="#fff4d4" strokeWidth=".8" />
+              <ellipse cx={ball.x - ball.r * .32} cy={ball.end - ball.r * .4} rx={ball.r * .22} ry={ball.r * .13} fill="#fff" opacity=".8" />
+            </g>
+          ))}
+        </svg>
       </div>
 
       <section id="contenido-principal" className="relative isolate scroll-mt-24 overflow-hidden">
