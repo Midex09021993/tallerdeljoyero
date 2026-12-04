@@ -740,6 +740,7 @@ function AulaFormacionPage() {
   const siguienteComandoCapasToken = useRef(0);
 
   const [retoCapasCompletado, setRetoCapasCompletado] = useState(false);
+  const [retoCapasDetallesAbiertos, setRetoCapasDetallesAbiertos] = useState(false);
   const [respuestaRetoCapas, setRespuestaRetoCapas] = useState("");
   const [resultadoRetoCapas, setResultadoRetoCapas] = useState<"correcto" | "incorrecto" | null>(null);
   const [metalOcultadoEnReto, setMetalOcultadoEnReto] = useState(false);
@@ -2635,6 +2636,7 @@ function AulaFormacionPage() {
               <p className="mt-1 text-[10px] leading-4 text-white/45">{mallasSeleccionadasCapas.length === 1 ? "Confirma qué parte de la joya representa esta malla antes de asignarla." : mallasSeleccionadasCapas.length > 1 ? "Selecciona una sola malla para identificar cada pieza por separado." : `${mallasModeloCapas.length} mallas disponibles en el modelo. Haz clic en una pieza del viewport.`}</p>
             </div>
           </div>
+          {!retoCapasCompletado || retoCapasDetallesAbiertos ? <>
           <div className="mt-3 space-y-3">
             <div className={asignacionCapas.aro === "Metal 01" ? "rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3" : "rounded-lg border border-white/10 bg-white/[0.03] p-3"}>
               <div className="flex items-center gap-2">
@@ -2687,6 +2689,11 @@ function AulaFormacionPage() {
             {retoCapasCompletado&&<p className="mt-2 rounded-md border border-emerald-300/20 bg-emerald-300/10 p-2 text-[10px] text-emerald-100" role="status">¡Reto final superado! Has completado las cinco etapas en orden.</p>}
           </div>
 
+          </> : <div className="mt-3 rounded-lg border border-emerald-300/25 bg-emerald-300/[0.06] p-3">
+            <div className="flex items-center justify-between gap-2"><p className="text-[11px] font-semibold text-emerald-100">✓ Reto 1 · Capas completado</p><span className="text-[10px] text-emerald-200/70">5/5 etapas</span></div>
+            <p className="mt-1 text-[10px] leading-4 text-white/60">Las piezas están asignadas y verificaste visibilidad, bloqueo y protección de la piedra.</p>
+            <button type="button" onClick={() => setRetoCapasDetallesAbiertos(true)} className="mt-2 w-full rounded-md border border-emerald-200/20 bg-white/[0.04] px-2.5 py-2 text-[10px] font-medium text-emerald-100 hover:bg-white/[0.08]">Consultar retos de capas completados</button>
+          </div>}
           <div className="mt-3 rounded-lg border border-[#d8b979]/30 bg-[#d8b979]/[0.06] p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-[#f0d79f]">Reto 2 · Construcción con sólidos</p>
