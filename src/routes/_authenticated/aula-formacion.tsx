@@ -2484,7 +2484,7 @@ function AulaFormacionPage() {
       setSolidosColocados(prev => [...prev, { id, tipo, x, y: 0, z, color, capa }]);
       setSolidoSeleccionadoId(id);
       setMensajeSolidos(`${tipo[0]?.toUpperCase()}${tipo.slice(1)} creado en ${capa}. Selecciónalo en el viewport para practicar su manipulación.`);
-      setComandoViewportCapas({ command: "ZE", token: ++siguienteComandoCapasToken.current, view: "Front" });
+      setComandoCapasViewport({ command: "ZE", token: ++siguienteComandoCapasToken.current, view: "Front" });
     };
     const reiniciar = () => {
       setCapaMetalVisible(true); setCapaGemVisible(true);
