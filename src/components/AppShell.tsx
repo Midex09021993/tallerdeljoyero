@@ -31,7 +31,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { areaCoincide, rolEtiqueta, useCerrarSesion, useSesion, type Rol } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { TODAS_LAS_SEDES, useSedeFiltroDueno } from "@/hooks/use-sede-filtro-dueno";
-import { AlertaAutorizacionProduccion } from "@/components/AlertaAutorizacionProduccion";
+import { CentroComunicacionesGlobales } from "@/components/CentroComunicacionesGlobales";
 import { AuriInternoBoton } from "@/components/auri/AuriInternoBoton";
 import { puedeAccederAurumIntelligence } from "@/lib/aurum-intelligence-access";
 
@@ -403,7 +403,7 @@ export function AppShell({
 
   return (
     <div className={`flex min-h-screen bg-background text-foreground transition-[height] duration-300 ${!modoAulaExpandida && !pathname.startsWith("/aula-formacion") && !pathname.startsWith("/aula-comandos") && !pathname.startsWith("/aurum-render") ? "aurum-erp-theme" : ""} ${modoAulaExpandida ? "h-[100dvh] min-h-0 overflow-hidden" : ""}`}>
-      {sesion?.esAdmin ? <AlertaAutorizacionProduccion /> : null}
+      <CentroComunicacionesGlobales />
       {!ocultarNavegacion ? (
         <aside aria-hidden={modoAulaExpandida} className={`sticky top-0 hidden h-screen max-h-screen shrink-0 flex-col overflow-hidden border-r border-white/10 bg-[#182838] text-[#F5F1E8] shadow-[10px_0_30px_-22px_rgba(18,32,46,.42)] transition-[width,opacity,transform] duration-300 ease-in-out lg:flex ${modoAulaExpandida ? "pointer-events-none w-0 -translate-x-4 border-r-0 opacity-0 xl:w-0" : "w-64 xl:w-72"}`}>
           <div className="border-b border-white/10 bg-gradient-to-br from-[#293B4A] to-[#182838] px-6 py-7 xl:px-7">
