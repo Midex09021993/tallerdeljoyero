@@ -713,19 +713,19 @@ function AulaFormacionPage() {
   const [capaGemVisible, setCapaGemVisible] = useState(true);
   const [capaMetalBloqueada, setCapaMetalBloqueada] = useState(false);
   const [capaGemBloqueada, setCapaGemBloqueada] = useState(false);
-  const [selectedViewportMeshes, setSelectedViewportMeshes] = useState<Array<{ id: string; name: string }>>([]);
-  const [viewportModelMeshes, setViewportModelMeshes] = useState<Array<{ id: string; name: string }>>([]);
-  const [meshLayerAssignments, setMeshLayerAssignments] = useState<Record<string, "Metal 01" | "Gem 01">>({});
+  const [objetoSeleccionadoCapas, setObjetoSeleccionadoCapas] = useState<"aro" | "piedra" | null>(null);
+  const [posicionObjetosCapas, setPosicionObjetosCapas] = useState({ aro: { x: 0, y: 0 }, piedra: { x: 0, y: 0 } });
+  const arrastreCapasRef = useRef<{ objeto: "aro" | "piedra"; pointerId: number; inicioX: number; inicioY: number; origenX: number; origenY: number } | null>(null);
   const [capaDestinoCapas, setCapaDestinoCapas] = useState<"Metal 01" | "Gem 01">("Metal 01");
-  const [mensajeCapas, setMensajeCapas] = useState("");
-  const [viewportSelectionResetToken, setViewportSelectionResetToken] = useState(0);
-  const [capaVisibilidadPracticada, setCapaVisibilidadPracticada] = useState(false);
-  const [capaBloqueoPracticada, setCapaBloqueoPracticada] = useState(false);
-  const [figurasDisponibles] = useState<Array<"cubo" | "esfera" | "cilindro" | "cono" | "toroide">>(["cubo", "esfera", "cilindro", "cono", "toroide"]);
-  const [solidoHerramientaSeleccionada, setSolidoHerramientaSeleccionada] = useState<"cubo" | "esfera" | "cilindro" | "cono" | "toroide" | null>(null);
+  const [capaPrincipalCapas, setCapaPrincipalCapas] = useState("");
+  const [mensajeCapaPrincipal, setMensajeCapaPrincipal] = useState("");
+  const [solidosColocados, setSolidosColocados] = useState<Array<{id:number;tipo:"cubo"|"esfera"|"cilindro"|"cono"|"toroide";x:number;y:number;color:string;capa:"Metal 01"|"Gem 01"}>>([]);
+  const [figurasDisponibles, setFigurasDisponibles] = useState<Array<"cubo"|"esfera"|"cilindro"|"cono"|"toroide">>(["cubo","esfera","cilindro","cono","toroide"]);
+  const [solidoSeleccionadoId, setSolidoSeleccionadoId] = useState<number | null>(null);
+  const arrastreSolidoRef = useRef<{id:number;pointerId:number;inicioX:number;inicioY:number;origenX:number;origenY:number} | null>(null);
   const [mensajeSolidos, setMensajeSolidos] = useState("");
-
-
+  const siguienteSolidoId = useRef(1);
+  const [asignacionCapas, setAsignacionCapas] = useState<{ aro: string; piedra: string }>({ aro: "", piedra: "" });
   const [retoCapasCompletado, setRetoCapasCompletado] = useState(false);
   const [respuestaRetoCapas, setRespuestaRetoCapas] = useState("");
   const [resultadoRetoCapas, setResultadoRetoCapas] = useState<"correcto" | "incorrecto" | null>(null);
@@ -2452,16 +2452,15 @@ function AulaFormacionPage() {
 
   const renderLaboratorioCapas = () => {
     if (lecturaAbierta?.numero !== 2 || paginaLectura !== 7) return null;
-    const assignedLayers = new Set(Object.values(meshLayerAssignments));
-    const ambasPiezasAsignadas = assignedLayers.has("Metal 01") && assignedLayers.has("Gem 01");
-    const lockedObjectIds = Object.entries(meshLayerAssignments)
-      .filter(([id, layer]) => layer === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada)
-      .map(([id]) => id);
+    const ambasPiezasAsignadas = asignacionCapas.aro === "Metal 01" && asignacionCapas.piedra === "Gem 01";
     const reiniciar = () => {
       setCapaMetalVisible(true); setCapaGemVisible(true);
       setCapaMetalBloqueada(false); setCapaGemBloqueada(false);
-      setSelectedViewportMeshes([]); setMeshLayerAssignments({}); setViewportSelectionResetToken(value => value + 1);
-      setCapaDestinoCapas("Metal 01"); setMensajeCapas(""); setCapaVisibilidadPracticada(false); setCapaBloqueoPracticada(false);
+      setObjetoSeleccionadoCapas(null); setCapaDestinoCapas("Metal 01");
+      setPosicionObjetosCapas({ aro: { x: 0, y: 0 }, piedra: { x: 0, y: 0 } }); arrastreCapasRef.current = null;
+      setAsignacionCapas({ aro: "", piedra: "" });
+      setCapaPrincipalCapas(""); setMensajeCapaPrincipal("");
+      setSolidosColocados([]); setFigurasDisponibles(["cubo","esfera","cilindro","cono","toroide"]); setSolidoSeleccionadoId(null); arrastreSolidoRef.current = null; setMensajeSolidos(""); siguienteSolidoId.current = 1;
       setRetoCapasCompletado(false); setRespuestaRetoCapas(""); setResultadoRetoCapas(null); setMostrarRetoCapasAlCerrar(false);
     };
     if (!laboratorioCapasAbierto) return <><section className="mt-7 rounded-2xl border border-[#b79558]/40 bg-gradient-to-br from-white via-[#fffefa] to-[#f7f3eb] text-[#24221e] p-5 sm:p-6">
@@ -2476,76 +2475,31 @@ function AulaFormacionPage() {
         <div className="flex w-full items-center justify-between gap-3 px-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#98743c]">FADILAB · Sesión 2</p><h3 className="text-base font-semibold sm:text-lg">Laboratorio de capas · MatrixGold</h3></div><div className="flex shrink-0 items-center gap-2"><button type="button" onClick={reiniciar} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-2 text-xs font-medium text-[#776b58] hover:bg-[#faf6ed] hover:text-[#24221e]" title="Restablecer todos los elementos de la práctica"><RotateCcw size={13} /> Reiniciar</button><button type="button" onClick={() => { setLaboratorioCapasAbierto(false); setMostrarRetoCapasAlCerrar(true); }} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/5">Cerrar ✕</button></div></div>
       </header>
       {renderRhinoCommand("Layer", "Organiza los objetos mediante capas, visibilidad y bloqueo.")}
-      <div className="grid w-full gap-2 p-2 lg:p-3 xl:h-[calc(100dvh-64px)] xl:min-h-0 xl:grid-cols-[280px_minmax(0,1fr)_280px] xl:items-stretch">
-        <aside className="rounded-xl border border-[#45464b] bg-[#292a2f] p-3 text-white xl:h-full xl:overflow-y-auto">
-          <div className="mb-3 flex items-center justify-between"><span className="text-xs font-semibold">Layers</span><span className="text-[10px] text-white/50">MatrixGold</span></div>
-          <div className="mb-3 grid grid-cols-2 gap-1.5">
-            <button type="button" onClick={() => { setCapaMetalVisible(false); setCapaGemVisible(false); setSelectedViewportMeshes([]); setViewportSelectionResetToken(value => value + 1); setCapaVisibilidadPracticada(true); }} className="rounded border border-white/15 bg-white/5 py-2 text-[11px] hover:bg-white/10">Hide all</button>
-            <button type="button" onClick={() => { setCapaMetalVisible(true); setCapaGemVisible(true); setCapaVisibilidadPracticada(true); }} className="rounded border border-white/15 bg-white/5 py-2 text-[11px] hover:bg-white/10">Show all</button>
-          </div>
-          <div className="space-y-2">
+      <div className="grid w-full gap-2 p-2 lg:p-3 xl:h-[calc(100dvh-64px)] xl:min-h-0 xl:grid-cols-[320px_minmax(0,1fr)] xl:items-stretch">
+        <aside className="rounded-xl border border-[#45464b] bg-[#292a2f] p-2.5 text-white xl:h-full">
+          <div className="mb-2 flex items-center justify-between"><span className="text-xs font-semibold">Layers</span><span className="text-[10px] text-white/50">MatrixGold</span></div>
+          <div className="mb-2 grid grid-cols-2 gap-1.5"><button type="button" disabled={!ambasPiezasAsignadas} title={ambasPiezasAsignadas ? "Ocultar las capas Metal 01 y Gem 01" : "Primero asigna el cuerpo a Metal 01 y la piedra a Gem 01"} onClick={()=>{setCapaMetalVisible(false);setCapaGemVisible(false);setObjetoSeleccionadoCapas(null);}} className="rounded border border-white/15 bg-white/5 py-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-35">Hide</button><button type="button" disabled={!ambasPiezasAsignadas} title={ambasPiezasAsignadas ? "Mostrar las capas Metal 01 y Gem 01" : "Primero asigna el cuerpo a Metal 01 y la piedra a Gem 01"} onClick={()=>{setCapaMetalVisible(true);setCapaGemVisible(true);}} className="rounded border border-white/15 bg-white/5 py-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-35">Show</button></div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
             {[
-              { name: "Metal 01" as const, group: "Metal", color: "#23865c", visible: capaMetalVisible, locked: capaMetalBloqueada, setVisible: setCapaMetalVisible, setLocked: setCapaMetalBloqueada },
-              { name: "Gem 01" as const, group: "Gem", color: "#244f9c", visible: capaGemVisible, locked: capaGemBloqueada, setVisible: setCapaGemVisible, setLocked: setCapaGemBloqueada },
-            ].map(layer => {
-              const assignedCount = Object.values(meshLayerAssignments).filter(value => value === layer.name).length;
-              const isCurrent = capaDestinoCapas === layer.name;
-              return <div key={layer.name} className="rounded-lg border border-white/10 bg-white/[0.03] p-2">
-                <div className="flex items-center gap-2">
-                  <span className="size-3 shrink-0 rounded-sm" style={{ backgroundColor: layer.color }}/>
-                  <div className="min-w-0 flex-1"><p className="text-[10px] text-white/50">{layer.group}</p><p className="text-xs font-semibold">{layer.name}</p></div>
-                  <span className="text-[10px] text-white/55">{assignedCount} obj.</span>
-                  <button type="button" aria-label={layer.visible ? "Ocultar capa" : "Mostrar capa"} title={layer.visible ? "Ocultar capa" : "Mostrar capa"} onClick={() => { layer.setVisible(value => !value); setCapaVisibilidadPracticada(true); }} className="rounded p-1.5 text-white/75 hover:bg-white/10">{layer.visible ? "◉" : "○"}</button>
-                  <button type="button" aria-label={layer.locked ? "Desbloquear capa" : "Bloquear capa"} title={layer.locked ? "Desbloquear capa" : "Bloquear capa"} disabled={assignedCount === 0} onClick={() => { layer.setLocked(value => !value); setCapaBloqueoPracticada(true); }} className="rounded p-1.5 text-white/75 hover:bg-white/10 disabled:opacity-30">{layer.locked ? <Lock size={13}/> : <Unlock size={13}/>}</button>
-                </div>
-                <button type="button" onClick={() => setCapaDestinoCapas(layer.name)} aria-pressed={isCurrent} className={`mt-2 w-full rounded-md border px-2 py-1.5 text-[10px] font-semibold ${isCurrent ? "border-[#d8b979]/60 bg-[#d8b979]/15 text-[#f0d99f]" : "border-white/10 text-white/65 hover:bg-white/5"}`}> {isCurrent ? "Capa de destino actual" : "Establecer como destino"} </button>
-                <button type="button" disabled={selectedViewportMeshes.length === 0 || layer.locked} onClick={() => {
-                  const next = Object.fromEntries(selectedViewportMeshes.map(item => [item.id, layer.name])) as Record<string, "Metal 01" | "Gem 01">;
-                  setMeshLayerAssignments(previous => ({ ...previous, ...next }));
-                  setMensajeCapas(`${selectedViewportMeshes.length} malla(s) asignada(s) a ${layer.name}.`);
-                  setViewportSelectionResetToken(value => value + 1);
-                }} className="mt-1.5 w-full rounded-md bg-white/10 px-2 py-2 text-[10px] font-semibold text-white hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-30">Asignar selección a {layer.name}</button>
-              </div>;
-            })}
+              {group:"Metal",name:"Metal 01",color:"#23865c",visible:capaMetalVisible,locked:capaMetalBloqueada,setVisible:setCapaMetalVisible,setLocked:setCapaMetalBloqueada},
+              {group:"Gem",name:"Gem 01",color:"#244f9c",visible:capaGemVisible,locked:capaGemBloqueada,setVisible:setCapaGemVisible,setLocked:setCapaGemBloqueada},
+              {group:"Object",name:"Object 01",color:"#a83b83"},{group:"User",name:"User 01",color:"#f04438"},
+              {group:"Render",name:"Render 01",color:"#a5a5a5"},{group:"Extra A",name:"Extra A 01",color:"#ef8585"},
+              {group:"Extra B",name:"Extra B 01",color:"#368d83"},{group:"Extra C",name:"Extra C 01",color:"#22b9b4"}
+            ].map(layer=><div key={layer.group} className="min-w-0">
+              <div className="mb-1 border-b border-white/15 pb-1 text-[10px] font-semibold text-white/75">{layer.group}</div>
+              <div className={`flex min-h-8 items-center gap-1 rounded px-1 py-1 ${layer.setVisible ? "hover:bg-white/10" : "cursor-not-allowed opacity-45"}`}>
+                <button type="button" title={!layer.setVisible ? "Control disponible en capas Metal y Gem" : !objetoSeleccionadoCapas ? "Primero selecciona una pieza directamente en la joya" : objetoSeleccionadoCapas === "aro" && layer.name !== "Metal 01" ? "El cuerpo del anillo debe asignarse a Metal 01" : objetoSeleccionadoCapas === "piedra" && layer.name !== "Gem 01" ? "La piedra central debe asignarse a Gem 01" : `Asignar ${objetoSeleccionadoCapas === "aro" ? "cuerpo del anillo" : "piedra central"} a ${layer.name}`} aria-label={!layer.setVisible ? "Asignación no disponible" : !objetoSeleccionadoCapas ? "Selecciona primero una pieza en la joya" : objetoSeleccionadoCapas === "aro" && layer.name !== "Metal 01" ? "El cuerpo del anillo debe asignarse a Metal 01" : objetoSeleccionadoCapas === "piedra" && layer.name !== "Gem 01" ? "La piedra central debe asignarse a Gem 01" : `Asignar objeto seleccionado a ${layer.name}`} disabled={!layer.setVisible || !objetoSeleccionadoCapas || (objetoSeleccionadoCapas === "aro" ? layer.name !== "Metal 01" : layer.name !== "Gem 01")} onClick={()=>{if(objetoSeleccionadoCapas && (objetoSeleccionadoCapas === "aro" ? layer.name === "Metal 01" : layer.name === "Gem 01")){setAsignacionCapas(prev=>({...prev,[objetoSeleccionadoCapas]:layer.name}));setObjetoSeleccionadoCapas(null);}}} className="rounded p-1 text-[11px] text-white/80 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-30">▶</button>
+                {layer.setVisible ? <button type="button" title={`Establecer ${layer.name} como capa principal`} aria-label={`Establecer ${layer.name} como capa principal`} aria-pressed={capaPrincipalCapas===layer.name} onClick={()=>{setCapaPrincipalCapas(layer.name);setMensajeCapaPrincipal(`«${layer.name}» ahora es la capa principal. Los objetos nuevos que crees se asignarán a esta capa de forma predeterminada. Los objetos existentes no cambian de capa, y su visibilidad y bloqueo permanecen igual.`);}} className="flex size-5 shrink-0 items-center justify-center rounded hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"><span className="size-3 rounded-none border border-white/20" style={{backgroundColor:layer.color}}/></button> : <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center"><span className="size-3 rounded-none border border-white/20" style={{backgroundColor:layer.color}}/></span>}
+                <span className="min-w-0 flex-1 whitespace-normal break-words text-[11px] leading-4">{layer.name}</span>
+                {layer.setLocked&&<button type="button" disabled={layer.name==="Metal 01" ? asignacionCapas.aro!=="Metal 01" : asignacionCapas.piedra!=="Gem 01"} title={layer.name==="Metal 01" ? (asignacionCapas.aro!=="Metal 01"?"Primero asigna el cuerpo del anillo a Metal 01":"Bloquear capa") : (asignacionCapas.piedra!=="Gem 01"?"Primero asigna la piedra a Gem 01":"Bloquear capa")} onClick={()=>{layer.setLocked(!layer.locked);if(!layer.locked){const capa=layer.name as "Metal 01"|"Gem 01";if(arrastreCapasRef.current?.objeto===(capa==="Metal 01"?"aro":"piedra"))arrastreCapasRef.current=null;if(arrastreSolidoRef.current&&solidosColocados.find(s=>s.id===arrastreSolidoRef.current?.id)?.capa===capa)arrastreSolidoRef.current=null;if(solidosColocados.some(s=>s.id===solidoSeleccionadoId&&s.capa===capa))setSolidoSeleccionadoId(null);}}} className="text-[11px] text-white/75 disabled:cursor-not-allowed disabled:opacity-30">{layer.locked?<Lock size={12}/>:<Unlock size={12}/>}</button>}
+                {layer.setVisible&&<button type="button" disabled={layer.name==="Metal 01" ? asignacionCapas.aro!=="Metal 01" : asignacionCapas.piedra!=="Gem 01"} title={layer.name==="Metal 01" ? (asignacionCapas.aro!=="Metal 01"?"Primero asigna el cuerpo del anillo a Metal 01":"Ocultar o mostrar capa") : (asignacionCapas.piedra!=="Gem 01"?"Primero asigna la piedra a Gem 01":"Ocultar o mostrar capa")} onClick={()=>{if(layer.visible){setObjetoSeleccionadoCapas(null);if(solidosColocados.some(s=>s.id===solidoSeleccionadoId&&s.capa===layer.name))setSolidoSeleccionadoId(null);if(arrastreSolidoRef.current&&solidosColocados.find(s=>s.id===arrastreSolidoRef.current?.id)?.capa===layer.name)arrastreSolidoRef.current=null;}layer.setVisible(!layer.visible);}} className="text-[11px] text-white/75 disabled:cursor-not-allowed disabled:opacity-30">{layer.visible?"◉":"○"}</button>}
+              </div>
+            </div>)}
           </div>
-          <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2">
-            <div className="flex items-center justify-between text-[10px]"><span className="text-white/55">Mallas detectadas en el GLB</span><span className="font-semibold text-white/80">{viewportModelMeshes.length}</span></div>
-            <p className="mt-1 text-[9px] leading-4 text-white/45">{viewportModelMeshes.length === 1 ? "El archivo expone una sola malla. Para separar metal y gema de forma independiente habrá que separar esas piezas en el modelo de origen." : viewportModelMeshes.length > 1 ? "El modelo contiene mallas independientes que pueden asignarse a capas." : "Esperando la carga del modelo 3D…"} </p>
-          </div>
-          <div className="mt-3 border-t border-white/15 pt-3">
-            <div className="flex items-center justify-between"><p className="text-xs font-semibold text-white/85">Selección del viewport</p><span className="text-[10px] text-white/50">{selectedViewportMeshes.length} seleccionadas</span></div>
-            {selectedViewportMeshes.length ? <ul className="mt-2 space-y-1">{selectedViewportMeshes.map(item => <li key={item.id} className="truncate rounded bg-white/5 px-2 py-1.5 text-[10px] text-white/75" title={item.name}>{item.name}</li>)}</ul> : <p className="mt-2 rounded bg-white/5 px-2 py-2 text-[10px] leading-4 text-white/50">Haz clic sobre una pieza de la joya en FADILAB VIEWPORT. Usa Shift + clic para añadir o quitar piezas de la selección.</p>}
-            {mensajeCapas && <p className="mt-2 rounded-lg border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-2 text-[10px] leading-4 text-emerald-100" role="status" aria-live="polite">{mensajeCapas}</p>}
-          </div>
-          <div className="mt-3 border-t border-white/15 pt-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-white/65">Todas las capas · MatrixGold</p>
-            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-[10px] text-white/65">
-              {[
-                { group: "Object", name: "Object 01", color: "#a83b83" },
-                { group: "User", name: "User 01", color: "#f04438" },
-                { group: "Render", name: "Render 01", color: "#a5a5a5" },
-                { group: "Extra A", name: "Extra A 01", color: "#ef8585" },
-                { group: "Extra B", name: "Extra B 01", color: "#368d83" },
-                { group: "Extra C", name: "Extra C 01", color: "#22b9b4" },
-              ].map(layer => <div key={layer.group} className="flex min-w-0 items-center gap-2 border-b border-white/10 pb-1.5">
-                <span className="size-2.5 shrink-0 border border-white/20" style={{ backgroundColor: layer.color }} />
-                <span className="min-w-0 truncate">{layer.name}</span>
-              </div>)}
-            </div>
-          </div>
-          <div className="mt-3 border-t border-white/15 pt-3">
-            <p className="text-xs font-semibold text-white/85">Sólidos</p>
-            <p className="mt-1.5 text-[11px] leading-5 text-white/55">Herramientas de geometría para la práctica de capas.</p>
-            <div className="mt-2 grid grid-cols-2 gap-1.5">
-              {([{ tipo: "cubo", nombre: "Cubo", icono: "◇" }, { tipo: "esfera", nombre: "Esfera", icono: "●" }, { tipo: "cilindro", nombre: "Cilindro", icono: "▱" }, { tipo: "cono", nombre: "Cono", icono: "△" }, { tipo: "toroide", nombre: "Toroide", icono: "◎" }] as const).filter(item => figurasDisponibles.includes(item.tipo)).map(item =>
-                <button key={item.tipo} type="button" draggable onDragStart={event => { event.dataTransfer.setData("application/x-aurum-solid", item.tipo); event.dataTransfer.effectAllowed = "copy"; setSolidoHerramientaSeleccionada(item.tipo); }} onClick={() => { setSolidoHerramientaSeleccionada(item.tipo); setMensajeSolidos(`Herramienta seleccionada: ${item.nombre}.`); }} className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-[11px] text-white/85 hover:bg-white/10 ${solidoHerramientaSeleccionada === item.tipo ? "border-[#d8b979]/60 bg-[#d8b979]/15" : "border-white/15 bg-white/5"}`}>
-                  <span className="text-base leading-none">{item.icono}</span>{item.nombre}
-                </button>
-              )}
-            </div>
-            {mensajeSolidos && <p className="mt-2 rounded-md bg-white/10 px-2 py-1.5 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{mensajeSolidos}</p>}
-          </div>
-          <p className="mt-3 border-t border-white/15 pt-3 text-[10px] leading-4 text-white/55">Selecciona mallas reales del GLB y asígnalas a Metal 01 o Gem 01. El ojo controla su visibilidad; el candado impide seleccionarlas. Si el archivo contiene una sola malla fusionada, habrá que separar sus piezas en el modelo de origen para administrar metal y gema por separado.</p>
+          {mensajeCapaPrincipal && <p className="mt-2 rounded-lg border border-emerald-300/30 bg-emerald-400/10 px-2.5 py-2 text-[10px] leading-4 text-emerald-100" role="status" aria-live="polite">{mensajeCapaPrincipal}</p>}
+          <div className="mt-2 border-t border-white/15 pt-2"><p className="text-xs font-semibold text-white/85">Sólidos</p><p className="mt-1.5 text-[11px] leading-5 text-white/55">Arrastra una figura hasta la pantalla. Selecciona un sólido creado para moverlo o eliminarlo.</p><div className="mt-2 grid grid-cols-2 gap-1.5">{([{tipo:"cubo",nombre:"Cubo",icono:"◇"},{tipo:"esfera",nombre:"Esfera",icono:"●"},{tipo:"cilindro",nombre:"Cilindro",icono:"▱"},{tipo:"cono",nombre:"Cono",icono:"△"},{tipo:"toroide",nombre:"Toroide",icono:"◎"}] as const).filter(s=>figurasDisponibles.includes(s.tipo)).map(s=><button key={s.tipo} type="button" draggable onDragStart={e=>{e.dataTransfer.setData("application/x-aurum-solid",s.tipo);e.dataTransfer.effectAllowed="copy";}} onClick={()=>setMensajeSolidos(`Arrastra ${s.nombre} desde aquí hasta la pantalla de trabajo.`)} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-2.5 py-2 text-left text-[11px] text-white/85 hover:bg-white/10"><span className="text-base leading-none">{s.icono}</span>{s.nombre}</button>)}</div>{solidoSeleccionadoId !== null && <div className="mt-2 rounded-lg border border-amber-200/30 bg-amber-300/10 p-2"><p className="text-[10px] font-semibold text-amber-100">Sólido seleccionado · #{solidoSeleccionadoId}</p><p className="mt-0.5 text-[10px] text-white/65">{solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.tipo} · {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa}</p><p className="mt-1 text-[9px] text-white/50">Color de identificación: {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?"verde":"azul"}</p><button type="button" onClick={()=>{const solido=solidosColocados.find(s=>s.id===solidoSeleccionadoId);if(!solido)return;const bloqueada=solido.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;if(bloqueada){setMensajeSolidos(`La capa ${solido.capa} está bloqueada. Desbloquéala para eliminar este sólido.`);return;}setSolidosColocados(prev=>prev.filter(s=>s.id!==solidoSeleccionadoId));setFigurasDisponibles(prev=>prev.includes(solido.tipo)?prev:[...prev,solido.tipo]);setSolidoSeleccionadoId(null);arrastreSolidoRef.current=null;setMensajeSolidos("Sólido eliminado.");}} disabled={solidoSeleccionadoId===null || (solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada)} className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-red-200/30 px-2.5 py-1.5 text-[10px] font-semibold text-red-100 hover:bg-red-400/15 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 size={12}/> Eliminar sólido</button></div>}{mensajeSolidos&&<p className="mt-2 rounded-md bg-white/10 px-2 py-1.5 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{mensajeSolidos}</p>}</div>
+          <p className="mt-2 border-t border-white/15 pt-2 text-[10px] leading-4 text-white/55">{ambasPiezasAsignadas ? "Las dos piezas ya están asignadas. Puedes usar Hide y Show para controlar ambas capas a la vez." : "Primero selecciona el cuerpo del anillo y asígnalo a Metal 01; después selecciona la piedra y asígnala a Gem 01. Cada capa habilitará sus controles al completar su asignación. Hide y Show generales se habilitarán cuando ambas estén asignadas."}</p>
         </aside>
         <main className="flex min-h-[620px] min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#10161e] p-3 text-white xl:h-full xl:min-h-0">
           <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
@@ -2553,7 +2507,7 @@ function AulaFormacionPage() {
             <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-white/65">Modelo 3D real · vista frontal · zoom</span>
           </div>
           <div className="min-h-0 flex-1">
-            <FadilabViewport3D
+            <RhinoViewportTrainer3D
               zoom={retoNavZoom}
               orbit={retoNavOrbit}
               pan={retoNavPan}
@@ -2563,15 +2517,9 @@ function AulaFormacionPage() {
               onActivate={() => setRetoNavVistaActiva("Front")}
               onMaximize={() => undefined}
               onAction={(action) => {
-                if (action === "commandFailed") setMensajeCapas("No se pudo completar la acción en el viewport. Comprueba que el modelo 3D esté cargado.");
-                if (action === "selectionRequired") setMensajeCapas("Selecciona primero una pieza del modelo 3D.");
+                if (action === "commandFailed") setMensajeSolidos("No se pudo completar la acción en el viewport. Comprueba que el modelo 3D esté cargado.");
+                if (action === "selectionRequired") setMensajeSolidos("Selecciona primero una pieza del modelo 3D.");
               }}
-              onSelectionChange={setSelectedViewportMeshes}
-              onModelMeshesChange={setViewportModelMeshes}
-              layerAssignments={meshLayerAssignments}
-              layerVisibility={{ "Metal 01": capaMetalVisible, "Gem 01": capaGemVisible }}
-              lockedObjectIds={lockedObjectIds}
-              selectionResetToken={viewportSelectionResetToken}
               onZoom={setRetoNavZoom}
               onOrbit={setRetoNavOrbit}
               onPan={setRetoNavPan}
@@ -2582,29 +2530,7 @@ function AulaFormacionPage() {
           </div>
           <p className="mt-2 shrink-0 text-[10px] leading-4 text-white/55">Vista frontal ortográfica única de FADILAB VIEWPORT. El modelo 3D real ocupa el área de trabajo; puedes acercar, alejar y desplazar la cámara para inspeccionar la joya.</p>
         </main>
-        <aside className="flex min-h-[260px] min-w-0 flex-col rounded-xl border border-[#45464b] bg-[#292a2f] p-3 text-white xl:h-full xl:overflow-y-auto">
-          <div className="mt-1 border-t border-white/15 pt-3">
-            <p className="text-xs font-semibold text-white/85">Práctica guiada</p>
-            <ol className="mt-2 space-y-2 text-[10px] leading-4">
-              {[
-                { label: "Seleccionar y asignar geometría a Metal 01", done: Object.values(meshLayerAssignments).includes("Metal 01") },
-                { label: "Asignar una pieza independiente a Gem 01", done: Object.values(meshLayerAssignments).includes("Gem 01") },
-                { label: "Probar Hide / Show de las capas", done: capaVisibilidadPracticada },
-                { label: "Bloquear y desbloquear una capa", done: capaBloqueoPracticada },
-              ].map((step, index) => <li key={step.label} className="flex items-start gap-2">
-                <span className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border text-[9px] ${step.done ? "border-emerald-400/60 bg-emerald-400/15 text-emerald-200" : "border-white/20 text-white/40"}`}>{step.done ? "✓" : index + 1}</span>
-                <span className={step.done ? "text-emerald-100" : "text-white/65"}>{step.label}</span>
-              </li>)}
-            </ol>
-            {ambasPiezasAsignadas && capaVisibilidadPracticada && capaBloqueoPracticada && <p className="mt-2 rounded-md bg-emerald-400/10 px-2 py-1.5 text-[10px] font-semibold text-emerald-100">Práctica de capas completada.</p>}
-          </div>
 
-          <div className="mt-4 border-t border-white/15 pt-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-white/65">Cómo completar la práctica</p>
-            <p className="mt-2 text-[10px] leading-5 text-white/60">Selecciona la geometría directamente en el viewport central. Asígnala a la capa correspondiente desde el panel izquierdo. Después prueba la visibilidad y el bloqueo de cada capa.</p>
-            <p className="mt-2 rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[10px] leading-4 text-white/50">{viewportModelMeshes.length === 1 ? "El modelo cargado expone una sola malla: no es posible separar cuerpo y piedra con asignaciones independientes hasta que la geometría esté separada en el archivo de origen." : "La asignación independiente requiere que el cuerpo y la piedra existan como mallas separadas en el modelo."}</p>
-          </div>
-        </aside>
       </div>
     </section>;
   };
