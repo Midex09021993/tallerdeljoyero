@@ -1,0 +1,227 @@
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { AlertTriangle, ArrowRight, Bell, Gift, Megaphone, Plus, Power, Trash2, X } from "lucide-react";
+import { usePedidosSelector, pedidoPendienteAutorizacionProduccion } from "@/lib/taller-db";
+import { useSesion } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
+
+const db = supabase as any;
+
+type Comunicado = {
+  id: string;
+  tipo: "comunicado" | "premio" | "novedad" | "mantenimiento";
+  titulo: string;
+  mensaje: string;
+  audiencia: "todas" | "admins" | "operarios";
+  etiqueta_boton: string | null;
+  url_boton: string | null;
+  activo: boolean;
+  inicia_en: string | null;
+  termina_en: string | null;
+  created_at: string;
+};
+
+function audienciaPermitida(comunicado: Comunicado, roles: string[]) {
+  if (comunicado.audiencia === "todas") return true;
+  if (comunicado.audiencia === "admins") return roles.some((rol) => ["dueno", "gerente"].includes(rol));
+  return roles.includes("operario");
+}
+
+export function CentroComunicacionesGlobales() {
+  const { data: sesion } = useSesion();
+  const { data: pedidos = [] } = usePedidosSelector();
+  const [alertaProduccionActiva, setAlertaProduccionActiva] = useState(false);
+  const [comunicados, setComunicados] = useState<Comunicado[]>([]);
+  const [comunicadoVisible, setComunicadoVisible] = useState<Comunicado | null>(null);
+  const [mostrarAlertaProduccion, setMostrarAlertaProduccion] = useState(false);
+
+  const pendientes = useMemo(() => pedidos.filter(pedidoPendienteAutorizacionProduccion), [pedidos]);
+
+  useEffect(() => {
+    let cancelado = false;
+    const cargar = async () => {
+      const [configRes, comunicadosRes] = await Promise.all([
+        db.from("aurum_comunicacion_global").select("alerta_autorizacion_produccion_activa").eq("id", 1).maybeSingle(),
+        db.from("aurum_comunicados").select("*").eq("activo", true).order("created_at", { ascending: false }),
+      ]);
+      if (cancelado) return;
+      if (!configRes.error) setAlertaProduccionActiva(Boolean(configRes.data?.alerta_autorizacion_produccion_activa));
+      if (!comunicadosRes.error) setComunicados((comunicadosRes.data ?? []) as Comunicado[]);
+    };
+    if (sesion?.user?.id) void cargar();
+    return () => { cancelado = true; };
+  }, [sesion?.user?.id]);
+
+  useEffect(() => {
+    if (!sesion?.user?.id) return;
+    const claveAlerta = `aurum-alerta-autorizacion-produccion-v2:${sesion.user.id}`;
+    const alertaPendiente = sesion.esAdmin && alertaProduccionActiva && pendientes.length > 0 &&
+      sessionStorage.getItem(claveAlerta) !== "mostrada";
+    if (alertaPendiente) {
+      setMostrarAlertaProduccion(true);
+      setComunicadoVisible(null);
+      return;
+    }
+    setMostrarAlertaProduccion(false);
+    const ahora = Date.now();
+    const siguiente = comunicados.find((item) => {
+      if (!audienciaPermitida(item, sesion.roles)) return false;
+      if (item.inicia_en && new Date(item.inicia_en).getTime() > ahora) return false;
+      if (item.termina_en && new Date(item.termina_en).getTime() < ahora) return false;
+      return localStorage.getItem(`aurum-comunicado-v1:${sesion.user.id}:${item.id}`) !== "visto";
+    });
+    setComunicadoVisible(siguiente ?? null);
+  }, [sesion, alertaProduccionActiva, pendientes.length, comunicados]);
+
+  if (!sesion?.user?.id) return null;
+
+  const cerrarAlerta = () => {
+    sessionStorage.setItem(`aurum-alerta-autorizacion-produccion-v2:${sesion.user.id}`, "mostrada");
+    setMostrarAlertaProduccion(false);
+  };
+  const cerrarComunicado = () => {
+    if (comunicadoVisible) localStorage.setItem(`aurum-comunicado-v1:${sesion.user.id}:${comunicadoVisible.id}`, "visto");
+    setComunicadoVisible(null);
+  };
+
+  if (mostrarAlertaProduccion && sesion.esAdmin && pendientes.length > 0) {
+    return (
+      <div className="fixed inset-0 z-[100] grid place-items-center bg-black/45 px-4 py-6 backdrop-blur-[2px]">
+        <div role="dialog" aria-modal="true" aria-labelledby="alerta-autorizacion-titulo" className="w-full max-w-lg overflow-hidden rounded-2xl border border-warning/30 bg-card text-foreground shadow-2xl">
+          <div className="flex items-start gap-4 border-b border-border bg-warning-soft/60 p-5 sm:p-6">
+            <div className="grid size-11 shrink-0 place-items-center rounded-full bg-warning/15 text-warning"><AlertTriangle className="size-6" aria-hidden="true"/></div>
+            <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-warning">Producción pendiente de autorización</p><h2 id="alerta-autorizacion-titulo" className="mt-1 text-xl font-semibold">Tienes {pendientes.length} pedido{pendientes.length === 1 ? "" : "s"} esperando autorización.</h2></div>
+            <button type="button" onClick={cerrarAlerta} className="shrink-0 rounded-full p-2 text-muted-foreground hover:bg-background/60" aria-label="Cerrar aviso"><X className="size-5"/></button>
+          </div>
+          <div className="space-y-4 p-5 sm:p-6">
+            <p className="text-sm leading-6 text-muted-foreground">Estos pedidos aún no aparecen en Producción porque no han sido autorizados.</p>
+            <div className="rounded-xl border border-border bg-surface-muted/50 p-4"><p className="text-xs font-semibold text-foreground">Mientras permanezcan en este estado:</p><ul className="mt-2 space-y-2 text-sm text-muted-foreground"><li>• No ingresarán al flujo productivo.</li><li>• No podrán moverse entre áreas.</li><li>• No serán visibles para los operarios.</li></ul></div>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={cerrarAlerta} className="rounded-xl border border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-surface-muted">Recordármelo después</button><button type="button" onClick={() => window.location.assign("/pedidos?autorizacion=pendientes")} className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-ink-foreground">Revisar pedidos <ArrowRight className="size-4"/></button></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!comunicadoVisible) return null;
+  const Icono = comunicadoVisible.tipo === "premio" ? Gift : comunicadoVisible.tipo === "mantenimiento" ? Bell : Megaphone;
+  return (
+    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/45 px-4 py-6 backdrop-blur-[2px]">
+      <div role="dialog" aria-modal="true" aria-labelledby="aurum-comunicado-titulo" className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#d8c39b]/50 bg-card text-foreground shadow-2xl">
+        <div className="flex items-start gap-4 border-b border-border bg-gradient-to-br from-[#fbf6e9] to-[#f4ead4] p-5 text-[#29323a] sm:p-6">
+          <div className="grid size-11 shrink-0 place-items-center rounded-full bg-[#d8c39b]/30 text-[#87652f]"><Icono className="size-5"/></div>
+          <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#98743c]">{comunicadoVisible.tipo === "premio" ? "Reconocimiento especial" : comunicadoVisible.tipo === "mantenimiento" ? "Aviso de servicio" : comunicadoVisible.tipo === "novedad" ? "Novedades AURUM LAB" : "Comunicado oficial"}</p><h2 id="aurum-comunicado-titulo" className="mt-1 text-xl font-semibold">{comunicadoVisible.titulo}</h2></div>
+          <button type="button" onClick={cerrarComunicado} className="rounded-full p-2 text-[#6b665d] hover:bg-white/60" aria-label="Cerrar comunicado"><X className="size-5"/></button>
+        </div>
+        <div className="space-y-5 p-5 sm:p-6"><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{comunicadoVisible.mensaje}</p><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={cerrarComunicado} className="rounded-xl border border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-surface-muted">Cerrar</button>{comunicadoVisible.etiqueta_boton && comunicadoVisible.url_boton && <button type="button" onClick={() => window.location.assign(comunicadoVisible.url_boton!)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-ink-foreground">{comunicadoVisible.etiqueta_boton}<ArrowRight className="size-4"/></button>}</div></div>
+      </div>
+    </div>
+  );
+}
+
+export function GestionComunicadosGlobales() {
+  const { data: sesion } = useSesion();
+  const [alertaActiva, setAlertaActiva] = useState(false);
+  const [items, setItems] = useState<Comunicado[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
+  const [titulo, setTitulo] = useState("");
+  const [mensaje, setMensaje] = useState("");
+  const [tipo, setTipo] = useState<Comunicado["tipo"]>("comunicado");
+  const [audiencia, setAudiencia] = useState<Comunicado["audiencia"]>("todas");
+  const [etiquetaBoton, setEtiquetaBoton] = useState("");
+  const [urlBoton, setUrlBoton] = useState("");
+  const [iniciaEn, setIniciaEn] = useState("");
+  const [terminaEn, setTerminaEn] = useState("");
+
+  const cargar = async () => {
+    setCargando(true);
+    setError("");
+    const [configRes, itemsRes] = await Promise.all([
+      db.from("aurum_comunicacion_global").select("alerta_autorizacion_produccion_activa").eq("id", 1).maybeSingle(),
+      db.from("aurum_comunicados").select("*").order("created_at", { ascending: false }),
+    ]);
+    if (configRes.error || itemsRes.error) {
+      setError("No se pudo cargar el Centro de Comunicaciones. Aplica primero la migración SQL entregada en el repositorio.");
+    } else {
+      setAlertaActiva(Boolean(configRes.data?.alerta_autorizacion_produccion_activa));
+      setItems((itemsRes.data ?? []) as Comunicado[]);
+    }
+    setCargando(false);
+  };
+
+  useEffect(() => { if (sesion?.esDueno) void cargar(); }, [sesion?.esDueno]);
+
+  if (!sesion?.esDueno) return <div className="rounded-xl border border-border p-4 text-sm text-muted-foreground">Este centro está reservado para el dueño general de AURUM LAB.</div>;
+
+  const cambiarAlerta = async (activo: boolean) => {
+    setGuardando(true); setError("");
+    const { error: updateError } = await db.from("aurum_comunicacion_global").update({ alerta_autorizacion_produccion_activa: activo, updated_at: new Date().toISOString() }).eq("id", 1);
+    if (updateError) setError("No se pudo guardar el ajuste. Comprueba que la migración SQL esté aplicada y vuelve a intentarlo.");
+    else setAlertaActiva(activo);
+    setGuardando(false);
+  };
+
+  const crearComunicado = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!titulo.trim() || !mensaje.trim()) { setError("Escribe un título y un mensaje antes de publicar."); return; }
+    setGuardando(true); setError("");
+    const payload = {
+      titulo: titulo.trim(), mensaje: mensaje.trim(), tipo, audiencia,
+      etiqueta_boton: etiquetaBoton.trim() || null, url_boton: urlBoton.trim() || null,
+      inicia_en: iniciaEn ? new Date(iniciaEn).toISOString() : null,
+      termina_en: terminaEn ? new Date(terminaEn).toISOString() : null,
+      activo: true, created_by: sesion.user.id,
+    };
+    const { error: insertError } = await db.from("aurum_comunicados").insert(payload);
+    if (insertError) setError("No se pudo publicar. Revisa que el SQL esté aplicado y que los campos sean válidos.");
+    else {
+      setTitulo(""); setMensaje(""); setTipo("comunicado"); setAudiencia("todas"); setEtiquetaBoton(""); setUrlBoton(""); setIniciaEn(""); setTerminaEn("");
+      await cargar();
+    }
+    setGuardando(false);
+  };
+
+  const cambiarEstado = async (id: string, activo: boolean) => {
+    const { error: updateError } = await db.from("aurum_comunicados").update({ activo }).eq("id", id);
+    if (updateError) setError("No se pudo cambiar el estado del comunicado.");
+    else await cargar();
+  };
+  const eliminar = async (id: string) => {
+    if (!window.confirm("¿Eliminar definitivamente este comunicado?")) return;
+    const { error: deleteError } = await db.from("aurum_comunicados").delete().eq("id", id);
+    if (deleteError) setError("No se pudo eliminar el comunicado.");
+    else await cargar();
+  };
+
+  return (
+    <div className="space-y-5">
+      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">Administración global</p><h2 className="mt-1 text-lg font-semibold">Alertas y ventanas emergentes</h2><p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">Controla los avisos operativos y publica comunicados visibles para las cuentas seleccionadas.</p></div><span className="rounded-full border border-border px-2.5 py-1 text-[10px] text-muted-foreground">Solo dueño general</span></div>
+        {error && <p role="alert" className="mt-3 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">{error}</p>}
+        {cargando ? <p className="mt-4 text-sm text-muted-foreground">Cargando configuración…</p> : <>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3">
+            <div className="min-w-0"><p className="text-sm font-semibold">Alerta de pedidos pendientes de autorización</p><p className="mt-1 text-xs text-muted-foreground">Cuando está apagada, no interrumpe a ninguna cuenta. No modifica los permisos ni el flujo productivo.</p></div>
+            <button type="button" disabled={guardando} onClick={() => void cambiarAlerta(!alertaActiva)} aria-pressed={alertaActiva} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${alertaActiva ? "bg-emerald-600 text-white" : "border border-border bg-muted text-muted-foreground"}`}>{alertaActiva ? "Activa · apagar" : "Desactivada · activar"}</button>
+          </div>
+          <form onSubmit={crearComunicado} className="mt-5 space-y-3 border-t border-border pt-5">
+            <div><h3 className="text-sm font-semibold">Crear un comunicado o promoción</h3><p className="mt-1 text-xs text-muted-foreground">Se mostrará una vez por cuenta y dispositivo mientras esté vigente.</p></div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="space-y-1 text-xs font-medium">Tipo<select value={tipo} onChange={(e)=>setTipo(e.target.value as Comunicado["tipo"])} className="w-full rounded-lg border border-border bg-background px-3 py-2.5"><option value="comunicado">Comunicado</option><option value="premio">Premio o reconocimiento</option><option value="novedad">Novedad</option><option value="mantenimiento">Mantenimiento</option></select></label>
+              <label className="space-y-1 text-xs font-medium">Destinatarios<select value={audiencia} onChange={(e)=>setAudiencia(e.target.value as Comunicado["audiencia"])} className="w-full rounded-lg border border-border bg-background px-3 py-2.5"><option value="todas">Todas las cuentas</option><option value="admins">Dueños y gerentes</option><option value="operarios">Operarios</option></select></label>
+            </div>
+            <label className="block space-y-1 text-xs font-medium">Título<input value={titulo} onChange={(e)=>setTitulo(e.target.value)} maxLength={120} required placeholder="Ej. ¡Tenemos ganadores este mes!" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label>
+            <label className="block space-y-1 text-xs font-medium">Mensaje<textarea value={mensaje} onChange={(e)=>setMensaje(e.target.value)} maxLength={2000} required rows={4} placeholder="Escribe el comunicado, premio, novedad o información importante…" className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label>
+            <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs font-medium">Texto del botón (opcional)<input value={etiquetaBoton} onChange={(e)=>setEtiquetaBoton(e.target.value)} maxLength={50} placeholder="Ver detalles" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label><label className="space-y-1 text-xs font-medium">Enlace del botón (opcional)<input value={urlBoton} onChange={(e)=>setUrlBoton(e.target.value)} placeholder="/beneficios o https://…" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label></div>
+            <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs font-medium">Mostrar desde (opcional)<input type="datetime-local" value={iniciaEn} onChange={(e)=>setIniciaEn(e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label><label className="space-y-1 text-xs font-medium">Dejar de mostrar (opcional)<input type="datetime-local" value={terminaEn} onChange={(e)=>setTerminaEn(e.target.value)} min={iniciaEn || undefined} className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label></div>
+            <button type="submit" disabled={guardando} className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-ink-foreground disabled:opacity-50"><Plus className="size-4"/> {guardando ? "Publicando…" : "Publicar comunicado"}</button>
+          </form>
+        </>}
+      </section>
+      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5"><div className="flex items-center justify-between gap-3"><div><h3 className="text-sm font-semibold">Comunicados publicados</h3><p className="mt-1 text-xs text-muted-foreground">Puedes pausarlos o eliminarlos cuando quieras.</p></div><span className="text-xs text-muted-foreground">{items.length} registros</span></div>
+        <div className="mt-3 divide-y divide-border">{items.map((item)=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">{item.titulo}</p><span className={`rounded-full px-2 py-0.5 text-[10px] ${item.activo ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"}`}>{item.activo ? "Activo" : "Pausado"}</span></div><p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{item.mensaje}</p><p className="mt-1 text-[10px] text-muted-foreground">{item.audiencia} · {item.tipo}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={()=>void cambiarEstado(item.id,!item.activo)} className="rounded-lg border border-border px-2.5 py-2 text-[11px] font-medium">{item.activo ? "Pausar" : "Activar"}</button><button type="button" onClick={()=>void eliminar(item.id)} aria-label={`Eliminar ${item.titulo}`} className="rounded-lg border border-destructive/20 p-2 text-destructive hover:bg-destructive/5"><Trash2 className="size-4"/></button></div></div>)}</div>
+        {!cargando && items.length===0 && <p className="py-6 text-center text-xs text-muted-foreground">Todavía no has publicado comunicados.</p>}
+      </section>
+    </div>
+  );
+}
