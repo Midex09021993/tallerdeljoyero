@@ -2483,10 +2483,17 @@ function AulaFormacionPage() {
         return;
       }
       if (!ambasPiezasAsignadas) { setMensajeSolidos("Primero asigna el cuerpo a Metal 01 y la piedra a Gem 01."); return; }
-      const capa = capaPrincipalCapas === "Gem 01" ? "Gem 01" : "Metal 01";
-      const visible = capa === "Metal 01" ? capaMetalVisible : capaGemVisible;
-      const locked = capa === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada;
-      if (!visible || locked) { setMensajeSolidos(`No puedes crear objetos en ${capa} mientras esté ${visible ? "bloqueada" : "oculta"}.`); return; }
+      const capaPreferida = capaPrincipalCapas === "Gem 01" ? "Gem 01" : "Metal 01";
+      const capaDisponible = (layer: "Metal 01" | "Gem 01") =>
+        (layer === "Metal 01" ? capaMetalVisible && !capaMetalBloqueada : capaGemVisible && !capaGemBloqueada);
+      const capaAlternativa = capaPreferida === "Metal 01" ? "Gem 01" : "Metal 01";
+      const capa = capaDisponible(capaPreferida) ? capaPreferida : capaDisponible(capaAlternativa) ? capaAlternativa : null;
+      if (!capa) {
+        setMensajeSolidos("No hay una capa disponible para crear sólidos. Muestra y desbloquea Metal 01 o Gem 01 en el panel Layers.");
+        return;
+      }
+      const cambioAutomaticoDeCapa = capa !== capaPreferida;
+      if (cambioAutomaticoDeCapa) setCapaPrincipalCapas(capa);
       const id = siguienteSolidoId.current++;
       const index = solidosColocados.length;
       const x = 2.05 + (index % 3) * 0.72;
@@ -2500,7 +2507,7 @@ function AulaFormacionPage() {
       }
       setSolidoSeleccionadoId(id);
       setSolidoSeleccionadoEnViewport(false);
-      setMensajeSolidos(`${tipo[0]?.toUpperCase()}${tipo.slice(1)} creado en ${capa}. Selecciónalo en el viewport para practicar su manipulación.`);
+      setMensajeSolidos(`${tipo[0]?.toUpperCase()}${tipo.slice(1)} creado en ${capa}. ${cambioAutomaticoDeCapa ? `La capa principal anterior no estaba disponible; se utilizó ${capa}. ` : ""}Selecciónalo en el viewport para practicar su manipulación.`);
       setComandoCapasViewport({ command: "ZE", token: ++siguienteComandoCapasToken.current, view: "Front" });
     };
     const reiniciar = () => {
