@@ -495,14 +495,6 @@ function InicioPublico() {
       <CuentaRegresivaNavidad />
       <main ref={mainRef} className="min-h-screen bg-white text-[#17232d]">
       <style>{`
-        @keyframes aurum-navidad-balanceo {
-          0%, 100% { transform: rotate(-4deg); }
-          50% { transform: rotate(4deg); }
-        }
-        .aurum-navidad-colgante { animation: aurum-navidad-balanceo 5.4s ease-in-out infinite; }
-        .aurum-navidad-colgante:nth-of-type(2n) { animation-duration: 6.2s; animation-delay: -1s; }
-        .aurum-navidad-colgante:nth-of-type(3n) { animation-duration: 7s; animation-delay: -2s; }
-        @media (prefers-reduced-motion: reduce) { .aurum-navidad-colgante { animation: none !important; } }
         @keyframes aurum-hero-enter {
           from { opacity: .94; }
           to { opacity: 1; }
@@ -755,75 +747,7 @@ function InicioPublico() {
         )}
       </header>
 
-      <div aria-hidden="true" className="pointer-events-none relative z-20 h-0 overflow-visible">
-        <svg className="absolute inset-x-0 top-0 h-[76px] w-full overflow-visible drop-shadow-[0_2px_2px_rgba(22,54,35,.12)]" viewBox="0 0 1440 76" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="aurum-holiday-vine" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#39794b" />
-              <stop offset="55%" stopColor="#1e633d" />
-              <stop offset="100%" stopColor="#12472f" />
-            </linearGradient>
-            <radialGradient id="aurum-bauble-red" cx="30%" cy="24%" r="78%">
-              <stop offset="0%" stopColor="#fff4d6" />
-              <stop offset="18%" stopColor="#f28a7e" />
-              <stop offset="48%" stopColor="#c92732" />
-              <stop offset="100%" stopColor="#74151f" />
-            </radialGradient>
-            <radialGradient id="aurum-bauble-gold" cx="28%" cy="22%" r="78%">
-              <stop offset="0%" stopColor="#fff9df" />
-              <stop offset="25%" stopColor="#f4d98a" />
-              <stop offset="58%" stopColor="#c59a43" />
-              <stop offset="100%" stopColor="#806027" />
-            </radialGradient>
-            <radialGradient id="aurum-bauble-green" cx="28%" cy="22%" r="78%">
-              <stop offset="0%" stopColor="#e9ffe9" />
-              <stop offset="24%" stopColor="#70b88b" />
-              <stop offset="60%" stopColor="#176846" />
-              <stop offset="100%" stopColor="#0b3d2c" />
-            </radialGradient>
-          </defs>
-          <path d="M-10 5 C150 5 190 29 360 29 S570 5 720 5 S930 29 1080 29 S1290 5 1450 5" fill="none" stroke="#8c6a37" strokeWidth="1.4" opacity=".9" />
-          <path d="M-10 3 C150 3 190 27 360 27 S570 3 720 3 S930 27 1080 27 S1290 3 1450 3" fill="none" stroke="#0f422c" strokeWidth="8" strokeLinecap="round" />
-          <path d="M-10 1 C150 1 190 25 360 25 S570 1 720 1 S930 25 1080 25 S1290 1 1450 1" fill="none" stroke="#34794a" strokeWidth="3.2" strokeLinecap="round" />
-          {[
-            [24, 2], [58, 6], [92, 10], [126, 15], [160, 19], [194, 22], [228, 25], [262, 27],
-            [296, 28], [330, 28], [364, 27], [398, 24], [432, 20], [466, 15], [500, 10], [534, 6],
-            [568, 3], [602, 2], [636, 1], [670, 1], [704, 1], [738, 2], [772, 5], [806, 9],
-            [840, 14], [874, 19], [908, 23], [942, 26], [976, 28], [1010, 28], [1044, 27], [1078, 25],
-            [1112, 21], [1146, 17], [1180, 12], [1214, 8], [1248, 5], [1282, 3], [1316, 2], [1350, 1], [1384, 1], [1418, 2]
-          ].map(([x, y], index) => (
-            <g key={index} transform={`translate(${x} ${y})`}>
-              <path d="M0 0 L-18 -10 M0 0 L-16 -3 M0 0 L-13 5 M0 0 L-8 11 M0 0 L-2 -13 M0 0 L8 -10 M0 0 L15 -7 M0 0 L18 1 M0 0 L12 9" fill="none" stroke={index % 2 ? "#276b40" : "#438b52"} strokeWidth="3.1" strokeLinecap="round" />
-              <path d="M-18 -10 L-23 -13 M-16 -3 L-22 -4 M-13 5 L-18 8 M-8 11 L-11 16 M-2 -13 L-3 -18 M8 -10 L11 -15 M15 -7 L20 -10 M18 1 L24 2 M12 9 L16 14" fill="none" stroke="#639d60" strokeWidth="1.4" strokeLinecap="round" />
-            </g>
-          ))}
-          {[
-            [210, 23, -1], [470, 15, 1], [720, 1, -1], [970, 28, 1], [1230, 7, -1]
-          ].map(([x, y, flip], index) => (
-            <g key={index} transform={`translate(${x} ${y + 2}) scale(1 ${flip})`}>
-              <path d="M0 0 C-12 -13 -25 -10 -22 0 C-19 10 -7 8 0 2 C7 8 19 10 22 0 C25 -10 12 -13 0 0Z" fill="#0e5134" stroke="#c8a45d" strokeWidth="1.1" />
-              <path d="M0 0 C-7 -8 -14 -6 -12 0 C-10 5 -4 5 0 2 C4 5 10 5 12 0 C14 -6 7 -8 0 0Z" fill="#c62d38" />
-              <path d="M-2 2 L-9 17 L-2 13 L2 18 L3 2" fill="#b51f2b" stroke="#d9b46b" strokeWidth=".8" />
-              <circle cx="0" cy="0" r="2.2" fill="#f4d58d" />
-            </g>
-          ))}
-          {[
-            { x: 120, y: 5, end: 45, r: 8, fill: "url(#aurum-bauble-red)" },
-            { x: 372, y: 28, end: 62, r: 7, fill: "url(#aurum-bauble-gold)" },
-            { x: 620, y: 5, end: 47, r: 8, fill: "url(#aurum-bauble-green)" },
-            { x: 900, y: 23, end: 64, r: 8, fill: "url(#aurum-bauble-red)" },
-            { x: 1150, y: 21, end: 55, r: 7, fill: "url(#aurum-bauble-gold)" },
-            { x: 1370, y: 5, end: 49, r: 8, fill: "url(#aurum-bauble-red)" }
-          ].map((ball, index) => (
-            <g key={index} className="aurum-navidad-colgante" style={{ transformOrigin: `${ball.x}px ${ball.y}px` }}>
-              <path d={`M${ball.x} ${ball.y} v${ball.end - ball.y - ball.r - 3}`} stroke="#b99452" strokeWidth="1.1" fill="none" />
-              <rect x={ball.x - 3} y={ball.end - ball.r - 5} width="6" height="4" rx="1.5" fill="#d6bd83" stroke="#9b783d" strokeWidth=".5" />
-              <circle cx={ball.x} cy={ball.end} r={ball.r} fill={ball.fill} stroke="#fff4d4" strokeWidth=".8" />
-              <ellipse cx={ball.x - ball.r * .32} cy={ball.end - ball.r * .4} rx={ball.r * .22} ry={ball.r * .13} fill="#fff" opacity=".8" />
-            </g>
-          ))}
-        </svg>
-      </div>
+
 
       <section id="contenido-principal" className="relative isolate scroll-mt-24 overflow-hidden">
         <div className="aurum-ambient-orb pointer-events-none absolute -left-32 top-12 -z-10 size-[28rem] rounded-full bg-[#ffe99b]/70 blur-[90px]" />
