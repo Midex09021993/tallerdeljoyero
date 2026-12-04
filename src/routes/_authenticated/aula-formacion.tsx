@@ -721,6 +721,10 @@ function AulaFormacionPage() {
   const [viewportSelectionResetToken, setViewportSelectionResetToken] = useState(0);
   const [capaVisibilidadPracticada, setCapaVisibilidadPracticada] = useState(false);
   const [capaBloqueoPracticada, setCapaBloqueoPracticada] = useState(false);
+  const [figurasDisponibles, setFigurasDisponibles] = useState<Array<"cubo" | "esfera" | "cilindro" | "cono" | "toroide">>(["cubo", "esfera", "cilindro", "cono", "toroide"]);
+  const [solidoHerramientaSeleccionada, setSolidoHerramientaSeleccionada] = useState<"cubo" | "esfera" | "cilindro" | "cono" | "toroide" | null>(null);
+  const [mensajeSolidos, setMensajeSolidos] = useState("");
+
 
   const [retoCapasCompletado, setRetoCapasCompletado] = useState(false);
   const [respuestaRetoCapas, setRespuestaRetoCapas] = useState("");
@@ -2514,10 +2518,32 @@ function AulaFormacionPage() {
             {mensajeCapas && <p className="mt-2 rounded-lg border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-2 text-[10px] leading-4 text-emerald-100" role="status" aria-live="polite">{mensajeCapas}</p>}
           </div>
           <div className="mt-3 border-t border-white/15 pt-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-white/65">Capas informativas</p>
-            <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] text-white/55">
-              <span>Object 01</span><span>User 01</span><span>Render 01</span><span>Extra A 01</span><span>Extra B 01</span><span>Extra C 01</span>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-white/65">Todas las capas · MatrixGold</p>
+            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-[10px] text-white/65">
+              {[
+                { group: "Object", name: "Object 01", color: "#a83b83" },
+                { group: "User", name: "User 01", color: "#f04438" },
+                { group: "Render", name: "Render 01", color: "#a5a5a5" },
+                { group: "Extra A", name: "Extra A 01", color: "#ef8585" },
+                { group: "Extra B", name: "Extra B 01", color: "#368d83" },
+                { group: "Extra C", name: "Extra C 01", color: "#22b9b4" },
+              ].map(layer => <div key={layer.group} className="flex min-w-0 items-center gap-2 border-b border-white/10 pb-1.5">
+                <span className="size-2.5 shrink-0 border border-white/20" style={{ backgroundColor: layer.color }} />
+                <span className="min-w-0 truncate">{layer.name}</span>
+              </div>)}
             </div>
+          </div>
+          <div className="mt-3 border-t border-white/15 pt-3">
+            <p className="text-xs font-semibold text-white/85">Sólidos</p>
+            <p className="mt-1.5 text-[11px] leading-5 text-white/55">Herramientas de geometría para la práctica de capas.</p>
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              {([{ tipo: "cubo", nombre: "Cubo", icono: "◇" }, { tipo: "esfera", nombre: "Esfera", icono: "●" }, { tipo: "cilindro", nombre: "Cilindro", icono: "▱" }, { tipo: "cono", nombre: "Cono", icono: "△" }, { tipo: "toroide", nombre: "Toroide", icono: "◎" }] as const).filter(item => figurasDisponibles.includes(item.tipo)).map(item =>
+                <button key={item.tipo} type="button" draggable onDragStart={event => { event.dataTransfer.setData("application/x-aurum-solid", item.tipo); event.dataTransfer.effectAllowed = "copy"; setSolidoHerramientaSeleccionada(item.tipo); }} onClick={() => { setSolidoHerramientaSeleccionada(item.tipo); setMensajeSolidos(`Herramienta seleccionada: ${item.nombre}.`); }} className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-[11px] text-white/85 hover:bg-white/10 ${solidoHerramientaSeleccionada === item.tipo ? "border-[#d8b979]/60 bg-[#d8b979]/15" : "border-white/15 bg-white/5"}`}>
+                  <span className="text-base leading-none">{item.icono}</span>{item.nombre}
+                </button>
+              )}
+            </div>
+            {mensajeSolidos && <p className="mt-2 rounded-md bg-white/10 px-2 py-1.5 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{mensajeSolidos}</p>}
           </div>
           <p className="mt-3 border-t border-white/15 pt-3 text-[10px] leading-4 text-white/55">Selecciona mallas reales del GLB y asígnalas a Metal 01 o Gem 01. El ojo controla su visibilidad; el candado impide seleccionarlas. Si el archivo contiene una sola malla fusionada, habrá que separar sus piezas en el modelo de origen para administrar metal y gema por separado.</p>
         </aside>
