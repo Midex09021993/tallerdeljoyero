@@ -114,7 +114,8 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
     const sceneData = makeJewelryScene();
     sceneRef.current = sceneData.scene;
     modelRootRef.current = sceneData.modelRoot;
-    const disposed = false;
+    let disposed = false;
+    setModelLoadError(false);
     const gltfLoader = new GLTFLoader();
     gltfLoader.load("/models/diseno-de-joyeria.glb", (gltf) => {
       if (disposed) {
@@ -208,6 +209,7 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
         if (camera) renderer.render(sceneData.scene, camera);
       });
     }, undefined, (error) => {
+      if (disposed) return;
       setModelLoadError(true);
       console.error("[Rhino Viewport Trainer] No se pudo cargar el modelo oficial de Mini AURUM RENDER.", error);
     });
@@ -396,6 +398,7 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
       (observer as ResizeObserver & { __cancel?: () => void }).__cancel = () => cancelAnimationFrame(animationFrame);
     }
     return () => {
+      disposed = true;
       Object.entries(cameraRefs.current).forEach(([id, camera]) => {
         const controls = controlsRefs.current[id];
         if (camera) viewStateRefs.current[id] = {
