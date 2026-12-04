@@ -27,6 +27,8 @@ export type FadilabViewport3DProps = {
   layerVisibility?: Partial<Record<"Metal 01" | "Gem 01", boolean>>;
   lockedObjectIds?: string[];
   selectionResetToken?: number;
+  /** Notifica un intento de seleccionar una malla protegida por el bloqueo de su capa. */
+  onBlockedSelectionAttempt?: (item: { id: string; name: string }) => void;
 };
 
 const VIEWS: { id: ViewId; title: string; subtitle: string }[] = [
@@ -687,7 +689,15 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
               raycaster.setFromCamera(pointer, camera);
               const lockedIds = new Set(props.lockedObjectIds ?? []);
               const hits = raycaster.intersectObject(model, true);
+              const firstVisibleHit = hits.find(hit => hit.object instanceof THREE.Mesh && hit.object.visible);
               const firstHit = hits.find(hit => hit.object instanceof THREE.Mesh && hit.object.visible && !lockedIds.has(String(hit.object.userData["fadilabId"] ?? hit.object.uuid)));
+              if (firstVisibleHit?.object instanceof THREE.Mesh && lockedIds.has(String(firstVisibleHit.object.userData["fadilabId"] ?? firstVisibleHit.object.uuid))) {
+                const protectedMesh = firstVisibleHit.object;
+                props.onBlockedSelectionAttempt?.({
+                  id: String(protectedMesh.userData["fadilabId"] ?? protectedMesh.uuid),
+                  name: protectedMesh.name || "Malla sin nombre",
+                });
+              }
               if (firstHit && firstHit.object instanceof THREE.Mesh) {
                 const mesh = firstHit.object;
                 selectedMeshesRef.current = e.shiftKey
