@@ -690,7 +690,7 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
               const lockedIds = new Set(props.lockedObjectIds ?? []);
               const hits = raycaster.intersectObject(model, true);
               const firstVisibleHit = hits.find(hit => hit.object instanceof THREE.Mesh && hit.object.visible);
-              const firstHit = hits.find(hit => hit.object instanceof THREE.Mesh && hit.object.visible && !lockedIds.has(String(hit.object.userData["fadilabId"] ?? hit.object.uuid)));
+              const firstHit = firstVisibleHit && !lockedIds.has(String(firstVisibleHit.object.userData["fadilabId"] ?? firstVisibleHit.object.uuid)) ? firstVisibleHit : undefined;
               if (firstVisibleHit?.object instanceof THREE.Mesh && lockedIds.has(String(firstVisibleHit.object.userData["fadilabId"] ?? firstVisibleHit.object.uuid))) {
                 const protectedMesh = firstVisibleHit.object;
                 props.onBlockedSelectionAttempt?.({
