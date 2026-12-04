@@ -2510,6 +2510,42 @@ function AulaFormacionPage() {
       setMensajeSolidos(`${tipo[0]?.toUpperCase()}${tipo.slice(1)} creado en ${capa}. ${cambioAutomaticoDeCapa ? `La capa principal anterior no estaba disponible; se utilizó ${capa}. ` : ""}Selecciónalo en el viewport para practicar su manipulación.`);
       setComandoCapasViewport({ command: "ZE", token: ++siguienteComandoCapasToken.current, view: "Front" });
     };
+    const reasignarSolidoSeleccionado = (destino: "Metal 01" | "Gem 01") => {
+      const seleccionado = solidosColocados.find(solid => solid.id === solidoSeleccionadoId);
+      if (!seleccionado || retoSolidosPaso !== 7) {
+        setRetoSolidosMensaje("Selecciona primero un sólido en el viewport para poder cambiarlo de capa.");
+        return;
+      }
+      if (seleccionado.capa === destino) {
+        setRetoSolidosMensaje(`El sólido ya pertenece a ${destino}. Elige la otra capa.`);
+        return;
+      }
+
+      // La capa de destino debe quedar visible y editable para continuar el reto.
+      // El alumno volverá a bloquearla en la etapa 9.
+      const destinoBloqueado = destino === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada;
+      const destinoOculto = destino === "Metal 01" ? !capaMetalVisible : !capaGemVisible;
+      if (destino === "Metal 01") {
+        if (destinoBloqueado) setCapaMetalBloqueada(false);
+        if (destinoOculto) setCapaMetalVisible(true);
+      } else {
+        if (destinoBloqueado) setCapaGemBloqueada(false);
+        if (destinoOculto) setCapaGemVisible(true);
+      }
+
+      setSolidosColocados(prev => prev.map(solid =>
+        solid.id === seleccionado.id
+          ? { ...solid, capa: destino, color: destino === "Metal 01" ? "#55b98a" : "#6d9ff0" }
+          : solid
+      ));
+      setCapaPrincipalCapas(destino);
+      setSolidoRetoBloqueoId(seleccionado.id);
+      setRetoSolidosPaso(8);
+      setRetoSolidosMensaje(
+        `Correcto: ${seleccionado.tipo} reasignado a ${destino}.${destinoBloqueado || destinoOculto ? ` La capa destino se ha habilitado para continuar la práctica.` : ""} Ahora bloquea esa capa e intenta seleccionar el sólido.`
+      );
+      setSolidoSeleccionadoEnViewport(false);
+    };
     const reiniciar = () => {
       setCapaMetalVisible(true); setCapaGemVisible(true);
       setCapaMetalBloqueada(false); setCapaGemBloqueada(false);
@@ -2713,9 +2749,12 @@ function AulaFormacionPage() {
               {retoSolidosPaso===5&&<div className="mt-2"><p className="mb-1 text-[9px] text-white/55">{solidoSeleccionadoEnViewport?"Selección confirmada en el viewport.":"Haz clic en un sólido del viewport para habilitar el movimiento."}</p><div className="grid grid-cols-4 gap-1">
                 {([{label:"X−",dx:-0.25,dz:0},{label:"X+",dx:0.25,dz:0},{label:"Z−",dx:0,dz:-0.25},{label:"Z+",dx:0,dz:0.25}] as const).map(move=><button key={move.label} type="button" onClick={()=>{if(!solidoSeleccionadoEnViewport){setMensajeSolidos("Selecciona primero un sólido directamente en el viewport.");return;}const selected=solidosColocados.find(solid=>solid.id===solidoSeleccionadoId);if(!selected)return;const locked=selected.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;if(locked){setMensajeSolidos("Desbloquea la capa para mover este sólido.");return;}setSolidosColocados(prev=>prev.map(solid=>solid.id===solidoSeleccionadoId?{...solid,x:solid.x+move.dx,z:solid.z+move.dz}:solid));setRetoSolidosPaso(6);setRetoSolidosMensaje("Movimiento realizado en el plano de trabajo. Continúa eliminando un sólido.");}} className="rounded border border-white/15 bg-white/10 py-1.5 text-[10px] font-semibold hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-35" disabled={!solidoSeleccionadoEnViewport}>{move.label}</button>)}
               </div></div>}
-              {retoSolidosPaso===7&&<div className="mt-2 grid grid-cols-2 gap-1.5">
-                <button type="button" disabled={solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa==="Metal 01"||capaMetalBloqueada||!capaMetalVisible} onClick={()=>{setSolidosColocados(prev=>prev.map(solid=>solid.id===solidoSeleccionadoId?{...solid,capa:"Metal 01",color:"#55b98a"}:solid));setSolidoRetoBloqueoId(solidoSeleccionadoId);setRetoSolidosPaso(8);setRetoSolidosMensaje("Sólido reasignado a Metal 01. Ahora bloquea esa capa e intenta seleccionar el sólido.");}} className="rounded border border-emerald-300/30 bg-emerald-300/10 py-1.5 text-[10px] text-emerald-100 disabled:opacity-35">Asignar a Metal 01</button>
-                <button type="button" disabled={solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa==="Gem 01"||capaGemBloqueada||!capaGemVisible} onClick={()=>{setSolidosColocados(prev=>prev.map(solid=>solid.id===solidoSeleccionadoId?{...solid,capa:"Gem 01",color:"#6d9ff0"}:solid));setSolidoRetoBloqueoId(solidoSeleccionadoId);setRetoSolidosPaso(8);setRetoSolidosMensaje("Sólido reasignado a Gem 01. Ahora bloquea esa capa e intenta seleccionar el sólido.");}} className="rounded border border-blue-300/30 bg-blue-300/10 py-1.5 text-[10px] text-blue-100 disabled:opacity-35">Asignar a Gem 01</button>
+              {retoSolidosPaso===7&&<div className="mt-2 space-y-2">
+                <p className="text-[9px] leading-4 text-white/55">Elige la capa contraria. Si está oculta o bloqueada, el laboratorio la habilitará para que puedas continuar.</p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button type="button" disabled={solidoSeleccionadoId===null||solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa==="Metal 01"} onClick={()=>reasignarSolidoSeleccionado("Metal 01")} className="rounded border border-emerald-300/30 bg-emerald-300/10 py-1.5 text-[10px] text-emerald-100 disabled:cursor-not-allowed disabled:opacity-35">Asignar a Metal 01</button>
+                  <button type="button" disabled={solidoSeleccionadoId===null||solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa==="Gem 01"} onClick={()=>reasignarSolidoSeleccionado("Gem 01")} className="rounded border border-blue-300/30 bg-blue-300/10 py-1.5 text-[10px] text-blue-100 disabled:cursor-not-allowed disabled:opacity-35">Asignar a Gem 01</button>
+                </div>
               </div>}
             </div>}
             {retoSolidosPaso===8&&<button type="button" disabled={!solidoRetoBloqueoId||!solidosColocados.some(solid=>solid.id===solidoRetoBloqueoId)||(solidosColocados.find(solid=>solid.id===solidoRetoBloqueoId)?.capa==="Metal 01"?!capaMetalBloqueada||!capaMetalVisible:!capaGemBloqueada||!capaGemVisible)} onClick={()=>{const protectedSolid=solidosColocados.find(solid=>solid.id===solidoRetoBloqueoId);if(!protectedSolid)return;const isLocked=protectedSolid.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;const isVisible=protectedSolid.capa==="Metal 01"?capaMetalVisible:capaGemVisible;if(!isLocked||!isVisible){setRetoSolidosMensaje("La capa debe permanecer visible y bloqueada para proteger el sólido.");return;}setSolidosBloqueoVerificado(true);setRetoSolidosPaso(9);setRetoSolidosMensaje(`Bloqueo verificado: ${protectedSolid.tipo} permanece visible en ${protectedSolid.capa} y no admite selección.`);}} className="mt-2 w-full rounded-md border border-emerald-300/30 bg-emerald-300/10 px-2.5 py-2 text-[10px] font-semibold text-emerald-100 disabled:cursor-not-allowed disabled:opacity-35">Verificar bloqueo del sólido</button>}
