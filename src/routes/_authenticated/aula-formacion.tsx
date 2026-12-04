@@ -2547,6 +2547,28 @@ function AulaFormacionPage() {
       );
       setSolidoSeleccionadoEnViewport(false);
     };
+    const solidoActual = solidosColocados.find(solid => solid.id === solidoSeleccionadoId) ?? null;
+    const solidoProtegido = solidosColocados.find(solid => solid.id === solidoRetoBloqueoId) ?? null;
+    const capaDelSolidoActualBloqueada = solidoActual?.capa === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada;
+    const guiaRetoSolidos = (() => {
+      const etapas = [
+        "Crear un cubo", "Crear una esfera", "Crear un cilindro", "Crear un cono", "Crear un toroide",
+        "Seleccionar y mover", "Seleccionar y eliminar", "Cambiar de capa", "Proteger con bloqueo",
+      ];
+      const base = { etapa: etapas[Math.min(retoSolidosPaso, 8)], siguiente: etapas[Math.min(retoSolidosPaso + 1, 8)] };
+      switch (retoSolidosPaso) {
+        case 0: return { ...base, como: "En el panel Sólidos, pulsa «Cubo». Se insertará en la capa principal disponible.", comprobar: "Debe aparecer un cubo en el viewport y desaparecer la opción de crear otro cubo.", estado: figurasDisponibles.includes("cubo") ? "Pendiente de insertar el cubo" : "Cubo insertado" };
+        case 1: return { ...base, como: "Pulsa «Esfera» en el panel Sólidos. Observa cómo se incorpora a la escena.", comprobar: "La esfera debe verse en el viewport junto al cubo.", estado: figurasDisponibles.includes("esfera") ? "Pendiente de insertar la esfera" : "Esfera insertada" };
+        case 2: return { ...base, como: "Pulsa «Cilindro» en el panel Sólidos para añadir una tercera primitiva.", comprobar: "El cilindro debe aparecer en el área de trabajo.", estado: figurasDisponibles.includes("cilindro") ? "Pendiente de insertar el cilindro" : "Cilindro insertado" };
+        case 3: return { ...base, como: "Pulsa «Cono» en el panel Sólidos y localiza su forma en el viewport.", comprobar: "El cono debe quedar incorporado a la escena.", estado: figurasDisponibles.includes("cono") ? "Pendiente de insertar el cono" : "Cono insertado" };
+        case 4: return { ...base, como: "Pulsa «Toroide» para completar la colección de cinco sólidos.", comprobar: "Deben estar creados cubo, esfera, cilindro, cono y toroide.", estado: figurasDisponibles.includes("toroide") ? "Pendiente de insertar el toroide" : "Colección de cinco sólidos creada" };
+        case 5: return { ...base, como: "Haz clic en cualquier sólido directamente en el viewport. Cuando quede seleccionado, usa X−, X+, Z− o Z+ en el panel izquierdo para desplazarlo.", comprobar: "El sólido debe cambiar de posición y permanecer seleccionado. El movimiento se realiza en el plano de trabajo.", estado: solidoSeleccionadoEnViewport && solidoActual ? `${solidoActual.tipo} seleccionado · listo para mover` : "Pendiente de seleccionar un sólido en el viewport" };
+        case 6: return { ...base, como: "Selecciona un sólido en el viewport. En el panel izquierdo aparecerá su ficha; pulsa «Eliminar sólido».", comprobar: "El sólido seleccionado debe desaparecer del viewport y su figura volverá a estar disponible para crearla.", estado: solidoActual ? `${solidoActual.tipo} seleccionado · listo para eliminar` : "Pendiente de seleccionar el sólido que eliminarás" };
+        case 7: return { ...base, como: "Selecciona un sólido en el viewport y pulsa la capa contraria en el panel de instrucciones. Si la capa destino está oculta o bloqueada, se habilitará para continuar.", comprobar: "La ficha del sólido debe mostrar la nueva capa y su color de identificación debe actualizarse.", estado: solidoActual ? `${solidoActual.tipo} está en ${solidoActual.capa} · elige la otra capa` : "Pendiente de seleccionar un sólido" };
+        case 8: return { ...base, como: solidoProtegido ? `En Layers, activa el candado de ${solidoProtegido.capa}. Mantén la capa visible y haz clic sobre ${solidoProtegido.tipo} en el viewport.` : "Activa el candado de la capa a la que reasignaste el sólido. Mantén la capa visible y trata de seleccionar ese sólido en el viewport.", comprobar: "El viewport debe rechazar la selección del sólido protegido. Después pulsa «Confirmar bloqueo verificado».", estado: solidosBloqueoVerificado ? "Bloqueo real comprobado en el viewport" : solidoProtegido && (solidoProtegido.capa === "Metal 01" ? capaMetalBloqueada && capaMetalVisible : capaGemBloqueada && capaGemVisible) ? "Capa bloqueada y visible · falta probar la selección" : "Pendiente de bloquear la capa y probar la selección" };
+        default: return { ...base, como: "Has completado las operaciones de construcción, manipulación y protección de sólidos.", comprobar: "Las cinco primitivas fueron creadas y el bloqueo impidió seleccionar el sólido protegido.", estado: "Reto completado" };
+      }
+    })();
     const reiniciar = () => {
       setCapaMetalVisible(true); setCapaGemVisible(true);
       setCapaMetalBloqueada(false); setCapaGemBloqueada(false);
@@ -2744,11 +2766,29 @@ function AulaFormacionPage() {
           </div>}
           <div className="mt-3 rounded-lg border border-[#d8b979]/30 bg-[#d8b979]/[0.06] p-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-[#f0d79f]">Reto 2 · Construcción con sólidos</p>
-              <span className="text-[10px] text-white/55">{retoSolidosPaso}/9 etapas</span>
+              <div className="min-w-0">
+                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#d8b979]">Reto 2 · Construcción con sólidos</p>
+                <p className="mt-0.5 text-xs font-semibold text-white">Etapa {Math.min(retoSolidosPaso + 1, 9)} de 9 · {guiaRetoSolidos.etapa}</p>
+              </div>
+              <span className="shrink-0 rounded-full border border-[#d8b979]/25 bg-[#d8b979]/10 px-2 py-1 text-[10px] font-semibold text-[#f0d79f]">{Math.round(retoSolidosPaso/9*100)}%</span>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d8b979] transition-all" style={{width:(retoSolidosPaso/9*100)+"%"}}/></div>
-            <p className="mt-2 text-[11px] leading-5 text-white/75">{retoSolidosPaso===0?"1. Inserta un cubo desde el panel de sólidos.":retoSolidosPaso===1?"2. Inserta una esfera.":retoSolidosPaso===2?"3. Inserta un cilindro.":retoSolidosPaso===3?"4. Inserta un cono.":retoSolidosPaso===4?"5. Inserta un toroide.":retoSolidosPaso===5?"6. Selecciona un sólido en el viewport y desplázalo con los controles de movimiento.":retoSolidosPaso===6?"7. Selecciona un sólido y elimínalo desde el panel izquierdo.":retoSolidosPaso===7?"8. Selecciona un sólido y asígnalo a la otra capa.":retoSolidosPaso===8?"9. Bloquea la capa del sólido asignado, intenta seleccionarlo en el viewport y verifica que el bloqueo impide seleccionarlo.":"¡Reto de sólidos completado! Has creado, manipulado, eliminado, reasignado y protegido geometría 3D."}</p>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Progreso del reto de sólidos" aria-valuemin={0} aria-valuemax={9} aria-valuenow={retoSolidosPaso}><div className="h-full rounded-full bg-[#d8b979] transition-all duration-300" style={{width:(retoSolidosPaso/9*100)+"%"}}/></div>
+            <div className="mt-3 rounded-lg border border-[#d8b979]/30 bg-[#d8b979]/[0.09] p-3" aria-live="polite">
+              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#d8b979]">Ahora haz esto</p>
+              <p className="mt-1 text-[12px] font-semibold leading-5 text-white">{guiaRetoSolidos.como}</p>
+              <div className="mt-2 rounded-md border border-white/10 bg-black/15 p-2">
+                <p className="text-[9px] font-bold uppercase tracking-wider text-white/45">¿Qué debes comprobar?</p>
+                <p className="mt-1 text-[11px] leading-4 text-white/75">{guiaRetoSolidos.comprobar}</p>
+              </div>
+              <div className="mt-2 flex items-start gap-2">
+                <span className={retoSolidosPaso===9?"text-emerald-300":"text-[#d8b979]"}>●</span>
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-white/45">Estado actual</p>
+                  <p className="mt-0.5 text-[11px] leading-4 text-white/80">{guiaRetoSolidos.estado}</p>
+                </div>
+              </div>
+            </div>
+            {retoSolidosPaso<9&&<p className="mt-2 text-[10px] leading-4 text-white/50">Después: {guiaRetoSolidos.siguiente}</p>}
             {solidoSeleccionadoId!==null&&solidosColocados.some(solid=>solid.id===solidoSeleccionadoId)&&<div className="mt-2 rounded-md border border-white/10 bg-black/10 p-2">
               <p className="text-[10px] font-semibold text-white/80">Seleccionado: {solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.tipo} · {solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa}</p>
               {retoSolidosPaso===5&&<div className="mt-2"><p className="mb-1 text-[9px] text-white/55">{solidoSeleccionadoEnViewport?"Selección confirmada en el viewport.":"Haz clic en un sólido del viewport para habilitar el movimiento."}</p><div className="grid grid-cols-4 gap-1">
