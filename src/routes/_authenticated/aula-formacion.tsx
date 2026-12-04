@@ -721,7 +721,7 @@ function AulaFormacionPage() {
   const [viewportSelectionResetToken, setViewportSelectionResetToken] = useState(0);
   const [capaVisibilidadPracticada, setCapaVisibilidadPracticada] = useState(false);
   const [capaBloqueoPracticada, setCapaBloqueoPracticada] = useState(false);
-  const [figurasDisponibles, setFigurasDisponibles] = useState<Array<"cubo" | "esfera" | "cilindro" | "cono" | "toroide">>(["cubo", "esfera", "cilindro", "cono", "toroide"]);
+  const [figurasDisponibles] = useState<Array<"cubo" | "esfera" | "cilindro" | "cono" | "toroide">>(["cubo", "esfera", "cilindro", "cono", "toroide"]);
   const [solidoHerramientaSeleccionada, setSolidoHerramientaSeleccionada] = useState<"cubo" | "esfera" | "cilindro" | "cono" | "toroide" | null>(null);
   const [mensajeSolidos, setMensajeSolidos] = useState("");
 
