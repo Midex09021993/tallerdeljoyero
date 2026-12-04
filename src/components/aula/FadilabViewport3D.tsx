@@ -27,6 +27,7 @@ export type FadilabViewport3DProps = {
   layerVisibility?: Partial<Record<"Metal 01" | "Gem 01", boolean>>;
   lockedObjectIds?: string[];
   selectionResetToken?: number;
+  practiceSolids?: Array<{ id: string; type: "cubo" | "esfera" | "cilindro" | "cono" | "toroide"; position: { x: number; y: number; z: number }; layer: "Metal 01" | "Gem 01" }>;
   /** Notifica un intento de seleccionar una malla protegida por el bloqueo de su capa. */
   onBlockedSelectionAttempt?: (item: { id: string; name: string }) => void;
 };
@@ -101,6 +102,7 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
   const modelRootRef = useRef<THREE.Group | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const selectedMeshesRef = useRef<THREE.Mesh[]>([]);
+  const practiceSolidMeshesRef = useRef<Record<string, THREE.Mesh>>({});
   const selectionHelperRef = useRef<THREE.BoxHelper | null>(null);
   const drawCallbacksRef = useRef<Record<string, () => void>>({});
   const viewHistoryRef = useRef<Record<string, Array<{ position: THREE.Vector3; target: THREE.Vector3; zoom: number }>>>({});
@@ -487,6 +489,53 @@ export default function FadilabViewport3D(props: FadilabViewport3DProps) {
     onSelectionChangeRef.current?.([]);
     Object.values(drawCallbacksRef.current).forEach(draw => draw());
   }, [props.selectionResetToken]);
+
+  useEffect(() => {
+    const root = modelRootRef.current;
+    if (!root) return;
+    const solids = props.practiceSolids ?? [];
+    const nextIds = new Set(solids.map(solid => solid.id));
+    Object.entries(practiceSolidMeshesRef.current).forEach(([id, mesh]) => {
+      if (nextIds.has(id)) return;
+      root.remove(mesh);
+      mesh.geometry.dispose();
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      materials.forEach(material => material.dispose());
+      delete practiceSolidMeshesRef.current[id];
+    });
+    solids.forEach(solid => {
+      let mesh = practiceSolidMeshesRef.current[solid.id];
+      if (!mesh) {
+        const geometry = solid.type === "cubo"
+          ? new THREE.BoxGeometry(0.58, 0.58, 0.58)
+          : solid.type === "esfera"
+            ? new THREE.SphereGeometry(0.34, 28, 18)
+            : solid.type === "cilindro"
+              ? new THREE.CylinderGeometry(0.28, 0.28, 0.72, 28)
+              : solid.type === "cono"
+                ? new THREE.ConeGeometry(0.34, 0.72, 28)
+                : new THREE.TorusGeometry(0.32, 0.1, 14, 36);
+        const material = new THREE.MeshStandardMaterial({
+          color: solid.layer === "Metal 01" ? "#55b98a" : "#6d9ff0",
+          metalness: 0.28,
+          roughness: 0.42,
+        });
+        mesh = new THREE.Mesh(geometry, material);
+        mesh.userData["fadilabId"] = solid.id;
+        mesh.userData["fadilabPracticeSolid"] = true;
+        mesh.userData["fadilabSelectable"] = true;
+        if (solid.type === "cilindro" || solid.type === "cono") mesh.rotation.x = Math.PI / 2;
+        practiceSolidMeshesRef.current[solid.id] = mesh;
+        root.add(mesh);
+      }
+      mesh.position.set(solid.position.x, solid.position.y, solid.position.z);
+      const material = mesh.material;
+      if (!Array.isArray(material) && material instanceof THREE.MeshStandardMaterial) {
+        material.color.set(solid.layer === "Metal 01" ? "#55b98a" : "#6d9ff0");
+      }
+    });
+    Object.values(drawCallbacksRef.current).forEach(draw => draw());
+  }, [props.practiceSolids]);
 
   useEffect(() => {
     const root = modelRootRef.current;
