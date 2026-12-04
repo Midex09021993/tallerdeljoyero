@@ -782,28 +782,38 @@ function InicioPublico() {
               <stop offset="100%" stopColor="#0b3d2c" />
             </radialGradient>
           </defs>
-          <path d="M-10 5 C150 5 190 29 360 29 S570 5 720 5 S930 29 1080 29 S1290 5 1450 5" fill="none" stroke="#b78b4d" strokeWidth="1.2" opacity=".8" />
-          <path d="M-10 4 C150 4 190 28 360 28 S570 4 720 4 S930 28 1080 28 S1290 4 1450 4" fill="none" stroke="url(#aurum-holiday-vine)" strokeWidth="5.5" strokeLinecap="round" />
+          <path d="M-10 5 C150 5 190 29 360 29 S570 5 720 5 S930 29 1080 29 S1290 5 1450 5" fill="none" stroke="#8c6a37" strokeWidth="1.4" opacity=".9" />
+          <path d="M-10 3 C150 3 190 27 360 27 S570 3 720 3 S930 27 1080 27 S1290 3 1450 3" fill="none" stroke="#0f422c" strokeWidth="8" strokeLinecap="round" />
+          <path d="M-10 1 C150 1 190 25 360 25 S570 1 720 1 S930 25 1080 25 S1290 1 1450 1" fill="none" stroke="#34794a" strokeWidth="3.2" strokeLinecap="round" />
           {[
-            [24, 5, -35], [62, 8, 32], [105, 13, -28], [148, 18, 35], [194, 22, -30], [240, 25, 28],
-            [286, 28, -32], [332, 29, 30], [378, 27, -30], [424, 22, 32], [470, 16, -28], [516, 10, 30],
-            [562, 7, -34], [608, 5, 30], [654, 4, -30], [700, 4, 32], [746, 6, -30], [792, 10, 28],
-            [838, 16, -32], [884, 22, 30], [930, 26, -28], [976, 28, 32], [1022, 29, -30], [1068, 29, 30],
-            [1114, 25, -30], [1160, 20, 30], [1206, 14, -32], [1252, 10, 30], [1298, 7, -30], [1344, 5, 32], [1390, 4, -30]
-          ].map(([x, y, angle], index) => (
-            <g key={index} transform={`translate(${x} ${y}) rotate(${angle})`}>
-              <ellipse cx="-5" cy="0" rx="8" ry="3.2" fill="#174b32" transform="rotate(-24)" />
-              <ellipse cx="5" cy="-1" rx="8" ry="3.2" fill="#3d8952" transform="rotate(24)" />
-              <path d="M-10 0 Q0 -3 10 -1" fill="none" stroke="#8fbd75" strokeWidth=".7" opacity=".75" />
+            [24, 2], [58, 6], [92, 10], [126, 15], [160, 19], [194, 22], [228, 25], [262, 27],
+            [296, 28], [330, 28], [364, 27], [398, 24], [432, 20], [466, 15], [500, 10], [534, 6],
+            [568, 3], [602, 2], [636, 1], [670, 1], [704, 1], [738, 2], [772, 5], [806, 9],
+            [840, 14], [874, 19], [908, 23], [942, 26], [976, 28], [1010, 28], [1044, 27], [1078, 25],
+            [1112, 21], [1146, 17], [1180, 12], [1214, 8], [1248, 5], [1282, 3], [1316, 2], [1350, 1], [1384, 1], [1418, 2]
+          ].map(([x, y], index) => (
+            <g key={index} transform={`translate(${x} ${y})`}>
+              <path d="M0 0 L-18 -10 M0 0 L-16 -3 M0 0 L-13 5 M0 0 L-8 11 M0 0 L-2 -13 M0 0 L8 -10 M0 0 L15 -7 M0 0 L18 1 M0 0 L12 9" fill="none" stroke={index % 2 ? "#276b40" : "#438b52"} strokeWidth="3.1" strokeLinecap="round" />
+              <path d="M-18 -10 L-23 -13 M-16 -3 L-22 -4 M-13 5 L-18 8 M-8 11 L-11 16 M-2 -13 L-3 -18 M8 -10 L11 -15 M15 -7 L20 -10 M18 1 L24 2 M12 9 L16 14" fill="none" stroke="#639d60" strokeWidth="1.4" strokeLinecap="round" />
             </g>
           ))}
           {[
-            { x: 120, y: 5, end: 42, r: 7, fill: "url(#aurum-bauble-red)" },
-            { x: 332, y: 28, end: 59, r: 6, fill: "url(#aurum-bauble-gold)" },
-            { x: 620, y: 5, end: 43, r: 7, fill: "url(#aurum-bauble-green)" },
-            { x: 900, y: 23, end: 61, r: 7, fill: "url(#aurum-bauble-red)" },
-            { x: 1150, y: 21, end: 51, r: 6, fill: "url(#aurum-bauble-gold)" },
-            { x: 1370, y: 5, end: 45, r: 7, fill: "url(#aurum-bauble-red)" }
+            [210, 23, -1], [470, 15, 1], [720, 1, -1], [970, 28, 1], [1230, 7, -1]
+          ].map(([x, y, flip], index) => (
+            <g key={index} transform={`translate(${x} ${y + 2}) scale(1 ${flip})`}>
+              <path d="M0 0 C-12 -13 -25 -10 -22 0 C-19 10 -7 8 0 2 C7 8 19 10 22 0 C25 -10 12 -13 0 0Z" fill="#0e5134" stroke="#c8a45d" strokeWidth="1.1" />
+              <path d="M0 0 C-7 -8 -14 -6 -12 0 C-10 5 -4 5 0 2 C4 5 10 5 12 0 C14 -6 7 -8 0 0Z" fill="#c62d38" />
+              <path d="M-2 2 L-9 17 L-2 13 L2 18 L3 2" fill="#b51f2b" stroke="#d9b46b" strokeWidth=".8" />
+              <circle cx="0" cy="0" r="2.2" fill="#f4d58d" />
+            </g>
+          ))}
+          {[
+            { x: 120, y: 5, end: 45, r: 8, fill: "url(#aurum-bauble-red)" },
+            { x: 372, y: 28, end: 62, r: 7, fill: "url(#aurum-bauble-gold)" },
+            { x: 620, y: 5, end: 47, r: 8, fill: "url(#aurum-bauble-green)" },
+            { x: 900, y: 23, end: 64, r: 8, fill: "url(#aurum-bauble-red)" },
+            { x: 1150, y: 21, end: 55, r: 7, fill: "url(#aurum-bauble-gold)" },
+            { x: 1370, y: 5, end: 49, r: 8, fill: "url(#aurum-bauble-red)" }
           ].map((ball, index) => (
             <g key={index} className="aurum-navidad-colgante" style={{ transformOrigin: `${ball.x}px ${ball.y}px` }}>
               <path d={`M${ball.x} ${ball.y} v${ball.end - ball.y - ball.r - 3}`} stroke="#b99452" strokeWidth="1.1" fill="none" />
