@@ -725,6 +725,9 @@ function AulaFormacionPage() {
   const arrastreSolidoRef = useRef<{id:number;pointerId:number;inicioX:number;inicioY:number;origenX:number;origenY:number} | null>(null);
   const [mensajeSolidos, setMensajeSolidos] = useState("");
   const siguienteSolidoId = useRef(1);
+  const [retoSolidosPaso, setRetoSolidosPaso] = useState(0);
+  const [retoSolidosMensaje, setRetoSolidosMensaje] = useState("");
+  const [solidosBloqueoVerificado, setSolidosBloqueoVerificado] = useState(false);
   const [asignacionCapas, setAsignacionCapas] = useState<{ aro: string; piedra: string }>({ aro: "", piedra: "" });
   const [mallasSeleccionadasCapas, setMallasSeleccionadasCapas] = useState<Array<{ id: string; name: string }>>([]);
   const [mallasModeloCapas, setMallasModeloCapas] = useState<Array<{ id: string; name: string }>>([]);
@@ -2470,7 +2473,12 @@ function AulaFormacionPage() {
   const renderLaboratorioCapas = () => {
     if (lecturaAbierta?.numero !== 2 || paginaLectura !== 7) return null;
     const ambasPiezasAsignadas = asignacionCapas.aro === "Metal 01" && asignacionCapas.piedra === "Gem 01";
+    const tiposRetoSolidos = ["cubo", "esfera", "cilindro", "cono", "toroide"] as const;
     const agregarSolidoPractica = (tipo: "cubo" | "esfera" | "cilindro" | "cono" | "toroide") => {
+      if (retoSolidosPaso < 5 && tipo !== tiposRetoSolidos[retoSolidosPaso]) {
+        setMensajeSolidos(`Sigue el orden del reto: ahora debes crear ${tiposRetoSolidos[retoSolidosPaso]}.`);
+        return;
+      }
       if (!ambasPiezasAsignadas) { setMensajeSolidos("Primero asigna el cuerpo a Metal 01 y la piedra a Gem 01."); return; }
       const capa = capaPrincipalCapas === "Gem 01" ? "Gem 01" : "Metal 01";
       const visible = capa === "Metal 01" ? capaMetalVisible : capaGemVisible;
@@ -2482,6 +2490,11 @@ function AulaFormacionPage() {
       const z = 1.15 + Math.floor(index / 3) * 0.72;
       const color = capa === "Metal 01" ? "#55b98a" : "#6d9ff0";
       setSolidosColocados(prev => [...prev, { id, tipo, x, y: 0, z, color, capa }]);
+      setFigurasDisponibles(prev => prev.filter(figura => figura !== tipo));
+      if (retoSolidosPaso < 5) {
+        setRetoSolidosPaso(prev => prev + 1);
+        setRetoSolidosMensaje(`Correcto: ${tipo} creado. Continúa con ${tiposRetoSolidos[retoSolidosPaso + 1] ?? "la selección y el movimiento"}.`);
+      }
       setSolidoSeleccionadoId(id);
       setMensajeSolidos(`${tipo[0]?.toUpperCase()}${tipo.slice(1)} creado en ${capa}. Selecciónalo en el viewport para practicar su manipulación.`);
       setComandoCapasViewport({ command: "ZE", token: ++siguienteComandoCapasToken.current, view: "Front" });
@@ -2494,7 +2507,7 @@ function AulaFormacionPage() {
       setAsignacionCapas({ aro: "", piedra: "" });
       setAsignacionMallasCapas({ aro: null, piedra: null }); setGemBloqueoSelectionAttempted(false); setComandoCapasViewport(null);
       setCapaPrincipalCapas(""); setMensajeCapaPrincipal("");
-      setSolidosColocados([]); setFigurasDisponibles(["cubo","esfera","cilindro","cono","toroide"]); setSolidoSeleccionadoId(null); arrastreSolidoRef.current = null; setMensajeSolidos(""); siguienteSolidoId.current = 1;
+      setSolidosColocados([]); setFigurasDisponibles(["cubo","esfera","cilindro","cono","toroide"]); setSolidoSeleccionadoId(null); arrastreSolidoRef.current = null; setMensajeSolidos(""); siguienteSolidoId.current = 1; setRetoSolidosPaso(0); setRetoSolidosMensaje(""); setSolidosBloqueoVerificado(false);
       setRetoCapasCompletado(false); setRespuestaRetoCapas(""); setResultadoRetoCapas(null);
       setMetalOcultadoEnReto(false); setGemOcultadaEnReto(false);
       setMetalVisibilidadCompletada(false); setGemVisibilidadCompletada(false);
@@ -2537,7 +2550,7 @@ function AulaFormacionPage() {
             </div>)}
           </div>
           {mensajeCapaPrincipal && <p className="mt-2 rounded-lg border border-emerald-300/30 bg-emerald-400/10 px-2.5 py-2 text-[10px] leading-4 text-emerald-100" role="status" aria-live="polite">{mensajeCapaPrincipal}</p>}
-          <div className="mt-2 border-t border-white/15 pt-2"><p className="text-xs font-semibold text-white/85">Sólidos</p><p className="mt-1.5 text-[11px] leading-5 text-white/55">Inserta figuras 3D en el viewport. Después selecciónalas para comprobar su capa y eliminarlas desde el panel.</p><div className="mt-2 grid grid-cols-2 gap-1.5">{([{tipo:"cubo",nombre:"Cubo",icono:"◇"},{tipo:"esfera",nombre:"Esfera",icono:"●"},{tipo:"cilindro",nombre:"Cilindro",icono:"▱"},{tipo:"cono",nombre:"Cono",icono:"△"},{tipo:"toroide",nombre:"Toroide",icono:"◎"}] as const).filter(s=>figurasDisponibles.includes(s.tipo)).map(s=><button key={s.tipo} type="button" draggable onDragStart={e=>{e.dataTransfer.setData("application/x-aurum-solid",s.tipo);e.dataTransfer.effectAllowed="copy";}} onClick={()=>agregarSolidoPractica(s.tipo)} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-2.5 py-2 text-left text-[11px] text-white/85 hover:bg-white/10"><span className="text-base leading-none">{s.icono}</span>{s.nombre}</button>)}</div>{solidoSeleccionadoId !== null && <div className="mt-2 rounded-lg border border-amber-200/30 bg-amber-300/10 p-2"><p className="text-[10px] font-semibold text-amber-100">Sólido seleccionado · #{solidoSeleccionadoId}</p><p className="mt-0.5 text-[10px] text-white/65">{solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.tipo} · {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa}</p><p className="mt-1 text-[9px] text-white/50">Color de identificación: {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?"verde":"azul"}</p><button type="button" onClick={()=>{const solido=solidosColocados.find(s=>s.id===solidoSeleccionadoId);if(!solido)return;const bloqueada=solido.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;if(bloqueada){setMensajeSolidos(`La capa ${solido.capa} está bloqueada. Desbloquéala para eliminar este sólido.`);return;}setSolidosColocados(prev=>prev.filter(s=>s.id!==solidoSeleccionadoId));setFigurasDisponibles(prev=>prev.includes(solido.tipo)?prev:[...prev,solido.tipo]);setSolidoSeleccionadoId(null);arrastreSolidoRef.current=null;setMensajeSolidos("Sólido eliminado.");}} disabled={solidoSeleccionadoId===null || (solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada)} className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-red-200/30 px-2.5 py-1.5 text-[10px] font-semibold text-red-100 hover:bg-red-400/15 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 size={12}/> Eliminar sólido</button></div>}{mensajeSolidos&&<p className="mt-2 rounded-md bg-white/10 px-2 py-1.5 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{mensajeSolidos}</p>}</div>
+          <div className="mt-2 border-t border-white/15 pt-2"><p className="text-xs font-semibold text-white/85">Sólidos</p><p className="mt-1.5 text-[11px] leading-5 text-white/55">Crea los cinco sólidos en el orden indicado en el reto de la derecha. Después selecciónalos para moverlos, cambiarles de capa y eliminarlos.</p><div className="mt-2 grid grid-cols-2 gap-1.5">{([{tipo:"cubo",nombre:"Cubo",icono:"◇"},{tipo:"esfera",nombre:"Esfera",icono:"●"},{tipo:"cilindro",nombre:"Cilindro",icono:"▱"},{tipo:"cono",nombre:"Cono",icono:"△"},{tipo:"toroide",nombre:"Toroide",icono:"◎"}] as const).filter(s=>figurasDisponibles.includes(s.tipo)).map(s=><button key={s.tipo} type="button" draggable onDragStart={e=>{e.dataTransfer.setData("application/x-aurum-solid",s.tipo);e.dataTransfer.effectAllowed="copy";}} onClick={()=>agregarSolidoPractica(s.tipo)} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-2.5 py-2 text-left text-[11px] text-white/85 hover:bg-white/10"><span className="text-base leading-none">{s.icono}</span>{s.nombre}</button>)}</div>{solidoSeleccionadoId !== null && <div className="mt-2 rounded-lg border border-amber-200/30 bg-amber-300/10 p-2"><p className="text-[10px] font-semibold text-amber-100">Sólido seleccionado · #{solidoSeleccionadoId}</p><p className="mt-0.5 text-[10px] text-white/65">{solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.tipo} · {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa}</p><p className="mt-1 text-[9px] text-white/50">Color de identificación: {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?"verde":"azul"}</p><button type="button" onClick={()=>{const solido=solidosColocados.find(s=>s.id===solidoSeleccionadoId);if(!solido)return;const bloqueada=solido.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;if(bloqueada){setMensajeSolidos(`La capa ${solido.capa} está bloqueada. Desbloquéala para eliminar este sólido.`);return;}setSolidosColocados(prev=>prev.filter(s=>s.id!==solidoSeleccionadoId));setFigurasDisponibles(prev=>prev.includes(solido.tipo)?prev:[...prev,solido.tipo]);setSolidoSeleccionadoId(null);arrastreSolidoRef.current=null;setMensajeSolidos("Sólido eliminado.");if(retoSolidosPaso===6){setRetoSolidosPaso(7);setRetoSolidosMensaje("Correcto: eliminaste el sólido seleccionado. Ahora cambia otro sólido a la capa contraria.");}}} disabled={solidoSeleccionadoId===null || (solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada)} className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-red-200/30 px-2.5 py-1.5 text-[10px] font-semibold text-red-100 hover:bg-red-400/15 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 size={12}/> Eliminar sólido</button></div>}{mensajeSolidos&&<p className="mt-2 rounded-md bg-white/10 px-2 py-1.5 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{mensajeSolidos}</p>}</div>
           <p className="mt-2 border-t border-white/15 pt-2 text-[10px] leading-4 text-white/55">{ambasPiezasAsignadas ? "Las dos piezas ya están asignadas. Puedes usar Hide y Show para controlar ambas capas a la vez." : "Primero selecciona el cuerpo del anillo y asígnalo a Metal 01; después selecciona la piedra y asígnala a Gem 01. Cada capa habilitará sus controles al completar su asignación. Hide y Show generales se habilitarán cuando ambas estén asignadas."}</p>
         </aside>
         <main className="flex min-h-[620px] min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#10161e] p-3 text-white xl:h-full xl:min-h-0">
@@ -2579,6 +2592,16 @@ function AulaFormacionPage() {
                 ...solidosColocados.filter(solid => solid.capa === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada).map(solid => `practice-solid-${solid.id}`),
               ]}
               onBlockedSelectionAttempt={(item) => {
+                if (item.id.startsWith("practice-solid-") && retoSolidosPaso === 8) {
+                  const blockedSolidId = Number(item.id.replace("practice-solid-", ""));
+                  const blockedSolid = solidosColocados.find(solid => solid.id === blockedSolidId);
+                  const blockedLayer = blockedSolid?.capa === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada;
+                  if (blockedSolid && blockedLayer) {
+                    setSolidosBloqueoVerificado(true);
+                    setRetoSolidosPaso(9);
+                    setRetoSolidosMensaje(`Correcto: el viewport impidió seleccionar el ${blockedSolid.tipo} porque ${blockedSolid.capa} está bloqueada.`);
+                  }
+                }
                 if (item.id === asignacionMallasCapas.piedra && capaGemVisible && capaGemBloqueada) {
                   setGemBloqueoSelectionAttempted(true);
                   setAlertaRetoCapas("Comprobación correcta: la piedra sigue visible y el viewport ha rechazado su selección porque Gem 01 está bloqueada.");
@@ -2590,6 +2613,8 @@ function AulaFormacionPage() {
                 setObjetoSeleccionadoCapas(null);
                 const selectedSolid = items.find(item => item.id.startsWith("practice-solid-"));
                 setSolidoSeleccionadoId(selectedSolid ? Number(selectedSolid.id.replace("practice-solid-", "")) : null);
+                if (selectedSolid && retoSolidosPaso === 5) setRetoSolidosMensaje("Sólido seleccionado. Usa los controles X−, X+, Z− o Z+ para desplazarlo.");
+                if (selectedSolid && retoSolidosPaso === 7) setRetoSolidosMensaje("Sólido seleccionado. Elige la capa de destino para reasignarlo.");
               }}
             />
           </div>
@@ -2656,6 +2681,28 @@ function AulaFormacionPage() {
             <button type="button" disabled={!respuestaRetoCapas||!metalBloqueoCompletado||!gemBloqueoCompletado||retoCapasCompletado} onClick={()=>{if(!metalBloqueoCompletado||!gemBloqueoCompletado){window.alert("Completa los retos de visibilidad y bloqueo antes del reto final.");return;}if(respuestaRetoCapas==="candado"&&(!capaGemVisible||!capaGemBloqueada||!gemBloqueoSelectionAttempted)){setResultadoRetoCapas("incorrecto");setAlertaRetoCapas("Primero pulsa «Verificar protección de Gem 01». El laboratorio comprobará la asignación real y el bloqueo de la capa.");window.alert("Falta verificar la protección de Gem 01. Pulsa primero «Verificar protección».");return;}const ok=respuestaRetoCapas==="candado"&&capaGemVisible&&capaGemBloqueada&&gemBloqueoSelectionAttempted;setResultadoRetoCapas(ok?"correcto":"incorrecto");if(ok){setRetoCapasCompletado(true);setAlertaRetoCapas("Reto verificado: Gem 01 está visible, bloqueada y el viewport ha impedido seleccionar la piedra.");}else{setAlertaRetoCapas("Respuesta incorrecta. El ojo controla la visibilidad; el candado impide seleccionar los objetos de la capa.");window.alert("Reto no superado. Revisa la diferencia entre visibilidad y bloqueo e inténtalo de nuevo.");}}} className="mt-2 w-full rounded-md bg-[#d8b979] px-3 py-2 text-[10px] font-semibold text-[#171717] disabled:cursor-not-allowed disabled:opacity-35">Comprobar respuesta</button>
             {alertaRetoCapas&&<p className="mt-2 rounded-md border border-amber-300/20 bg-amber-300/10 p-2 text-[10px] leading-4 text-amber-100" role="alert">{alertaRetoCapas}</p>}
             {retoCapasCompletado&&<p className="mt-2 rounded-md border border-emerald-300/20 bg-emerald-300/10 p-2 text-[10px] text-emerald-100" role="status">¡Reto final superado! Has completado las cinco etapas en orden.</p>}
+          </div>
+
+          <div className="mt-3 rounded-lg border border-[#d8b979]/30 bg-[#d8b979]/[0.06] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#f0d79f]">Reto 2 · Construcción con sólidos</p>
+              <span className="text-[10px] text-white/55">{retoSolidosPaso}/9 etapas</span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d8b979] transition-all" style={{width:(retoSolidosPaso/9*100)+"%"}}/></div>
+            <p className="mt-2 text-[11px] leading-5 text-white/75">{retoSolidosPaso===0?"1. Inserta un cubo desde el panel de sólidos.":retoSolidosPaso===1?"2. Inserta una esfera.":retoSolidosPaso===2?"3. Inserta un cilindro.":retoSolidosPaso===3?"4. Inserta un cono.":retoSolidosPaso===4?"5. Inserta un toroide.":retoSolidosPaso===5?"6. Selecciona un sólido en el viewport y desplázalo con los controles de movimiento.":retoSolidosPaso===6?"7. Selecciona un sólido y elimínalo desde el panel izquierdo.":retoSolidosPaso===7?"8. Selecciona un sólido y asígnalo a la otra capa.":retoSolidosPaso===8?"9. Bloquea la capa del sólido asignado e intenta seleccionarlo en el viewport.":"¡Reto de sólidos completado! Has creado, manipulado, eliminado, reasignado y protegido geometría 3D."}</p>
+            {solidoSeleccionadoId!==null&&solidosColocados.some(solid=>solid.id===solidoSeleccionadoId)&&<div className="mt-2 rounded-md border border-white/10 bg-black/10 p-2">
+              <p className="text-[10px] font-semibold text-white/80">Seleccionado: {solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.tipo} · {solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa}</p>
+              {retoSolidosPaso===5&&<div className="mt-2 grid grid-cols-4 gap-1">
+                {([{label:"X−",dx:-0.25,dz:0},{label:"X+",dx:0.25,dz:0},{label:"Z−",dx:0,dz:-0.25},{label:"Z+",dx:0,dz:0.25}] as const).map(move=><button key={move.label} type="button" onClick={()=>{const selected=solidosColocados.find(solid=>solid.id===solidoSeleccionadoId);if(!selected)return;const locked=selected.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;if(locked){setMensajeSolidos("Desbloquea la capa para mover este sólido.");return;}setSolidosColocados(prev=>prev.map(solid=>solid.id===solidoSeleccionadoId?{...solid,x:solid.x+move.dx,z:solid.z+move.dz}:solid));setRetoSolidosPaso(6);setRetoSolidosMensaje("Movimiento realizado en el plano de trabajo. Continúa eliminando un sólido.");}} className="rounded border border-white/15 bg-white/10 py-1.5 text-[10px] font-semibold hover:bg-white/20">{move.label}</button>)}
+              </div>}
+              {retoSolidosPaso===7&&<div className="mt-2 grid grid-cols-2 gap-1.5">
+                <button type="button" disabled={solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa==="Metal 01"||capaMetalBloqueada||!capaMetalVisible} onClick={()=>{setSolidosColocados(prev=>prev.map(solid=>solid.id===solidoSeleccionadoId?{...solid,capa:"Metal 01",color:"#55b98a"}:solid));setRetoSolidosPaso(8);setRetoSolidosMensaje("Sólido reasignado a Metal 01. Ahora bloquea esa capa e intenta seleccionar el sólido.");}} className="rounded border border-emerald-300/30 bg-emerald-300/10 py-1.5 text-[10px] text-emerald-100 disabled:opacity-35">Asignar a Metal 01</button>
+                <button type="button" disabled={solidosColocados.find(solid=>solid.id===solidoSeleccionadoId)?.capa==="Gem 01"||capaGemBloqueada||!capaGemVisible} onClick={()=>{setSolidosColocados(prev=>prev.map(solid=>solid.id===solidoSeleccionadoId?{...solid,capa:"Gem 01",color:"#6d9ff0"}:solid));setRetoSolidosPaso(8);setRetoSolidosMensaje("Sólido reasignado a Gem 01. Ahora bloquea esa capa e intenta seleccionar el sólido.");}} className="rounded border border-blue-300/30 bg-blue-300/10 py-1.5 text-[10px] text-blue-100 disabled:opacity-35">Asignar a Gem 01</button>
+              </div>}
+            </div>}
+            {retoSolidosMensaje&&<p className="mt-2 rounded-md border border-white/10 bg-white/[0.04] p-2 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{retoSolidosMensaje}</p>}
+            {retoSolidosPaso===9&&<p className="mt-2 rounded-md border border-emerald-300/30 bg-emerald-300/10 p-2 text-[10px] font-semibold text-emerald-100" role="status">Reto completado: las cinco primitivas funcionan y el bloqueo de capa protege el sólido.</p>}
+          </div>
           </div>
         </aside>
 
