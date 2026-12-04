@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, ArrowRight, Bell, Gift, Megaphone, Plus, Power, Trash2, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bell, Gift, Megaphone, Plus, Trash2, X } from "lucide-react";
 import { usePedidosSelector, pedidoPendienteAutorizacionProduccion } from "@/lib/taller-db";
 import { useSesion } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +19,12 @@ type Comunicado = {
   termina_en: string | null;
   created_at: string;
 };
+
+function enlaceSeguro(valor: string | null) {
+  if (!valor) return null;
+  if (valor.startsWith("/") && !valor.startsWith("//")) return valor;
+  try { const url = new URL(valor); return url.protocol === "https:" ? url.toString() : null; } catch { return null; }
+}
 
 function audienciaPermitida(comunicado: Comunicado, roles: string[]) {
   if (comunicado.audiencia === "todas") return true;
@@ -70,7 +76,7 @@ export function CentroComunicacionesGlobales() {
       return localStorage.getItem(`aurum-comunicado-v1:${sesion.user.id}:${item.id}`) !== "visto";
     });
     setComunicadoVisible(siguiente ?? null);
-  }, [sesion, alertaProduccionActiva, pendientes.length, comunicados]);
+  }, [sesion, alertaProduccionActiva, pendientes.length, comunicados, mostrarAlertaProduccion]);
 
   if (!sesion?.user?.id) return null;
 
@@ -103,6 +109,7 @@ export function CentroComunicacionesGlobales() {
   }
 
   if (!comunicadoVisible) return null;
+  const urlBotonSeguro = enlaceSeguro(comunicadoVisible.url_boton);
   const Icono = comunicadoVisible.tipo === "premio" ? Gift : comunicadoVisible.tipo === "mantenimiento" ? Bell : Megaphone;
   return (
     <div className="fixed inset-0 z-[100] grid place-items-center bg-black/45 px-4 py-6 backdrop-blur-[2px]">
@@ -112,7 +119,7 @@ export function CentroComunicacionesGlobales() {
           <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#98743c]">{comunicadoVisible.tipo === "premio" ? "Reconocimiento especial" : comunicadoVisible.tipo === "mantenimiento" ? "Aviso de servicio" : comunicadoVisible.tipo === "novedad" ? "Novedades AURUM LAB" : "Comunicado oficial"}</p><h2 id="aurum-comunicado-titulo" className="mt-1 text-xl font-semibold">{comunicadoVisible.titulo}</h2></div>
           <button type="button" onClick={cerrarComunicado} className="rounded-full p-2 text-[#6b665d] hover:bg-white/60" aria-label="Cerrar comunicado"><X className="size-5"/></button>
         </div>
-        <div className="space-y-5 p-5 sm:p-6"><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{comunicadoVisible.mensaje}</p><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={cerrarComunicado} className="rounded-xl border border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-surface-muted">Cerrar</button>{comunicadoVisible.etiqueta_boton && comunicadoVisible.url_boton && <button type="button" onClick={() => window.location.assign(comunicadoVisible.url_boton!)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-ink-foreground">{comunicadoVisible.etiqueta_boton}<ArrowRight className="size-4"/></button>}</div></div>
+        <div className="space-y-5 p-5 sm:p-6"><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{comunicadoVisible.mensaje}</p><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={cerrarComunicado} className="rounded-xl border border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-surface-muted">Cerrar</button>{comunicadoVisible.etiqueta_boton && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(urlBotonSeguro)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-ink-foreground">{comunicadoVisible.etiqueta_boton}<ArrowRight className="size-4"/></button>}</div></div>
       </div>
     </div>
   );
@@ -165,6 +172,8 @@ export function GestionComunicadosGlobales() {
   const crearComunicado = async (event: FormEvent) => {
     event.preventDefault();
     if (!titulo.trim() || !mensaje.trim()) { setError("Escribe un título y un mensaje antes de publicar."); return; }
+    if (Boolean(etiquetaBoton.trim()) !== Boolean(urlBoton.trim())) { setError("Completa tanto el texto como el enlace del botón, o deja ambos vacíos."); return; }
+    if (urlBoton.trim() && !enlaceSeguro(urlBoton.trim())) { setError("El enlace debe ser una ruta interna (/) o una dirección HTTPS segura."); return; }
     setGuardando(true); setError("");
     const payload = {
       titulo: titulo.trim(), mensaje: mensaje.trim(), tipo, audiencia,
