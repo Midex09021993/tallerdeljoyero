@@ -719,7 +719,7 @@ function AulaFormacionPage() {
   const [capaDestinoCapas, setCapaDestinoCapas] = useState<"Metal 01" | "Gem 01">("Metal 01");
   const [capaPrincipalCapas, setCapaPrincipalCapas] = useState("");
   const [mensajeCapaPrincipal, setMensajeCapaPrincipal] = useState("");
-  const [solidosColocados, setSolidosColocados] = useState<Array<{id:number;tipo:"cubo"|"esfera"|"cilindro"|"cono"|"toroide";x:number;y:number;color:string;capa:"Metal 01"|"Gem 01"}>>([]);
+  const [solidosColocados, setSolidosColocados] = useState<Array<{id:number;tipo:"cubo"|"esfera"|"cilindro"|"cono"|"toroide";x:number;y:number;z:number;color:string;capa:"Metal 01"|"Gem 01"}>>([]);
   const [figurasDisponibles, setFigurasDisponibles] = useState<Array<"cubo"|"esfera"|"cilindro"|"cono"|"toroide">>(["cubo","esfera","cilindro","cono","toroide"]);
   const [solidoSeleccionadoId, setSolidoSeleccionadoId] = useState<number | null>(null);
   const arrastreSolidoRef = useRef<{id:number;pointerId:number;inicioX:number;inicioY:number;origenX:number;origenY:number} | null>(null);
@@ -731,6 +731,8 @@ function AulaFormacionPage() {
   const [asignacionMallasCapas, setAsignacionMallasCapas] = useState<{ aro: string | null; piedra: string | null }>({ aro: null, piedra: null });
   const [gemBloqueoSelectionAttempted, setGemBloqueoSelectionAttempted] = useState(false);
   const [resetSeleccionCapasToken, setResetSeleccionCapasToken] = useState(0);
+  const [comandoCapasViewport, setComandoCapasViewport] = useState<{ command: string; token: number; view: string } | null>(null);
+  const siguienteComandoCapasToken = useRef(0);
 
   const [retoCapasCompletado, setRetoCapasCompletado] = useState(false);
   const [respuestaRetoCapas, setRespuestaRetoCapas] = useState("");
@@ -2468,13 +2470,29 @@ function AulaFormacionPage() {
   const renderLaboratorioCapas = () => {
     if (lecturaAbierta?.numero !== 2 || paginaLectura !== 7) return null;
     const ambasPiezasAsignadas = asignacionCapas.aro === "Metal 01" && asignacionCapas.piedra === "Gem 01";
+    const agregarSolidoPractica = (tipo: "cubo" | "esfera" | "cilindro" | "cono" | "toroide") => {
+      if (!ambasPiezasAsignadas) { setMensajeSolidos("Primero asigna el cuerpo a Metal 01 y la piedra a Gem 01."); return; }
+      const capa = capaPrincipalCapas === "Gem 01" ? "Gem 01" : "Metal 01";
+      const visible = capa === "Metal 01" ? capaMetalVisible : capaGemVisible;
+      const locked = capa === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada;
+      if (!visible || locked) { setMensajeSolidos(`No puedes crear objetos en ${capa} mientras esté ${visible ? "bloqueada" : "oculta"}.`); return; }
+      const id = siguienteSolidoId.current++;
+      const index = solidosColocados.length;
+      const x = 2.05 + (index % 3) * 0.72;
+      const z = 1.15 + Math.floor(index / 3) * 0.72;
+      const color = capa === "Metal 01" ? "#55b98a" : "#6d9ff0";
+      setSolidosColocados(prev => [...prev, { id, tipo, x, y: 0, z, color, capa }]);
+      setSolidoSeleccionadoId(id);
+      setMensajeSolidos(`${tipo[0]?.toUpperCase()}${tipo.slice(1)} creado en ${capa}. Selecciónalo en el viewport para practicar su manipulación.`);
+      setComandoViewportCapas({ command: "ZE", token: ++siguienteComandoCapasToken.current, view: "Front" });
+    };
     const reiniciar = () => {
       setCapaMetalVisible(true); setCapaGemVisible(true);
       setCapaMetalBloqueada(false); setCapaGemBloqueada(false);
       setObjetoSeleccionadoCapas(null); setCapaDestinoCapas("Metal 01");
       setPosicionObjetosCapas({ aro: { x: 0, y: 0 }, piedra: { x: 0, y: 0 } }); arrastreCapasRef.current = null;
       setAsignacionCapas({ aro: "", piedra: "" });
-      setAsignacionMallasCapas({ aro: null, piedra: null }); setGemBloqueoSelectionAttempted(false);
+      setAsignacionMallasCapas({ aro: null, piedra: null }); setGemBloqueoSelectionAttempted(false); setComandoCapasViewport(null);
       setCapaPrincipalCapas(""); setMensajeCapaPrincipal("");
       setSolidosColocados([]); setFigurasDisponibles(["cubo","esfera","cilindro","cono","toroide"]); setSolidoSeleccionadoId(null); arrastreSolidoRef.current = null; setMensajeSolidos(""); siguienteSolidoId.current = 1;
       setRetoCapasCompletado(false); setRespuestaRetoCapas(""); setResultadoRetoCapas(null);
@@ -2519,7 +2537,7 @@ function AulaFormacionPage() {
             </div>)}
           </div>
           {mensajeCapaPrincipal && <p className="mt-2 rounded-lg border border-emerald-300/30 bg-emerald-400/10 px-2.5 py-2 text-[10px] leading-4 text-emerald-100" role="status" aria-live="polite">{mensajeCapaPrincipal}</p>}
-          <div className="mt-2 border-t border-white/15 pt-2"><p className="text-xs font-semibold text-white/85">Sólidos</p><p className="mt-1.5 text-[11px] leading-5 text-white/55">Arrastra una figura hasta la pantalla. Selecciona un sólido creado para moverlo o eliminarlo.</p><div className="mt-2 grid grid-cols-2 gap-1.5">{([{tipo:"cubo",nombre:"Cubo",icono:"◇"},{tipo:"esfera",nombre:"Esfera",icono:"●"},{tipo:"cilindro",nombre:"Cilindro",icono:"▱"},{tipo:"cono",nombre:"Cono",icono:"△"},{tipo:"toroide",nombre:"Toroide",icono:"◎"}] as const).filter(s=>figurasDisponibles.includes(s.tipo)).map(s=><button key={s.tipo} type="button" draggable onDragStart={e=>{e.dataTransfer.setData("application/x-aurum-solid",s.tipo);e.dataTransfer.effectAllowed="copy";}} onClick={()=>setMensajeSolidos(`Arrastra ${s.nombre} desde aquí hasta la pantalla de trabajo.`)} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-2.5 py-2 text-left text-[11px] text-white/85 hover:bg-white/10"><span className="text-base leading-none">{s.icono}</span>{s.nombre}</button>)}</div>{solidoSeleccionadoId !== null && <div className="mt-2 rounded-lg border border-amber-200/30 bg-amber-300/10 p-2"><p className="text-[10px] font-semibold text-amber-100">Sólido seleccionado · #{solidoSeleccionadoId}</p><p className="mt-0.5 text-[10px] text-white/65">{solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.tipo} · {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa}</p><p className="mt-1 text-[9px] text-white/50">Color de identificación: {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?"verde":"azul"}</p><button type="button" onClick={()=>{const solido=solidosColocados.find(s=>s.id===solidoSeleccionadoId);if(!solido)return;const bloqueada=solido.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;if(bloqueada){setMensajeSolidos(`La capa ${solido.capa} está bloqueada. Desbloquéala para eliminar este sólido.`);return;}setSolidosColocados(prev=>prev.filter(s=>s.id!==solidoSeleccionadoId));setFigurasDisponibles(prev=>prev.includes(solido.tipo)?prev:[...prev,solido.tipo]);setSolidoSeleccionadoId(null);arrastreSolidoRef.current=null;setMensajeSolidos("Sólido eliminado.");}} disabled={solidoSeleccionadoId===null || (solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada)} className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-red-200/30 px-2.5 py-1.5 text-[10px] font-semibold text-red-100 hover:bg-red-400/15 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 size={12}/> Eliminar sólido</button></div>}{mensajeSolidos&&<p className="mt-2 rounded-md bg-white/10 px-2 py-1.5 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{mensajeSolidos}</p>}</div>
+          <div className="mt-2 border-t border-white/15 pt-2"><p className="text-xs font-semibold text-white/85">Sólidos</p><p className="mt-1.5 text-[11px] leading-5 text-white/55">Inserta figuras 3D en el viewport. Después selecciónalas para comprobar su capa y eliminarlas.</p><div className="mt-2 grid grid-cols-2 gap-1.5">{([{tipo:"cubo",nombre:"Cubo",icono:"◇"},{tipo:"esfera",nombre:"Esfera",icono:"●"},{tipo:"cilindro",nombre:"Cilindro",icono:"▱"},{tipo:"cono",nombre:"Cono",icono:"△"},{tipo:"toroide",nombre:"Toroide",icono:"◎"}] as const).filter(s=>figurasDisponibles.includes(s.tipo)).map(s=><button key={s.tipo} type="button" draggable onDragStart={e=>{e.dataTransfer.setData("application/x-aurum-solid",s.tipo);e.dataTransfer.effectAllowed="copy";}} onClick={()=>agregarSolidoPractica(s.tipo)} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-2.5 py-2 text-left text-[11px] text-white/85 hover:bg-white/10"><span className="text-base leading-none">{s.icono}</span>{s.nombre}</button>)}</div>{solidoSeleccionadoId !== null && <div className="mt-2 rounded-lg border border-amber-200/30 bg-amber-300/10 p-2"><p className="text-[10px] font-semibold text-amber-100">Sólido seleccionado · #{solidoSeleccionadoId}</p><p className="mt-0.5 text-[10px] text-white/65">{solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.tipo} · {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa}</p><p className="mt-1 text-[9px] text-white/50">Color de identificación: {solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?"verde":"azul"}</p><button type="button" onClick={()=>{const solido=solidosColocados.find(s=>s.id===solidoSeleccionadoId);if(!solido)return;const bloqueada=solido.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada;if(bloqueada){setMensajeSolidos(`La capa ${solido.capa} está bloqueada. Desbloquéala para eliminar este sólido.`);return;}setSolidosColocados(prev=>prev.filter(s=>s.id!==solidoSeleccionadoId));setFigurasDisponibles(prev=>prev.includes(solido.tipo)?prev:[...prev,solido.tipo]);setSolidoSeleccionadoId(null);arrastreSolidoRef.current=null;setMensajeSolidos("Sólido eliminado.");}} disabled={solidoSeleccionadoId===null || (solidosColocados.find(s=>s.id===solidoSeleccionadoId)?.capa==="Metal 01"?capaMetalBloqueada:capaGemBloqueada)} className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-red-200/30 px-2.5 py-1.5 text-[10px] font-semibold text-red-100 hover:bg-red-400/15 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 size={12}/> Eliminar sólido</button></div>}{mensajeSolidos&&<p className="mt-2 rounded-md bg-white/10 px-2 py-1.5 text-[10px] leading-4 text-white/75" role="status" aria-live="polite">{mensajeSolidos}</p>}</div>
           <p className="mt-2 border-t border-white/15 pt-2 text-[10px] leading-4 text-white/55">{ambasPiezasAsignadas ? "Las dos piezas ya están asignadas. Puedes usar Hide y Show para controlar ambas capas a la vez." : "Primero selecciona el cuerpo del anillo y asígnalo a Metal 01; después selecciona la piedra y asígnala a Gem 01. Cada capa habilitará sus controles al completar su asignación. Hide y Show generales se habilitarán cuando ambas estén asignadas."}</p>
         </aside>
         <main className="flex min-h-[620px] min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#10161e] p-3 text-white xl:h-full xl:min-h-0">
@@ -2546,16 +2564,19 @@ function AulaFormacionPage() {
               onPan={setRetoNavPan}
               demoAction={null}
               demoToken={0}
-              commandRequest={null}
+              commandRequest={comandoCapasViewport}
+              practiceSolids={solidosColocados.map(solid => ({ id: `practice-solid-${solid.id}`, type: solid.tipo, position: { x: solid.x, y: solid.y, z: solid.z }, layer: solid.capa }))}
               selectionResetToken={resetSeleccionCapasToken}
               layerAssignments={{
                 ...(asignacionMallasCapas.aro ? { [asignacionMallasCapas.aro]: "Metal 01" as const } : {}),
                 ...(asignacionMallasCapas.piedra ? { [asignacionMallasCapas.piedra]: "Gem 01" as const } : {}),
+                ...Object.fromEntries(solidosColocados.map(solid => [`practice-solid-${solid.id}`, solid.capa])),
               }}
               layerVisibility={{ "Metal 01": capaMetalVisible, "Gem 01": capaGemVisible }}
               lockedObjectIds={[
                 ...(capaMetalBloqueada && asignacionMallasCapas.aro ? [asignacionMallasCapas.aro] : []),
                 ...(capaGemBloqueada && asignacionMallasCapas.piedra ? [asignacionMallasCapas.piedra] : []),
+                ...solidosColocados.filter(solid => solid.capa === "Metal 01" ? capaMetalBloqueada : capaGemBloqueada).map(solid => `practice-solid-${solid.id}`),
               ]}
               onBlockedSelectionAttempt={(item) => {
                 if (item.id === asignacionMallasCapas.piedra && capaGemVisible && capaGemBloqueada) {
