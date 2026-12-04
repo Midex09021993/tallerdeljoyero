@@ -495,6 +495,14 @@ function InicioPublico() {
       <CuentaRegresivaNavidad />
       <main ref={mainRef} className="min-h-screen bg-white text-[#17232d]">
       <style>{`
+        @keyframes aurum-navidad-balanceo {
+          0%, 100% { transform: rotate(-3deg); }
+          50% { transform: rotate(3deg); }
+        }
+        .aurum-navidad-colgante { transform-origin: 50% 0; animation: aurum-navidad-balanceo 4.8s ease-in-out infinite; }
+        .aurum-navidad-colgante:nth-child(2n) { animation-duration: 5.6s; animation-delay: -.8s; }
+        .aurum-navidad-colgante:nth-child(3n) { animation-duration: 6.2s; animation-delay: -1.6s; }
+        @media (prefers-reduced-motion: reduce) { .aurum-navidad-colgante { animation: none !important; } }
         @keyframes aurum-hero-enter {
           from { opacity: .94; }
           to { opacity: 1; }
@@ -746,6 +754,26 @@ function InicioPublico() {
           </nav>
         )}
       </header>
+
+      <div aria-hidden="true" className="pointer-events-none relative z-20 h-10 overflow-visible sm:h-12">
+        <div className="absolute inset-x-0 top-0 mx-auto h-px max-w-[1440px] bg-gradient-to-r from-transparent via-[#d6bd83]/55 to-transparent" />
+        {[
+          { left: "8%", length: "25px", color: "#c92e35", size: "17px" },
+          { left: "23%", length: "37px", color: "#c6a15b", size: "14px" },
+          { left: "43%", length: "20px", color: "#1d8b68", size: "16px" },
+          { left: "62%", length: "34px", color: "#c92e35", size: "18px" },
+          { left: "80%", length: "23px", color: "#c6a15b", size: "14px" },
+          { left: "94%", length: "36px", color: "#1d8b68", size: "16px" },
+        ].map((ornamento, index) => (
+          <span key={index} className="aurum-navidad-colgante absolute top-0 flex flex-col items-center" style={{ left: ornamento.left }}>
+            <span className="w-px bg-gradient-to-b from-[#c6a15b]/70 to-[#c6a15b]/35" style={{ height: ornamento.length }} />
+            <span className="relative -mt-px rounded-full border border-white/80 shadow-[0_2px_5px_rgba(30,35,40,.16)]" style={{ width: ornamento.size, height: ornamento.size, background: "radial-gradient(circle at 32% 25%, #fff8df 0%, " + ornamento.color + " 35%, #76252b 100%)" }}>
+              <span className="absolute -top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-t-sm border border-[#b99b5c] bg-[#e8d29a]" />
+              <span className="absolute left-[28%] top-[22%] size-1 rounded-full bg-white/80 blur-[.3px]" />
+            </span>
+          </span>
+        ))}
+      </div>
 
       <section id="contenido-principal" className="relative isolate scroll-mt-24 overflow-hidden">
         <div className="aurum-ambient-orb pointer-events-none absolute -left-32 top-12 -z-10 size-[28rem] rounded-full bg-[#ffe99b]/70 blur-[90px]" />
