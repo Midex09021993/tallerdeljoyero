@@ -2472,7 +2472,7 @@ function AulaFormacionPage() {
         <div className="flex w-full items-center justify-between gap-3 px-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#98743c]">FADILAB · Sesión 2</p><h3 className="text-base font-semibold sm:text-lg">Laboratorio de capas · MatrixGold</h3></div><div className="flex shrink-0 items-center gap-2"><button type="button" onClick={reiniciar} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-2 text-xs font-medium text-[#776b58] hover:bg-[#faf6ed] hover:text-[#24221e]" title="Restablecer todos los elementos de la práctica"><RotateCcw size={13} /> Reiniciar</button><button type="button" onClick={() => { setLaboratorioCapasAbierto(false); setMostrarRetoCapasAlCerrar(true); }} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/5">Cerrar ✕</button></div></div>
       </header>
       {renderRhinoCommand("Layer", "Organiza los objetos mediante capas, visibilidad y bloqueo.")}
-      <div className="grid w-full gap-2 p-2 lg:p-3 xl:h-[calc(100dvh-64px)] xl:min-h-0 xl:grid-cols-[320px_minmax(0,1fr)] xl:items-stretch">
+      <div className="grid w-full gap-2 p-2 lg:p-3 xl:h-[calc(100dvh-64px)] xl:min-h-0 xl:grid-cols-[280px_minmax(0,1fr)_280px] xl:items-stretch">
         <aside className="rounded-xl border border-[#45464b] bg-[#292a2f] p-3 text-white xl:h-full xl:overflow-y-auto">
           <div className="mb-3 flex items-center justify-between"><span className="text-xs font-semibold">Layers</span><span className="text-[10px] text-white/50">MatrixGold</span></div>
           <div className="mb-3 grid grid-cols-2 gap-1.5">
@@ -2512,21 +2512,6 @@ function AulaFormacionPage() {
             <div className="flex items-center justify-between"><p className="text-xs font-semibold text-white/85">Selección del viewport</p><span className="text-[10px] text-white/50">{selectedViewportMeshes.length} seleccionadas</span></div>
             {selectedViewportMeshes.length ? <ul className="mt-2 space-y-1">{selectedViewportMeshes.map(item => <li key={item.id} className="truncate rounded bg-white/5 px-2 py-1.5 text-[10px] text-white/75" title={item.name}>{item.name}</li>)}</ul> : <p className="mt-2 rounded bg-white/5 px-2 py-2 text-[10px] leading-4 text-white/50">Haz clic sobre una pieza de la joya en FADILAB VIEWPORT. Usa Shift + clic para añadir o quitar piezas de la selección.</p>}
             {mensajeCapas && <p className="mt-2 rounded-lg border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-2 text-[10px] leading-4 text-emerald-100" role="status" aria-live="polite">{mensajeCapas}</p>}
-          </div>
-          <div className="mt-3 border-t border-white/15 pt-3">
-            <p className="text-xs font-semibold text-white/85">Práctica guiada</p>
-            <ol className="mt-2 space-y-2 text-[10px] leading-4">
-              {[
-                { label: "Seleccionar y asignar geometría a Metal 01", done: Object.values(meshLayerAssignments).includes("Metal 01") },
-                { label: "Asignar una pieza independiente a Gem 01", done: Object.values(meshLayerAssignments).includes("Gem 01") },
-                { label: "Probar Hide / Show de las capas", done: capaVisibilidadPracticada },
-                { label: "Bloquear y desbloquear una capa", done: capaBloqueoPracticada },
-              ].map((step, index) => <li key={step.label} className="flex items-start gap-2">
-                <span className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border text-[9px] ${step.done ? "border-emerald-400/60 bg-emerald-400/15 text-emerald-200" : "border-white/20 text-white/40"}`}>{step.done ? "✓" : index + 1}</span>
-                <span className={step.done ? "text-emerald-100" : "text-white/65"}>{step.label}</span>
-              </li>)}
-            </ol>
-            {ambasPiezasAsignadas && capaVisibilidadPracticada && capaBloqueoPracticada && <p className="mt-2 rounded-md bg-emerald-400/10 px-2 py-1.5 text-[10px] font-semibold text-emerald-100">Práctica de capas completada.</p>}
           </div>
           <div className="mt-3 border-t border-white/15 pt-3">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-white/65">Capas informativas</p>
@@ -2571,7 +2556,29 @@ function AulaFormacionPage() {
           </div>
           <p className="mt-2 shrink-0 text-[10px] leading-4 text-white/55">Vista frontal ortográfica única de FADILAB VIEWPORT. El modelo 3D real ocupa el área de trabajo; puedes acercar, alejar y desplazar la cámara para inspeccionar la joya.</p>
         </main>
+        <aside className="flex min-h-[260px] min-w-0 flex-col rounded-xl border border-[#45464b] bg-[#292a2f] p-3 text-white xl:h-full xl:overflow-y-auto">
+          <div className="mt-1 border-t border-white/15 pt-3">
+            <p className="text-xs font-semibold text-white/85">Práctica guiada</p>
+            <ol className="mt-2 space-y-2 text-[10px] leading-4">
+              {[
+                { label: "Seleccionar y asignar geometría a Metal 01", done: Object.values(meshLayerAssignments).includes("Metal 01") },
+                { label: "Asignar una pieza independiente a Gem 01", done: Object.values(meshLayerAssignments).includes("Gem 01") },
+                { label: "Probar Hide / Show de las capas", done: capaVisibilidadPracticada },
+                { label: "Bloquear y desbloquear una capa", done: capaBloqueoPracticada },
+              ].map((step, index) => <li key={step.label} className="flex items-start gap-2">
+                <span className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border text-[9px] ${step.done ? "border-emerald-400/60 bg-emerald-400/15 text-emerald-200" : "border-white/20 text-white/40"}`}>{step.done ? "✓" : index + 1}</span>
+                <span className={step.done ? "text-emerald-100" : "text-white/65"}>{step.label}</span>
+              </li>)}
+            </ol>
+            {ambasPiezasAsignadas && capaVisibilidadPracticada && capaBloqueoPracticada && <p className="mt-2 rounded-md bg-emerald-400/10 px-2 py-1.5 text-[10px] font-semibold text-emerald-100">Práctica de capas completada.</p>}
+          </div>
 
+          <div className="mt-4 border-t border-white/15 pt-3">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-white/65">Cómo completar la práctica</p>
+            <p className="mt-2 text-[10px] leading-5 text-white/60">Selecciona la geometría directamente en el viewport central. Asígnala a la capa correspondiente desde el panel izquierdo. Después prueba la visibilidad y el bloqueo de cada capa.</p>
+            <p className="mt-2 rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[10px] leading-4 text-white/50">{viewportModelMeshes.length === 1 ? "El modelo cargado expone una sola malla: no es posible separar cuerpo y piedra con asignaciones independientes hasta que la geometría esté separada en el archivo de origen." : "La asignación independiente requiere que el cuerpo y la piedra existan como mallas separadas en el modelo."}</p>
+          </div>
+        </aside>
       </div>
     </section>;
   };
