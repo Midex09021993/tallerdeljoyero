@@ -2585,7 +2585,7 @@ function AulaFormacionPage() {
     if (!laboratorioCapasAbierto) return <><section className="mt-7 rounded-2xl border border-[#b79558]/40 bg-gradient-to-br from-white via-[#fffefa] to-[#f7f3eb] text-[#24221e] p-5 sm:p-6">
       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#98743c]">Laboratorio interactivo · MatrixGold</p>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0"><h4 className="text-lg font-semibold">Practica con las capas de una joya</h4><p className="mt-1 text-sm text-[#68645c]">Experimenta con la visibilidad, el bloqueo y la asignación de objetos en un modelo didáctico.</p></div>
+        <div className="min-w-0"><h4 className="text-lg font-semibold">Practica con las capas de una joya</h4></div>
         <button type="button" onClick={() => setLaboratorioCapasAbierto(true)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3 text-sm font-semibold text-black shadow-sm transition hover:brightness-105"><Layers className="size-4"/> Iniciar práctica <ArrowRight className="size-4"/></button>
       </div>
     </section></>;
@@ -2593,7 +2593,7 @@ function AulaFormacionPage() {
       <header className="sticky top-0 z-20 border-b border-[#e8dfce] bg-[#fbfaf7]/95 px-4 py-3 backdrop-blur">
         <div className="flex w-full items-center justify-between gap-3 px-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#98743c]">FADILAB · Sesión 2</p><h3 className="text-base font-semibold sm:text-lg">Laboratorio de capas · MatrixGold</h3></div><div className="flex shrink-0 items-center gap-2"><button type="button" onClick={reiniciar} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-2 text-xs font-medium text-[#776b58] hover:bg-[#faf6ed] hover:text-[#24221e]" title="Restablecer todos los elementos de la práctica"><RotateCcw size={13} /> Reiniciar</button><button type="button" onClick={() => setLaboratorioCapasAbierto(false)} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/5">Cerrar ✕</button></div></div>
       </header>
-      {renderRhinoCommand("Layer", "Organiza los objetos mediante capas, visibilidad y bloqueo.")}
+      {renderRhinoCommand("Layer", "Capas") }
       <div className="grid w-full gap-2 p-2 lg:p-3 xl:h-[calc(100dvh-64px)] xl:min-h-0 xl:grid-cols-[280px_minmax(0,1fr)_260px] xl:items-stretch">
         <aside className="rounded-xl border border-[#45464b] bg-[#292a2f] p-2.5 text-white xl:h-full">
           <div className="mb-2 flex items-center justify-between"><span className="text-xs font-semibold">Capas</span><span className="text-[10px] text-white/50">MatrixGold</span></div>
@@ -2690,17 +2690,17 @@ function AulaFormacionPage() {
               }}
             />
           </div>
-          <p className="mt-2 shrink-0 text-[10px] leading-4 text-white/55">Vista frontal ortográfica única de FADILAB VIEWPORT. El modelo 3D real ocupa el área de trabajo; puedes acercar, alejar y desplazar la cámara para inspeccionar la joya.</p>
+          
         </main>
         <aside className="flex min-h-[420px] flex-col rounded-xl border border-[#45464b] bg-[#292a2f] p-3 text-white xl:h-full xl:min-h-0 xl:overflow-y-auto">
           <div className="border-b border-white/10 pb-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#d8b979]">FADILAB · Práctica guiada</p>
             <h4 className="mt-1 text-sm font-semibold">Organiza las capas de la joya</h4>
-            <p className="mt-1.5 text-[11px] leading-5 text-white/60">Sigue los pasos en orden. Selecciona cada pieza en el viewport y asígnala a la capa que corresponde.</p>
+            
             <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-white/55">Selección del viewport</p>
               <p className="mt-1 text-[11px] text-white/75">{mallasSeleccionadasCapas.length === 0 ? "Ninguna malla seleccionada" : mallasSeleccionadasCapas.length === 1 ? (mallasSeleccionadasCapas[0]?.name ?? "Malla seleccionada") : `${mallasSeleccionadasCapas.length} mallas seleccionadas`}</p>
-              <p className="mt-1 text-[10px] leading-4 text-white/45">{mallasSeleccionadasCapas.length === 1 ? "Confirma qué parte de la joya representa esta malla antes de asignarla." : mallasSeleccionadasCapas.length > 1 ? "Selecciona una sola malla para identificar cada pieza por separado." : `${mallasModeloCapas.length} mallas disponibles en el modelo. Haz clic en una pieza del viewport.`}</p>
+              
             </div>
           </div>
           {!retoCapasCompletado || retoCapasDetallesAbiertos ? <>
@@ -2710,7 +2710,7 @@ function AulaFormacionPage() {
                 <span className={asignacionCapas.aro === "Metal 01" ? "flex size-5 items-center justify-center rounded-full bg-emerald-400/20 text-[10px] text-emerald-200" : "flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/70"}>{asignacionCapas.aro === "Metal 01" ? "✓" : "1"}</span>
                 <p className="text-xs font-semibold">Asignar el cuerpo del anillo</p>
               </div>
-              <p className="mt-2 text-[11px] leading-5 text-white/65">Selecciona una sola malla que corresponda al cuerpo del anillo. Comprueba la pieza resaltada en el viewport y confírmala aquí.</p>
+              
               <p className="mt-2 text-[10px] text-white/45">{asignacionCapas.aro === "Metal 01" ? "Cuerpo asignado correctamente." : objetoSeleccionadoCapas === "aro" ? "Pieza confirmada. Ahora pulsa la flecha de Metal 01 en Layers." : mallasSeleccionadasCapas.length === 1 ? "Verifica visualmente que la malla resaltada sea el cuerpo." : "Pendiente: seleccionar una sola malla."}</p>
 
             </div>
@@ -2719,7 +2719,7 @@ function AulaFormacionPage() {
                 <span className={asignacionCapas.piedra === "Gem 01" ? "flex size-5 items-center justify-center rounded-full bg-emerald-400/20 text-[10px] text-emerald-200" : "flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/70"}>{asignacionCapas.piedra === "Gem 01" ? "✓" : "2"}</span>
                 <p className="text-xs font-semibold">Asignar la piedra central</p>
               </div>
-              <p className="mt-2 text-[11px] leading-5 text-white/65">Selecciona una sola malla que corresponda a la piedra central. Comprueba la pieza resaltada y confírmala aquí.</p>
+              
               <p className="mt-2 text-[10px] text-white/45">{asignacionCapas.piedra === "Gem 01" ? "Piedra asignada correctamente." : objetoSeleccionadoCapas === "piedra" ? "Pieza confirmada. Ahora pulsa la flecha de Gem 01 en Layers." : asignacionCapas.aro !== "Metal 01" ? "Completa primero la asignación del cuerpo." : mallasSeleccionadasCapas.length === 1 ? "Verifica visualmente que la malla resaltada sea la piedra." : "Pendiente: seleccionar una sola malla."}</p>
 
             </div>
@@ -2728,7 +2728,7 @@ function AulaFormacionPage() {
                 <span className={ambasPiezasAsignadas ? "flex size-5 items-center justify-center rounded-full bg-emerald-400/20 text-[10px] text-emerald-200" : "flex size-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white/70"}>{ambasPiezasAsignadas ? "✓" : "3"}</span>
                 <p className="text-xs font-semibold">Comprueba las capas</p>
               </div>
-              <p className="mt-2 text-[11px] leading-5 text-white/65">Cuando ambas piezas estén asignadas, prueba los controles de visibilidad y bloqueo de Metal 01 y Gem 01.</p>
+              
               <p className="mt-2 text-[10px] text-white/45">{ambasPiezasAsignadas ? "¡Listo! Ya puedes practicar con los controles de ambas capas." : "Los controles se habilitarán al completar los dos primeros pasos."}</p>
             </div>
           </div>
