@@ -755,7 +755,7 @@ function InicioPublico() {
         )}
       </header>
 
-      <div aria-hidden="true" className="pointer-events-none relative z-20 h-10 overflow-visible sm:h-12">
+      <div aria-hidden="true" className="pointer-events-none relative z-20 h-0 overflow-visible">
         <div className="absolute inset-x-0 top-0 mx-auto h-px max-w-[1440px] bg-gradient-to-r from-transparent via-[#d6bd83]/55 to-transparent" />
         {[
           { left: "8%", length: "25px", color: "#c92e35", size: "17px" },
