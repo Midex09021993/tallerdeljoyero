@@ -39,6 +39,7 @@ export function CentroComunicacionesGlobales() {
   const [comunicados, setComunicados] = useState<Comunicado[]>([]);
   const [comunicadoVisible, setComunicadoVisible] = useState<Comunicado | null>(null);
   const [mostrarAlertaProduccion, setMostrarAlertaProduccion] = useState(false);
+  const [cierreVersion, setCierreVersion] = useState(0);
 
   const pendientes = useMemo(() => pedidos.filter(pedidoPendienteAutorizacionProduccion), [pedidos]);
 
@@ -76,7 +77,7 @@ export function CentroComunicacionesGlobales() {
       return localStorage.getItem(`aurum-comunicado-v1:${sesion.user.id}:${item.id}`) !== "visto";
     });
     setComunicadoVisible(siguiente ?? null);
-  }, [sesion, alertaProduccionActiva, pendientes.length, comunicados, mostrarAlertaProduccion]);
+  }, [sesion, alertaProduccionActiva, pendientes.length, comunicados, mostrarAlertaProduccion, cierreVersion]);
 
   if (!sesion?.user?.id) return null;
 
@@ -87,6 +88,7 @@ export function CentroComunicacionesGlobales() {
   const cerrarComunicado = () => {
     if (comunicadoVisible) localStorage.setItem(`aurum-comunicado-v1:${sesion.user.id}:${comunicadoVisible.id}`, "visto");
     setComunicadoVisible(null);
+    setCierreVersion((version) => version + 1);
   };
 
   if (mostrarAlertaProduccion && sesion.esAdmin && pendientes.length > 0) {
