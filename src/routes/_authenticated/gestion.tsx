@@ -61,6 +61,7 @@ import { ComunidadAurumLab } from "@/components/ComunidadAurumLab";
 import { AurumTransferHistorialOwner } from "@/components/AurumTransferHistorialOwner";
 import { AnaliticaAurumLab } from "@/components/AnaliticaAurumLab";
 import { ConfiguracionMensajesCumpleanos } from "@/components/ConfiguracionMensajesCumpleanos";
+import { GestionComunicadosGlobales } from "@/components/CentroComunicacionesGlobales";
 
 export const Route = createFileRoute("/_authenticated/gestion")({
   head: () => ({
@@ -106,7 +107,8 @@ type Modulo =
   | "web"
   | "aurumTransfer"
   | "analitica"
-  | "mensajes";
+  | "mensajes"
+  | "comunicados";
 
 function esEntregado(p: Pedido) {
   return p.estado === "Entregado";
@@ -162,6 +164,7 @@ function GestionPage() {
     { id: "solicitudesAcceso", label: "Accesos", descripcion: "Solicitudes de acceso a la plataforma" },
     { id: "web", label: "Web & Comunidad", descripcion: "Contenido público y comunidad Aurum Lab" },
     { id: "analitica", label: "Analítica", descripcion: "Métricas globales de la plataforma" },
+    { id: "comunicados", label: "Comunicados", descripcion: "Alertas globales, premios y anuncios para las cuentas" },
     { id: "aurumTransfer", label: "AURUM Transfer", descripcion: "Gestión de transferencias de archivos" },
     { id: "calculadoras", label: "Calculadoras", descripcion: "Herramientas y configuraciones públicas" },
     { id: "aurumRender", label: "AURUM Render", descripcion: "Configuración del servicio de render" },
@@ -322,6 +325,7 @@ function GestionPage() {
         {modulo === "comercial" && puedeGestionSede ? <ConfiguracionComercial /> : null}
         {modulo === "web" && esDueno ? <ComunidadAurumLab configuracion /> : null}
         {modulo === "aurumTransfer" && esDueno ? <AurumTransferHistorialOwner /> : null}
+        {modulo === "comunicados" && esDueno ? <GestionComunicadosGlobales /> : null}
         {modulo === "analitica" && esDueno ? <AnaliticaAurumLab /> : null}
         {modulo === "mensajes" && puedeGestionSede ? (
           <ConfiguracionMensajesCumpleanos
