@@ -113,13 +113,13 @@ function MarketplaceArchivosPage() {
   return (
     <main className="min-h-screen bg-[#f7f5f0] text-[#211d19]">
       <header className="sticky top-0 z-30 border-b border-[#e8e0d2] bg-[#fbfaf7]/95 text-[#211d19] backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <Link to="/auth" className="flex items-center gap-3" aria-label="AURUM LAB — Tienda 3D de Taller del Joyero">
             <img src="/brand/aurum-symbol.svg" alt="Logotipo de AURUM LAB" width="42" height="34" className="h-9 w-11 shrink-0 object-contain" />
             <span className="min-w-0"><strong className="block text-sm font-extrabold tracking-[.16em] sm:text-base">AURUM <span className="text-[#a78343]">LAB</span></strong><span className="mt-0.5 block text-[9px] tracking-[.12em] text-[#82786b] sm:text-[10px]">TIENDA 3D · TALLER DEL JOYERO</span></span>
           </Link>
           <nav className="flex items-center gap-2 sm:gap-4" aria-label="Navegación principal">
-            <Link to="/guias" className="rounded-full px-3 py-2 text-xs text-[#62594e] transition hover:bg-[#eee8dc] hover:text-[#211d19]">Guías técnicas</Link><Link to="/directorio" className="rounded-full px-3 py-2 text-xs text-white/75 transition hover:bg-white/10 hover:text-white">Directorio</Link>
+            <Link to="/guias" className="rounded-full px-3 py-2 text-xs text-[#62594e] transition hover:bg-[#eee8dc] hover:text-[#211d19]">Guías técnicas</Link><Link to="/directorio" className="rounded-full px-3 py-2 text-xs text-[#62594e] transition hover:bg-[#eee8dc] hover:text-[#211d19]">Directorio</Link>
             <Link to="/auth" className="rounded-full bg-[#d7bd86] px-4 py-2.5 text-xs font-semibold text-[#211d19] transition hover:bg-[#c8aa6d]">Acceder</Link>
           </nav>
         </div>
@@ -127,24 +127,24 @@ function MarketplaceArchivosPage() {
 
       <section className="relative isolate overflow-hidden border-b border-[#b89b5e]/20">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_20%,rgba(190,159,96,.2),transparent_38%),radial-gradient(ellipse_at_5%_90%,rgba(190,159,96,.1),transparent_35%)]" />
-        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+        <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:py-8 lg:py-9">
           <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.24em] text-[#96733d] sm:text-xs"><ShoppingBag className="size-4" /> Tienda 3D</p>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-medium leading-tight tracking-[-.04em] sm:text-6xl">Diseños <span className="text-[#9a7944]">para crear.</span></h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#746b62] sm:text-base">Modelos 3D y archivos CAD para dar forma a tu próximo diseño.</p>
-          <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-[#746b62]">
+          <h1 className="mt-2 max-w-3xl font-display text-3xl font-medium leading-tight tracking-[-.04em] sm:text-4xl lg:text-5xl">Diseños <span className="text-[#9a7944]">para crear.</span></h1>
+          <p className="mt-2 max-w-xl text-xs leading-5 text-[#746b62] sm:text-sm">Modelos 3D y archivos CAD para dar forma a tu próximo diseño.</p>
+          <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-[#746b62]">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#b89b5e]/25 bg-white/65 px-3 py-1.5"><Box className="size-3.5 text-[#96733d]" /> STL · 3DM · GLB · OBJ · STEP</span>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#96733d]">Catálogo</p><h2 className="mt-1 font-display text-2xl sm:text-3xl">Explora los diseños</h2></div>
+      <section className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#96733d]">Catálogo</p><h2 className="mt-1 font-display text-xl sm:text-2xl">Explora los diseños</h2></div>
           {!isLoading && !isError ? <span className="text-xs text-[#81766a]">{archivos.length} {archivos.length === 1 ? "archivo publicado" : "archivos publicados"}</span> : null}
         </div>
 
         {isLoading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[0, 1, 2].map((item) => <div key={item} className="overflow-hidden rounded-2xl border border-[#b89b5e]/20 bg-white/70"><div className="aspect-square animate-pulse bg-[#e9e3da]" /><div className="space-y-3 p-5"><div className="h-3 w-1/3 animate-pulse rounded bg-[#e9e3da]" /><div className="h-5 w-2/3 animate-pulse rounded bg-[#e9e3da]" /></div></div>)}
           </div>
         ) : isError ? (
@@ -168,20 +168,20 @@ function MarketplaceArchivosPage() {
               const comprando = comprandoId === archivo.archivo_id;
               return (
                 <article key={archivo.archivo_id} className="group overflow-hidden rounded-2xl border border-[#b89b5e]/25 bg-white/80 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#b89b5e]/60 hover:shadow-xl">
-                  <div className="relative aspect-square overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#fff,#e7dfd1)]">
+                  <div className="relative aspect-square overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#fff,#e7dfd1)] lg:aspect-[4/3]">
                     {archivo.imagen_portada_url ? <img src={archivo.imagen_portada_url} alt={`Vista previa de ${archivo.titulo}`} width={600} height={450} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /> : <div className="grid h-full place-items-center text-[#a88952]"><Icono className="size-16" strokeWidth={1} /><span className="mt-2 text-xs text-[#81766a]">Recurso digital</span></div>}
                     <span className="absolute left-3 top-3 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#5b4930] shadow-sm">{archivo.categoria}</span>
                   </div>
-                  <div className="p-5">
+                  <div className="p-3.5 sm:p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#96733d]">{archivo.nombre_vendedor}</p>
-                    <h3 className="mt-2 line-clamp-2 text-lg font-semibold">{archivo.titulo}</h3>
-                    <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-[#746b62]">{archivo.descripcion || "Archivo digital para profesionales de la joyería."}</p>
-                    <div className="mt-4 flex flex-wrap gap-1.5">{archivo.formatos.map((formato) => <span key={formato} className="rounded-md border border-[#b89b5e]/30 bg-[#f7f2e8] px-2 py-1 text-[10px] font-semibold text-[#5b4930]">{formato}</span>)}</div>
-                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#b89b5e]/20 pt-4">
+                    <h3 className="mt-1.5 line-clamp-2 text-base font-semibold">{archivo.titulo}</h3>
+                    <p className="mt-1.5 line-clamp-2 min-h-0 text-xs leading-5 text-[#746b62]">{archivo.descripcion || "Archivo digital para profesionales de la joyería."}</p>
+                    <div className="mt-2.5 flex flex-wrap gap-1">{archivo.formatos.map((formato) => <span key={formato} className="rounded-md border border-[#b89b5e]/30 bg-[#f7f2e8] px-2 py-1 text-[10px] font-semibold text-[#5b4930]">{formato}</span>)}</div>
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#b89b5e]/20 pt-3">
                       <span className="text-lg font-bold text-[#8c6c38]">{formatoPrecio(archivo.precio, archivo.moneda)}</span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b89b5e]/35 px-3 py-2 text-[10px] font-semibold text-[#5b4930]"><ShieldCheck className="size-3.5" /> Archivo privado</span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#746b62]"><ShieldCheck className="size-3" /> Entrega privada</span>
                     </div>
-                    <button type="button" onClick={() => void iniciarCompra(archivo)} disabled={comprandoId !== null || archivo.moneda !== "PEN"} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#211d19] px-4 py-3 text-xs font-semibold text-[#f7f2e8] transition hover:bg-[#3b3329] disabled:cursor-not-allowed disabled:opacity-55">
+                    <button type="button" onClick={() => void iniciarCompra(archivo)} disabled={comprandoId !== null || archivo.moneda !== "PEN"} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#211d19] px-4 py-2.5 text-xs font-semibold text-[#f7f2e8] transition hover:bg-[#3b3329] disabled:cursor-not-allowed disabled:opacity-55">
                       {comprando ? <LoaderCircle className="size-4 animate-spin" /> : <CreditCard className="size-4" />}
                       {comprando ? "Preparando pago..." : archivo.moneda !== "PEN" ? "Pago en USD próximamente" : "Comprar ahora"}
                     </button>
