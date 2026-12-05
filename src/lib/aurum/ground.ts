@@ -102,6 +102,16 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   }
   const bakedShadowTexture=new THREE.DataTexture(shadowData,shadowSize,shadowSize,THREE.RGBAFormat,THREE.UnsignedByteType);
   bakedShadowTexture.colorSpace=THREE.NoColorSpace; bakedShadowTexture.minFilter=THREE.LinearFilter; bakedShadowTexture.magFilter=THREE.LinearFilter; bakedShadowTexture.needsUpdate=true;
+  // Map the normalized UI/preset intensity to a photographic opacity curve.
+  // Unlike the previous hard minimum, this reaches true zero without a visible
+  // opacity jump; the default 0.22 preset retains approximately its prior look.
+  const getBakedShadowOpacity = (intensity: unknown) => {
+    const value = Number(intensity);
+    if (!Number.isFinite(value)) return 0;
+    const strength = Math.max(0, Math.min(1, value));
+    const curve = 5.5;
+    return 0.32 * (1 - Math.exp(-curve * strength)) / (1 - Math.exp(-curve));
+  };
   const bakedShadowMaterial = new THREE.MeshBasicMaterial({map:bakedShadowTexture,color:0x000000,transparent:true,opacity:.26,depthWrite:false,depthTest:true,toneMapped:false});
   const bakedShadow = new THREE.Mesh(new THREE.PlaneGeometry(1,1),bakedShadowMaterial);
   bakedShadow.rotation.x = -Math.PI / 2;
@@ -199,8 +209,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       syncGroundVisibility();
     },
     setShadowIntensity(intensity) {
-      const strength = Math.max(0, Math.min(1, Number(intensity) || 0));
-      bakedShadowMaterial.opacity = Math.max(.12, Math.min(.32, .12 + strength * .48));
+      bakedShadowMaterial.opacity = getBakedShadowOpacity(intensity);
     },
     setHdriGroundTexture(texture) {
       hdriGroundTexture = texture;
@@ -230,8 +239,8 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       const groundSize = Number(preset.groundSize);
       mesh.scale.setScalar(Number.isFinite(groundSize) && groundSize > 0 ? groundSize / 40 : 1);
       const shadowStrength = Number.isFinite(Number(preset.shadowIntensity)) ? Number(preset.shadowIntensity) : .22;
-      bakedShadowMaterial.opacity = Math.max(.12, Math.min(.32, .12 + shadowStrength * .48));
-      presetShadowVisible = shadowStrength > .03;
+      bakedShadowMaterial.opacity = getBakedShadowOpacity(shadowStrength);
+      presetShadowVisible = shadowStrength > 0;
       // Apply the scene base color first, then preserve the user's selected
       // photographic surface. Scene changes must never silently reset textures.
       mesh.material.color.setHex(preset.ground ?? 0xffffff);
