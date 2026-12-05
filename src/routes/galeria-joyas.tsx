@@ -114,9 +114,9 @@ function MarketplaceArchivosPage() {
     <main className="min-h-screen bg-[#f7f5f0] text-[#211d19]">
       <header className="border-b border-[#b89b5e]/25 bg-[#211d19] text-[#f7f2e8]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <Link to="/auth" className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl border border-[#b89b5e]/40 bg-white/5"><Gem className="size-5 text-[#d7bd86]" /></span>
-            <span><strong className="block text-xs font-extrabold tracking-[.13em] sm:text-sm">TALLER DEL JOYERO</strong><span className="mt-0.5 block text-[10px] tracking-[.1em] text-white/55">TIENDA 3D · ARCHIVOS DIGITALES</span></span>
+          <Link to="/auth" className="flex items-center gap-3" aria-label="AURUM LAB — Tienda 3D de Taller del Joyero">
+            <img src="/brand/aurum-symbol.svg" alt="Logotipo de AURUM LAB" width="42" height="34" className="h-9 w-11 shrink-0 object-contain" />
+            <span className="min-w-0"><strong className="block text-sm font-extrabold tracking-[.16em] sm:text-base">AURUM <span className="text-[#d7bd86]">LAB</span></strong><span className="mt-0.5 block text-[9px] tracking-[.12em] text-white/55 sm:text-[10px]">TALLER DEL JOYERO · TIENDA 3D</span></span>
           </Link>
           <nav className="flex items-center gap-2 sm:gap-4" aria-label="Navegación principal">
             <Link to="/guias" className="rounded-full px-3 py-2 text-xs text-white/75 transition hover:bg-white/10 hover:text-white">Guías técnicas</Link><Link to="/directorio" className="rounded-full px-3 py-2 text-xs text-white/75 transition hover:bg-white/10 hover:text-white">Directorio</Link>
