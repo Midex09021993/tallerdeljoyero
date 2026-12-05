@@ -2509,7 +2509,7 @@ function AulaFormacionPage() {
       }
       setSolidoSeleccionadoId(id);
       setSolidoSeleccionadoEnViewport(false);
-      setMensajeSolidos(`${tipo[0]?.toUpperCase()}${tipo.slice(1)} creado en ${capa}. ${cambioAutomaticoDeCapa ? `La capa principal anterior no estaba disponible; se utilizó ${capa}. ` : ""}Selecciónalo en el viewport para practicar su manipulación.`);
+      setMensajeSolidos(`${tipo[0]?.toUpperCase()}${tipo.slice(1)} creado en ${capa}. Selecciónalo en el viewport para practicar su manipulación.`);
       setComandoCapasViewport({ command: "ZE", token: ++siguienteComandoCapasToken.current, view: "Front" });
     };
     const reasignarSolidoSeleccionado = (destino: "Metal 01" | "Gem 01") => {
