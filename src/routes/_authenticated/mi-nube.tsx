@@ -1959,7 +1959,12 @@ function MiNubePage() {
                 <Store className="size-4" /> Mis ventas · Borradores
               </button>)}
               <button type="button" disabled={preparandoPresentacion} onClick={async () => {
-                const archivosPresentables = archivos.filter((archivo) => archivo.origen === "supabase" && !["01-modelo.glb", "02-configuracion-aurum.json"].includes(archivo.nombre.toLowerCase()));
+                const archivosPresentables = archivos.filter((archivo) => {
+                  if (archivo.origen !== "supabase") return false;
+                  const extension = archivo.nombre.split(".").pop()?.toLowerCase() ?? "";
+                  return ["glb", "gltf", "obj", "3dm"].includes(extension)
+                    && !["01-modelo.glb", "02-configuracion-aurum.json"].includes(archivo.nombre.toLowerCase());
+                });
                 if (!archivosPresentables.length) { toast.info("Todavía no hay archivos disponibles para presentar."); return; }
                 setPreparandoPresentacion(true);
                 try {
@@ -1968,20 +1973,21 @@ function MiNubePage() {
                     const extension = archivo.nombre.split(".").pop()?.toLowerCase() ?? "";
                     let tipo: typeof items[number]["tipo"] = "archivo";
                     let rutaVista = archivo.ruta;
-                    if (["jpg", "jpeg", "png", "webp", "avif", "gif"].includes(extension)) tipo = "imagen";
-                    else if (["mp4", "webm", "mov", "m4v"].includes(extension)) tipo = "video";
-                    else if (extension === "pdf") tipo = "pdf";
-                    else if (extension === "stl") tipo = "stl";
-                    else if (extension === "obj") tipo = "obj";
-                    else if (["gltf", "glb"].includes(extension)) tipo = extension === "glb" ? "glb" : "gltf";
-                    else if (["3dm", "3mf"].includes(extension)) {
+                    if (extension === "obj") tipo = "obj";
+                    else if (extension === "gltf") tipo = "gltf";
+                    else if (extension === "glb") tipo = "glb";
+                    else if (extension === "3dm") {
                       const carpetaArchivo = archivo.ruta.slice(0, archivo.ruta.lastIndexOf("/"));
                       const { data: internos, error: errorLista } = await supabase.storage.from(BUCKET).list(carpetaArchivo, { limit: 1000 });
                       const modeloGenerado = !errorLista ? (internos ?? []).find((entrada) => entrada.name.toLowerCase() === "01-modelo.glb") : undefined;
-                      if (modeloGenerado) {
-                        rutaVista = `${carpetaArchivo}/${modeloGenerado.name}`;
-                        tipo = "glb";
+                      if (!modeloGenerado) {
+                        console.warn("3DM omitido: no existe un GLB de visualización generado.", archivo.nombre);
+                        continue;
                       }
+                      rutaVista = `${carpetaArchivo}/${modeloGenerado.name}`;
+                      tipo = "glb";
+                    } else {
+                      continue;
                     }
                     const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(rutaVista, 60 * 15);
                     if (error || !data?.signedUrl) { console.warn("Archivo omitido de la presentación:", archivo.nombre, error); continue; }
