@@ -56,6 +56,11 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   }
   let mirrorStrength = 0.72;
   let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" = "porcelain";
+  // AURUM Signature Studio: warm porcelain with a restrained photographic reflection.
+  const SIGNATURE_PORCELAIN_COLOR = 0xfffdf7;
+  const SIGNATURE_PORCELAIN_ROUGHNESS = 0.3;
+  const SIGNATURE_PORCELAIN_CLEARCOAT = 0.58;
+  const SIGNATURE_PORCELAIN_REFLECTION_OPACITY = 0.1;
   const removeMirror = () => { if (!mirrorSurface) return; scene.remove(mirrorSurface); mirrorSurface.geometry?.dispose?.(); mirrorSurface.material?.dispose?.(); mirrorSurface = null; };
   const createMirror = (opacity = 1) => { removeMirror(); mirrorSurface = new Reflector(new THREE.PlaneGeometry(200,200), {clipBias:0.003, textureWidth:1024, textureHeight:1024, color:new THREE.Color(Math.round(255*mirrorStrength)*0x010101)}); mirrorSurface.rotation.x=-Math.PI/2; mirrorSurface.position.y=mesh.position.y+0.003; mirrorSurface.renderOrder=-0.25; mirrorSurface.visible=mesh.visible; if (mirrorSurface.material) { mirrorSurface.material.transparent = opacity < 1; mirrorSurface.material.opacity = opacity; mirrorSurface.material.depthWrite = opacity >= 1; mirrorSurface.material.needsUpdate = true; } scene.add(mirrorSurface); };
   let hdriGroundTexture:any = null;
@@ -71,18 +76,18 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   material.roughnessMap = porcelainRoughness;
   material.normalMap = porcelainNormal;
   material.normalScale?.set?.(0.045, 0.045);
-  material.roughness = 0.24;
+  material.roughness = SIGNATURE_PORCELAIN_ROUGHNESS;
   material.metalness = 0;
-  material.clearcoat = 0.82;
+  material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
   material.clearcoatRoughness = 0.2;
-  material.color.setHex(0xffffff);
+  material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
   material.transparent = false;
   material.opacity = 1;
   material.depthWrite = true;
   // Porcelain is the default studio surface; enable its subtle reflection
   // immediately so the first rendered frame matches the selected UI preset.
   mirrorStrength = 0.28;
-  createMirror(0.22);
+  createMirror(SIGNATURE_PORCELAIN_REFLECTION_OPACITY);
   const syncGroundVisibility = () => {
     const visible = groundVisibilityOverride ?? presetGroundVisible;
     mesh.visible = visible;
@@ -172,7 +177,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mesh.material.opacity = 1;
       mesh.material.depthWrite = true;
       if (preset === "mirror") {
-        mesh.material.color.setHex(0xffffff);
+        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
         mesh.material.roughness = 0;
         mesh.material.metalness = 0;
         mesh.material.clearcoat = 0;
@@ -180,18 +185,18 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         createMirror();
       } else if (preset === "porcelain") {
         mirrorStrength = 0.28;
-        mesh.material.color.setHex(0xffffff);
+        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
         mesh.material.map = porcelainBaseColor;
         mesh.material.roughnessMap = porcelainRoughness;
         mesh.material.normalMap = porcelainNormal;
         mesh.material.normalScale?.set?.(0.045, 0.045);
-        mesh.material.roughness = 0.24;
+        mesh.material.roughness = SIGNATURE_PORCELAIN_ROUGHNESS;
         mesh.material.metalness = 0;
-        mesh.material.clearcoat = 0.82;
+        mesh.material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
         mesh.material.clearcoatRoughness = 0.2;
         // A low-opacity planar reflection gives polished porcelain a real,
         // softened image of the jewelry instead of relying on clearcoat alone.
-        createMirror(0.22);
+        createMirror(SIGNATURE_PORCELAIN_REFLECTION_OPACITY);
       } else if (preset === "satin") {
         mesh.material.color.setHex(0xecebe8);
         mesh.material.roughness = 0.42;
@@ -199,7 +204,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.clearcoat = 0.16;
         mesh.material.clearcoatRoughness = 0.38;
       } else {
-        mesh.material.color.setHex(0xffffff);
+        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
         mesh.material.roughness = 1;
         mesh.material.metalness = 0;
         mesh.material.clearcoat = 0;
@@ -256,19 +261,19 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mesh.material.depthWrite = true;
       removeMirror();
       if (activeSurfacePreset === "porcelain") {
-        mesh.material.color.setHex(0xffffff);
+        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
         mesh.material.map = porcelainBaseColor;
         mesh.material.roughnessMap = porcelainRoughness;
         mesh.material.normalMap = porcelainNormal;
         mesh.material.normalScale?.set?.(0.045, 0.045);
-        mesh.material.roughness = .24;
+        mesh.material.roughness = SIGNATURE_PORCELAIN_ROUGHNESS;
         mesh.material.metalness = 0;
-        mesh.material.clearcoat = .82;
+        mesh.material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
         mesh.material.clearcoatRoughness = .2;
         mirrorStrength = 0.28;
-        createMirror(0.22);
+        createMirror(SIGNATURE_PORCELAIN_REFLECTION_OPACITY);
       } else if (activeSurfacePreset === "mirror") {
-        mesh.material.color.setHex(0xffffff);
+        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
         mesh.material.roughness = 0;
         mesh.material.metalness = 0;
         createMirror();
@@ -277,7 +282,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.roughness = .58;
         mesh.material.metalness = 0;
       } else {
-        mesh.material.color.setHex(0xffffff);
+        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
         mesh.material.roughness = 1;
         mesh.material.metalness = 0;
         mesh.material.opacity = .06;
