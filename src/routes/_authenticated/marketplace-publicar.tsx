@@ -30,6 +30,7 @@ function PublicarArchivoPage() {
   const [cargandoArchivos, setCargandoArchivos] = useState(false);
   const [errorArchivos, setErrorArchivos] = useState<string | null>(null);
   const [carpetaProyecto, setCarpetaProyecto] = useState("");
+  const esFadilab = sesion.data?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab";
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -61,7 +62,7 @@ function PublicarArchivoPage() {
     const cargar = async () => {
       const userId = sesion.data?.user.id;
       const participanteId = sesion.data?.participante?.id;
-      if (!userId || !participanteId) { setArchivosDisponibles([]); return; }
+      if (!userId || !participanteId || !esFadilab) { setArchivosDisponibles([]); return; }
       setCargandoArchivos(true);
       setErrorArchivos(null);
       try {
@@ -94,7 +95,7 @@ function PublicarArchivoPage() {
     };
     void cargar();
     return () => { cancelado = true; };
-  }, [sesion.data?.user.id, sesion.data?.participante?.id]);
+  }, [sesion.data?.user.id, sesion.data?.participante?.id, esFadilab]);
 
   const archivosSeleccionados = archivosVisibles.filter((item) => rutasSeleccionadas.includes(item.ruta));
 
@@ -103,6 +104,7 @@ function PublicarArchivoPage() {
       const user = sesion.data?.user;
       const participanteId = sesion.data?.participante?.id;
       if (!user || !participanteId) throw new Error("Tu cuenta no tiene un taller activo vinculado.");
+      if (!esFadilab) throw new Error("La venta de archivos está habilitada temporalmente solo para FADILAB.");
       const valor = Number(precio);
       if (!Number.isFinite(valor) || valor <= 0) throw new Error("Indica un precio mayor que cero.");
       if (archivosSeleccionados.length === 0) throw new Error("Selecciona al menos un archivo para vender.");
@@ -184,6 +186,21 @@ function PublicarArchivoPage() {
       toast.error(mensajeVisible, { duration: 9000 });
     },
   });
+
+  if (!sesion.isLoading && !esFadilab) {
+    return (
+      <AppShell titulo="Publicar archivo">
+        <main className="mx-auto max-w-2xl space-y-4 p-4 sm:p-6">
+          <Link to="/mi-nube" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Volver a Mi Nube</Link>
+          <div role="alert" className="rounded-2xl border border-[#e7dfd0] bg-card p-6">
+            <p className="text-xs font-semibold uppercase tracking-[.2em] text-gold">Marketplace digital</p>
+            <h1 className="mt-2 text-xl font-semibold">Venta no habilitada</h1>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">La preparación de publicaciones está habilitada temporalmente solo para FADILAB. Los demás talleres todavía no tienen acceso a esta función.</p>
+          </div>
+        </main>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell titulo="Publicar archivo">
