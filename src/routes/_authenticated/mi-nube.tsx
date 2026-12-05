@@ -1955,8 +1955,8 @@ function MiNubePage() {
               {MOSTRAR_ACCIONES_MARKETPLACE && (              <Link to="/marketplace-mis-compras" className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-muted">
                 <HardDrive className="size-4" /> Mis compras
               </Link>)}
-              {MOSTRAR_ACCIONES_MARKETPLACE && (              <button type="button" onClick={() => { const siguiente = !mostrarMisVentas; setMostrarMisVentas(siguiente); if (siguiente) void cargarMisVentas(); }} className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-muted">
-                <Store className="size-4" /> Mis ventas
+              {esFadilab && (              <button type="button" onClick={() => { const siguiente = !mostrarMisVentas; setMostrarMisVentas(siguiente); if (siguiente) void cargarMisVentas(); }} className="inline-flex items-center gap-2 rounded-xl border border-[#c5a15d]/50 bg-[#c5a15d]/10 px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-[#c5a15d]/15">
+                <Store className="size-4" /> Mis ventas · Borradores
               </button>)}
               <button type="button" disabled={preparandoPresentacion} onClick={async () => {
                 const archivosPresentables = archivos.filter((archivo) => archivo.origen === "supabase" && !["01-modelo.glb", "02-configuracion-aurum.json"].includes(archivo.nombre.toLowerCase()));
@@ -2010,7 +2010,7 @@ function MiNubePage() {
             </div>
           </div>
 
-          {MOSTRAR_ACCIONES_MARKETPLACE && mostrarMisVentas ? (
+          {esFadilab && mostrarMisVentas ? (
             <section className="mt-5 rounded-xl border border-gold/25 bg-background p-4 sm:p-5" aria-label="Mis ventas">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
