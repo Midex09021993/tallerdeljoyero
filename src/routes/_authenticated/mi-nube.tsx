@@ -189,6 +189,7 @@ function MiNubePage() {
   const { data: sesion, isLoading: cargandoSesion } = useSesion();
   const participanteId = sesion?.participante?.id ?? null;
   const usuarioId = sesion?.user.id ?? null;
+  const esFadilab = sesion?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab";
   const [busqueda, setBusqueda] = useState("");
   const [presentacionGLB, setPresentacionGLB] = useState<Array<{ nombre: string; url: string }>>([]);
   const [preparandoPresentacion, setPreparandoPresentacion] = useState(false);
@@ -2473,22 +2474,24 @@ function MiNubePage() {
                     </div>
                   )}
                 </section>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const proyecto = opcionesCompartir;
-                    if (!proyecto) return;
-                    setOpcionesCompartir(null);
-                    window.location.assign("/marketplace-publicar?carpeta=" + encodeURIComponent(proyecto.nombre));
-                  }}
-                  className="flex items-start gap-3 rounded-2xl border border-[#e7dfd0] bg-white p-4 text-left transition hover:-translate-y-px hover:border-[#c5a15d]/70 hover:bg-[#fcfaf5] hover:shadow-sm"
-                >
-                  <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f4ead7] text-[#9a702b]"><ShoppingBag className="size-5" /></div>
-                  <div>
-                    <span className="block text-sm font-semibold">Vender archivos digitales</span>
-                    <span className="mt-1 block text-xs leading-5 text-muted-foreground">Seleccionar archivos de este proyecto, fijar un precio y preparar su publicación en el marketplace. No modifica los originales.</span>
-                  </div>
-                </button>
+                {esFadilab && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const proyecto = opcionesCompartir;
+                      if (!proyecto) return;
+                      setOpcionesCompartir(null);
+                      window.location.assign("/marketplace-publicar?carpeta=" + encodeURIComponent(proyecto.nombre));
+                    }}
+                    className="flex items-start gap-3 rounded-2xl border border-[#e7dfd0] bg-white p-4 text-left transition hover:-translate-y-px hover:border-[#c5a15d]/70 hover:bg-[#fcfaf5] hover:shadow-sm"
+                  >
+                    <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f4ead7] text-[#9a702b]"><ShoppingBag className="size-5" /></div>
+                    <div>
+                      <span className="block text-sm font-semibold">Vender archivos digitales</span>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">Seleccionar archivos de este proyecto, fijar un precio y preparar su publicación en el marketplace. No modifica los originales.</span>
+                    </div>
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={anadiendoCatalogo !== null}
