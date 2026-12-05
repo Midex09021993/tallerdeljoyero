@@ -2651,9 +2651,8 @@ function VisorModeloColeccion({ url, tipo }: { url: string; tipo: "obj" | "gltf"
     (async () => {
       try {
         const THREE = await import("three");
-        const [{ OrbitControls }, loaderModule] = await Promise.all([
+        const [{ OrbitControls }] = await Promise.all([
           import("three/examples/jsm/controls/OrbitControls.js"),
-          tipo === "obj" ? import("three/examples/jsm/loaders/OBJLoader.js") : import("three/examples/jsm/loaders/GLTFLoader.js"),
         ]);
         const nodo = contenedor.current;
         if (!vivo || !nodo) return;
@@ -2670,8 +2669,9 @@ function VisorModeloColeccion({ url, tipo }: { url: string; tipo: "obj" | "gltf"
         const luz = new THREE.DirectionalLight(0xffffff, 2.2);
         luz.position.set(4, 7, 5);
         escena.add(luz);
-        const loader = tipo === "obj" ? new loaderModule.OBJLoader() : new loaderModule.GLTFLoader();
-        const loaded = await loader.loadAsync(url);
+        const loaded = tipo === "obj"
+          ? await new (await import("three/examples/jsm/loaders/OBJLoader.js")).OBJLoader().loadAsync(url)
+          : await new (await import("three/examples/jsm/loaders/GLTFLoader.js")).GLTFLoader().loadAsync(url);
         if (!vivo) {
           if (tipo === "gltf") loaded.scene?.traverse((o: any) => { o.geometry?.dispose?.(); });
           return;
@@ -2726,7 +2726,6 @@ function PresentacionColeccionMultiformato({ archivos, onClose }: { archivos: Ar
   useEffect(() => { if (!auto || archivos.length < 2) return; const id = window.setInterval(() => setIndice(actual => (actual + 1) % archivos.length), segundos * 1000); return () => window.clearInterval(id); }, [auto, segundos, archivos.length]);
   const archivo = archivos[indice] ?? archivos[0];
   if (!archivo) return null;
-  const esModelo = ["glb", "stl", "obj", "gltf"].includes(archivo.tipo);
   return createPortal(<div className="fixed inset-0 z-[120] flex flex-col bg-[#f7f6f2]" role="dialog" aria-modal="true" aria-label="Presentación de colección">
     <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#e6dfd2] bg-white px-4 py-3 sm:px-6">
       <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#987538]">AURUM SHOWCASE</p><h2 className="truncate text-sm font-semibold sm:text-base">{archivo.nombre.replace(/\.[^.]+$/, "")}</h2><p className="text-xs text-muted-foreground">{indice + 1} de {archivos.length} elementos · {archivo.tipo.toUpperCase()}</p></div>
