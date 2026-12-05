@@ -177,7 +177,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mesh.material.opacity = 1;
       mesh.material.depthWrite = true;
       if (preset === "mirror") {
-        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
+        mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 0;
         mesh.material.metalness = 0;
         mesh.material.clearcoat = 0;
@@ -204,7 +204,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.clearcoat = 0.16;
         mesh.material.clearcoatRoughness = 0.38;
       } else {
-        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
+        mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 1;
         mesh.material.metalness = 0;
         mesh.material.clearcoat = 0;
@@ -273,7 +273,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mirrorStrength = 0.28;
         createMirror(SIGNATURE_PORCELAIN_REFLECTION_OPACITY);
       } else if (activeSurfacePreset === "mirror") {
-        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
+        mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 0;
         mesh.material.metalness = 0;
         createMirror();
@@ -282,7 +282,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.roughness = .58;
         mesh.material.metalness = 0;
       } else {
-        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
+        mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 1;
         mesh.material.metalness = 0;
         mesh.material.opacity = .06;
