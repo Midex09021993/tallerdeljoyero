@@ -2669,7 +2669,7 @@ function VisorModeloColeccion({ url, tipo }: { url: string; tipo: "obj" | "gltf"
         const luz = new THREE.DirectionalLight(0xffffff, 2.2);
         luz.position.set(4, 7, 5);
         escena.add(luz);
-        const loaded = tipo === "obj"
+        const loaded: any = tipo === "obj"
           ? await new (await import("three/examples/jsm/loaders/OBJLoader.js")).OBJLoader().loadAsync(url)
           : await new (await import("three/examples/jsm/loaders/GLTFLoader.js")).GLTFLoader().loadAsync(url);
         if (!vivo) {
