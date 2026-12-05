@@ -2852,7 +2852,6 @@ function AulaFormacionPage() {
         <div className="h-1 shrink-0 bg-white/10"><div className="h-full bg-gradient-to-r from-amber-300 to-[#B99552] transition-all" style={{width:(Math.min(retoNavPaso,total)/total*100)+"%"}}/></div>
         <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,1fr)_340px]">
           <main className="min-h-0 overflow-hidden bg-[#0D131A] p-3 sm:p-4 lg:p-5">
-            <div className="mb-2 flex items-center justify-end gap-2"><span className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-400">Zoom {retoNavZoom.toFixed(2)}×</span><span className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-400">Órbita {Math.round(retoNavOrbit)}°</span></div>
             <RhinoViewportTrainer3D
               zoom={retoNavZoom}
               orbit={retoNavOrbit}
