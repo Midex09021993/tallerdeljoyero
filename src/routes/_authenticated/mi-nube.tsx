@@ -192,7 +192,7 @@ function MiNubePage() {
   const usuarioId = sesion?.user.id ?? null;
   const esFadilab = Boolean(participanteFadilab) || sesion?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab";
   const [busqueda, setBusqueda] = useState("");
-  const [presentacionGLB, setPresentacionGLB] = useState<Array<{ nombre: string; url: string }>>([]);
+  const [presentacionColeccion, setPresentacionColeccion] = useState<Array<{ nombre: string; url: string; tipo: "glb" | "stl" | "obj" | "gltf" | "imagen" | "video" | "pdf" | "archivo" }>>([]);
   const [preparandoPresentacion, setPreparandoPresentacion] = useState(false);
   const [mostrarMisVentas, setMostrarMisVentas] = useState(false);
   const [filtroMisVentas, setFiltroMisVentas] = useState<"todas" | "borrador" | "publicado" | "pausado">("todas");
@@ -1959,22 +1959,40 @@ function MiNubePage() {
                 <Store className="size-4" /> Mis ventas
               </button>)}
               <button type="button" disabled={preparandoPresentacion} onClick={async () => {
-                const glbs = archivos.filter(a => a.origen === "supabase" && a.nombre.toLowerCase().endsWith(".glb"));
-                if (!glbs.length) { toast.info("Todavía no hay GLB listos para presentar."); return; }
+                const archivosPresentables = archivos.filter((archivo) => archivo.origen === "supabase" && !["01-modelo.glb", "02-configuracion-aurum.json"].includes(archivo.nombre.toLowerCase()));
+                if (!archivosPresentables.length) { toast.info("Todavía no hay archivos disponibles para presentar."); return; }
                 setPreparandoPresentacion(true);
                 try {
-                  const items: Array<{ nombre: string; url: string }> = [];
-                  for (const archivo of glbs) {
-                    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60 * 15);
-                    if (error || !data?.signedUrl) { console.warn("GLB omitido:", archivo.nombre, error); continue; }
-                    items.push({ nombre: nombreVisible(archivo.nombre), url: data.signedUrl });
+                  const items: Array<{ nombre: string; url: string; tipo: "glb" | "stl" | "obj" | "gltf" | "imagen" | "video" | "pdf" | "archivo" }> = [];
+                  for (const archivo of archivosPresentables) {
+                    const extension = archivo.nombre.split(".").pop()?.toLowerCase() ?? "";
+                    let tipo: typeof items[number]["tipo"] = "archivo";
+                    let rutaVista = archivo.ruta;
+                    if (["jpg", "jpeg", "png", "webp", "avif", "gif"].includes(extension)) tipo = "imagen";
+                    else if (["mp4", "webm", "mov", "m4v"].includes(extension)) tipo = "video";
+                    else if (extension === "pdf") tipo = "pdf";
+                    else if (extension === "stl") tipo = "stl";
+                    else if (extension === "obj") tipo = "obj";
+                    else if (["gltf", "glb"].includes(extension)) tipo = extension === "glb" ? "glb" : "gltf";
+                    else if (["3dm", "3mf"].includes(extension)) {
+                      const carpetaArchivo = archivo.ruta.slice(0, archivo.ruta.lastIndexOf("/"));
+                      const { data: internos, error: errorLista } = await supabase.storage.from(BUCKET).list(carpetaArchivo, { limit: 1000 });
+                      const modeloGenerado = !errorLista ? (internos ?? []).find((entrada) => entrada.name.toLowerCase() === "01-modelo.glb") : undefined;
+                      if (modeloGenerado) {
+                        rutaVista = `${carpetaArchivo}/${modeloGenerado.name}`;
+                        tipo = "glb";
+                      }
+                    }
+                    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(rutaVista, 60 * 15);
+                    if (error || !data?.signedUrl) { console.warn("Archivo omitido de la presentación:", archivo.nombre, error); continue; }
+                    items.push({ nombre: nombreVisible(archivo.nombre), url: data.signedUrl, tipo });
                   }
-                  if (!items.length) throw new Error("No se pudo preparar ningún GLB para la presentación.");
-                  setPresentacionGLB(items);
+                  if (!items.length) throw new Error("No se pudo preparar ningún archivo para la presentación.");
+                  setPresentacionColeccion(items);
                 } catch (error) { toast.error(error instanceof Error ? error.message : "No se pudo preparar la presentación."); }
                 finally { setPreparandoPresentacion(false); }
               }} className="inline-flex items-center gap-2 rounded-xl border border-[#c5a15d]/60 bg-[#c5a15d]/10 px-3 py-2 text-xs font-semibold text-foreground hover:bg-[#c5a15d]/15 disabled:opacity-50">
-                <Play className="size-4" /> {preparandoPresentacion ? "Preparando GLB…" : "Presentar colección"}
+                <Play className="size-4" /> {preparandoPresentacion ? "Preparando colección…" : "Presentar colección"}
               </button>
               <label className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -2618,25 +2636,113 @@ function MiNubePage() {
           </div>
         </div>
       )}
-      {presentacionGLB.length > 0 && <PresentacionColeccionGLB modelos={presentacionGLB} onClose={() => setPresentacionGLB([])} />}
+      {presentacionColeccion.length > 0 && <PresentacionColeccionMultiformato archivos={presentacionColeccion} onClose={() => setPresentacionColeccion([])} />}
 
     </AppShell>
   );
 }
-function PresentacionColeccionGLB({ modelos, onClose }: { modelos: Array<{ nombre: string; url: string }>; onClose: () => void }) {
+function VisorModeloColeccion({ url, tipo }: { url: string; tipo: "obj" | "gltf" }) {
+  const contenedor = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(true);
+  useEffect(() => {
+    let vivo = true;
+    let limpiar = () => {};
+    (async () => {
+      try {
+        const THREE = await import("three");
+        const [{ OrbitControls }, loaderModule] = await Promise.all([
+          import("three/examples/jsm/controls/OrbitControls.js"),
+          tipo === "obj" ? import("three/examples/jsm/loaders/OBJLoader.js") : import("three/examples/jsm/loaders/GLTFLoader.js"),
+        ]);
+        const nodo = contenedor.current;
+        if (!vivo || !nodo) return;
+        const ancho = nodo.clientWidth || 800;
+        const alto = nodo.clientHeight || 520;
+        const escena = new THREE.Scene();
+        escena.background = new THREE.Color("#f7f6f2");
+        const camara = new THREE.PerspectiveCamera(40, ancho / alto, 0.01, 100000);
+        const render = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        render.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        render.setSize(ancho, alto);
+        nodo.appendChild(render.domElement);
+        escena.add(new THREE.HemisphereLight(0xffffff, 0x82745d, 2));
+        const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+        luz.position.set(4, 7, 5);
+        escena.add(luz);
+        const loader = tipo === "obj" ? new loaderModule.OBJLoader() : new loaderModule.GLTFLoader();
+        const loaded = await loader.loadAsync(url);
+        if (!vivo) {
+          if (tipo === "gltf") loaded.scene?.traverse((o: any) => { o.geometry?.dispose?.(); });
+          return;
+        }
+        const modelo = tipo === "obj" ? loaded : loaded.scene;
+        if (!modelo) throw new Error("El archivo no contiene una escena 3D válida.");
+        if (tipo === "obj") modelo.traverse((objeto: any) => {
+          if (objeto.isMesh) objeto.material = new THREE.MeshStandardMaterial({ color: 0xd9c08a, metalness: 0.55, roughness: 0.34 });
+        });
+        const caja = new THREE.Box3().setFromObject(modelo);
+        const centro = caja.getCenter(new THREE.Vector3());
+        const tamano = caja.getSize(new THREE.Vector3());
+        modelo.position.sub(centro);
+        escena.add(modelo);
+        const radio = Math.max(tamano.x, tamano.y, tamano.z, 1) * 1.8;
+        camara.position.set(radio, radio * 0.72, radio * 1.25);
+        camara.lookAt(0, 0, 0);
+        const controles = new OrbitControls(camara, render.domElement);
+        controles.enableDamping = true;
+        controles.dampingFactor = 0.06;
+        setCargando(false);
+        let frame = 0;
+        const animar = () => { frame = requestAnimationFrame(animar); controles.update(); render.render(escena, camara); };
+        animar();
+        const redimensionar = () => {
+          const w = nodo.clientWidth || ancho, h = nodo.clientHeight || alto;
+          camara.aspect = w / h; camara.updateProjectionMatrix(); render.setSize(w, h);
+        };
+        window.addEventListener("resize", redimensionar);
+        limpiar = () => {
+          cancelAnimationFrame(frame); window.removeEventListener("resize", redimensionar); controles.dispose();
+          modelo.traverse((objeto: any) => {
+            objeto.geometry?.dispose?.();
+            const materiales = Array.isArray(objeto.material) ? objeto.material : [objeto.material];
+            materiales.forEach((material: any) => material?.dispose?.());
+          });
+          render.dispose(); render.domElement.remove();
+        };
+      } catch (cause) {
+        if (vivo) { setCargando(false); setError(cause instanceof Error ? cause.message : "No se pudo cargar este modelo 3D."); }
+      }
+    })();
+    return () => { vivo = false; limpiar(); };
+  }, [url, tipo]);
+  return <div className="relative h-full min-h-[320px] w-full"><div ref={contenedor} className="h-full w-full [&>canvas]:h-full [&>canvas]:w-full" />{(cargando || error) && <div className="absolute inset-0 grid place-items-center bg-[#f7f6f2] p-6 text-center text-sm text-muted-foreground">{error ?? "Preparando modelo 3D…"}</div>}</div>;
+}
+
+function PresentacionColeccionMultiformato({ archivos, onClose }: { archivos: Array<{ nombre: string; url: string; tipo: "glb" | "stl" | "obj" | "gltf" | "imagen" | "video" | "pdf" | "archivo" }>; onClose: () => void }) {
   const [indice, setIndice] = useState(0);
   const [auto, setAuto] = useState(false);
   const [segundos, setSegundos] = useState(30);
-  useEffect(() => { if (!auto || modelos.length < 2) return; const id = window.setInterval(() => setIndice(actual => (actual + 1) % modelos.length), segundos * 1000); return () => window.clearInterval(id); }, [auto, segundos, modelos.length]);
-  const modelo = modelos[indice] ?? modelos[0];
-  if (!modelo) return null;
+  useEffect(() => { if (!auto || archivos.length < 2) return; const id = window.setInterval(() => setIndice(actual => (actual + 1) % archivos.length), segundos * 1000); return () => window.clearInterval(id); }, [auto, segundos, archivos.length]);
+  const archivo = archivos[indice] ?? archivos[0];
+  if (!archivo) return null;
+  const esModelo = ["glb", "stl", "obj", "gltf"].includes(archivo.tipo);
   return createPortal(<div className="fixed inset-0 z-[120] flex flex-col bg-[#f7f6f2]" role="dialog" aria-modal="true" aria-label="Presentación de colección">
     <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#e6dfd2] bg-white px-4 py-3 sm:px-6">
-      <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#987538]">AURUM SHOWCASE</p><h2 className="truncate text-sm font-semibold sm:text-base">{modelo.nombre.replace(/\.(glb|gltf)$/i, "")}</h2><p className="text-xs text-muted-foreground">{indice + 1} de {modelos.length} modelos listos</p></div>
-      <div className="flex items-center gap-2"><label className="flex items-center gap-1.5 text-xs"><Timer className="size-4"/><select value={segundos} onChange={e => setSegundos(Number(e.target.value))} className="rounded-lg border px-2 py-1.5"><option value={10}>10 s</option><option value={20}>20 s</option><option value={30}>30 s</option><option value={60}>1 min</option><option value={120}>2 min</option><option value={300}>5 min</option></select></label><button type="button" onClick={() => setAuto(v => !v)} className="inline-flex items-center gap-1.5 rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/10 px-3 py-2 text-xs font-semibold">{auto ? <Pause className="size-4"/> : <Play className="size-4"/>}{auto ? "Pausar" : "Automático"}</button><button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-lg border hover:bg-muted" aria-label="Cerrar presentación"><X className="size-4"/></button></div>
+      <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#987538]">AURUM SHOWCASE</p><h2 className="truncate text-sm font-semibold sm:text-base">{archivo.nombre.replace(/\.[^.]+$/, "")}</h2><p className="text-xs text-muted-foreground">{indice + 1} de {archivos.length} elementos · {archivo.tipo.toUpperCase()}</p></div>
+      <div className="flex items-center gap-2"><label className="hidden items-center gap-1.5 text-xs sm:flex"><Timer className="size-4"/><select value={segundos} onChange={e => setSegundos(Number(e.target.value))} className="rounded-lg border px-2 py-1.5"><option value={10}>10 s</option><option value={20}>20 s</option><option value={30}>30 s</option><option value={60}>1 min</option><option value={120}>2 min</option><option value={300}>5 min</option></select></label><button type="button" onClick={() => setAuto(v => !v)} disabled={archivos.length < 2} className="inline-flex items-center gap-1.5 rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/10 px-3 py-2 text-xs font-semibold disabled:opacity-40">{auto ? <Pause className="size-4"/> : <Play className="size-4"/>}{auto ? "Pausar" : "Automático"}</button><button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-lg border hover:bg-muted" aria-label="Cerrar presentación"><X className="size-4"/></button></div>
     </header>
-    <div className="relative min-h-0 flex-1 overflow-hidden"><Suspense fallback={<div className="grid h-full place-items-center text-sm text-muted-foreground">Cargando visor público AURUM…</div>}><PublicJewelConfigurator key={modelo.url} sharedModelUrl={modelo.url} sharedModelName={modelo.nombre.endsWith(".glb") ? modelo.nombre : modelo.nombre+".glb"} embedded /></Suspense></div>
-    <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-[#e6dfd2] bg-white px-4 py-3 sm:px-6"><button type="button" onClick={() => setIndice(v => (v - 1 + modelos.length) % modelos.length)} disabled={modelos.length < 2} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-40"><ChevronLeft className="size-4"/>Anterior</button><div className="flex max-w-[55vw] items-center gap-1 overflow-x-auto">{modelos.map((item,i)=><button key={item.url} type="button" onClick={()=>{setIndice(i);setAuto(false);}} title={item.nombre} aria-label={"Mostrar "+item.nombre} className={`size-2.5 shrink-0 rounded-full ${i===indice?"bg-[#c5a15d]":"bg-[#d8d4cb]"}`} />)}</div><button type="button" onClick={() => setIndice(v => (v+1)%modelos.length)} disabled={modelos.length<2} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-40">Siguiente<ChevronRight className="size-4"/></button></footer>
+    <div className="relative min-h-0 flex-1 overflow-hidden">
+      {archivo.tipo === "glb" && <Suspense fallback={<div className="grid h-full place-items-center text-sm text-muted-foreground">Cargando modelo 3D…</div>}><PublicJewelConfigurator key={archivo.url} sharedModelUrl={archivo.url} sharedModelName={archivo.nombre.toLowerCase().endsWith(".glb") ? archivo.nombre : archivo.nombre.replace(/\.[^.]+$/, "") + ".glb"} embedded /></Suspense>}
+      {archivo.tipo === "stl" && <Suspense fallback={<div className="grid h-full place-items-center text-sm text-muted-foreground">Cargando STL…</div>}>{/* El visor STL es independiente del motor óptico de AURUM RENDER. */}<VisorSTLColeccion url={archivo.url} /></Suspense>}
+      {(archivo.tipo === "obj" || archivo.tipo === "gltf") && <VisorModeloColeccion key={archivo.url} url={archivo.url} tipo={archivo.tipo} />}
+      {archivo.tipo === "imagen" && <div className="grid h-full place-items-center p-4 sm:p-8"><img src={archivo.url} alt={archivo.nombre} className="max-h-full max-w-full rounded-xl object-contain shadow-lg" /></div>}
+      {archivo.tipo === "video" && <div className="grid h-full place-items-center p-4"><video key={archivo.url} src={archivo.url} controls autoPlay className="max-h-full max-w-full rounded-xl bg-black" /></div>}
+      {archivo.tipo === "pdf" && <iframe key={archivo.url} src={archivo.url + "#toolbar=1&navpanes=0"} title={archivo.nombre} className="h-full w-full border-0 bg-white" />}
+      {archivo.tipo === "archivo" && <div className="grid h-full place-items-center p-6"><div className="max-w-md rounded-2xl border border-[#e6dfd2] bg-white p-8 text-center shadow-sm"><FileText className="mx-auto size-10 text-[#987538]" /><h3 className="mt-4 text-base font-semibold">{archivo.nombre}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Este formato se conserva como archivo técnico original. El navegador no dispone de un visor integrado para mostrarlo aquí.</p><a href={archivo.url} download={archivo.nombre} className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/10 px-4 py-2 text-sm font-semibold"><ArrowDownToLine className="size-4" /> Descargar archivo</a></div></div>}
+    </div>
+    <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-[#e6dfd2] bg-white px-4 py-3 sm:px-6"><button type="button" onClick={() => { setIndice(v => (v - 1 + archivos.length) % archivos.length); setAuto(false); }} disabled={archivos.length < 2} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-40"><ChevronLeft className="size-4"/>Anterior</button><div className="flex max-w-[55vw] items-center gap-1 overflow-x-auto">{archivos.map((item,i)=><button key={item.url} type="button" onClick={()=>{setIndice(i);setAuto(false);}} title={item.nombre} aria-label={"Mostrar "+item.nombre} className={`size-2.5 shrink-0 rounded-full ${i===indice?"bg-[#c5a15d]":"bg-[#d8d4cb]"}`} />)}</div><button type="button" onClick={() => { setIndice(v => (v+1)%archivos.length); setAuto(false); }} disabled={archivos.length<2} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-40">Siguiente<ChevronRight className="size-4"/></button></footer>
   </div>, document.body);
 }
 
+const VisorSTLColeccion = lazy(() => import("@/components/VisorSTL").then((m) => ({ default: m.VisorSTL })));
