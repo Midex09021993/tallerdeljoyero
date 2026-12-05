@@ -30,7 +30,10 @@ function PublicarArchivoPage() {
   const [cargandoArchivos, setCargandoArchivos] = useState(false);
   const [errorArchivos, setErrorArchivos] = useState<string | null>(null);
   const [carpetaProyecto, setCarpetaProyecto] = useState("");
-  const esFadilab = sesion.data?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab";
+  const participanteFadilab = sesion.data?.participantes.find((participante) => participante.nombre.trim().toLocaleLowerCase("es") === "fadilab") ?? null;
+  const participanteId = participanteFadilab?.id ?? sesion.data?.participante?.id ?? null;
+  const esFadilab = Boolean(participanteFadilab) || sesion.data?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab";
+  const participanteIdActual = participanteId;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -61,7 +64,7 @@ function PublicarArchivoPage() {
     let cancelado = false;
     const cargar = async () => {
       const userId = sesion.data?.user.id;
-      const participanteId = sesion.data?.participante?.id;
+      const participanteId = participanteIdActual;
       if (!userId || !participanteId || !esFadilab) { setArchivosDisponibles([]); return; }
       setCargandoArchivos(true);
       setErrorArchivos(null);
@@ -95,14 +98,14 @@ function PublicarArchivoPage() {
     };
     void cargar();
     return () => { cancelado = true; };
-  }, [sesion.data?.user.id, sesion.data?.participante?.id, esFadilab]);
+  }, [sesion.data?.user.id, participanteId, esFadilab]);
 
   const archivosSeleccionados = archivosVisibles.filter((item) => rutasSeleccionadas.includes(item.ruta));
 
   const publicar = useMutation({
     mutationFn: async () => {
       const user = sesion.data?.user;
-      const participanteId = sesion.data?.participante?.id;
+      const participanteId = participanteIdActual;
       if (!user || !participanteId) throw new Error("Tu cuenta no tiene un taller activo vinculado.");
       if (!esFadilab) throw new Error("La venta de archivos está habilitada temporalmente solo para FADILAB.");
       const valor = Number(precio);
