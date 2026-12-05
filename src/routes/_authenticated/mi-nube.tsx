@@ -187,9 +187,10 @@ function sugerirNombreProyecto(files: File[]) {
 
 function MiNubePage() {
   const { data: sesion, isLoading: cargandoSesion } = useSesion();
-  const participanteId = sesion?.participante?.id ?? null;
+  const participanteFadilab = sesion?.participantes.find((participante) => participante.nombre.trim().toLocaleLowerCase("es") === "fadilab") ?? null;
+  const participanteId = participanteFadilab?.id ?? sesion?.participante?.id ?? null;
   const usuarioId = sesion?.user.id ?? null;
-  const esFadilab = sesion?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab";
+  const esFadilab = Boolean(participanteFadilab) || sesion?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab";
   const [busqueda, setBusqueda] = useState("");
   const [presentacionGLB, setPresentacionGLB] = useState<Array<{ nombre: string; url: string }>>([]);
   const [preparandoPresentacion, setPreparandoPresentacion] = useState(false);
@@ -2106,6 +2107,15 @@ function MiNubePage() {
                       {proyecto.tieneStl && <span className="rounded-md bg-muted/70 px-2 py-1 text-[10px] font-medium text-muted-foreground">STL</span>}
                       {proyecto.tienePdf && <span className="rounded-md bg-muted/70 px-2 py-1 text-[10px] font-medium text-muted-foreground">PDF</span>}
                     </div>
+                    {esFadilab && (
+                      <button
+                        type="button"
+                        onClick={() => window.location.assign("/marketplace-publicar?carpeta=" + encodeURIComponent(proyecto.nombre))}
+                        className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/10 px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-[#c5a15d]/[0.17]"
+                      >
+                        <ShoppingBag className="size-4" /> Vender archivos digitales
+                      </button>
+                    )}
                     {(() => {
                       const formatosRender = [".3dm", ".glb", ".stl", ".obj", ".fbx"];
                       const candidatos = proyecto.archivos
