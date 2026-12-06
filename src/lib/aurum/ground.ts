@@ -7,7 +7,7 @@ export interface AurumGroundController {
   setBakedShadowVisible: (visible: boolean) => void;
   setMaterial: (config: { color?: number; roughness?: number; metalness?: number }) => void;
   setShadowIntensity: (intensity: number) => void;
-  setSurfacePreset: (preset: "matte" | "porcelain" | "satin" | "mirror", strength?: number) => void;
+  setSurfacePreset: (preset: "matte" | "porcelain" | "satin" | "mirror" | "obsidian", strength?: number) => void;
   setHdriGroundTexture: (texture:any) => void;
   setHdriGroundEnabled: (enabled:boolean) => void;
   updateFromPreset: (preset: any) => void;
@@ -55,7 +55,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     texture.anisotropy = 8;
   }
   let mirrorStrength = 0.72;
-  let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" = "porcelain";
+  let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" | "obsidian" = "obsidian";
   // AURUM Signature Studio: warm porcelain with a restrained photographic reflection.
   const SIGNATURE_PORCELAIN_COLOR = 0xfffdf7;
   const SIGNATURE_PORCELAIN_ROUGHNESS = 0.3;
@@ -72,23 +72,20 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   // The floor control starts enabled in the UI; keep it visible even when a scene preset hides its floor.
   let groundVisibilityOverride: boolean | null = true;
   let hdriGroundEnabled = false;
-  // Start with the uploaded PBR porcelain instead of the nearly invisible matte fallback.
-  material.map = porcelainBaseColor;
-  material.roughnessMap = porcelainRoughness;
-  material.normalMap = porcelainNormal;
-  material.normalScale?.set?.(0.045, 0.045);
-  material.roughness = SIGNATURE_PORCELAIN_ROUGHNESS;
-  material.metalness = 0;
-  material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
-  material.clearcoatRoughness = 0.2;
-  material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
+  // Default studio surface: polished black obsidian with a restrained clearcoat.
+  // Ground-only SSR supplies the jewelry reflection without a planar render target.
+  material.map = null;
+  material.roughnessMap = null;
+  material.normalMap = null;
+  material.normalScale?.set?.(1, 1);
+  material.roughness = 0.18;
+  material.metalness = 0.08;
+  material.clearcoat = 0.92;
+  material.clearcoatRoughness = 0.12;
+  material.color.setHex(0x101216);
   material.transparent = false;
   material.opacity = 1;
   material.depthWrite = true;
-  // Porcelain is the default studio surface; enable its subtle reflection
-  // immediately so the first rendered frame matches the selected UI preset.
-  mirrorStrength = 0.28;
-  createMirror(SIGNATURE_PORCELAIN_REFLECTION_OPACITY);
   const syncGroundVisibility = () => {
     const visible = groundVisibilityOverride ?? presetGroundVisible;
     mesh.visible = visible;
@@ -184,6 +181,12 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.clearcoat = 0;
         mesh.material.clearcoatRoughness = 1;
         createMirror();
+      } else if (preset === "obsidian") {
+        mesh.material.color.setHex(0x101216);
+        mesh.material.roughness = 0.18;
+        mesh.material.metalness = 0.08;
+        mesh.material.clearcoat = 0.92;
+        mesh.material.clearcoatRoughness = 0.12;
       } else if (preset === "porcelain") {
         mirrorStrength = 0.28;
         mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
@@ -195,9 +198,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.metalness = 0;
         mesh.material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
         mesh.material.clearcoatRoughness = 0.2;
-        // A low-opacity planar reflection gives polished porcelain a real,
-        // softened image of the jewelry instead of relying on clearcoat alone.
-        createMirror(SIGNATURE_PORCELAIN_REFLECTION_OPACITY);
+        // Porcelain stays on its PBR + clearcoat finish; no planar reflector.
       } else if (preset === "satin") {
         mesh.material.color.setHex(0xecebe8);
         mesh.material.roughness = 0.42;
@@ -261,7 +262,13 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mesh.material.opacity = 1;
       mesh.material.depthWrite = true;
       removeMirror();
-      if (activeSurfacePreset === "porcelain") {
+      if (activeSurfacePreset === "obsidian") {
+        mesh.material.color.setHex(0x101216);
+        mesh.material.roughness = 0.18;
+        mesh.material.metalness = 0.08;
+        mesh.material.clearcoat = 0.92;
+        mesh.material.clearcoatRoughness = 0.12;
+      } else if (activeSurfacePreset === "porcelain") {
         mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
         mesh.material.map = porcelainBaseColor;
         mesh.material.roughnessMap = porcelainRoughness;
@@ -271,8 +278,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.metalness = 0;
         mesh.material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
         mesh.material.clearcoatRoughness = .2;
-        mirrorStrength = 0.28;
-        createMirror(SIGNATURE_PORCELAIN_REFLECTION_OPACITY);
+        // Porcelain remains PBR + clearcoat without a planar reflector.
       } else if (activeSurfacePreset === "mirror") {
         mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 0;
