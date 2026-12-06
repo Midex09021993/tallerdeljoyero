@@ -879,7 +879,8 @@ test("each diamond EXR orientation is compensated from its geometry-derived tabl
   expect(runtime).toContain("requestedEnvironmentRotationRadians");
   expect(runtime).not.toContain("setDiamondEnvironmentRotation?.(entry.experimentalMaterial, { x: 0, y: rotationDegrees, z: 0 })");
   expect(runtime).toContain('"[AURUM][DIAMOND][CENTER_RELATIVE_EXR_ALIGNMENT]"');
-  expect(editor).toContain("environmentRotationRadians: gemEnvironmentRotation");
+  expect(editor).toContain("const getActiveDiamondBvhRotation = () => isMiniDiamondControlledTest() ? getMiniDiamondTestRotation() : gemEnvironmentRotation;");
+  expect(editor).toContain("environmentRotationRadians: getActiveDiamondBvhRotation()");
 });
 
 
