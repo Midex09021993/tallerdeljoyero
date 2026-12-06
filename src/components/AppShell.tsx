@@ -20,6 +20,7 @@ import {
   BookOpen,
   GraduationCap,
   ShoppingBag,
+  Tag,
   StickyNote,
   Cloud,
   BrainCircuit,
@@ -66,6 +67,7 @@ type Seccion = {
     | "/aula-formacion"
     | "/servicios-externos"
     | "/tienda-admin"
+    | "/marketplace-ofertas"
     | "/afiliados"
     | "/pizarra";
   label: string;
@@ -103,6 +105,7 @@ const secciones: Seccion[] = [
   { to: "/cursos-formacion", label: "Cursos y formación", area: "Cursos y formación", icono: BookOpen, grupo: "aprendizaje" },
   { to: "/aula-formacion", label: "Aula de formación", roles: ["dueno", "gerente", "operario"], icono: GraduationCap, grupo: "aprendizaje" },
   { to: "/tienda-admin", label: "Tienda FADILAB", roles: ["dueno", "gerente"], icono: ShoppingBag, grupo: "administracion" },
+  { to: "/marketplace-ofertas", label: "Ofertas marketplace", roles: ["dueno"], icono: Tag, grupo: "administracion" },
   { to: "/afiliados", label: "Afiliados", icono: Users, grupo: "administracion" },
   { to: "/perfil", label: "Perfil", roles: ["operario"], icono: UserRound, grupo: "administracion" },
 ];
