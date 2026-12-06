@@ -171,13 +171,13 @@ function MarketplaceArchivosPage() {
               const tieneOferta = archivo.oferta_activa && archivo.precio_oferta !== null && archivo.precio_oferta > 0 && archivo.precio_oferta < archivo.precio;
               const descuento = tieneOferta ? Math.round((1 - Number(archivo.precio_oferta) / archivo.precio) * 100) : 0;
               return (
-                <article key={archivo.archivo_id} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#b89b5e]/25 bg-white/80 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#b89b5e]/60 hover:shadow-xl">
-                  <div className="relative aspect-square overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#fff,#e7dfd1)] lg:aspect-[4/3]">
-                    {archivo.imagen_portada_url ? <img src={archivo.imagen_portada_url} alt={`Vista previa de ${archivo.titulo}`} width={600} height={450} loading="lazy" decoding="async" className="h-full w-full object-contain p-4 transition duration-500 group-hover:scale-[1.03]" /> : <div className="grid h-full place-items-center text-[#a88952]"><Icono className="size-16" strokeWidth={1} /><span className="mt-2 text-xs text-[#81766a]">Recurso digital</span></div>}
-                    <span className="absolute left-3 top-3 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#5b4930] shadow-sm">{archivo.categoria}</span>
+                <article key={archivo.archivo_id} className="group flex h-full flex-col overflow-hidden rounded-[1.35rem] border border-[#e8e1d5] bg-white shadow-[0_3px_14px_rgba(54,43,27,0.045)] transition duration-300 hover:-translate-y-1 hover:border-[#cbb98f] hover:shadow-[0_16px_38px_rgba(54,43,27,0.11)]">
+                  <div className="relative aspect-[5/4] overflow-hidden bg-[radial-gradient(ellipse_at_50%_48%,#fff_0%,#fff_58%,#f6f2e9_100%)]">
+                    {archivo.imagen_portada_url ? <img src={archivo.imagen_portada_url} alt={`Vista previa de ${archivo.titulo}`} width={600} height={450} loading="lazy" decoding="async" className="h-full w-full scale-[1.42] object-contain p-0 transition-transform duration-500 ease-out group-hover:scale-[1.52]" /> : <div className="grid h-full place-items-center text-[#a88952]"><Icono className="size-16" strokeWidth={1} /><span className="mt-2 text-xs text-[#81766a]">Recurso digital</span></div>}
+                    <span className="absolute left-3 top-3 rounded-full border border-[#e8e1d5]/80 bg-white/95 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#5b4930] shadow-sm backdrop-blur-sm">{archivo.categoria}</span>
                     {tieneOferta ? <span className="absolute right-3 top-3 rounded-full bg-[#a8792f] px-3 py-1.5 text-[10px] font-bold tracking-wide text-white shadow-md">OFERTA · {descuento}% DTO.</span> : null}
                   </div>
-                  <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+                  <div className="flex flex-1 flex-col p-4 sm:p-[1.15rem]">
                     <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#96733d]">{archivo.nombre_vendedor}</p>
                     <h3 className="mt-1.5 line-clamp-2 min-h-[3rem] text-base font-semibold">{archivo.titulo}</h3>
                     <p className="mt-1.5 line-clamp-2 min-h-[2.5rem] text-xs leading-5 text-[#746b62]">{archivo.descripcion || "Archivo digital para profesionales de la joyería."}</p>
