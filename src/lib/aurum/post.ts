@@ -1121,7 +1121,7 @@ export async function createAurumPostPipeline(
       ? 32
       : Math.max(1,Math.min(32,Math.floor(Number(config.progressiveFrameCount??1))));
     const taaSampleLevel=Math.max(0,Math.min(5,Math.ceil(Math.log2(progressiveFrames))));
-    const ssrEnabled=false;
+    const ssrEnabled=config.ssr===true;
     if(renderPass) renderPass.enabled=true;
     const updateEdgeAaResolution=()=>{
       // Use the actual composer target dimensions (including capture sizing),
