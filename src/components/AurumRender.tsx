@@ -1139,17 +1139,17 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
       renderer.domElement.addEventListener("pointerup", handleOrbitPointerEnd, { passive: true });
       renderer.domElement.addEventListener("pointercancel", handleOrbitPointerEnd, { passive: true });
       nodo.appendChild(renderer.domElement);
-      // SSR is globally disabled in the primary Aurum Render viewer until
-      // reflection audits and A/B verification are complete. URL/profile
-      // overrides cannot reactivate it during orbit or when the scene settles.
-      const aurumSsrOverride = "disabled-until-audit";
-      const isAurumSsrDiagnosticEnabled = () => false;
+      // Photographic floor reflection is isolated to the ground mesh.
+      // Jewelry metals and gemstones are deliberately excluded from SSR.
+      const aurumSsrOverride = "ground-only";
+      const isAurumSsrDiagnosticEnabled = () => true;
       const syncAurumSsrDiagnosticConfig = () => {
-        postRuntimeConfig.ssr = false;
-        return false;
+        postRuntimeConfig.ssr = true;
+        postRuntimeConfig.ssrIntensity = 0.18;
+        return true;
       };
       const postRuntimeConfig = {
-        ...ssaoConfig, ...postConfig, ssr: false,
+        ...ssaoConfig, ...postConfig, ssr: true, ssrIntensity: 0.18,
         ...(PUBLIC_VIEWER_PRESENTATION_MODE ? {
           ssao: false, bloom: false, lut: false, gradeEnabled: false,
           taa: false, dof: false, vignette: false,
@@ -2790,19 +2790,9 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
         } else {
           shaderPrecompileTimeoutId = globalThis.setTimeout(scheduleShaderPrecompile,250);
         }
-        // SSR iJewel: only authored metal meshes participate in screen-space
-        // reflection. Gemstones keep their own environment/refraction path.
-        const ssrMetalMeshes:any[]=[];
-        modelo.traverse((x:any)=>{
-          if(!x.isMesh||x.userData?.aurumInternalInclusion)return;
-          const meta=x.userData?.aurumRhino||{};
-          const category=String(meta.categoria??"").toLowerCase();
-          const materialMetal=Array.isArray(x.material)
-            ? x.material.some((m:any)=>Number(m?.metalness??0)>=.9)
-            : Number(x.material?.metalness??0)>=.9;
-          if(category==="metal"||materialMetal)ssrMetalMeshes.push(x);
-        });
-        setSSRSelects?.(ssrMetalMeshes);
+        // SSR is restricted to the studio floor: only the floor receives
+        // the jewelry reflection. Metal and gemstone materials remain untouched.
+        setSSRSelects?.([suelo]);
         // Presentación inicial determinista: producto + studioSoft + framing.
         // iJewel separates scene, camera and material configuration; Aurum does
         // the same at load time so the user sees a finished product preview.
