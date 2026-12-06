@@ -204,6 +204,10 @@ export type Database = {
           nombre_archivo: string
           participante_id: string
           precio: number
+          precio_oferta: number | null
+          oferta_activa: boolean
+          oferta_desde: string | null
+          oferta_hasta: string | null
           ruta_archivo: string
           titulo: string
           updated_at: string
@@ -225,6 +229,10 @@ export type Database = {
           nombre_archivo: string
           participante_id: string
           precio: number
+          precio_oferta?: number | null
+          oferta_activa?: boolean
+          oferta_desde?: string | null
+          oferta_hasta?: string | null
           ruta_archivo: string
           titulo: string
           updated_at?: string
@@ -245,6 +253,10 @@ export type Database = {
           nombre_archivo?: string
           participante_id?: string
           precio?: number
+          precio_oferta?: number | null
+          oferta_activa?: boolean
+          oferta_desde?: string | null
+          oferta_hasta?: string | null
           ruta_archivo?: string
           titulo?: string
           updated_at?: string
