@@ -110,6 +110,38 @@ $$;
 revoke all on function public.obtener_marketplace_archivos_publico() from public;
 grant execute on function public.obtener_marketplace_archivos_publico() to anon, authenticated;
 
+-- Los vendedores conservan la edición de sus publicaciones, pero no pueden
+-- activar ni alterar descuentos: esa operación pertenece al dueño general.
+create or replace function public.proteger_oferta_marketplace()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $
+begin
+  if not public.has_role((select auth.uid()), 'dueno'::public.app_role)
+    and (
+      new.precio_oferta is distinct from old.precio_oferta
+      or new.oferta_activa is distinct from old.oferta_activa
+      or new.oferta_desde is distinct from old.oferta_desde
+      or new.oferta_hasta is distinct from old.oferta_hasta
+    )
+  then
+    raise exception 'Solo el dueño general puede administrar ofertas del marketplace.'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists proteger_oferta_marketplace
+  on public.archivos_digitales_marketplace;
+create trigger proteger_oferta_marketplace
+  before update on public.archivos_digitales_marketplace
+  for each row execute function public.proteger_oferta_marketplace();
+
+revoke all on function public.proteger_oferta_marketplace() from public;
+
 notify pgrst, 'reload schema';
 commit;
 
