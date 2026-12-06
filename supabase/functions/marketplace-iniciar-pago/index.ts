@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: archivo, error: archivoError } = await admin
       .from("archivos_digitales_marketplace")
-      .select("id, titulo, precio, moneda, estado, vendedor_usuario_id")
+      .select("id, titulo, precio, moneda, estado, vendedor_usuario_id, precio_oferta, oferta_activa, oferta_desde, oferta_hasta")
       .eq("id", archivoId)
       .eq("estado", "publicado")
       .maybeSingle();
@@ -58,10 +58,26 @@ Deno.serve(async (req: Request) => {
     if (!archivo) return json({ error: "Este recurso ya no está disponible." }, 404);
     if (archivo.vendedor_usuario_id === authData.user.id) return json({ error: "No puedes comprar tu propia publicación." }, 400);
     if (archivo.moneda !== "PEN") return json({ error: "Por ahora solo se pueden comprar publicaciones en soles (PEN). Las publicaciones en USD no se cobran hasta definir la conversión de moneda." }, 400);
-    const precio = Number(archivo.precio);
-    if (!Number.isFinite(precio) || precio <= 0 || Math.round(precio * 100) <= 0) {
+    const precioBase = Number(archivo.precio);
+    if (!Number.isFinite(precioBase) || precioBase <= 0 || Math.round(precioBase * 100) <= 0) {
       return json({ error: "El precio publicado no es válido." }, 400);
     }
+    const ahora = Date.now();
+    const inicioOferta = archivo.oferta_desde ? new Date(archivo.oferta_desde).getTime() : null;
+    const finOferta = archivo.oferta_hasta ? new Date(archivo.oferta_hasta).getTime() : null;
+    const fechasOfertaValidas =
+      (inicioOferta === null || (Number.isFinite(inicioOferta) && inicioOferta <= ahora)) &&
+      (finOferta === null || (Number.isFinite(finOferta) && finOferta > ahora));
+    const precioPromocional = Number(archivo.precio_oferta);
+    const ofertaVigente =
+      archivo.oferta_activa === true &&
+      archivo.precio_oferta !== null &&
+      Number.isFinite(precioPromocional) &&
+      precioPromocional > 0 &&
+      precioPromocional < precioBase &&
+      fechasOfertaValidas;
+    // El servidor calcula el importe final; nunca confía en el precio enviado por el navegador.
+    const precio = ofertaVigente ? precioPromocional : precioBase;
 
     const comision = Math.round(precio * 20) / 100;
     const importeVendedor = Math.round((precio - comision) * 100) / 100;
