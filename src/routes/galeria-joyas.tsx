@@ -169,7 +169,7 @@ function MarketplaceArchivosPage() {
               const Icono = iconoCategoria(archivo.categoria);
               const comprando = comprandoId === archivo.archivo_id;
               const tieneOferta = archivo.oferta_activa && archivo.precio_oferta !== null && archivo.precio_oferta > 0 && archivo.precio_oferta < archivo.precio;
-              const descuento = tieneOferta ? Math.round((1 - archivo.precio_oferta / archivo.precio) * 100) : 0;
+              const descuento = tieneOferta ? Math.round((1 - Number(archivo.precio_oferta) / archivo.precio) * 100) : 0;
               return (
                 <article key={archivo.archivo_id} className="group overflow-hidden rounded-2xl border border-[#b89b5e]/25 bg-white/80 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#b89b5e]/60 hover:shadow-xl">
                   <div className="relative aspect-square overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#fff,#e7dfd1)] lg:aspect-[4/3]">
