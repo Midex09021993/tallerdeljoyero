@@ -60,11 +60,9 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   const SIGNATURE_PORCELAIN_COLOR = 0xfffdf7;
   const SIGNATURE_PORCELAIN_ROUGHNESS = 0.3;
   const SIGNATURE_PORCELAIN_CLEARCOAT = 0.58;
-  const SIGNATURE_PORCELAIN_REFLECTION_OPACITY = 0.1;
   const removeMirror = () => { if (!mirrorSurface) return; scene.remove(mirrorSurface); mirrorSurface.geometry?.dispose?.(); mirrorSurface.material?.dispose?.(); mirrorSurface = null; };
-  // The planar Reflector produced a black floor in the live studio even at low opacity.
-  // Keep porcelain on its calibrated PBR + clearcoat finish; reserve the planar
-  // render target exclusively for the explicit Espejo surface preset.
+  // Keep planar reflection isolated to the explicit Espejo preset. The default
+  // Obsidiana finish uses the existing ground-only SSR pipeline instead.
   const createMirror = (opacity = 1) => { removeMirror(); if (activeSurfacePreset !== "mirror") return; mirrorSurface = new Reflector(new THREE.PlaneGeometry(200,200), {clipBias:0.003, textureWidth:1024, textureHeight:1024, color:new THREE.Color(Math.round(255*mirrorStrength)*0x010101)}); mirrorSurface.rotation.x=-Math.PI/2; mirrorSurface.position.y=mesh.position.y+0.003; mirrorSurface.renderOrder=-0.25; mirrorSurface.visible=mesh.visible; if (mirrorSurface.material) { mirrorSurface.material.transparent = opacity < 1; mirrorSurface.material.opacity = opacity; mirrorSurface.material.depthWrite = opacity >= 1; mirrorSurface.material.needsUpdate = true; } scene.add(mirrorSurface); };
   let hdriGroundTexture:any = null;
   let bakedShadowUserVisible = true;
