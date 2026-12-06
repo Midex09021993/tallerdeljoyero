@@ -16,6 +16,8 @@ type ArchivoDigital = {
   imagen_portada_url: string | null;
   nombre_vendedor: string;
   creado_en: string;
+  precio_oferta: number | null;
+  oferta_activa: boolean;
 };
 
 const obtenerArchivosPublicos = async (): Promise<ArchivoDigital[]> => {
@@ -166,11 +168,14 @@ function MarketplaceArchivosPage() {
             {archivos.map((archivo) => {
               const Icono = iconoCategoria(archivo.categoria);
               const comprando = comprandoId === archivo.archivo_id;
+              const tieneOferta = archivo.oferta_activa && archivo.precio_oferta !== null && archivo.precio_oferta > 0 && archivo.precio_oferta < archivo.precio;
+              const descuento = tieneOferta ? Math.round((1 - archivo.precio_oferta / archivo.precio) * 100) : 0;
               return (
                 <article key={archivo.archivo_id} className="group overflow-hidden rounded-2xl border border-[#b89b5e]/25 bg-white/80 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#b89b5e]/60 hover:shadow-xl">
                   <div className="relative aspect-square overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#fff,#e7dfd1)] lg:aspect-[4/3]">
                     {archivo.imagen_portada_url ? <img src={archivo.imagen_portada_url} alt={`Vista previa de ${archivo.titulo}`} width={600} height={450} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" /> : <div className="grid h-full place-items-center text-[#a88952]"><Icono className="size-16" strokeWidth={1} /><span className="mt-2 text-xs text-[#81766a]">Recurso digital</span></div>}
                     <span className="absolute left-3 top-3 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#5b4930] shadow-sm">{archivo.categoria}</span>
+                    {tieneOferta ? <span className="absolute right-3 top-3 rounded-full bg-[#a8792f] px-3 py-1.5 text-[10px] font-bold tracking-wide text-white shadow-md">OFERTA · {descuento}% DTO.</span> : null}
                   </div>
                   <div className="p-3.5 sm:p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#96733d]">{archivo.nombre_vendedor}</p>
@@ -178,12 +183,12 @@ function MarketplaceArchivosPage() {
                     <p className="mt-1.5 line-clamp-2 min-h-0 text-xs leading-5 text-[#746b62]">{archivo.descripcion || "Archivo digital para profesionales de la joyería."}</p>
                     <div className="mt-2.5 flex flex-wrap gap-1">{archivo.formatos.map((formato) => <span key={formato} className="rounded-md border border-[#b89b5e]/30 bg-[#f7f2e8] px-2 py-1 text-[10px] font-semibold text-[#5b4930]">{formato}</span>)}</div>
                     <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#b89b5e]/20 pt-3">
-                      <span className="text-lg font-bold text-[#8c6c38]">{formatoPrecio(archivo.precio, archivo.moneda)}</span>
+                      <div className="flex flex-col items-start">{tieneOferta ? <><span className="text-xs font-medium text-[#8b8174] line-through">{formatoPrecio(archivo.precio, archivo.moneda)}</span><span className="text-xl font-extrabold text-[#a8792f]">{formatoPrecio(archivo.precio_oferta!, archivo.moneda)}</span></> : <span className="text-lg font-bold text-[#8c6c38]">{formatoPrecio(archivo.precio, archivo.moneda)}</span>}</div>
                       <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#746b62]"><ShieldCheck className="size-3" /> Entrega privada</span>
                     </div>
                     <button type="button" onClick={() => void iniciarCompra(archivo)} disabled={comprandoId !== null || archivo.moneda !== "PEN"} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#211d19] px-4 py-2.5 text-xs font-semibold text-[#f7f2e8] transition hover:bg-[#3b3329] disabled:cursor-not-allowed disabled:opacity-55">
                       {comprando ? <LoaderCircle className="size-4 animate-spin" /> : <CreditCard className="size-4" />}
-                      {comprando ? "Preparando pago..." : archivo.moneda !== "PEN" ? "Pago en USD próximamente" : "Comprar ahora"}
+                      {comprando ? "Preparando pago..." : archivo.moneda !== "PEN" ? "Pago en USD próximamente" : tieneOferta ? "Comprar oferta" : "Comprar ahora"}
                     </button>
                     {archivo.moneda === "USD" ? <p className="mt-2 text-[11px] text-[#81766a]">Los cobros están habilitados únicamente en soles (PEN).</p> : null}
                   </div>
