@@ -1,5 +1,5 @@
 -- Ofertas administrables para el marketplace de archivos digitales.
--- Ejecutar manualmente en el SQL Editor de Supabase/Lovable Cloud.
+-- Ejecutar manualmente en el SQL Editor de Supabase.
 -- Solo el rol dueno puede gestionar promociones; el catálogo público recibe
 -- únicamente los datos necesarios para mostrar una oferta vigente.
 
