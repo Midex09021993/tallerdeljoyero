@@ -61,8 +61,12 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   const SIGNATURE_PORCELAIN_ROUGHNESS = 0.3;
   const SIGNATURE_PORCELAIN_CLEARCOAT = 0.58;
   const SIGNATURE_PORCELAIN_REFLECTION_OPACITY = 0.1;
+  // Diagnostic-only switch: isolate the porcelain base from the planar reflector
+  // without changing the production default or touching optical/material engines.
+  const disableReflectionDiagnostic = typeof window !== "undefined"
+    && new URLSearchParams(window.location.search).get("aurumGroundDiag") === "no-reflection";
   const removeMirror = () => { if (!mirrorSurface) return; scene.remove(mirrorSurface); mirrorSurface.geometry?.dispose?.(); mirrorSurface.material?.dispose?.(); mirrorSurface = null; };
-  const createMirror = (opacity = 1) => { removeMirror(); mirrorSurface = new Reflector(new THREE.PlaneGeometry(200,200), {clipBias:0.003, textureWidth:1024, textureHeight:1024, color:new THREE.Color(Math.round(255*mirrorStrength)*0x010101)}); mirrorSurface.rotation.x=-Math.PI/2; mirrorSurface.position.y=mesh.position.y+0.003; mirrorSurface.renderOrder=-0.25; mirrorSurface.visible=mesh.visible; if (mirrorSurface.material) { mirrorSurface.material.transparent = opacity < 1; mirrorSurface.material.opacity = opacity; mirrorSurface.material.depthWrite = opacity >= 1; mirrorSurface.material.needsUpdate = true; } scene.add(mirrorSurface); };
+  const createMirror = (opacity = 1) => { removeMirror(); if (disableReflectionDiagnostic) return; mirrorSurface = new Reflector(new THREE.PlaneGeometry(200,200), {clipBias:0.003, textureWidth:1024, textureHeight:1024, color:new THREE.Color(Math.round(255*mirrorStrength)*0x010101)}); mirrorSurface.rotation.x=-Math.PI/2; mirrorSurface.position.y=mesh.position.y+0.003; mirrorSurface.renderOrder=-0.25; mirrorSurface.visible=mesh.visible; if (mirrorSurface.material) { mirrorSurface.material.transparent = opacity < 1; mirrorSurface.material.opacity = opacity; mirrorSurface.material.depthWrite = opacity >= 1; mirrorSurface.material.needsUpdate = true; } scene.add(mirrorSurface); };
   let hdriGroundTexture:any = null;
   let bakedShadowUserVisible = true;
   let bakedShadowPositioned = false;
