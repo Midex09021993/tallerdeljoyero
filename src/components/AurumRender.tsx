@@ -4810,6 +4810,11 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
             gemMaskPass?.enabled && hasCenterDiamond
             && idleTaaPass?.enabled && diamondTaaSavePass?.enabled && diamondTaaCompositePass?.enabled
           );
+          // The studio-floor SSR chain is rendered only while the camera is
+          // settled. During orbit the direct path remains active for latency.
+          const floorSsrRequested = Boolean(
+            ssrSavePass?.enabled && ssrPass?.enabled && ssrCompositePass?.enabled
+          );
           const diamondFxaaOverlayRequested = Boolean(gemMaskPass?.enabled && fxaaPass?.enabled && hasCenterDiamond);
           const diamondOverlayRequested = Boolean(gemMaskPass?.enabled && diamondSupersamplePass?.enabled && diamondSupersampleCompositePass?.enabled);
           const activeToneAuditPath = diamondTaaOverlayRequested
@@ -4843,14 +4848,14 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
           // The TAA composite restores the saved beauty outside this exact mask.
           if(gemMaskPass.enabled) gemMaskPass.render(renderer);
           let diamondTaaRendered=false;
-          if(diamondTaaOverlayRequested && composer?.render){
+          if((diamondTaaOverlayRequested || floorSsrRequested) && composer?.render){
             try{
               composer.render();
-              diamondTaaRendered=true;
+              diamondTaaRendered=diamondTaaOverlayRequested;
             }catch(error){
-              // A failed temporal frame must never blank the viewer or affect
+              // A failed post frame must never blank the viewer or affect
               // other materials: fall back to the untouched direct beauty frame.
-              console.warn("[AURUM][DIAMOND TAA] Composer frame failed; direct beauty fallback retained.",error);
+              console.warn("[AURUM][POST] Composer frame failed; direct beauty fallback retained.",error);
               renderer.render(escena,camara);
               if(gemMaskPass.enabled) gemMaskPass.render(renderer);
             }
@@ -4996,7 +5001,12 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
             // Restore the ordinary settled beauty path; the detached native FXAA module
             // is selected independently on the next frame when explicitly enabled.
             const settledDiamondTaaActive = Boolean(idleTaaPass?.enabled && diamondTaaSavePass?.enabled && diamondTaaCompositePass?.enabled);
-            const settledBeautyPasses = new Set([renderPass, ...(settledDiamondTaaActive ? [diamondTaaSavePass, idleTaaPass, diamondTaaCompositePass] : []), outputPass]);
+            const settledBeautyPasses = new Set([
+              renderPass,
+              ...(settledDiamondTaaActive ? [diamondTaaSavePass, idleTaaPass, diamondTaaCompositePass] : []),
+              ...(postRuntimeConfig.ssr === true ? [ssrSavePass, ssrPass, ssrCompositePass] : []),
+              outputPass,
+            ]);
             const settledPasses = ((composer as any)?.passes ?? []) as any[];
             settledPasses.forEach((pass) => { pass.enabled = settledBeautyPasses.has(pass); });
             if (diamondSupersamplePass) diamondSupersamplePass.enabled = diamondSsaaActive;
@@ -5014,9 +5024,12 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
             // Settled TAA is enabled only for the center-diamond masked composite.
             if (bloomPass) bloomPass.enabled = false;
             if (dofPass) dofPass.enabled = false;
-            if (ssrSavePass) ssrSavePass.enabled = false;
-            if (ssrPass) ssrPass.enabled = false;
-            if (ssrCompositePass) ssrCompositePass.enabled = false;
+            // Keep the floor-only reflection active in the settled composer.
+            // The live-motion handler disables these passes before direct render.
+            const settledFloorSsrEnabled = postRuntimeConfig.ssr === true;
+            if (ssrSavePass) ssrSavePass.enabled = settledFloorSsrEnabled;
+            if (ssrPass) ssrPass.enabled = settledFloorSsrEnabled;
+            if (ssrCompositePass) ssrCompositePass.enabled = settledFloorSsrEnabled;
 
             if (renderPass) {
               renderPass.clearColor = null;
