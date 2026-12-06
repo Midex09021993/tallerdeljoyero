@@ -117,7 +117,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $trigger$
 begin
   if not public.has_role((select auth.uid()), 'dueno'::public.app_role)
     and (
@@ -132,7 +132,7 @@ begin
   end if;
   return new;
 end;
-$;
+$trigger$;
 
 drop trigger if exists proteger_oferta_marketplace
   on public.archivos_digitales_marketplace;
