@@ -153,7 +153,7 @@ function MarketplaceArchivosPage() {
           <div className="rounded-2xl border border-[#b89b5e]/25 bg-white/80 px-6 py-12 text-center">
             <ShoppingBag className="mx-auto size-9 text-[#96733d]" />
             <h3 className="mt-4 text-lg font-semibold">El marketplace se está preparando</h3>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#746b62]">No se pudo consultar la lista de archivos digitales. Comprueba que el SQL del marketplace se haya ejecutado en Lovable Cloud.</p>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#746b62]">No se pudo consultar la lista de archivos digitales. Comprueba que la migración del marketplace se haya aplicado en Supabase.</p>
             <button type="button" onClick={() => void refetch()} disabled={isFetching} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#211d19] px-5 py-3 text-xs font-semibold text-white disabled:opacity-60"><RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} /> Volver a intentar</button>
           </div>
         ) : archivos.length === 0 ? (
