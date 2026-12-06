@@ -6347,6 +6347,8 @@ export type Database = {
           moneda: string
           nombre_vendedor: string
           precio: number
+          precio_oferta: number | null
+          oferta_activa: boolean
           titulo: string
         }[]
       }
