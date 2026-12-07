@@ -6119,7 +6119,7 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
                 <div className="rounded-xl border border-black/[.07] bg-white p-3">
                   <div className="mb-2 text-[10px] font-semibold uppercase tracking-[.14em] text-[#92743b]">Entorno HDR de metales</div>
                   <select value={metalHdriId} onChange={e=>apiRef.current?.metalHdri(e.target.value)} className="w-full rounded-lg border border-black/10 bg-[#f8f7f3] px-3 py-2 text-xs text-[#292824] outline-none">
-                    {Object.keys(AURUM_HDRI_URLS).map(key=><option key={key} value={key}>{({ijewelMetal:"AURUM · Reflejos premium",ijewelMetalVjson:"AURUM · Reflejos suaves",studioSoft:"Estudio suave",studioHard:"Estudio contrastado",jewelry:"Estudio joyería",luxury:"Estudio lujo",monochrome:"Monocromo",warm:"Cálido",white:"Estudio blanco"} as Record<string,string>)[key]??key}</option>)}
+                    {Object.keys(AURUM_HDRI_URLS).map(key=><option key={key} value={key}>{({ijewelMetal:"AURUM · Reflejos premium",ijewelMetalVjson:"AURUM · Reflejos suaves",ijewelGem:"AURUM · Entorno de gemas",studioSoft:"Estudio suave",studioHard:"Estudio contrastado",jewelry:"Estudio joyería",luxury:"Estudio lujo",monochrome:"Monocromo",warm:"Cálido",white:"Estudio blanco"} as Record<string,string>)[key]??(key.toLowerCase().includes("ijewel")?"AURUM · Entorno de estudio":key)}</option>)}
                   </select>
                   <p className="mt-2 text-[10px] leading-relaxed text-[#77756f]">Controla los reflejos del oro, plata y demás metales sin cambiar el HDR de las gemas.</p>
                 </div>
