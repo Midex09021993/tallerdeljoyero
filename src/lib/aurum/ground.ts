@@ -80,7 +80,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   let presetReflectionRequested = false;
   let reflectionEnabledOverride: boolean | null = null;
   let reflectionQuality: "interactive" | "settled" = "settled";
-  let reflectionResolution = 1280;
+  let reflectionResolution = 2048;
   const SIGNATURE_PORCELAIN_COLOR = 0xfffdf7;
   const SIGNATURE_PORCELAIN_ROUGHNESS = 0.3;
   const SIGNATURE_PORCELAIN_CLEARCOAT = 0.58;
