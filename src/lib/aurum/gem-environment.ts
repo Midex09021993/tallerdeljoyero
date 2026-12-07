@@ -86,13 +86,13 @@ export function createAurumGemEnvironment(
         if (gemEnvironmentUniform && "value" in gemEnvironmentUniform) {
           gemEnvironmentUniform.value = m.envMapIntensity;
         }
-        const oriented = Number(m.userData?.aurumIJEWELParameters?.diamondOrientedEnvMap ?? 0) === 1;
-        const worldEuler = new THREE.Euler();
-        if (oriented && m.getWorldQuaternion) worldEuler.setFromQuaternion(m.getWorldQuaternion(new THREE.Quaternion()), "YXZ");
-        const orientedCompensation = oriented ? -worldEuler.y : 0;
-        // The EXR yaw is a model-wide reference, independent of gem family or
-        // per-catalog material offsets. Preserve only world-orientation compensation.
-        const effectiveRotation = rotation + orientedCompensation;
+        // Keep the gemstone environment locked to the studio/world, not to the
+        // jewel transform. When a ring rotates, its surface normals move through
+        // this fixed environment and the reflected highlights change naturally.
+        // Applying the inverse mesh yaw here made oriented iJewel stones carry
+        // their HDRI with the ring, cancelling the very reflection movement the
+        // fixed-world studio is intended to produce.
+        const effectiveRotation = rotation;
         if (m.envMapRotation?.set) m.envMapRotation.set(0, effectiveRotation, 0);
         else if (m.envMapRotation) m.envMapRotation.y = effectiveRotation;
         m.userData = {
