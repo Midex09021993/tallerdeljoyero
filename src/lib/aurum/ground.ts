@@ -58,7 +58,25 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     texture.anisotropy = 8;
   }
   let mirrorStrength = 0.26;
+  let activeReflectionTint = new THREE.Color(0xffffff);
+  let settledReflectionBlur = 0.35;
   let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" | "obsidian" = "matte";
+  const SURFACE_REFLECTION_PROFILES = {
+    matte: { enabled: false, strength: 0, tint: 0xffffff, blur: 0.35 },
+    obsidian: { enabled: true, strength: 0.24, tint: 0xd8d2c5, blur: 0.72 },
+    porcelain: { enabled: true, strength: 0.14, tint: 0xfffcf4, blur: 0.9 },
+    satin: { enabled: true, strength: 0.12, tint: 0xf1efeb, blur: 1.15 },
+    mirror: { enabled: true, strength: 0.5, tint: 0xffffff, blur: 0.12 },
+  } as const;
+  const applySurfaceReflectionProfile = (preset: keyof typeof SURFACE_REFLECTION_PROFILES, strengthOverride?: number) => {
+    const profile = SURFACE_REFLECTION_PROFILES[preset];
+    mirrorStrength = Math.max(0, Math.min(1, strengthOverride ?? profile.strength));
+    activeReflectionTint.setHex(profile.tint);
+    settledReflectionBlur = profile.blur;
+    reflectionShader.uniforms.color.value.copy(activeReflectionTint);
+    reflectionShader.uniforms.strength.value = mirrorStrength;
+    reflectionShader.uniforms.blurRadius.value = reflectionQuality === "interactive" ? settledReflectionBlur * 1.6 : settledReflectionBlur;
+  };
   let presetReflectionRequested = false;
   let reflectionEnabledOverride: boolean | null = null;
   let reflectionQuality: "interactive" | "settled" = "settled";
@@ -134,13 +152,14 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     reflectionMaterial.transparent = true;
     reflectionMaterial.depthWrite = false;
     reflectionMaterial.uniforms.strength.value = mirrorStrength;
+    reflectionMaterial.uniforms.color.value.copy(activeReflectionTint);
     reflectionMaterial.uniforms.resolution.value.set(reflectionResolution, reflectionResolution);
-    reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.75 : 0.35;
+    reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? settledReflectionBlur * 1.6 : settledReflectionBlur;
     reflectionMaterial.needsUpdate = true;
     scene.add(mirrorSurface);
   };
   const syncReflection = () => {
-    const enabled = (reflectionEnabledOverride ?? (presetReflectionRequested || activeSurfacePreset === "mirror")) && mesh.visible;
+    const enabled = SURFACE_REFLECTION_PROFILES[activeSurfacePreset].enabled && (reflectionEnabledOverride ?? (presetReflectionRequested || activeSurfacePreset !== "matte")) && mesh.visible;
     if (!enabled) {
       removeMirror();
       return;
@@ -150,7 +169,9 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mirrorSurface.visible = true;
       const reflectionMaterial = mirrorSurface.material;
       reflectionMaterial.uniforms.strength.value = mirrorStrength;
-      reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.75 : 0.35;
+      reflectionMaterial.uniforms.color.value.copy(activeReflectionTint);
+      reflectionMaterial.uniforms.color.value.copy(activeReflectionTint);
+      reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? settledReflectionBlur * 1.6 : settledReflectionBlur;
     }
   };
   let hdriGroundTexture:any = null;
@@ -254,9 +275,9 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       if (config.metalness !== undefined) mesh.material.metalness = Math.max(0, Math.min(1, config.metalness));
       mesh.material.needsUpdate = true;
     },
-    setSurfacePreset(preset, strength = 0.72) {
+    setSurfacePreset(preset, strength) {
       activeSurfacePreset = preset;
-      mirrorStrength = Math.max(0, Math.min(1, Number(strength) || 0));
+      applySurfaceReflectionProfile(preset, strength);
       removeMirror();
       mesh.material.map = null;
       mesh.material.roughnessMap = null;
@@ -376,6 +397,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mesh.material.opacity = 1;
       mesh.material.depthWrite = true;
       removeMirror();
+      applySurfaceReflectionProfile(activeSurfacePreset);
       if (activeSurfacePreset === "matte") {
         // Keep the exact color/roughness/metalness authored by the scene preset.
       } else if (activeSurfacePreset === "obsidian") {
