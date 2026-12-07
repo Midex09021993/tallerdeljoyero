@@ -29,6 +29,18 @@ test("AURUM ground starts matte and respects scene-authored material values", ()
   expect(ground.mesh.material.roughness).toBe(0.82);
   expect(ground.mesh.material.metalness).toBe(0.01);
   expect(ground.getReflectionDiagnostics().enabled).toBe(false);
+  ground.setSurfacePreset("obsidian");
+  expect(ground.getReflectionDiagnostics().enabled).toBe(true);
+  expect(ground.mesh.material.color.getHex()).toBe(0x101216);
+  ground.setSurfacePreset("porcelain");
+  expect(ground.getReflectionDiagnostics().enabled).toBe(true);
+  expect(ground.mesh.material.color.getHex()).toBe(0xfffdf7);
+  ground.setSurfacePreset("satin");
+  expect(ground.getReflectionDiagnostics().enabled).toBe(true);
+  ground.setSurfacePreset("matte");
+  expect(ground.getReflectionDiagnostics().enabled).toBe(false);
+  ground.setSurfacePreset("mirror");
+  expect(ground.getReflectionDiagnostics().enabled).toBe(true);
   ground.dispose();
 });
 
