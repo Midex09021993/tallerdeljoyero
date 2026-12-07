@@ -170,7 +170,6 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       const reflectionMaterial = mirrorSurface.material;
       reflectionMaterial.uniforms.strength.value = mirrorStrength;
       reflectionMaterial.uniforms.color.value.copy(activeReflectionTint);
-      reflectionMaterial.uniforms.color.value.copy(activeReflectionTint);
       reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? settledReflectionBlur * 1.6 : settledReflectionBlur;
     }
   };
