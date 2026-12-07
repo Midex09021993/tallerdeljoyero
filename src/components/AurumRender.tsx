@@ -1614,6 +1614,8 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
 
       // HDRI Ground is managed by groundController and remains disabled for now.
       const groundController = createAurumGround(THREE, escena);
+      // Keep the engine surface in sync with the UI default (Obsidiana negra).
+      groundController.setSurfacePreset("obsidian");
       // Reflection quality follows OrbitControls without touching the optical pipeline:
       // reduced render target while moving, full target after the camera settles.
       controles.addEventListener("start", () => groundController.setReflectionQuality("interactive"));
