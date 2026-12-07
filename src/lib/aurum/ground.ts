@@ -58,7 +58,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     texture.anisotropy = 8;
   }
   let mirrorStrength = 0.26;
-  let activeReflectionTint = new THREE.Color(0xffffff);
+  const activeReflectionTint = new THREE.Color(0xffffff);
   let settledReflectionBlur = 0.35;
   let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" | "obsidian" = "matte";
   const SURFACE_REFLECTION_PROFILES = {
