@@ -286,7 +286,14 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mesh.material.transparent = false;
       mesh.material.opacity = 1;
       mesh.material.depthWrite = true;
-      if (preset === "mirror") {
+      if (preset === "matte") {
+        // Matte is a fully visible studio floor; it intentionally has no planar reflection.
+        mesh.material.color.setHex(0xf3f2ef);
+        mesh.material.roughness = 1;
+        mesh.material.metalness = 0;
+        mesh.material.clearcoat = 0;
+        mesh.material.clearcoatRoughness = 1;
+      } else if (preset === "mirror") {
         mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 0;
         mesh.material.metalness = 0;
@@ -428,13 +435,14 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.color.setHex(0xecebe8);
         mesh.material.roughness = .58;
         mesh.material.metalness = 0;
-      } else {
-        mesh.material.color.setHex(0xffffff);
-        mesh.material.roughness = 1;
-        mesh.material.metalness = 0;
-        mesh.material.opacity = .06;
-        mesh.material.transparent = true;
-        mesh.material.depthWrite = false;
+      } else if (activeSurfacePreset === "matte") {
+        // Preserve the scene-authored matte floor color and PBR values, but never fade it out.
+        mesh.material.opacity = 1;
+        mesh.material.transparent = false;
+        mesh.material.depthWrite = true;
+        mesh.material.metalness = preset.groundMetalness ?? 0;
+        mesh.material.clearcoat = 0;
+        mesh.material.clearcoatRoughness = 1;
       }
       mesh.material.needsUpdate = true;
       syncGroundVisibility();
