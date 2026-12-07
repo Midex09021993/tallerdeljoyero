@@ -188,7 +188,11 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       clipBias: 0.003,
       textureWidth: reflectionResolution,
       textureHeight: reflectionResolution,
-      multisample: 0,
+      // The reflection is rendered into an off-screen target, so the main
+      // renderer's antialiasing does not smooth its silhouettes. Use 4x MSAA
+      // on the reflector target to remove stair-stepping without increasing
+      // the texture resolution or touching the jewelry material pipeline.
+      multisample: 4,
       color: 0xffffff,
       shader: reflectionShader,
     });
