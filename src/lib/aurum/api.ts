@@ -98,6 +98,8 @@ export function createAurumApi(options:any){
     sueloVisible: options.sueloVisible,
     sueloMaterial: options.sueloMaterial,
     intensidadSombra: options.intensidadSombra,
+    // Forward the photographic floor selector; otherwise UI clicks only update React state.
+    superficie: options.superficie,
     // Forward the live viewer DOF control; omitting it makes the UI toggle a no-op.
     setDepthOfField: options.setDepthOfField,
   };
