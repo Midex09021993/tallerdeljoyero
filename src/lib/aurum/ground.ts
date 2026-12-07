@@ -62,7 +62,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   let presetReflectionRequested = false;
   let reflectionEnabledOverride: boolean | null = null;
   let reflectionQuality: "interactive" | "settled" = "settled";
-  let reflectionResolution = 640;
+  let reflectionResolution = 1280;
   const SIGNATURE_PORCELAIN_COLOR = 0xfffdf7;
   const SIGNATURE_PORCELAIN_ROUGHNESS = 0.3;
   const SIGNATURE_PORCELAIN_CLEARCOAT = 0.58;
@@ -135,7 +135,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     reflectionMaterial.depthWrite = false;
     reflectionMaterial.uniforms.strength.value = mirrorStrength;
     reflectionMaterial.uniforms.resolution.value.set(reflectionResolution, reflectionResolution);
-    reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.9 : 0.55;
+    reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.75 : 0.35;
     reflectionMaterial.needsUpdate = true;
     scene.add(mirrorSurface);
   };
@@ -150,7 +150,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mirrorSurface.visible = true;
       const reflectionMaterial = mirrorSurface.material;
       reflectionMaterial.uniforms.strength.value = mirrorStrength;
-      reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.9 : 0.55;
+      reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.75 : 0.35;
     }
   };
   let hdriGroundTexture:any = null;
@@ -315,7 +315,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     },
     setReflectionQuality(quality) {
       reflectionQuality = quality;
-      reflectionResolution = quality === "interactive" ? 320 : 640;
+      reflectionResolution = quality === "interactive" ? 512 : 1280;
       if (mirrorSurface) {
         const target = mirrorSurface.getRenderTarget?.();
         target?.setSize?.(reflectionResolution, reflectionResolution);
