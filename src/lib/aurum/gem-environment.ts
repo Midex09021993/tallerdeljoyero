@@ -1,4 +1,3 @@
-import * as THREE from "three";
 export const AURUM_GEM_ENVIRONMENT_PROFILES: Record<string, { intensity:number; rotationOffset:number; }> = {
   // Every gem family shares the same spatial EXR reference. Family response
   // is expressed through intensity and its own optical profile, never yaw.
