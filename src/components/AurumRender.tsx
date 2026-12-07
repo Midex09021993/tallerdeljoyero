@@ -1856,6 +1856,10 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
         () => toast.error("No se pudo cargar el HDR inicial de metales.")
       );
       const presetInicial = PUBLIC_VIEWER_PRESENTATION_MODE ? null : sceneAdapter.apply("ijewelReference");
+      // AURUM photographic product policy: keep the source reference preset
+      // untouched, but enable a restrained planar floor reflection in the
+      // interactive editor. The public presentation viewer remains unchanged.
+      if (!PUBLIC_VIEWER_PRESENTATION_MODE) groundController.setReflectionEnabled(true);
       // The initial selected UI preset is confirmed only after both HDR maps load.
       cargarEntornoGema(
         PUBLIC_VIEWER_PRESENTATION_MODE ? "ijewelGem" : "predeterminado",
