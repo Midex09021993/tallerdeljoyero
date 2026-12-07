@@ -44,12 +44,17 @@ test("AURUM ground starts matte and respects scene-authored material values", ()
   expect(ground.mesh.material.color.getHex()).toBe(0x101216);
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
   ground.setSurfacePreset("porcelain");
+  expect(ground.mesh.material.map).not.toBeNull();
+  expect(ground.mesh.material.roughnessMap).not.toBeNull();
+  expect(ground.mesh.material.normalMap).not.toBeNull();
   expect(ground.getReflectionDiagnostics().enabled).toBe(true);
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
   expect(ground.getReflectionDiagnostics().strength).toBe(0.28);
   expect(ground.mesh.material.color.getHex()).toBe(0xfffdf7);
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
   ground.setSurfacePreset("satin");
+  expect(ground.mesh.material.map).toBeNull();
+  expect(ground.mesh.material.roughness).toBe(0.42);
   expect(ground.getReflectionDiagnostics().enabled).toBe(true);
   expect(ground.getReflectionDiagnostics().strength).toBe(0.22);
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
