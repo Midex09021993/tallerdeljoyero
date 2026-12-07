@@ -277,7 +277,8 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     setSurfacePreset(preset, strength) {
       activeSurfacePreset = preset;
       applySurfaceReflectionProfile(preset, strength);
-      removeMirror();
+      // Keep the reflector alive across reflective finish changes. Recreating
+      // its GPU target on every selection caused some finishes to lose output.
       mesh.material.map = null;
       mesh.material.roughnessMap = null;
       mesh.material.normalMap = null;
@@ -397,7 +398,6 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mesh.material.transparent = false;
       mesh.material.opacity = 1;
       mesh.material.depthWrite = true;
-      removeMirror();
       applySurfaceReflectionProfile(activeSurfacePreset);
       if (activeSurfacePreset === "matte") {
         // Keep the exact color/roughness/metalness authored by the scene preset.
