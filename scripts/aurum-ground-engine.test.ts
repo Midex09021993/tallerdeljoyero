@@ -57,12 +57,13 @@ test("AURUM planar reflection follows the scene preset and can be explicitly dis
     shadowIntensity: 0.22,
     groundReflection: true,
   });
+  ground.setSurfacePreset("obsidian");
 
   expect(ground.getReflectionDiagnostics()).toEqual({
     enabled: true,
     quality: "settled",
     resolution: 1280,
-    strength: 0.26,
+    strength: 0.24,
   });
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
 
@@ -90,6 +91,7 @@ test("AURUM ground visibility suspends the planar reflection without losing pres
     shadowIntensity: 0.22,
     groundReflection: true,
   });
+  ground.setSurfacePreset("obsidian");
   ground.setVisible(false);
   expect(ground.getReflectionDiagnostics().enabled).toBe(false);
   ground.setVisible(true);
