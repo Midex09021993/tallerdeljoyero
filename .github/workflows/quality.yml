@@ -98,6 +98,8 @@ jobs:
         run: bun test scripts/aurum-viewer-adapter.test.ts
       - name: AURUM scene adapter tests
         run: bun test scripts/aurum-scene-adapter.test.ts
+      - name: AURUM photographic ground reflection tests
+        run: bun test scripts/aurum-ground-engine.test.ts
       - name: AURUM lighting adapter tests
         run: bun test scripts/aurum-lighting-adapter.test.ts
       - name: AURUM metal adapter tests

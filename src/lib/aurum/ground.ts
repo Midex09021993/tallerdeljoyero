@@ -7,6 +7,9 @@ export interface AurumGroundController {
   setBakedShadowVisible: (visible: boolean) => void;
   setMaterial: (config: { color?: number; roughness?: number; metalness?: number }) => void;
   setShadowIntensity: (intensity: number) => void;
+  setReflectionEnabled: (enabled: boolean) => void;
+  setReflectionQuality: (quality: "interactive" | "settled") => void;
+  getReflectionDiagnostics: () => { enabled: boolean; quality: "interactive" | "settled"; resolution: number; strength: number };
   setSurfacePreset: (preset: "matte" | "porcelain" | "satin" | "mirror" | "obsidian", strength?: number) => void;
   setHdriGroundTexture: (texture:any) => void;
   setHdriGroundEnabled: (enabled:boolean) => void;
@@ -54,16 +57,95 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     texture.repeat.set(1.15, 1.15);
     texture.anisotropy = 8;
   }
-  let mirrorStrength = 0.72;
-  let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" | "obsidian" = "obsidian";
-  // AURUM Signature Studio: warm porcelain with a restrained photographic reflection.
+  let mirrorStrength = 0.28;
+  let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" | "obsidian" = "matte";
+  let presetReflectionRequested = false;
+  let reflectionEnabledOverride: boolean | null = null;
+  let reflectionQuality: "interactive" | "settled" = "settled";
+  let reflectionResolution = 640;
   const SIGNATURE_PORCELAIN_COLOR = 0xfffdf7;
   const SIGNATURE_PORCELAIN_ROUGHNESS = 0.3;
   const SIGNATURE_PORCELAIN_CLEARCOAT = 0.58;
-  const removeMirror = () => { if (!mirrorSurface) return; scene.remove(mirrorSurface); mirrorSurface.geometry?.dispose?.(); mirrorSurface.material?.dispose?.(); mirrorSurface = null; };
-  // Keep planar reflection isolated to the explicit Espejo preset. The default
-  // Obsidiana finish uses the existing ground-only SSR pipeline instead.
-  const createMirror = (opacity = 1) => { removeMirror(); if (activeSurfacePreset !== "mirror") return; mirrorSurface = new Reflector(new THREE.PlaneGeometry(200,200), {clipBias:0.003, textureWidth:1024, textureHeight:1024, color:new THREE.Color(Math.round(255*mirrorStrength)*0x010101)}); mirrorSurface.rotation.x=-Math.PI/2; mirrorSurface.position.y=mesh.position.y+0.003; mirrorSurface.renderOrder=-0.25; mirrorSurface.visible=mesh.visible; if (mirrorSurface.material) { mirrorSurface.material.transparent = opacity < 1; mirrorSurface.material.opacity = opacity; mirrorSurface.material.depthWrite = opacity >= 1; mirrorSurface.material.needsUpdate = true; } scene.add(mirrorSurface); };
+  const reflectionShader = {
+    name: "AurumSoftPlanarReflection",
+    uniforms: {
+      color: { value: new THREE.Color(0xffffff) },
+      tDiffuse: { value: null },
+      textureMatrix: { value: new THREE.Matrix4() },
+      resolution: { value: new THREE.Vector2(reflectionResolution, reflectionResolution) },
+      strength: { value: mirrorStrength },
+      blurRadius: { value: 1.35 },
+    },
+    vertexShader: Reflector.ReflectorShader.vertexShader,
+    fragmentShader: `
+      uniform vec3 color;
+      uniform sampler2D tDiffuse;
+      uniform vec2 resolution;
+      uniform float strength;
+      uniform float blurRadius;
+      varying vec4 vUv;
+      #include <logdepthbuf_pars_fragment>
+      void main() {
+        #include <logdepthbuf_fragment>
+        vec2 uv = vUv.xy / max(vUv.w, 0.00001);
+        vec2 texel = blurRadius / max(resolution, vec2(1.0));
+        vec3 reflected = texture2D(tDiffuse, uv).rgb * 0.40;
+        reflected += texture2D(tDiffuse, uv + vec2(texel.x, 0.0)).rgb * 0.15;
+        reflected += texture2D(tDiffuse, uv - vec2(texel.x, 0.0)).rgb * 0.15;
+        reflected += texture2D(tDiffuse, uv + vec2(0.0, texel.y)).rgb * 0.15;
+        reflected += texture2D(tDiffuse, uv - vec2(0.0, texel.y)).rgb * 0.15;
+        float edgeFade = smoothstep(0.0, 0.10, uv.y) * (1.0 - smoothstep(0.78, 1.0, uv.y));
+        float alpha = clamp(strength * edgeFade, 0.0, 0.85);
+        gl_FragColor = vec4(reflected * color, alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  };
+  const removeMirror = () => {
+    if (!mirrorSurface) return;
+    scene.remove(mirrorSurface);
+    mirrorSurface.geometry?.dispose?.();
+    mirrorSurface.dispose?.();
+    mirrorSurface = null;
+  };
+  const createMirror = () => {
+    if (mirrorSurface) return;
+    mirrorSurface = new Reflector(new THREE.PlaneGeometry(200, 200), {
+      clipBias: 0.003,
+      textureWidth: reflectionResolution,
+      textureHeight: reflectionResolution,
+      multisample: 0,
+      color: 0xffffff,
+      shader: reflectionShader,
+    });
+    mirrorSurface.rotation.x = -Math.PI / 2;
+    mirrorSurface.position.y = mesh.position.y + 0.003;
+    mirrorSurface.renderOrder = -0.25;
+    mirrorSurface.visible = mesh.visible;
+    const reflectionMaterial = mirrorSurface.material;
+    reflectionMaterial.transparent = true;
+    reflectionMaterial.depthWrite = false;
+    reflectionMaterial.uniforms.strength.value = mirrorStrength;
+    reflectionMaterial.uniforms.resolution.value.set(reflectionResolution, reflectionResolution);
+    reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.75 : 1.35;
+    reflectionMaterial.needsUpdate = true;
+    scene.add(mirrorSurface);
+  };
+  const syncReflection = () => {
+    const enabled = (reflectionEnabledOverride ?? (presetReflectionRequested || activeSurfacePreset === "mirror")) && mesh.visible;
+    if (!enabled) {
+      removeMirror();
+      return;
+    }
+    createMirror();
+    if (mirrorSurface) {
+      mirrorSurface.visible = true;
+      const reflectionMaterial = mirrorSurface.material;
+      reflectionMaterial.uniforms.strength.value = mirrorStrength;
+      reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.75 : 1.35;
+    }
+  };
   let hdriGroundTexture:any = null;
   let bakedShadowUserVisible = true;
   let bakedShadowPositioned = false;
@@ -72,17 +154,17 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   // The floor control starts enabled in the UI; keep it visible even when a scene preset hides its floor.
   let groundVisibilityOverride: boolean | null = true;
   let hdriGroundEnabled = false;
-  // Default studio surface: polished black obsidian with a restrained clearcoat.
-  // Ground-only SSR supplies the jewelry reflection without a planar render target.
+  // Start with a neutral matte surface. Scene presets own the initial floor
+  // appearance; Obsidian is opt-in and must never override a white studio scene.
   material.map = null;
   material.roughnessMap = null;
   material.normalMap = null;
   material.normalScale?.set?.(1, 1);
-  material.roughness = 0.18;
-  material.metalness = 0.08;
-  material.clearcoat = 0.92;
-  material.clearcoatRoughness = 0.12;
-  material.color.setHex(0x101216);
+  material.roughness = 1;
+  material.metalness = 0;
+  material.clearcoat = 0;
+  material.clearcoatRoughness = 1;
+  material.color.setHex(0xffffff);
   material.transparent = false;
   material.opacity = 1;
   material.depthWrite = true;
@@ -94,6 +176,8 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     // The HDRI studio floor is a separate mesh; keep it under the same user toggle.
     if (hdriGround) hdriGround.visible = visible;
     if (mirrorSurface) mirrorSurface.visible = visible;
+    if (!visible) removeMirror();
+    else syncReflection();
   };
   const shadowSize=128;
   const shadowData=new Uint8Array(shadowSize*shadowSize*4);
@@ -218,6 +302,29 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     setShadowIntensity(intensity) {
       bakedShadowMaterial.opacity = getBakedShadowOpacity(intensity);
     },
+    setReflectionEnabled(enabled) {
+      reflectionEnabledOverride = enabled;
+      syncReflection();
+    },
+    setReflectionQuality(quality) {
+      reflectionQuality = quality;
+      reflectionResolution = quality === "interactive" ? 320 : 640;
+      if (mirrorSurface) {
+        const target = mirrorSurface.getRenderTarget?.();
+        target?.setSize?.(reflectionResolution, reflectionResolution);
+        const uniforms = mirrorSurface.material?.uniforms;
+        uniforms?.resolution?.value?.set?.(reflectionResolution, reflectionResolution);
+        if (uniforms?.blurRadius) uniforms.blurRadius.value = quality === "interactive" ? 0.75 : 1.35;
+      }
+    },
+    getReflectionDiagnostics() {
+      return {
+        enabled: Boolean(mirrorSurface?.visible),
+        quality: reflectionQuality,
+        resolution: reflectionResolution,
+        strength: mirrorStrength,
+      };
+    },
     setHdriGroundTexture(texture) {
       hdriGroundTexture = texture;
       updateHdriGround();
@@ -241,8 +348,8 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     updateFromPreset(preset) {
       if (!preset) return;
       presetGroundVisible = preset.groundVisible !== false;
-      const reflectionRequested = preset.groundReflection === true;
-      mesh.userData.aurumGroundReflectionRequested = reflectionRequested;
+      presetReflectionRequested = preset.groundReflection === true;
+      mesh.userData.aurumGroundReflectionRequested = presetReflectionRequested;
       const groundSize = Number(preset.groundSize);
       mesh.scale.setScalar(Number.isFinite(groundSize) && groundSize > 0 ? groundSize / 40 : 1);
       const shadowStrength = Number.isFinite(Number(preset.shadowIntensity)) ? Number(preset.shadowIntensity) : .22;
@@ -262,7 +369,9 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mesh.material.opacity = 1;
       mesh.material.depthWrite = true;
       removeMirror();
-      if (activeSurfacePreset === "obsidian") {
+      if (activeSurfacePreset === "matte") {
+        // Keep the exact color/roughness/metalness authored by the scene preset.
+      } else if (activeSurfacePreset === "obsidian") {
         mesh.material.color.setHex(0x101216);
         mesh.material.roughness = 0.18;
         mesh.material.metalness = 0.08;
@@ -298,6 +407,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       }
       mesh.material.needsUpdate = true;
       syncGroundVisibility();
+      syncReflection();
     },
     positionUnderModel(box) {
       if (!box) return;
@@ -307,6 +417,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       // negative offset visibly floated the jewelry above its photographic floor.
       mesh.position.y = box.min.y + 0.001;
       if (mirrorSurface) mirrorSurface.position.y=mesh.position.y+0.003;
+      syncReflection();
     },
     dispose() {
       removeMirror();
