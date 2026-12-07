@@ -86,7 +86,7 @@ test("AURUM planar reflection follows the scene preset and can be explicitly dis
   expect(ground.getReflectionDiagnostics()).toEqual({
     enabled: true,
     quality: "settled",
-    resolution: 2048,
+    resolution: 1280,
     strength: 0.24,
   });
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
