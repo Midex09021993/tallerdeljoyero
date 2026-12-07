@@ -57,7 +57,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     texture.repeat.set(1.15, 1.15);
     texture.anisotropy = 8;
   }
-  let mirrorStrength = 0.28;
+  let mirrorStrength = 0.14;
   let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" | "obsidian" = "matte";
   let presetReflectionRequested = false;
   let reflectionEnabledOverride: boolean | null = null;
