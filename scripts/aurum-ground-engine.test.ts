@@ -50,7 +50,7 @@ test("AURUM planar reflection follows the scene preset and can be explicitly dis
     enabled: true,
     quality: "settled",
     resolution: 640,
-    strength: 0.28,
+    strength: 0.32,
   });
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
 
