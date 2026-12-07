@@ -6116,12 +6116,36 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
                 </div>
               </div>}
               {uxSection==="hdrMetales"&&<div className="space-y-4 pb-5">
-                <div className="rounded-xl border border-black/[.07] bg-white p-3">
-                  <div className="mb-2 text-[10px] font-semibold uppercase tracking-[.14em] text-[#92743b]">Entorno HDR de metales</div>
-                  <select value={metalHdriId} onChange={e=>apiRef.current?.metalHdri(e.target.value)} className="w-full rounded-lg border border-black/10 bg-[#f8f7f3] px-3 py-2 text-xs text-[#292824] outline-none">
-                    {Object.keys(AURUM_HDRI_URLS).map(key=><option key={key} value={key}>{({ijewelMetal:"AURUM · Reflejos premium",ijewelMetalVjson:"AURUM · Reflejos suaves",ijewelGem:"AURUM · Entorno de gemas",studioSoft:"Estudio suave",studioHard:"Estudio contrastado",jewelry:"Estudio joyería",luxury:"Estudio lujo",monochrome:"Monocromo",warm:"Cálido",white:"Estudio blanco"} as Record<string,string>)[key]??(key.toLowerCase().includes("ijewel")?"AURUM · Entorno de estudio":key)}</option>)}
-                  </select>
-                  <p className="mt-2 text-[10px] leading-relaxed text-[#77756f]">Controla los reflejos del oro, plata y demás metales sin cambiar el HDR de las gemas.</p>
+                <div>
+                  <div className="mb-2 text-[10px] font-semibold uppercase tracking-[.12em] text-[#92743b]">Entornos HDR de metales · estudio de reflejos</div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {Object.keys(AURUM_HDRI_URLS).map((key,index)=>{
+                      const labels:Record<string,string>={ijewelMetal:"Reflejos premium",ijewelMetalVjson:"Reflejos suaves",studioSoft:"Estudio suave",studioHard:"Estudio contrastado",jewelry:"Estudio joyería",luxury:"Estudio lujo",monochrome:"Monocromo",warm:"Cálido",white:"Estudio blanco"};
+                      const previews:Record<string,string>={
+                        ijewelMetal:"radial-gradient(ellipse at 50% 18%,#fff8df 0%,#d8c49a 22%,#77736a 48%,#292b2d 76%,#111315 100%)",
+                        ijewelMetalVjson:"radial-gradient(ellipse at 50% 18%,#ffffff 0%,#e8e6df 28%,#aeb4b7 56%,#555d62 100%)",
+                        studioSoft:"radial-gradient(ellipse at 50% 18%,#ffffff 0%,#e9edf0 30%,#aebbc3 62%,#4b5962 100%)",
+                        studioHard:"linear-gradient(115deg,#f7f7f4 0%,#f7f7f4 24%,#72777a 25%,#25292d 52%,#d9d5c9 53%,#ffffff 100%)",
+                        jewelry:"radial-gradient(ellipse at 50% 18%,#fffdf4 0%,#e7dfcb 28%,#9ba3a6 58%,#30383d 100%)",
+                        luxury:"radial-gradient(ellipse at 50% 18%,#fff0cf 0%,#b78a55 28%,#59402c 62%,#17120e 100%)",
+                        monochrome:"linear-gradient(135deg,#ffffff 0%,#bfc3c5 35%,#45494c 68%,#111315 100%)",
+                        warm:"radial-gradient(ellipse at 50% 18%,#fff4d9 0%,#e2b77e 32%,#8d6242 64%,#2a1c15 100%)",
+                        white:"radial-gradient(ellipse at 50% 18%,#ffffff 0%,#f5f5f2 38%,#d6d9d9 72%,#92999c 100%)"
+                      };
+                      const selected=metalHdriId===key;
+                      return <button key={key} type="button" title={labels[key]??"Entorno AURUM"} aria-label={labels[key]??"Entorno AURUM"} aria-pressed={selected} onClick={()=>apiRef.current?.metalHdri(key)} className={"group min-w-0 text-left "+(selected?"text-[#292824]":"text-[#45433e]")}>
+                        <span className={"relative mb-1.5 block aspect-[16/9] overflow-hidden rounded-xl border transition "+(selected?"border-[#92743b] shadow-[0_0_12px_rgba(146,116,59,.18)]":"border-[#d8d1c2] group-hover:border-[#92743b]")}>
+                          <span className="absolute inset-0" style={{background:previews[key]??"linear-gradient(135deg,#eee,#555)"}}/>
+                          <span className="absolute inset-0 opacity-35" style={{background:"linear-gradient(112deg,transparent 25%,rgba(255,255,255,.9) 38%,transparent 48%,rgba(255,255,255,.45) 62%,transparent 72%)"}}/>
+                          <span className="absolute left-2 top-2 rounded-md border border-white/35 bg-black/25 px-1.5 py-0.5 text-[8px] font-semibold text-white">HDR · METAL</span>
+                          {selected&&<span className="absolute right-2 top-2 grid size-5 place-items-center rounded-full bg-[#92743b] text-[10px] text-white">✓</span>}
+                          <span className="absolute inset-x-0 bottom-2 text-center text-[8px] font-semibold tracking-wide text-white drop-shadow">{String(index+1).padStart(2,"0")} · AURUM</span>
+                        </span>
+                        <span className="block truncate text-[10px] font-medium">{labels[key]??"Entorno AURUM"}</span>
+                      </button>;
+                    })}
+                  </div>
+                  <p className="mt-3 px-1 text-[10px] leading-relaxed text-[#77756f]">Selecciona un entorno para cambiar los reflejos del oro, plata y demás metales. La iluminación de las gemas permanece independiente.</p>
                 </div>
               </div>}
               {uxSection==="hdrGemas"&&<div className="space-y-4 pb-5">
