@@ -31,16 +31,25 @@ test("AURUM ground starts matte and respects scene-authored material values", ()
   expect(ground.getReflectionDiagnostics().enabled).toBe(false);
   ground.setSurfacePreset("obsidian");
   expect(ground.getReflectionDiagnostics().enabled).toBe(true);
+  expect(ground.getReflectionDiagnostics().strength).toBe(0.24);
   expect(ground.mesh.material.color.getHex()).toBe(0x101216);
+  expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
   ground.setSurfacePreset("porcelain");
   expect(ground.getReflectionDiagnostics().enabled).toBe(true);
+  expect(ground.getReflectionDiagnostics().strength).toBe(0.14);
   expect(ground.mesh.material.color.getHex()).toBe(0xfffdf7);
+  expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
   ground.setSurfacePreset("satin");
   expect(ground.getReflectionDiagnostics().enabled).toBe(true);
+  expect(ground.getReflectionDiagnostics().strength).toBe(0.12);
+  expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
   ground.setSurfacePreset("matte");
   expect(ground.getReflectionDiagnostics().enabled).toBe(false);
+  expect(scene.children.some((child: any) => child.isReflector)).toBe(false);
   ground.setSurfacePreset("mirror");
   expect(ground.getReflectionDiagnostics().enabled).toBe(true);
+  expect(ground.getReflectionDiagnostics().strength).toBe(0.5);
+  expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
   ground.dispose();
 });
 
