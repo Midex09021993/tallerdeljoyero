@@ -92,11 +92,16 @@ test("AURUM planar reflection follows the scene preset and can be explicitly dis
   const reflector = scene.children.find((child: any) => child.isReflector) as any;
   expect(reflector).toBeDefined();
   expect(reflector.getRenderTarget().samples).toBe(4);
+  expect(reflector.getRenderTarget().width).toBe(2048);
 
   ground.setReflectionQuality("interactive");
   expect(ground.getReflectionDiagnostics().resolution).toBe(1280);
+  expect(reflector.getRenderTarget().width).toBe(1280);
+  expect(reflector.getRenderTarget().samples).toBe(4);
   ground.setReflectionQuality("settled");
   expect(ground.getReflectionDiagnostics().resolution).toBe(2048);
+  expect(reflector.getRenderTarget().width).toBe(2048);
+  expect(reflector.getRenderTarget().samples).toBe(4);
   ground.setReflectionEnabled(false);
   expect(ground.getReflectionDiagnostics().enabled).toBe(false);
   expect(scene.children.some((child: any) => child.isReflector)).toBe(false);
