@@ -76,7 +76,14 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       strength: { value: mirrorStrength },
       blurRadius: { value: 1.35 },
     },
-    vertexShader: Reflector.ReflectorShader.vertexShader,
+    vertexShader: `
+      uniform mat4 textureMatrix;
+      varying vec4 vUv;
+      void main() {
+        vUv = textureMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
     fragmentShader: `
       uniform vec3 color;
       uniform sampler2D tDiffuse;
