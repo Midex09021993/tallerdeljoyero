@@ -1139,17 +1139,17 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
       renderer.domElement.addEventListener("pointerup", handleOrbitPointerEnd, { passive: true });
       renderer.domElement.addEventListener("pointercancel", handleOrbitPointerEnd, { passive: true });
       nodo.appendChild(renderer.domElement);
-      // Photographic floor reflection is isolated to the ground mesh.
-      // Jewelry metals and gemstones are deliberately excluded from SSR.
-      const aurumSsrOverride = "ground-only";
-      const isAurumSsrDiagnosticEnabled = () => true;
+      // The approved iJewel reference disables both ground and physical
+      // reflections. Keep SSR out of the production floor until a dedicated
+      // photographic reflection has been validated; this avoids stretched
+      // screen-space copies of the jewelry on the studio floor.
       const syncAurumSsrDiagnosticConfig = () => {
-        postRuntimeConfig.ssr = true;
-        postRuntimeConfig.ssrIntensity = 0.18;
-        return true;
+        postRuntimeConfig.ssr = false;
+        postRuntimeConfig.ssrIntensity = 0;
+        return false;
       };
       const postRuntimeConfig = {
-        ...ssaoConfig, ...postConfig, ssr: true, ssrIntensity: 0.18,
+        ...ssaoConfig, ...postConfig, ssr: false, ssrIntensity: 0,
         ...(PUBLIC_VIEWER_PRESENTATION_MODE ? {
           ssao: false, bloom: false, lut: false, gradeEnabled: false,
           taa: false, dof: false, vignette: false,
@@ -2790,9 +2790,9 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
         } else {
           shaderPrecompileTimeoutId = globalThis.setTimeout(scheduleShaderPrecompile,250);
         }
-        // SSR is restricted to the studio floor: only the floor receives
-        // the jewelry reflection. Metal and gemstone materials remain untouched.
-        setSSRSelects?.([suelo]);
+        // Do not reflect the jewelry through the current SSR floor pass.
+        // The iJewel ground reference explicitly disables ground reflections.
+        setSSRSelects?.([]);
         // Presentación inicial determinista: producto + studioSoft + framing.
         // iJewel separates scene, camera and material configuration; Aurum does
         // the same at load time so the user sees a finished product preview.
@@ -2813,8 +2813,10 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
           gradeSaturation: photoInicialModelo.post.gradeSaturation,
           taa: photoInicialModelo.post.taa,
           progressiveFrameCount: photoInicialModelo.post.progressiveFrameCount,
-          ssr: photoInicialModelo.post.ssr,
-          ssrIntensity: photoInicialModelo.post.ssrIntensity,
+          // Preserve the reference ground behavior instead of enabling the
+          // current screen-space floor reflection, which produces vertical smearing.
+          ssr: false,
+          ssrIntensity: 0,
           ssrMaxDistance: photoInicialModelo.post.ssrMaxDistance,
           ssrThickness: photoInicialModelo.post.ssrThickness,
           dof: photoInicialModelo.post.dof,
