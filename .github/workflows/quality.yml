@@ -104,6 +104,8 @@ jobs:
         run: bun test scripts/aurum-api-surface.test.ts
       - name: AURUM lighting adapter tests
         run: bun test scripts/aurum-lighting-adapter.test.ts
+      - name: AURUM proportional world-space reflection rig tests
+        run: bun test scripts/aurum-reflection-world-rig.test.ts
       - name: AURUM fixed-world gemstone reflection tests
         run: bun test scripts/aurum-gem-world-lock.test.ts
       - name: AURUM metal adapter tests
