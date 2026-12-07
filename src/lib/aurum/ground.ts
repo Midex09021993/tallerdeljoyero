@@ -315,7 +315,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     },
     setReflectionQuality(quality) {
       reflectionQuality = quality;
-      reflectionResolution = quality === "interactive" ? 512 : 1280;
+      reflectionResolution = 1280;
       if (mirrorSurface) {
         const target = mirrorSurface.getRenderTarget?.();
         target?.setSize?.(reflectionResolution, reflectionResolution);
