@@ -85,6 +85,7 @@ export function createAurumGemEnvironment(
         if (gemEnvironmentUniform && "value" in gemEnvironmentUniform) {
           gemEnvironmentUniform.value = m.envMapIntensity;
         }
+        const oriented = Number(m.userData?.aurumIJEWELParameters?.diamondOrientedEnvMap ?? 0) === 1;
         // Keep the gemstone environment locked to the studio/world, not to the
         // jewel transform. When a ring rotates, its surface normals move through
         // this fixed environment and the reflected highlights change naturally.
