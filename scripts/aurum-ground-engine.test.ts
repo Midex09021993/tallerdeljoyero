@@ -37,12 +37,12 @@ test("AURUM ground starts matte and respects scene-authored material values", ()
   ground.setSurfacePreset("porcelain");
   expect(ground.getReflectionDiagnostics().enabled).toBe(true);
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
-  expect(ground.getReflectionDiagnostics().strength).toBe(0.14);
+  expect(ground.getReflectionDiagnostics().strength).toBe(0.28);
   expect(ground.mesh.material.color.getHex()).toBe(0xfffdf7);
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
   ground.setSurfacePreset("satin");
   expect(ground.getReflectionDiagnostics().enabled).toBe(true);
-  expect(ground.getReflectionDiagnostics().strength).toBe(0.12);
+  expect(ground.getReflectionDiagnostics().strength).toBe(0.22);
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
   ground.setSurfacePreset("matte");
   expect(ground.getReflectionDiagnostics().enabled).toBe(false);
@@ -72,13 +72,15 @@ test("AURUM planar reflection follows the scene preset and can be explicitly dis
   expect(ground.getReflectionDiagnostics()).toEqual({
     enabled: true,
     quality: "settled",
-    resolution: 1280,
+    resolution: 2048,
     strength: 0.24,
   });
   expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
 
   ground.setReflectionQuality("interactive");
   expect(ground.getReflectionDiagnostics().resolution).toBe(1280);
+  ground.setReflectionQuality("settled");
+  expect(ground.getReflectionDiagnostics().resolution).toBe(2048);
   ground.setReflectionEnabled(false);
   expect(ground.getReflectionDiagnostics().enabled).toBe(false);
   expect(scene.children.some((child: any) => child.isReflector)).toBe(false);
