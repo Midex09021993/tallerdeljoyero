@@ -89,7 +89,9 @@ test("AURUM planar reflection follows the scene preset and can be explicitly dis
     resolution: 1280,
     strength: 0.24,
   });
-  expect(scene.children.some((child: any) => child.isReflector)).toBe(true);
+  const reflector = scene.children.find((child: any) => child.isReflector) as any;
+  expect(reflector).toBeDefined();
+  expect(reflector.getRenderTarget().samples).toBe(4);
 
   ground.setReflectionQuality("interactive");
   expect(ground.getReflectionDiagnostics().resolution).toBe(1280);
