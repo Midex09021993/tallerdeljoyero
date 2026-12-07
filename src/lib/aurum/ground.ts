@@ -127,6 +127,54 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       }
     `,
   };
+  const applySurfaceAppearance = (preset: keyof typeof SURFACE_REFLECTION_PROFILES, preserveSceneBase = false) => {
+    // One source of truth for floor appearance. Scene updates and user selections
+    // must apply exactly the same finish rules.
+    material.map = null;
+    material.roughnessMap = null;
+    material.normalMap = null;
+    material.normalScale?.set?.(1, 1);
+    material.transparent = false;
+    material.opacity = 1;
+    material.depthWrite = true;
+
+    if (preset === "matte") {
+      if (!preserveSceneBase) material.color.setHex(0xf3f2ef);
+      material.roughness = preserveSceneBase ? material.roughness : 1;
+      material.metalness = preserveSceneBase ? material.metalness : 0;
+      material.clearcoat = 0;
+      material.clearcoatRoughness = 1;
+    } else if (preset === "obsidian") {
+      material.color.setHex(0x101216);
+      material.roughness = 0.18;
+      material.metalness = 0.08;
+      material.clearcoat = 0.92;
+      material.clearcoatRoughness = 0.12;
+    } else if (preset === "porcelain") {
+      material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
+      material.map = porcelainBaseColor;
+      material.roughnessMap = porcelainRoughness;
+      material.normalMap = porcelainNormal;
+      material.normalScale?.set?.(0.045, 0.045);
+      material.roughness = SIGNATURE_PORCELAIN_ROUGHNESS;
+      material.metalness = 0;
+      material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
+      material.clearcoatRoughness = 0.2;
+    } else if (preset === "satin") {
+      material.color.setHex(0xecebe8);
+      material.roughness = 0.42;
+      material.metalness = 0;
+      material.clearcoat = 0.16;
+      material.clearcoatRoughness = 0.38;
+    } else {
+      material.color.setHex(0xffffff);
+      material.roughness = 0;
+      material.metalness = 0;
+      material.clearcoat = 0;
+      material.clearcoatRoughness = 1;
+    }
+    material.needsUpdate = true;
+  };
   const removeMirror = () => {
     if (!mirrorSurface) return;
     scene.remove(mirrorSurface);
@@ -277,60 +325,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     setSurfacePreset(preset, strength) {
       activeSurfacePreset = preset;
       applySurfaceReflectionProfile(preset, strength);
-      // Keep the reflector alive across reflective finish changes. Recreating
-      // its GPU target on every selection caused some finishes to lose output.
-      mesh.material.map = null;
-      mesh.material.roughnessMap = null;
-      mesh.material.normalMap = null;
-      mesh.material.normalScale?.set?.(1, 1);
-      mesh.material.transparent = false;
-      mesh.material.opacity = 1;
-      mesh.material.depthWrite = true;
-      if (preset === "matte") {
-        // Matte is a fully visible studio floor; it intentionally has no planar reflection.
-        mesh.material.color.setHex(0xf3f2ef);
-        mesh.material.roughness = 1;
-        mesh.material.metalness = 0;
-        mesh.material.clearcoat = 0;
-        mesh.material.clearcoatRoughness = 1;
-      } else if (preset === "mirror") {
-        mesh.material.color.setHex(0xffffff);
-        mesh.material.roughness = 0;
-        mesh.material.metalness = 0;
-        mesh.material.clearcoat = 0;
-        mesh.material.clearcoatRoughness = 1;
-        createMirror();
-      } else if (preset === "obsidian") {
-        mesh.material.color.setHex(0x101216);
-        mesh.material.roughness = 0.18;
-        mesh.material.metalness = 0.08;
-        mesh.material.clearcoat = 0.92;
-        mesh.material.clearcoatRoughness = 0.12;
-      } else if (preset === "porcelain") {
-        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
-        mesh.material.map = porcelainBaseColor;
-        mesh.material.roughnessMap = porcelainRoughness;
-        mesh.material.normalMap = porcelainNormal;
-        mesh.material.normalScale?.set?.(0.045, 0.045);
-        mesh.material.roughness = SIGNATURE_PORCELAIN_ROUGHNESS;
-        mesh.material.metalness = 0;
-        mesh.material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
-        mesh.material.clearcoatRoughness = 0.2;
-        // Porcelain stays on its PBR + clearcoat finish; no planar reflector.
-      } else if (preset === "satin") {
-        mesh.material.color.setHex(0xecebe8);
-        mesh.material.roughness = 0.42;
-        mesh.material.metalness = 0;
-        mesh.material.clearcoat = 0.16;
-        mesh.material.clearcoatRoughness = 0.38;
-      } else {
-        mesh.material.color.setHex(0xffffff);
-        mesh.material.roughness = 1;
-        mesh.material.metalness = 0;
-        mesh.material.clearcoat = 0;
-        mesh.material.clearcoatRoughness = 1;
-      }
-      mesh.material.needsUpdate = true;
+      applySurfaceAppearance(preset);
       syncGroundVisibility();
       // Apply the selected finish's planar reflection immediately.
       // Previously only the mirror preset created a reflector here.
@@ -393,58 +388,13 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       const shadowStrength = Number.isFinite(Number(preset.shadowIntensity)) ? Number(preset.shadowIntensity) : .22;
       bakedShadowMaterial.opacity = getBakedShadowOpacity(shadowStrength);
       presetShadowVisible = shadowStrength > 0;
-      // Apply the scene base color first, then preserve the user's selected
-      // photographic surface. Scene changes must never silently reset textures.
+      // Scene owns the base material only while Matte is selected. Every
+      // photographic finish is reapplied through the same appearance function.
       mesh.material.color.setHex(preset.ground ?? 0xffffff);
       mesh.material.roughness = preset.groundRoughness ?? .82;
       mesh.material.metalness = preset.groundMetalness ?? 0;
-      mesh.material.clearcoat = 0;
-      mesh.material.clearcoatRoughness = 1;
-      mesh.material.map = null;
-      mesh.material.roughnessMap = null;
-      mesh.material.normalMap = null;
-      mesh.material.transparent = false;
-      mesh.material.opacity = 1;
-      mesh.material.depthWrite = true;
       applySurfaceReflectionProfile(activeSurfacePreset);
-      if (activeSurfacePreset === "matte") {
-        // Keep the exact color/roughness/metalness authored by the scene preset.
-      } else if (activeSurfacePreset === "obsidian") {
-        mesh.material.color.setHex(0x101216);
-        mesh.material.roughness = 0.18;
-        mesh.material.metalness = 0.08;
-        mesh.material.clearcoat = 0.92;
-        mesh.material.clearcoatRoughness = 0.12;
-      } else if (activeSurfacePreset === "porcelain") {
-        mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
-        mesh.material.map = porcelainBaseColor;
-        mesh.material.roughnessMap = porcelainRoughness;
-        mesh.material.normalMap = porcelainNormal;
-        mesh.material.normalScale?.set?.(0.045, 0.045);
-        mesh.material.roughness = SIGNATURE_PORCELAIN_ROUGHNESS;
-        mesh.material.metalness = 0;
-        mesh.material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
-        mesh.material.clearcoatRoughness = .2;
-        // Porcelain remains PBR + clearcoat with its soft planar reflection profile.
-      } else if (activeSurfacePreset === "mirror") {
-        mesh.material.color.setHex(0xffffff);
-        mesh.material.roughness = 0;
-        mesh.material.metalness = 0;
-        createMirror();
-      } else if (activeSurfacePreset === "satin") {
-        mesh.material.color.setHex(0xecebe8);
-        mesh.material.roughness = .58;
-        mesh.material.metalness = 0;
-      } else if (activeSurfacePreset === "matte") {
-        // Preserve the scene-authored matte floor color and PBR values, but never fade it out.
-        mesh.material.opacity = 1;
-        mesh.material.transparent = false;
-        mesh.material.depthWrite = true;
-        mesh.material.metalness = preset.groundMetalness ?? 0;
-        mesh.material.clearcoat = 0;
-        mesh.material.clearcoatRoughness = 1;
-      }
-      mesh.material.needsUpdate = true;
+      applySurfaceAppearance(activeSurfacePreset, activeSurfacePreset === "matte");
       syncGroundVisibility();
       syncReflection();
     },
