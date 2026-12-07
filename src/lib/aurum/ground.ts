@@ -64,8 +64,8 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
   const SURFACE_REFLECTION_PROFILES = {
     matte: { enabled: false, strength: 0, tint: 0xffffff, blur: 0.35 },
     obsidian: { enabled: true, strength: 0.24, tint: 0xd8d2c5, blur: 0.72 },
-    porcelain: { enabled: true, strength: 0.14, tint: 0xfffcf4, blur: 0.9 },
-    satin: { enabled: true, strength: 0.12, tint: 0xf1efeb, blur: 1.15 },
+    porcelain: { enabled: true, strength: 0.28, tint: 0xfffcf4, blur: 0.62 },
+    satin: { enabled: true, strength: 0.22, tint: 0xf1efeb, blur: 0.82 },
     mirror: { enabled: true, strength: 0.5, tint: 0xffffff, blur: 0.12 },
   } as const;
   const applySurfaceReflectionProfile = (preset: keyof typeof SURFACE_REFLECTION_PROFILES, strengthOverride?: number) => {
@@ -338,13 +338,14 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     },
     setReflectionQuality(quality) {
       reflectionQuality = quality;
-      reflectionResolution = 1280;
+      // Full 2K sampling when settled; retain 1280px while the camera moves.
+      reflectionResolution = quality === "interactive" ? 1280 : 2048;
       if (mirrorSurface) {
         const target = mirrorSurface.getRenderTarget?.();
         target?.setSize?.(reflectionResolution, reflectionResolution);
         const uniforms = mirrorSurface.material?.uniforms;
         uniforms?.resolution?.value?.set?.(reflectionResolution, reflectionResolution);
-        if (uniforms?.blurRadius) uniforms.blurRadius.value = quality === "interactive" ? 0.75 : 1.35;
+        if (uniforms?.blurRadius) uniforms.blurRadius.value = quality === "interactive" ? settledReflectionBlur * 1.6 : settledReflectionBlur;
       }
     },
     getReflectionDiagnostics() {
