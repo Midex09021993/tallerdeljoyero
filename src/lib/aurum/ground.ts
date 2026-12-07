@@ -299,7 +299,6 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.clearcoat = 0.92;
         mesh.material.clearcoatRoughness = 0.12;
       } else if (preset === "porcelain") {
-        mirrorStrength = 0.28;
         mesh.material.color.setHex(SIGNATURE_PORCELAIN_COLOR);
         mesh.material.map = porcelainBaseColor;
         mesh.material.roughnessMap = porcelainRoughness;
@@ -325,6 +324,9 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       }
       mesh.material.needsUpdate = true;
       syncGroundVisibility();
+      // Apply the selected finish's planar reflection immediately.
+      // Previously only the mirror preset created a reflector here.
+      syncReflection();
     },
     setShadowIntensity(intensity) {
       bakedShadowMaterial.opacity = getBakedShadowOpacity(intensity);
@@ -415,7 +417,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         mesh.material.metalness = 0;
         mesh.material.clearcoat = SIGNATURE_PORCELAIN_CLEARCOAT;
         mesh.material.clearcoatRoughness = .2;
-        // Porcelain remains PBR + clearcoat without a planar reflector.
+        // Porcelain remains PBR + clearcoat with its soft planar reflection profile.
       } else if (activeSurfacePreset === "mirror") {
         mesh.material.color.setHex(0xffffff);
         mesh.material.roughness = 0;
