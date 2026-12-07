@@ -4,7 +4,7 @@ import { createAurumGemEnvironment } from "../src/lib/aurum/gem-environment";
 
 const createGemMesh = (yaw: number) => {
   const quaternion = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
-  const material = {
+  const material: any = {
     userData: {
       aurumOpticalProfile: { familia: "Diamante" },
       aurumGemFamily: "Diamante",
