@@ -5,6 +5,23 @@ import { getAurumReflectionRigProfile } from "../aurum-reflection-engine";
 /** The XL softbox is opt-in: missing configuration must never illuminate the scene. */
 export const isAurumLargeSoftboxEnabled = (config: any): boolean => config?.largeSoftboxEnabled === true;
 
+/**
+ * Convert authored studio-rig coordinates with one shared world-space unit.
+ * Using a per-source divisor changes the relative layout of the reflectors;
+ * a common unit preserves their authored distances and directions.
+ */
+export const scaleAurumReflectionPosition = (
+  position: readonly number[],
+  worldUnitScale: number
+): [number, number, number] => {
+  const scale = Number.isFinite(worldUnitScale) ? worldUnitScale : 0;
+  return [
+    (Number(position?.[0]) || 0) * scale,
+    (Number(position?.[1]) || 0) * scale,
+    (Number(position?.[2]) || 0) * scale,
+  ];
+};
+
 export interface AurumLightingController {
   readonly lights: Record<string, any>;
   create: () => void;
@@ -430,7 +447,11 @@ export function createAurumLightingController(
       const rigScale = Math.max(safeRadius * 2.25, 0.01);
       const distance = Math.max(safeRadius * 6, 0.05);
       const reflectorScale = Math.max(0.75, Math.min(3.5, Number(config?.reflectorScale ?? 1.35) || 1.35));
-      const sourceScale = Math.max((rigScale / 10) * reflectorScale, 0.01);
+      // Reflection profile coordinates and source dimensions share the same
+      // authored unit. A per-position normalization pushed every source to
+      // the same cube radius and distorted the studio's relative composition.
+      const rigUnitScale = rigScale / 10;
+      const sourceScale = Math.max(rigUnitScale * reflectorScale, 0.01);
       const normalizedPosition = (position: any) => {
         if (!Array.isArray(position) || position.length < 3) return [0, 0, 0] as [number, number, number];
         const maxComponent = Math.max(...position.slice(0, 3).map((v:any) => Math.abs(Number(v) || 0)), 1);
@@ -448,11 +469,11 @@ export function createAurumLightingController(
         }
         if (name === "softbox" || name === "strip" || name === "front" || name === "kicker" || name === "edgeLeft" || name === "edgeRight") {
           const rig = getAurumReflectionRigProfile(activeRigId);
-          const source = rig[name as "softbox"|"strip"|"front"|"kicker"|"edgeLeft"|"edgeRight"].position;
-          const n = normalizedPosition(source);
-          light.position.set(n[0] * rigScale, targetY + n[1] * rigScale, n[2] * rigScale);
-          if (light.width !== undefined) light.width = rig[name as "softbox"|"strip"|"front"|"kicker"|"edgeLeft"|"edgeRight"].width * sourceScale;
-          if (light.height !== undefined) light.height = rig[name as "softbox"|"strip"|"front"|"kicker"|"edgeLeft"|"edgeRight"].height * sourceScale;
+          const profile = rig[name as "softbox"|"strip"|"front"|"kicker"|"edgeLeft"|"edgeRight"];
+          const worldPosition = scaleAurumReflectionPosition(profile.position, rigUnitScale);
+          light.position.set(worldPosition[0], targetY + worldPosition[1], worldPosition[2]);
+          if (light.width !== undefined) light.width = profile.width * sourceScale;
+          if (light.height !== undefined) light.height = profile.height * sourceScale;
           light.lookAt?.(0, targetY, 0);
           return;
         }
