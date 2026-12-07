@@ -57,7 +57,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     texture.repeat.set(1.15, 1.15);
     texture.anisotropy = 8;
   }
-  let mirrorStrength = 0.32;
+  let mirrorStrength = 0.26;
   let activeSurfacePreset: "matte" | "porcelain" | "satin" | "mirror" | "obsidian" = "matte";
   let presetReflectionRequested = false;
   let reflectionEnabledOverride: boolean | null = null;
@@ -74,7 +74,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       textureMatrix: { value: new THREE.Matrix4() },
       resolution: { value: new THREE.Vector2(reflectionResolution, reflectionResolution) },
       strength: { value: mirrorStrength },
-      blurRadius: { value: 1.35 },
+      blurRadius: { value: 0.55 },
     },
     vertexShader: `
       uniform mat4 textureMatrix;
@@ -101,7 +101,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
         reflected += texture2D(tDiffuse, uv - vec2(texel.x, 0.0)).rgb * 0.15;
         reflected += texture2D(tDiffuse, uv + vec2(0.0, texel.y)).rgb * 0.15;
         reflected += texture2D(tDiffuse, uv - vec2(0.0, texel.y)).rgb * 0.15;
-        float edgeFade = smoothstep(0.0, 0.10, uv.y) * (1.0 - smoothstep(0.78, 1.0, uv.y));
+        float edgeFade = smoothstep(0.02, 0.12, uv.y) * (1.0 - smoothstep(0.58, 0.96, uv.y));
         float alpha = clamp(strength * edgeFade, 0.0, 0.85);
         gl_FragColor = vec4(reflected * color, alpha);
         #include <tonemapping_fragment>
@@ -135,7 +135,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
     reflectionMaterial.depthWrite = false;
     reflectionMaterial.uniforms.strength.value = mirrorStrength;
     reflectionMaterial.uniforms.resolution.value.set(reflectionResolution, reflectionResolution);
-    reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.75 : 1.35;
+    reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.9 : 0.55;
     reflectionMaterial.needsUpdate = true;
     scene.add(mirrorSurface);
   };
@@ -150,7 +150,7 @@ export function createAurumGround(THREE: any, scene: any): AurumGroundController
       mirrorSurface.visible = true;
       const reflectionMaterial = mirrorSurface.material;
       reflectionMaterial.uniforms.strength.value = mirrorStrength;
-      reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.75 : 1.35;
+      reflectionMaterial.uniforms.blurRadius.value = reflectionQuality === "interactive" ? 0.9 : 0.55;
     }
   };
   let hdriGroundTexture:any = null;
