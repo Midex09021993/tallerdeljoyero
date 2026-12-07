@@ -3702,6 +3702,7 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
           const automatic=options.mode!=="manual";
           const loop:any=viewerLoopRef.current;
           const previousFastPath=liveFastPathRef.current;
+          const previousReflectionQuality=groundController.getReflectionDiagnostics().quality;
           const originalRendererSize=renderer.getSize(new THREE.Vector2());
           const originalRendererPixelRatio=renderer.getPixelRatio();
           const originalComposerPixelRatio=composer?.getPixelRatio?.()??originalRendererPixelRatio;
@@ -3721,6 +3722,8 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
           let highResolutionCapture=false;
           let captureResizeLocked=false;
           try{
+            // Keep reflection sampling at full 1280px throughout MP4 capture, including manual camera movement.
+            groundController.setReflectionQuality("settled");
             const recordVideo = productionPluginHost.services.get("aurum.media.video-recorder") as ((source:HTMLCanvasElement,options:any)=>Promise<void>)|undefined;
             if (!recordVideo) throw new Error("AURUM Media Export Contract is not registered.");
             controles.autoRotate=false;
@@ -3864,6 +3867,7 @@ export function AurumRender({ embedded = false, onCatalogApiReady }: AurumRender
                 }
               },
               () => { liveFastPathRef.current=previousFastPath; },
+              () => groundController.setReflectionQuality(previousReflectionQuality),
               () => { controles.autoRotate=previousAutoRotate; },
               () => { controles.autoRotateSpeed=previousAutoRotateSpeed; },
               () => camara.position.copy(originalCameraPosition),
