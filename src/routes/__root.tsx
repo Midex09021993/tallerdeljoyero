@@ -11,6 +11,9 @@ import {
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+
+const GOOGLE_FONTS_CSS =
+  "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { useSesion, useSincronizarSesion } from "@/lib/auth";
@@ -104,7 +107,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" },
+      // Las fuentes se precargan sin bloquear el primer pintado (ver script abajo).
+      { rel: "preload", as: "style", href: GOOGLE_FONTS_CSS },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/pwa-icon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
@@ -115,6 +119,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/pwa-icon.svg" },
     ],
     scripts: [
+      {
+        // Aplica la hoja de fuentes cuando llega, sin retrasar el primer pintado.
+        children: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(GOOGLE_FONTS_CSS)};document.head.appendChild(l);})();`,
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify({
