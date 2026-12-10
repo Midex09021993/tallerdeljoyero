@@ -51,8 +51,8 @@ import { Route as AuthenticatedImpresion3dRouteImport } from './routes/_authenti
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedInventarioRouteImport } from './routes/_authenticated/inventario'
 import { Route as AuthenticatedMarketplaceMisComprasRouteImport } from './routes/_authenticated/marketplace-mis-compras'
-import { Route as AuthenticatedMarketplacePublicarRouteImport } from './routes/_authenticated/marketplace-publicar'
 import { Route as AuthenticatedMarketplaceOfertasRouteImport } from './routes/_authenticated/marketplace-ofertas'
+import { Route as AuthenticatedMarketplacePublicarRouteImport } from './routes/_authenticated/marketplace-publicar'
 import { Route as AuthenticatedMensajesRouteImport } from './routes/_authenticated/mensajes'
 import { Route as AuthenticatedMiNubeRouteImport } from './routes/_authenticated/mi-nube'
 import { Route as AuthenticatedMigracionRouteImport } from './routes/_authenticated/migracion'
@@ -312,16 +312,16 @@ const AuthenticatedMarketplaceMisComprasRoute =
     path: '/marketplace-mis-compras',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedMarketplacePublicarRoute =
-  AuthenticatedMarketplacePublicarRouteImport.update({
-    id: '/marketplace-publicar',
-    path: '/marketplace-publicar',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedMarketplaceOfertasRoute =
   AuthenticatedMarketplaceOfertasRouteImport.update({
     id: '/marketplace-ofertas',
     path: '/marketplace-ofertas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMarketplacePublicarRoute =
+  AuthenticatedMarketplacePublicarRouteImport.update({
+    id: '/marketplace-publicar',
+    path: '/marketplace-publicar',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMensajesRoute = AuthenticatedMensajesRouteImport.update({
@@ -568,8 +568,8 @@ export interface FileRoutesByFullPath {
   '/inicio': typeof AuthenticatedInicioRoute
   '/inventario': typeof AuthenticatedInventarioRoute
   '/marketplace-mis-compras': typeof AuthenticatedMarketplaceMisComprasRoute
-  '/marketplace-publicar': typeof AuthenticatedMarketplacePublicarRoute
   '/marketplace-ofertas': typeof AuthenticatedMarketplaceOfertasRoute
+  '/marketplace-publicar': typeof AuthenticatedMarketplacePublicarRoute
   '/mensajes': typeof AuthenticatedMensajesRoute
   '/mi-nube': typeof AuthenticatedMiNubeRoute
   '/migracion': typeof AuthenticatedMigracionRoute
@@ -649,8 +649,8 @@ export interface FileRoutesByTo {
   '/inicio': typeof AuthenticatedInicioRoute
   '/inventario': typeof AuthenticatedInventarioRoute
   '/marketplace-mis-compras': typeof AuthenticatedMarketplaceMisComprasRoute
-  '/marketplace-publicar': typeof AuthenticatedMarketplacePublicarRoute
   '/marketplace-ofertas': typeof AuthenticatedMarketplaceOfertasRoute
+  '/marketplace-publicar': typeof AuthenticatedMarketplacePublicarRoute
   '/mensajes': typeof AuthenticatedMensajesRoute
   '/mi-nube': typeof AuthenticatedMiNubeRoute
   '/migracion': typeof AuthenticatedMigracionRoute
@@ -733,8 +733,8 @@ export interface FileRoutesById {
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/inventario': typeof AuthenticatedInventarioRoute
   '/_authenticated/marketplace-mis-compras': typeof AuthenticatedMarketplaceMisComprasRoute
-  '/_authenticated/marketplace-publicar': typeof AuthenticatedMarketplacePublicarRoute
   '/_authenticated/marketplace-ofertas': typeof AuthenticatedMarketplaceOfertasRoute
+  '/_authenticated/marketplace-publicar': typeof AuthenticatedMarketplacePublicarRoute
   '/_authenticated/mensajes': typeof AuthenticatedMensajesRoute
   '/_authenticated/mi-nube': typeof AuthenticatedMiNubeRoute
   '/_authenticated/migracion': typeof AuthenticatedMigracionRoute
@@ -818,8 +818,8 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/inventario'
     | '/marketplace-mis-compras'
-    | '/marketplace-publicar'
     | '/marketplace-ofertas'
+    | '/marketplace-publicar'
     | '/mensajes'
     | '/mi-nube'
     | '/migracion'
@@ -899,8 +899,8 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/inventario'
     | '/marketplace-mis-compras'
-    | '/marketplace-publicar'
     | '/marketplace-ofertas'
+    | '/marketplace-publicar'
     | '/mensajes'
     | '/mi-nube'
     | '/migracion'
@@ -982,6 +982,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inicio'
     | '/_authenticated/inventario'
     | '/_authenticated/marketplace-mis-compras'
+    | '/_authenticated/marketplace-ofertas'
     | '/_authenticated/marketplace-publicar'
     | '/_authenticated/mensajes'
     | '/_authenticated/mi-nube'
@@ -1353,6 +1354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMarketplaceMisComprasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/marketplace-ofertas': {
+      id: '/_authenticated/marketplace-ofertas'
+      path: '/marketplace-ofertas'
+      fullPath: '/marketplace-ofertas'
+      preLoaderRoute: typeof AuthenticatedMarketplaceOfertasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/marketplace-publicar': {
       id: '/_authenticated/marketplace-publicar'
       path: '/marketplace-publicar'
@@ -1693,8 +1701,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedInventarioRoute: typeof AuthenticatedInventarioRoute
   AuthenticatedMarketplaceMisComprasRoute: typeof AuthenticatedMarketplaceMisComprasRoute
-  AuthenticatedMarketplacePublicarRoute: typeof AuthenticatedMarketplacePublicarRoute
   AuthenticatedMarketplaceOfertasRoute: typeof AuthenticatedMarketplaceOfertasRoute
+  AuthenticatedMarketplacePublicarRoute: typeof AuthenticatedMarketplacePublicarRoute
   AuthenticatedMensajesRoute: typeof AuthenticatedMensajesRoute
   AuthenticatedMiNubeRoute: typeof AuthenticatedMiNubeRoute
   AuthenticatedMigracionRoute: typeof AuthenticatedMigracionRoute
@@ -1737,8 +1745,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInventarioRoute: AuthenticatedInventarioRoute,
   AuthenticatedMarketplaceMisComprasRoute:
     AuthenticatedMarketplaceMisComprasRoute,
-  AuthenticatedMarketplacePublicarRoute: AuthenticatedMarketplacePublicarRoute,
   AuthenticatedMarketplaceOfertasRoute: AuthenticatedMarketplaceOfertasRoute,
+  AuthenticatedMarketplacePublicarRoute: AuthenticatedMarketplacePublicarRoute,
   AuthenticatedMensajesRoute: AuthenticatedMensajesRoute,
   AuthenticatedMiNubeRoute: AuthenticatedMiNubeRoute,
   AuthenticatedMigracionRoute: AuthenticatedMigracionRoute,
