@@ -202,12 +202,12 @@ export type Database = {
           imagen_portada_url: string | null
           moneda: string
           nombre_archivo: string
-          participante_id: string
-          precio: number
-          precio_oferta: number | null
           oferta_activa: boolean
           oferta_desde: string | null
           oferta_hasta: string | null
+          participante_id: string
+          precio: number
+          precio_oferta: number | null
           ruta_archivo: string
           titulo: string
           updated_at: string
@@ -227,12 +227,12 @@ export type Database = {
           imagen_portada_url?: string | null
           moneda?: string
           nombre_archivo: string
-          participante_id: string
-          precio: number
-          precio_oferta?: number | null
           oferta_activa?: boolean
           oferta_desde?: string | null
           oferta_hasta?: string | null
+          participante_id: string
+          precio: number
+          precio_oferta?: number | null
           ruta_archivo: string
           titulo: string
           updated_at?: string
@@ -251,12 +251,12 @@ export type Database = {
           imagen_portada_url?: string | null
           moneda?: string
           nombre_archivo?: string
-          participante_id?: string
-          precio?: number
-          precio_oferta?: number | null
           oferta_activa?: boolean
           oferta_desde?: string | null
           oferta_hasta?: string | null
+          participante_id?: string
+          precio?: number
+          precio_oferta?: number | null
           ruta_archivo?: string
           titulo?: string
           updated_at?: string
@@ -863,6 +863,45 @@ export type Database = {
             columns: ["referido_id"]
             isOneToOne: false
             referencedRelation: "aurum_afiliado_referidos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_plan_historial_vencimientos: {
+        Row: {
+          fecha_inicio: string | null
+          fecha_vencimiento: string
+          id: string
+          participante_id: string
+          plan_anterior: string
+          plan_nuevo: string
+          procesado_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          fecha_inicio?: string | null
+          fecha_vencimiento: string
+          id?: string
+          participante_id: string
+          plan_anterior: string
+          plan_nuevo?: string
+          procesado_en?: string
+        }
+        Update: {
+          fecha_inicio?: string | null
+          fecha_vencimiento?: string
+          id?: string
+          participante_id?: string
+          plan_anterior?: string
+          plan_nuevo?: string
+          procesado_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_plan_historial_vencimientos_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
             referencedColumns: ["id"]
           },
         ]
@@ -5835,6 +5874,10 @@ export type Database = {
         Args: { p_participante_id: string }
         Returns: number
       }
+      aurum_degradar_planes_vencidos: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       aurum_emitir_actividad_comunidad: {
         Args: {
           _dedupe_key?: string
@@ -5882,6 +5925,7 @@ export type Database = {
         }
         Returns: string
       }
+      aurum_try_iso_date: { Args: { p_value: string }; Returns: string }
       aurum_vincular_referido_afiliado: {
         Args: { _visitante_hash: string }
         Returns: string
@@ -6346,9 +6390,9 @@ export type Database = {
           imagen_portada_url: string
           moneda: string
           nombre_vendedor: string
-          precio: number
-          precio_oferta: number | null
           oferta_activa: boolean
+          precio: number
+          precio_oferta: number
           titulo: string
         }[]
       }
