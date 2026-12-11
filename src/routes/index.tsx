@@ -664,10 +664,10 @@ function InicioPublico() {
             "@type": "FAQPage",
             "@id": "https://www.tallerdeljoyero.com/#herramientas-faq",
             "mainEntity": [
-              { "@type": "Question", "name": "¿Qué es AURUM LAB?", "acceptedAnswer": { "@type": "Answer", "text": "AURUM LAB es un software de gestión para joyerías y talleres de joyería que reúne calculadoras técnicas, render 3D, clientes, cotizaciones, pedidos y catálogo digital." } },
-              { "@type": "Question", "name": "¿Cómo calculo cuánto oro necesito para una pieza?", "acceptedAnswer": { "@type": "Answer", "text": "Usa la calculadora de aleaciones de oro de AURUM LAB para calcular proporciones de oro fino y ligadura para 18K, 14K y 9K. El cálculo depende del peso final que ingreses." } },
+              { "@type": "Question", "name": "¿Qué es AURUM LAB?", "acceptedAnswer": { "@type": "Answer", "text": "AURUM LAB es un software de gestión para joyerías y talleres. Reúne calculadoras, render 3D, clientes, cotizaciones, pedidos y catálogo digital." } },
+              { "@type": "Question", "name": "¿Cómo calculo cuánto oro necesito para una pieza?", "acceptedAnswer": { "@type": "Answer", "text": "Usa la calculadora de aleaciones de oro de AURUM LAB. Calcula el oro fino y la ligadura para 18K, 14K y 9K según el peso final de tu pieza." } },
               { "@type": "Question", "name": "¿AURUM RENDER funciona con Rhino 7 y Rhino 8?", "acceptedAnswer": { "@type": "Answer", "text": "AURUM RENDER es el render 3D de joyería de AURUM LAB y cuenta con complementos AURUM CONNECT para Rhino 7 y Rhino 8." } },
-              { "@type": "Question", "name": "¿Puedo probar las herramientas sin crear una cuenta?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Las herramientas públicas de cálculo se pueden explorar sin registro. Para funciones de gestión y Mi Nube necesitas ingresar a tu cuenta." } }
+              { "@type": "Question", "name": "¿Puedo probar las herramientas sin crear una cuenta?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Puedes explorar las herramientas públicas de cálculo sin registrarte. Para gestionar tu taller y usar Mi Nube, ingresa a tu cuenta." } }
             ]
           }
         ]
@@ -1054,7 +1054,7 @@ function InicioPublico() {
             <div className="max-w-md lg:sticky lg:top-28">
               <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#987400]">Centro de ayuda · AURUM LAB</p>
               <h2 id="herramientas-faq-titulo" className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-[#17232d] sm:text-4xl">Preguntas<br className="hidden sm:block" /> frecuentes</h2>
-              <p className="mt-4 text-sm leading-7 text-slate-600">Resuelve tus dudas y aprende a utilizar las herramientas de AURUM LAB con nuestros tutoriales.</p>
+              <p className="mt-4 text-sm leading-7 text-slate-600">Resuelve tus dudas con nuestros tutoriales de AURUM LAB.</p>
               <a href="https://youtu.be/vargkNo7DdU" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#344b8e] underline underline-offset-4 hover:text-[#987400]">Ver tutorial en YouTube <ArrowRight className="size-4" /></a>
               <p className="mt-5 text-sm text-slate-600">¿Tienes otra duda? <a href="mailto:noreply@tallerdeljoyero.com" className="font-semibold text-[#344b8e] underline underline-offset-2">Escríbenos</a> y te ayudamos.</p>
             </div>
@@ -1063,28 +1063,28 @@ function InicioPublico() {
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#17232d] sm:text-lg [&::-webkit-details-marker]:hidden">
                   <span>¿Cómo creo mi taller en AURUM LAB?</span><span className="text-xl font-medium text-[#4542d8] transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-3 text-sm leading-7 text-slate-600">Sigue el proceso de registro y completa los datos de tu taller. En este tutorial te mostramos cómo comenzar y configurar tu espacio de trabajo.</p>
+                <p className="mt-3 text-sm leading-7 text-slate-600">Regístrate y completa los datos de tu taller. Este tutorial te muestra cómo empezar.</p>
                 <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-[#101820]">
                   <div className="aspect-video"><iframe className="h-full w-full" src="https://www.youtube-nocookie.com/embed/vargkNo7DdU" title="Cómo crear tu taller en AURUM LAB" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
                 </div>
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#17232d] sm:text-lg [&::-webkit-details-marker]:hidden"><span>¿Qué es AURUM LAB?</span><span className="text-xl font-medium text-[#4542d8] transition-transform group-open:rotate-45">+</span></summary>
-                <p className="mt-3 text-sm leading-7 text-slate-600">AURUM LAB es una plataforma para talleres y joyerías que reúne herramientas técnicas, presentación 3D, clientes, cotizaciones, pedidos y catálogo digital.</p>
+                <p className="mt-3 text-sm leading-7 text-slate-600">AURUM LAB es una plataforma para talleres y joyerías. Reúne calculadoras, presentación 3D, clientes, cotizaciones, pedidos y catálogo digital.</p>
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#17232d] sm:text-lg [&::-webkit-details-marker]:hidden"><span>¿Cómo calculo cuánto oro necesito para una pieza?</span><span className="text-xl font-medium text-[#4542d8] transition-transform group-open:rotate-45">+</span></summary>
-                <p className="mt-3 text-sm leading-7 text-slate-600">Utiliza la calculadora de aleaciones para estimar las proporciones de oro fino y ligadura para 18K, 14K y 9K según el peso final que ingreses.</p>
+                <p className="mt-3 text-sm leading-7 text-slate-600">Usa la calculadora de aleaciones. Estima el oro fino y la ligadura para 18K, 14K y 9K según el peso final de tu pieza.</p>
                 <Link to="/herramientas-publicas" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#344b8e] hover:text-[#987400]">Explorar herramientas <ArrowRight className="size-4" /></Link>
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#17232d] sm:text-lg [&::-webkit-details-marker]:hidden"><span>¿Cómo funciona AURUM RENDER?</span><span className="text-xl font-medium text-[#4542d8] transition-transform group-open:rotate-45">+</span></summary>
-                <p className="mt-3 text-sm leading-7 text-slate-600">AURUM RENDER convierte tus modelos 3D de joyería en imágenes de presentación profesional con materiales, gemas e iluminación especializados.</p>
+                <p className="mt-3 text-sm leading-7 text-slate-600">AURUM RENDER convierte tus modelos 3D en imágenes de presentación. Puedes elegir metales, gemas e iluminación.</p>
                 <Link to="/" hash="aurum-render" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#344b8e] hover:text-[#987400]">Conocer AURUM RENDER <ArrowRight className="size-4" /></Link>
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#17232d] sm:text-lg [&::-webkit-details-marker]:hidden"><span>¿Puedo probar las herramientas sin crear una cuenta?</span><span className="text-xl font-medium text-[#4542d8] transition-transform group-open:rotate-45">+</span></summary>
-                <p className="mt-3 text-sm leading-7 text-slate-600">Sí. Las herramientas públicas se pueden explorar sin registro. Para las funciones de gestión del taller y Mi Nube necesitas iniciar sesión.</p>
+                <p className="mt-3 text-sm leading-7 text-slate-600">Sí. Puedes explorar las herramientas públicas sin registrarte. Para gestionar tu taller y usar Mi Nube, inicia sesión.</p>
                 <Link to="/herramientas-publicas" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#344b8e] hover:text-[#987400]">Abrir herramientas públicas <ArrowRight className="size-4" /></Link>
               </details>
             </div>
@@ -1160,7 +1160,7 @@ function InicioPublico() {
               <button type="button" onClick={() => setVideoDemoAurumAbierto(false)} aria-label="Cerrar demostración" className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/15 text-white transition hover:border-[#f8c928] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f8c928]"><X className="size-5" /></button>
             </div>
             <video className="max-h-[72vh] w-full bg-black object-contain" src="/Galaxy-Tab-S7-tallerdeljoyero.com-dwn_j3tja-mr2y.webm" controls autoPlay muted playsInline preload="metadata" />
-            <div className="border-t border-white/10 bg-[#101820] px-4 py-5 sm:px-6 sm:py-6"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="text-sm font-semibold text-white">¿Quieres probar AURUM RENDER con tus propios diseños?</p><p className="mt-1 text-xs leading-5 text-slate-300">Regístrate gratis en AURUM LAB y comienza a explorar desde el plan gratuito.</p></div><Link to="/auth" onClick={() => setVideoDemoAurumAbierto(false)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#f8c928] px-5 py-3 text-sm font-extrabold text-[#17232d] transition hover:bg-[#ffe071] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Crear cuenta gratuita <ArrowRight className="size-4" /></Link></div></div>
+            <div className="border-t border-white/10 bg-[#101820] px-4 py-5 sm:px-6 sm:py-6"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="text-sm font-semibold text-white">¿Quieres probar AURUM RENDER con tus propios diseños?</p><p className="mt-1 text-xs leading-5 text-slate-300">Regístrate gratis en AURUM LAB y empieza con el plan gratuito.</p></div><Link to="/auth" onClick={() => setVideoDemoAurumAbierto(false)} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#f8c928] px-5 py-3 text-sm font-extrabold text-[#17232d] transition hover:bg-[#ffe071] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Crear cuenta gratuita <ArrowRight className="size-4" /></Link></div></div>
           </div>
         </div>
       )}
