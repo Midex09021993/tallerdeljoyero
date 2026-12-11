@@ -275,10 +275,10 @@ function LoginPage() {
             <h1 className="mt-6 text-2xl font-extrabold leading-tight tracking-tight text-[#17232d] sm:text-3xl">El arte de crear.</h1>
             <h2 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight text-[#967100] sm:text-3xl">La inteligencia de gestionar.</h2>
             <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-slate-700">Herramientas técnicas, diseño 3D y recursos digitales para impulsar cada etapa de tu taller joyero.</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-medium text-[#4b4b42]">
-              <button type="button" onClick={() => { setSeccionPlataforma("ecosistema"); setMostrarPlataforma(true); }} className="rounded-full border border-[#dfc45f]/70 bg-white/60 px-3 py-2 transition hover:border-[#b99642] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#967100]">Herramientas para joyeros</button>
-              <button type="button" onClick={() => { setSeccionPlataforma("flujo"); setMostrarPlataforma(true); }} className="rounded-full border border-[#dfc45f]/70 bg-white/60 px-3 py-2 transition hover:border-[#b99642] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#967100]">Aurum Render</button>
-              <button type="button" onClick={() => { setSeccionPlataforma("flujo"); setMostrarPlataforma(true); }} className="rounded-full border border-[#dfc45f]/70 bg-white/60 px-3 py-2 transition hover:border-[#b99642] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#967100]">Mi Nube y catálogo</button>
+            <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-medium text-[#4b4b42]" aria-label="Áreas de AURUM LAB">
+              <span className="inline-flex items-center rounded-full border border-[#dfc45f]/70 bg-white/60 px-3 py-2">Herramientas para joyeros</span>
+              <span className="inline-flex items-center rounded-full border border-[#dfc45f]/70 bg-white/60 px-3 py-2">Aurum Render</span>
+              <span className="inline-flex items-center rounded-full border border-[#dfc45f]/70 bg-white/60 px-3 py-2">Mi Nube y catálogo</span>
             </div>
           </div>
         </section>
