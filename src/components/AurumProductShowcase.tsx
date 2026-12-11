@@ -177,6 +177,8 @@ function PageContent({ page }: { page: Page }) {
 export function AurumProductShowcase() {
   const [active, setActive] = useState(0);
   const [visible, setVisible] = useState(true);
+  // La primera pantalla se muestra sin animación de entrada para no retrasar el contenido principal (LCP).
+  const [animarCambio, setAnimarCambio] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const current = pages[active] ?? pages[0]!;
 
@@ -190,7 +192,7 @@ export function AurumProductShowcase() {
 
   useEffect(() => {
     if (!visible) return;
-    const timer = window.setInterval(() => setActive(value => (value + 1) % pages.length), 6500);
+    const timer = window.setInterval(() => { setAnimarCambio(true); setActive(value => (value + 1) % pages.length); }, 6500);
     return () => window.clearInterval(timer);
   }, [visible]);
 
@@ -205,7 +207,7 @@ export function AurumProductShowcase() {
       <div className="flex h-7 items-center justify-between border-b border-slate-200/80 bg-white px-3"><div className="flex gap-1"><span className="size-2 rounded-full bg-[#ff6b63]"/><span className="size-2 rounded-full bg-[#ffce45]"/><span className="size-2 rounded-full bg-[#4ac58b]"/></div><span className="rounded-full bg-slate-100 px-9 py-1 text-[6px] tracking-wide text-slate-400">AURUM LAB · VISTA DEL PRODUCTO</span><span className="w-5"/></div>
       <div className="flex h-[390px] sm:h-[450px]">
         <Sidebar active={current.id}/>
-        <main key={current.id} className="aurum-mini-page min-w-0 flex-1 overflow-hidden bg-[#f7f5f0] p-2.5 sm:p-3.5">
+        <main key={current.id} className={(animarCambio ? "aurum-mini-page " : "") + "min-w-0 flex-1 overflow-hidden bg-[#f7f5f0] p-2.5 sm:p-3.5"}>
           <PageContent page={current.id}/>
         </main>
       </div>

@@ -1,6 +1,4 @@
 import { NavDropdown } from "@/components/nav/NavDropdown";
-import { EstrellasNavidad } from "@/components/EstrellasNavidad";
-import { CuentaRegresivaNavidad } from "@/components/CuentaRegresivaNavidad";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +7,9 @@ import { RegistroTaller } from "@/components/RegistroTaller";
 const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton").then((m) => ({ default: m.AuriPublicoBoton })));
 import { AurumProductShowcase } from "@/components/AurumProductShowcase";
 import { SolicitarDemo } from "@/components/SolicitarDemo";
+// Decoración de Navidad: se carga aparte para no retrasar el contenido principal.
+const EstrellasNavidad = lazy(() => import("@/components/EstrellasNavidad").then((m) => ({ default: m.EstrellasNavidad })));
+const CuentaRegresivaNavidad = lazy(() => import("@/components/CuentaRegresivaNavidad").then((m) => ({ default: m.CuentaRegresivaNavidad })));
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
 import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
@@ -491,8 +492,12 @@ function InicioPublico() {
 
   return (
     <>
-      <EstrellasNavidad />
-      <CuentaRegresivaNavidad />
+      <ClientOnly fallback={null}>
+        <Suspense fallback={null}>
+          <EstrellasNavidad />
+          <CuentaRegresivaNavidad />
+        </Suspense>
+      </ClientOnly>
       <main ref={mainRef} className="min-h-screen bg-white text-[#17232d]">
       <style>{`
         @keyframes aurum-hero-enter {
