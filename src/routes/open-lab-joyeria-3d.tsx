@@ -124,7 +124,7 @@ function RingPractice() {
       <div className="border-t border-[#eee9df] p-5">
         <h3 className="font-bold">Tu avance en esta práctica</h3>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          {[["dimensions","Ajusté las medidas"],["concepts","Revisé los conceptos"],["quiz","Completé las preguntas"]].map(([id,label]) => <button key={id} type="button" onClick={() => mark(id)} aria-pressed={completed.includes(id)} className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold ${completed.includes(id) ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-[#e8e3d9] text-[#69737c]"}`}><Check className="size-4"/>{label}</button>)}
+          {([{ id: "dimensions", label: "Ajusté las medidas" }, { id: "concepts", label: "Revisé los conceptos" }, { id: "quiz", label: "Completé las preguntas" }] as const).map(({ id, label }) => <button key={id} type="button" onClick={() => mark(id)} aria-pressed={completed.includes(id)} className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold ${completed.includes(id) ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-[#e8e3d9] text-[#69737c]"}`}><Check className="size-4"/>{label}</button>)}
         </div>
         <p className="mt-3 text-xs text-[#838b92]">{completed.length}/3 hitos marcados. El avance se conserva mientras esta página permanezca abierta.</p>
       </div>
@@ -172,9 +172,7 @@ function OpenLabJoyeriaPage() {
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-7 sm:px-8 sm:pt-9">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="flex items-center gap-1 text-[#d49b2f]" aria-label="Curso nuevo">
-                {[1,2,3,4,5].map(n => <Star key={n} className="size-4" />)}
-              </div>
+              <span className="inline-flex rounded-full border border-[#ead7a5] bg-[#fff8e6] px-3 py-1 text-[10px] font-bold uppercase tracking-[.16em] text-[#987128]">Microcurso gratuito</span>
               <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Diseña tu primera joya en 3D</h1>
               <p className="mt-2 text-sm text-[#7a838b]">Categoría: <span className="font-medium text-[#46515b]">Diseño CAD y fabricación digital para joyería</span></p>
             </div>
