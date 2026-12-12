@@ -8,10 +8,10 @@ import {
 export const Route = createFileRoute("/open-lab-joyeria-3d")({
   head: () => ({
     meta: [
-      { title: "Diseña tu primera joya en 3D | Taller del Joyero" },
-      { name: "description", content: "Microcurso gratuito de iniciación al diseño CAD para joyería. Aprende los fundamentos para crear y presentar tu primera pieza digital." },
+      { title: "Diseña tu primera joya en 3D | AURUM LAB" },
+      { name: "description", content: "Microcurso gratuito de AURUM LAB para iniciarte en el diseño CAD de joyería. Aprende los fundamentos para crear y presentar tu primera pieza digital." },
       { name: "robots", content: "index, follow, max-image-preview:large" },
-      { property: "og:title", content: "Diseña tu primera joya en 3D | Taller del Joyero" },
+      { property: "og:title", content: "Diseña tu primera joya en 3D | AURUM LAB" },
       { property: "og:description", content: "Una experiencia gratuita para descubrir el diseño digital aplicado a la joyería." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/open-lab-joyeria-3d" },
@@ -29,7 +29,7 @@ const curso = {
   inLanguage: "es-PE",
   educationalLevel: "Principiante",
   timeRequired: "PT45M",
-  provider: { "@type": "Organization", name: "Taller del Joyero", url: "https://www.tallerdeljoyero.com/" },
+  provider: { "@type": "Organization", name: "AURUM LAB", url: "https://www.tallerdeljoyero.com/" },
 };
 
 const modulos = [
@@ -66,7 +66,7 @@ function RingPractice() {
   return (
     <section className="mt-8 overflow-hidden rounded-xl border border-[#e5e1d9] bg-white">
       <div className="border-b border-[#eee9df] bg-[#fffaf0] px-5 py-4">
-        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9b742d]">Práctica interactiva · FADILAB</p>
+        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9b742d]">Práctica interactiva · AURUM LAB</p>
         <h2 className="mt-1 text-lg font-bold">Configura las proporciones de un anillo</h2>
         <p className="mt-1 text-sm text-[#68727b]">Modifica las medidas y observa cómo cambia la ficha dimensional. Es una simulación conceptual, no un modelador CAD.</p>
       </div>
@@ -161,9 +161,9 @@ function OpenLabJoyeriaPage() {
       <main className="min-h-screen bg-[#faf9f6] text-[#202b35]">
         <header className="border-b border-[#e9e5dc] bg-white">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
-            <a href="/" className="flex items-center gap-3" aria-label="Taller del Joyero, inicio">
-              <span className="grid size-10 place-items-center rounded-xl bg-[#f8edcf] text-[#987128]"><GraduationCap className="size-5" /></span>
-              <span><span className="block text-sm font-bold tracking-wide">TALLER DEL JOYERO</span><span className="block text-[10px] uppercase tracking-[.2em] text-[#9b7a3c]">Open Lab · FADILAB</span></span>
+            <a href="/" className="flex items-center gap-3" aria-label="AURUM LAB, inicio">
+              <img src="/brand/aurum-symbol.svg" alt="Logotipo de AURUM LAB" width="42" height="36" className="h-9 w-11 shrink-0 object-contain" />
+              <span><span className="block text-sm font-bold tracking-wide">AURUM LAB</span><span className="block text-[10px] uppercase tracking-[.2em] text-[#9b7a3c]">Open Lab</span></span>
             </a>
             <a href="/?interes=curso#solicitar-demostracion" className="hidden rounded-xl bg-[#e9c65f] px-4 py-2.5 text-sm font-bold text-[#202b35] transition hover:bg-[#dfb83e] sm:inline-flex">Solicitar información</a>
           </div>
@@ -290,7 +290,7 @@ function OpenLabJoyeriaPage() {
           {shareMessage && <p role="status" className="mt-5 text-center text-xs text-[#737b82]">{shareMessage}</p>}
         </div>
         <footer className="border-t border-[#e8e3d9] bg-white">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-7 text-center text-xs text-[#838b92] sm:px-8"><span className="font-semibold tracking-wide text-[#59636d]">TALLER DEL JOYERO · FADILAB</span><span>El arte de crear. La inteligencia de gestionar.</span></div>
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-7 text-center text-xs text-[#838b92] sm:px-8"><span className="font-semibold tracking-wide text-[#59636d]">AURUM LAB · Open Lab</span><span>El arte de crear. La inteligencia de gestionar.</span></div>
         </footer>
       </main>
     </>
