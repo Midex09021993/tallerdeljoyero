@@ -168,7 +168,7 @@ function OpenLabJoyeriaPage() {
                       <div className="mt-4 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-[#f8edcf] text-[#987128]"><GraduationCap className="size-5"/></span><span className="text-sm font-semibold">FADILAB · Taller del Joyero</span></div>
                     </section>
                     <section className="rounded-xl border border-[#e7e2d9] bg-white p-5">
-                      <h3 className="font-bold">Materiales incluidos</h3>
+                      <h3 className="font-bold">Materiales de apoyo</h3>
                       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#626d76]"><li>Guía de conceptos básicos de diseño CAD.</li><li>Ficha de referencia: partes y medidas de un anillo.</li><li>Ruta de aprendizaje para continuar practicando.</li></ul>
                       <h3 className="mt-6 font-bold">Requisitos</h3>
                       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#626d76]"><li>Computadora o laptop con conexión a internet.</li><li>Interés por el diseño y la fabricación de joyería.</li><li>No se requieren conocimientos previos.</li></ul>
@@ -179,7 +179,7 @@ function OpenLabJoyeriaPage() {
                 </div>
               ) : (
                 <section className="py-10 text-center">
-                  <div className="mx-auto grid size-12 place-items-center rounded-full bg-[#f8edcf] text-[#987128]"><Star className="size-5"/></div>
+                  <div className="mx-auto grid size-12 place-items-center rounded-full bg-[#f8edcf] text-[#987128]"><Sparkles className="size-5"/></div>
                   <h2 className="mt-4 font-bold">Sé de los primeros en compartir tu experiencia</h2>
                   <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#737b82]">Este microcurso está comenzando. Cuando los participantes completen la experiencia podrán dejar sus reseñas.</p>
                 </section>
