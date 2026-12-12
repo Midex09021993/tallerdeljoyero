@@ -164,7 +164,7 @@ function RingPractice() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eee9df] bg-[#fbfaf7] px-5 py-4 sm:px-7">
-        <button type="button" onClick={() => { setStep(0); setChecked(false); }} className="min-h-10 rounded-lg px-3 text-xs font-semibold text-[#727d85] hover:bg-white">Reiniciar experiencia</button>
+        <button type="button" onClick={() => { setStep(0); setDiameter(18); setWidth(4); setThickness(1.6); setProfile("classic"); setStone("round"); setChecked(false); }} className="min-h-10 rounded-lg px-3 text-xs font-semibold text-[#727d85] hover:bg-white">Reiniciar experiencia</button>
         <div className="flex items-center gap-2">
           {step > 0 && <button type="button" onClick={() => setStep(value => Math.max(0, value - 1))} className="min-h-10 rounded-lg border border-[#e1d9ca] px-4 text-xs font-semibold text-[#76551e]">Anterior</button>}
           {!complete && <button type="button" onClick={() => setStep(value => Math.min(2, value + 1))} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#e9c65f] px-5 text-xs font-bold text-[#202b35] hover:bg-[#dfb83e]">Siguiente <ArrowRight className="size-4"/></button>}
