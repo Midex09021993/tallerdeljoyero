@@ -50,6 +50,92 @@ const modulos = [
   },
 ];
 
+function RingPractice() {
+  const [diameter, setDiameter] = useState(18);
+  const [width, setWidth] = useState(4);
+  const [thickness, setThickness] = useState(1.6);
+  const [completed, setCompleted] = useState<string[]>([]);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const questions = [
+    { q: "¿Qué medida describe la abertura interior del anillo?", options: ["Ancho del aro", "Diámetro interior", "Espesor"], correct: 1, why: "El diámetro interior describe la abertura del anillo." },
+    { q: "¿Qué dimensión va de un borde lateral del aro al otro?", options: ["Ancho del aro", "Diámetro interior", "Altura de la piedra"], correct: 0, why: "El ancho se mide de un borde lateral al otro." },
+    { q: "¿El simulador confirma que un sólido CAD está cerrado?", options: ["Sí, siempre", "Solo si se ve dorado", "No; hay que validar el modelo en Rhino"], correct: 2, why: "La vista didáctica no inspecciona archivos ni topología CAD real." },
+  ];
+  const score = questions.filter((q, i) => answers[i] === q.correct).length;
+  const mark = (id: string) => setCompleted(items => items.includes(id) ? items.filter(item => item !== id) : [...items, id]);
+  return (
+    <section className="mt-8 overflow-hidden rounded-xl border border-[#e5e1d9] bg-white">
+      <div className="border-b border-[#eee9df] bg-[#fffaf0] px-5 py-4">
+        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9b742d]">Práctica interactiva · FADILAB</p>
+        <h2 className="mt-1 text-lg font-bold">Configura las proporciones de un anillo</h2>
+        <p className="mt-1 text-sm text-[#68727b]">Modifica las medidas y observa cómo cambia la ficha dimensional. Es una simulación conceptual, no un modelador CAD.</p>
+      </div>
+      <div className="grid gap-5 p-5 lg:grid-cols-[.9fr_1.1fr]">
+        <div className="space-y-5">
+          {[
+            { id: "diameter", label: "Diámetro interior", value: diameter, min: 14, max: 22, step: .5, unit: "mm", set: setDiameter },
+            { id: "width", label: "Ancho del aro", value: width, min: 2, max: 9, step: .5, unit: "mm", set: setWidth },
+            { id: "thickness", label: "Espesor de sección", value: thickness, min: 1, max: 3, step: .1, unit: "mm", set: setThickness },
+          ].map(item => (
+            <label key={item.id} className="block">
+              <span className="flex items-center justify-between gap-3 text-sm font-semibold text-[#46515b]"><span>{item.label}</span><span className="rounded-md bg-[#f7f3e9] px-2 py-1 tabular-nums text-[#906a27]">{item.value.toFixed(1)} {item.unit}</span></span>
+              <input aria-label={item.label} type="range" min={item.min} max={item.max} step={item.step} value={item.value} onChange={event => item.set(Number(event.target.value))} className="mt-3 w-full accent-amber-600" />
+              <span className="mt-1 flex justify-between text-[10px] text-[#92999f]"><span>{item.min} mm</span><span>{item.max} mm</span></span>
+            </label>
+          ))}
+          <button type="button" onClick={() => { setDiameter(18); setWidth(4); setThickness(1.6); }} className="rounded-lg border border-[#e3ded4] px-3 py-2 text-xs font-semibold text-[#66717a] hover:bg-[#faf8f3]">Restablecer medidas</button>
+        </div>
+        <div className="rounded-xl border border-[#e9e3d8] bg-[#fbfaf7] p-4">
+          <div className="flex min-h-[190px] items-center justify-center">
+            <svg viewBox="0 0 340 220" className="w-full max-w-[380px]" role="img" aria-label={`Esquema conceptual de anillo: diámetro interior ${diameter} milímetros, ancho ${width} milímetros`}>
+              <defs><linearGradient id="practiceGold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f8e7a6"/><stop offset=".45" stopColor="#bd8a32"/><stop offset="1" stopColor="#f4d77e"/></linearGradient></defs>
+              <ellipse cx="170" cy="112" rx={Math.max(48, 78 + (diameter - 18) * 5)} ry={Math.max(26, 46 + (diameter - 18) * 3)} fill="none" stroke="url(#practiceGold)" strokeWidth={Math.max(9, width * 2.5)} />
+              <ellipse cx="170" cy="112" rx={Math.max(42, 78 + (diameter - 18) * 5)} ry={Math.max(20, 46 + (diameter - 18) * 3)} fill="none" stroke="#fff2c4" strokeWidth="1.5" opacity=".8" />
+              <path d="M170 34 V190 M90 112 H250" stroke="#9ba6ae" strokeDasharray="4 4" opacity=".5"/>
+              <text x="170" y="207" textAnchor="middle" fill="#77818a" fontSize="10">Vista esquemática · no a escala de fabricación</text>
+            </svg>
+          </div>
+          <div className="grid grid-cols-3 gap-2 border-t border-[#e9e3d8] pt-3 text-center">
+            <div><p className="text-[10px] text-[#858d94]">Interior</p><p className="mt-1 text-sm font-bold tabular-nums">{diameter.toFixed(1)} mm</p></div>
+            <div><p className="text-[10px] text-[#858d94]">Ancho</p><p className="mt-1 text-sm font-bold tabular-nums">{width.toFixed(1)} mm</p></div>
+            <div><p className="text-[10px] text-[#858d94]">Espesor</p><p className="mt-1 text-sm font-bold tabular-nums">{thickness.toFixed(1)} mm</p></div>
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-[#eee9df] p-5">
+        <h3 className="font-bold">Comprueba lo aprendido</h3>
+        <p className="mt-1 text-xs text-[#7d858c]">Responde las tres preguntas. Puedes cambiar tus respuestas antes de terminar.</p>
+        <div className="mt-4 space-y-4">
+          {questions.map((q, index) => (
+            <fieldset key={q.q} className="rounded-lg border border-[#ece7de] p-3">
+              <legend className="px-1 text-sm font-semibold text-[#46515b]">{index + 1}. {q.q}</legend>
+              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                {q.options.map((option, optionIndex) => <button key={option} type="button" aria-pressed={answers[index] === optionIndex} onClick={() => setAnswers(current => ({ ...current, [index]: optionIndex }))} className={`rounded-lg border px-3 py-2 text-left text-xs transition ${answers[index] === optionIndex ? "border-[#bd8a32] bg-[#fff6df] font-semibold text-[#76551e]" : "border-[#e9e5dd] text-[#68727b] hover:bg-[#faf8f3]"}`}>{option}</button>)}
+              </div>
+              {answers[index] !== undefined && <p className={`mt-2 text-xs leading-5 ${answers[index] === q.correct ? "text-emerald-700" : "text-[#9a6724]"}`}>{answers[index] === q.correct ? "Correcto. " : "Revisa esta idea. "}{q.why}</p>}
+            </fieldset>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#f8f6f1] p-3">
+          <p className="text-sm font-semibold tabular-nums text-[#4d5962]">{Object.keys(answers).length}/3 respondidas · {score}/3 correctas</p>
+          <button type="button" disabled={Object.keys(answers).length !== 3} onClick={() => setAnswers({})} className="rounded-lg border border-[#e1d9ca] px-3 py-2 text-xs font-semibold text-[#76551e] disabled:opacity-40">Repetir evaluación</button>
+        </div>
+      </div>
+      <div className="border-t border-[#eee9df] p-5">
+        <h3 className="font-bold">Tu avance en esta práctica</h3>
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          {[["dimensions","Ajusté las medidas"],["concepts","Revisé los conceptos"],["quiz","Completé las preguntas"]].map(([id,label]) => <button key={id} type="button" onClick={() => mark(id)} aria-pressed={completed.includes(id)} className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold ${completed.includes(id) ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-[#e8e3d9] text-[#69737c]"}`}><Check className="size-4"/>{label}</button>)}
+        </div>
+        <p className="mt-3 text-xs text-[#838b92]">{completed.length}/3 hitos marcados. El avance se conserva mientras esta página permanezca abierta.</p>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eee9df] bg-[#fbfaf7] px-5 py-4">
+        <span className="text-xs text-[#79828a]">Ficha de apoyo para practicar en Rhino</span>
+        <a href="/recursos/open-lab-ficha-anillo.md" download className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#e9c65f] px-4 text-xs font-bold text-[#202b35] hover:bg-[#dfb83e]"><ArrowRight className="size-4"/> Descargar ficha técnica</a>
+      </div>
+    </section>
+  );
+}
+
 function OpenLabJoyeriaPage() {
   const [tab, setTab] = useState<"info" | "reviews">("info");
   const [openModule, setOpenModule] = useState<number | null>(0);
@@ -186,7 +272,7 @@ function OpenLabJoyeriaPage() {
               )}
             </div>
 
-            <aside className="space-y-5 lg:sticky lg:top-6">
+            <RingPractice />\n\n            <aside className="space-y-5 lg:sticky lg:top-6">
               <section className="overflow-hidden rounded-xl border border-[#e5e1d9] bg-white shadow-sm">
                 <div className="bg-[#f3f4f6] p-6">
                   <p className="text-2xl font-bold">Gratis</p>
