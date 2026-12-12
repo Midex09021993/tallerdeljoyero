@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight, Bookmark, Check, ChevronDown, Clock3, GraduationCap,
-  Laptop, MessageCircle, Share2, Sparkles, Star, Users,
+  Laptop, Share2, Sparkles, Users,
 } from "lucide-react";
 
 export const Route = createFileRoute("/open-lab-joyeria-3d")({
