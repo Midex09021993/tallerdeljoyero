@@ -218,7 +218,7 @@ export const listarInscripcionesAlumnoFormacion = createServerFn({ method: "POST
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: cursos, error: cursosError } = await supabaseAdmin
       .from("formacion_cursos")
-      .select("id,participante_id,titulo,descripcion,duracion_horas,estado")
+      .select("id,participante_id,titulo,descripcion,duracion_horas,estado,slug")
       .in("id", cursoIds);
 
     if (cursosError) {
