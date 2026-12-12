@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft } from "lucide-react";
 import { OpenLabRingPractice } from "@/components/aula/OpenLabRingPractice";
+import { completarOpenLabPrimerAnillo } from "@/lib/aula-formacion.functions";
 
 export const Route = createFileRoute("/_authenticated/open-lab-primer-anillo")({
   head: () => ({ meta: [{ title: "Laboratorio · Diseña tu primer anillo | AURUM LAB" }] }),
@@ -8,6 +10,7 @@ export const Route = createFileRoute("/_authenticated/open-lab-primer-anillo")({
 });
 
 function OpenLabRingPage() {
+  const completar = useServerFn(completarOpenLabPrimerAnillo);
   return (
     <main className="min-h-screen bg-[#f7f6f2] px-4 py-6 text-[#1d2b39] sm:px-7">
       <div className="mx-auto max-w-6xl">
@@ -18,7 +21,7 @@ function OpenLabRingPage() {
           <img src="/brand/aurum-symbol.svg" alt="AURUM LAB" width="42" height="42" className="size-10 object-contain"/>
           <div><p className="text-sm font-extrabold tracking-wide">AURUM LAB</p><p className="text-[10px] uppercase tracking-[.18em] text-[#9b7a3c]">Aula Virtual · Open Lab</p></div>
         </header>
-        <OpenLabRingPractice/>
+        <OpenLabRingPractice onComplete={() => completar({ data: {} })}/>
       </div>
     </main>
   );
