@@ -73,7 +73,7 @@ const complementos = [
   { icon: Layers3, title: "Mi Nube", desc: "Organiza y conserva los archivos de tus proyectos." },
 ] as const;
 
-function CursosDiseno3DPage() {
+function CursoDisenoCad3DJoyeriaPage() {
   const [programaAbierto, setProgramaAbierto] = useState(false);
 
   useEffect(() => {
