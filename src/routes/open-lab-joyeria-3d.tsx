@@ -8,11 +8,11 @@ import {
 export const Route = createFileRoute("/open-lab-joyeria-3d")({
   head: () => ({
     meta: [
-      { title: "Diseña tu primera joya en 3D | AURUM LAB" },
+      { title: "Diseña tu primer anillo en 3D | AURUM LAB" },
       { name: "description", content: "Microcurso gratuito de AURUM LAB para iniciarte en el diseño CAD de joyería. Aprende los fundamentos para crear y presentar tu primera pieza digital." },
       { name: "robots", content: "index, follow, max-image-preview:large" },
-      { property: "og:title", content: "Diseña tu primera joya en 3D | AURUM LAB" },
-      { property: "og:description", content: "Una experiencia gratuita para descubrir el diseño digital aplicado a la joyería." },
+      { property: "og:title", content: "Diseña tu primer anillo en 3D | AURUM LAB" },
+      { property: "og:description", content: "Diseña un anillo conceptual, elige sus proporciones y descubre cómo llevarlo a CAD." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/open-lab-joyeria-3d" },
     ],
@@ -24,8 +24,8 @@ export const Route = createFileRoute("/open-lab-joyeria-3d")({
 const curso = {
   "@context": "https://schema.org",
   "@type": "Course",
-  name: "Diseña tu primera joya en 3D",
-  description: "Microcurso introductorio gratuito sobre fundamentos de diseño CAD aplicados a joyería.",
+  name: "Diseña tu primer anillo en 3D",
+  description: "Microcurso gratuito para definir las proporciones y el estilo de un primer anillo.",
   inLanguage: "es-PE",
   educationalLevel: "Principiante",
   timeRequired: "PT45M",
@@ -34,65 +34,124 @@ const curso = {
 
 const modulos = [
   {
-    title: "01 · Del dibujo a la joya digital",
+    title: "01 · Conoce las medidas de tu anillo",
     duration: "10 min",
     topics: ["Qué es el diseño CAD aplicado a joyería.", "Cómo se transforma una idea en geometría tridimensional.", "Medidas y proporciones básicas de una pieza."],
   },
   {
-    title: "02 · Construye la forma de un anillo",
+    title: "02 · Define el estilo de tu anillo",
     duration: "20 min",
     topics: ["Reconoce las partes principales de un anillo.", "Comprende el aro, el perfil y el volumen.", "Identifica qué revisar antes de fabricar un modelo."],
   },
   {
-    title: "03 · Presenta tu diseño",
+    title: "03 · Prepara tu siguiente paso en CAD",
     duration: "15 min",
     topics: ["Diferencia geometría, material e iluminación.", "Descubre cómo se presenta una pieza con un render.", "Conoce los siguientes pasos hacia la fabricación digital."],
   },
 ];
 
 function RingPractice() {
+  const [step, setStep] = useState(0);
   const [diameter, setDiameter] = useState(18);
   const [width, setWidth] = useState(4);
   const [thickness, setThickness] = useState(1.6);
-  const [completed, setCompleted] = useState<string[]>([]);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const questions = [
-    { q: "¿Qué medida describe la abertura interior del anillo?", options: ["Ancho del aro", "Diámetro interior", "Espesor"], correct: 1, why: "El diámetro interior describe la abertura del anillo." },
-    { q: "¿Qué dimensión va de un borde lateral del aro al otro?", options: ["Ancho del aro", "Diámetro interior", "Altura de la piedra"], correct: 0, why: "El ancho se mide de un borde lateral al otro." },
-    { q: "¿El simulador confirma que un sólido CAD está cerrado?", options: ["Sí, siempre", "Solo si se ve dorado", "No; hay que validar el modelo en Rhino"], correct: 2, why: "La vista didáctica no inspecciona archivos ni topología CAD real." },
+  const [profile, setProfile] = useState<"classic" | "comfort" | "signet">("classic");
+  const [stone, setStone] = useState<"none" | "round">("round");
+  const [checked, setChecked] = useState(false);
+
+  const profileOptions = [
+    { id: "classic" as const, title: "Clásico", detail: "Aro uniforme y limpio." },
+    { id: "comfort" as const, title: "Media caña", detail: "Interior y exterior suavemente curvos." },
+    { id: "signet" as const, title: "Sello", detail: "Parte superior más ancha." },
   ];
-  const score = questions.filter((q, i) => answers[i] === q.correct).length;
-  const mark = (id: string) => setCompleted(items => items.includes(id) ? items.filter(item => item !== id) : [...items, id]);
+  const selectedProfile = profileOptions.find(item => item.id === profile)!;
+  const stepLabels = ["Medidas", "Estilo", "Resultado"];
+  const bandWidth = Math.max(12, Math.min(30, width * 4.4));
+  const rx = 116 + (diameter - 18) * 4;
+  const ry = 58 + (diameter - 18) * 2;
+  const complete = step === 2;
+
   return (
-    <section className="mt-8 overflow-hidden rounded-xl border border-[#e5e1d9] bg-white">
-      <div className="border-b border-[#eee9df] bg-[#fffaf0] px-5 py-4">
-        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9b742d]">Práctica interactiva · AURUM LAB</p>
-        <h2 className="mt-1 text-lg font-bold">Configura las proporciones de un anillo</h2>
-        <p className="mt-1 text-sm text-[#68727b]">Modifica las medidas y observa cómo cambia la ficha dimensional. Es una simulación conceptual, no un modelador CAD.</p>
+    <section id="experiencia-anillo" className="mt-8 overflow-hidden rounded-2xl border border-[#e5e1d9] bg-white shadow-sm">
+      <div className="border-b border-[#eee9df] bg-[#fffaf0] px-5 py-5 sm:px-7">
+        <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9b742d]">Tu primer proyecto · Laboratorio interactivo</p>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+          <div><h2 className="text-xl font-bold tracking-tight text-[#263746] sm:text-2xl">Diseña tu primer anillo</h2><p className="mt-1 text-sm text-[#68727b]">Toma tres decisiones y crea una ficha inicial de tu diseño.</p></div>
+          <span className="rounded-full border border-[#e8d9b6] bg-white px-3 py-1.5 text-xs font-semibold text-[#8b6b32]">Paso {step + 1} de 3</span>
+        </div>
+        <div className="mt-5 grid grid-cols-3 gap-2" aria-label="Progreso del ejercicio">
+          {stepLabels.map((label, index) => <div key={label} className="space-y-2"><div className={`h-1.5 rounded-full ${index <= step ? "bg-[#d9ad48]" : "bg-[#e8e5df]"}`} /><span className={`text-[11px] font-semibold ${index === step ? "text-[#795b24]" : "text-[#92999f]"}`}>{label}</span></div>)}
+        </div>
       </div>
-      <div className="grid gap-5 p-5 lg:grid-cols-[.9fr_1.1fr]">
-        <div className="space-y-5">
-          {[
-            { id: "diameter", label: "Diámetro interior", value: diameter, min: 14, max: 22, step: .5, unit: "mm", set: setDiameter },
-            { id: "width", label: "Ancho del aro", value: width, min: 2, max: 9, step: .5, unit: "mm", set: setWidth },
-            { id: "thickness", label: "Espesor de sección", value: thickness, min: 1, max: 3, step: .1, unit: "mm", set: setThickness },
-          ].map(item => (
-            <label key={item.id} className="block">
+
+      <div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-[1fr_.9fr]">
+        <div className="min-w-0">
+          {step === 0 && <div className="space-y-5">
+            <div><h3 className="font-bold text-[#354653]">1. Define las proporciones</h3><p className="mt-1 text-sm leading-6 text-[#74808a]">Empieza por las dimensiones principales. Puedes ajustarlas y ver el cambio en la vista previa.</p></div>
+            {[
+              { id: "diameter", label: "Diámetro interior", value: diameter, min: 14, max: 22, step: .5, unit: "mm", set: setDiameter, hint: "Abertura interior del anillo." },
+              { id: "width", label: "Ancho del aro", value: width, min: 2, max: 9, step: .5, unit: "mm", set: setWidth, hint: "Medida de un borde lateral al otro." },
+              { id: "thickness", label: "Espesor de sección", value: thickness, min: 1, max: 3, step: .1, unit: "mm", set: setThickness, hint: "Grosor del material en la sección." },
+            ].map(item => <label key={item.id} className="block rounded-xl border border-[#eee9df] p-4">
               <span className="flex items-center justify-between gap-3 text-sm font-semibold text-[#46515b]"><span>{item.label}</span><span className="rounded-md bg-[#f7f3e9] px-2 py-1 tabular-nums text-[#906a27]">{item.value.toFixed(1)} {item.unit}</span></span>
               <input aria-label={item.label} type="range" min={item.min} max={item.max} step={item.step} value={item.value} onChange={event => item.set(Number(event.target.value))} className="mt-3 w-full accent-amber-600" />
-              <span className="mt-1 flex justify-between text-[10px] text-[#92999f]"><span>{item.min} mm</span><span>{item.max} mm</span></span>
+              <span className="mt-1 block text-xs text-[#899198]">{item.hint}</span>
+            </label>)}
+            <p className="rounded-lg bg-[#f7f8f8] p-3 text-xs leading-5 text-[#6c7780]">Las dimensiones son didácticas. La talla final debe comprobarse con una medida de referencia y las tolerancias adecuadas antes de fabricar.</p>
+          </div>}
+
+          {step === 1 && <div className="space-y-5">
+            <div><h3 className="font-bold text-[#354653]">2. Elige el carácter de tu anillo</h3><p className="mt-1 text-sm leading-6 text-[#74808a]">Selecciona un perfil y decide si llevará una piedra central.</p></div>
+            <div className="grid gap-3">
+              {profileOptions.map(option => <button key={option.id} type="button" onClick={() => setProfile(option.id)} aria-pressed={profile === option.id} className={`flex min-h-[76px] items-center justify-between gap-3 rounded-xl border p-4 text-left transition ${profile === option.id ? "border-[#c99a3d] bg-[#fff9e9] ring-1 ring-[#e8d6ad]" : "border-[#e8e4dc] hover:bg-[#fbfaf7]"}`}>
+                <span><span className="block text-sm font-bold text-[#394955]">{option.title}</span><span className="mt-1 block text-xs text-[#818b93]">{option.detail}</span></span>
+                <span className={`grid size-5 shrink-0 place-items-center rounded-full border ${profile === option.id ? "border-[#b88931] bg-[#b88931] text-white" : "border-[#d7dce0]"}`}>{profile === option.id && <Check className="size-3.5"/>}</span>
+              </button>)}
+            </div>
+            <div className="rounded-xl border border-[#eee9df] p-4">
+              <p className="text-sm font-bold text-[#46515b]">¿Quieres una piedra central?</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setStone("none")} aria-pressed={stone === "none"} className={`min-h-11 rounded-lg border px-3 text-sm font-semibold ${stone === "none" ? "border-[#c99a3d] bg-[#fff9e9] text-[#795b24]" : "border-[#e8e4dc] text-[#68727b]"}`}>Sin piedra</button>
+                <button type="button" onClick={() => setStone("round")} aria-pressed={stone === "round"} className={`min-h-11 rounded-lg border px-3 text-sm font-semibold ${stone === "round" ? "border-[#c99a3d] bg-[#fff9e9] text-[#795b24]" : "border-[#e8e4dc] text-[#68727b]"}`}>Con piedra</button>
+              </div>
+            </div>
+          </div>}
+
+          {complete && <div className="space-y-5">
+            <div><span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800"><Check className="size-4"/> Diseño conceptual creado</span><h3 className="mt-3 text-xl font-bold text-[#354653]">Tu anillo ya tiene una dirección</h3><p className="mt-1 text-sm leading-6 text-[#74808a]">Has definido las dimensiones y el estilo inicial. Este es el punto de partida para llevarlo a un modelo CAD real.</p></div>
+            <div className="rounded-xl border border-[#eee9df] p-4">
+              <h4 className="text-sm font-bold text-[#46515b]">Ficha de tu diseño</h4>
+              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                <div><dt className="text-xs text-[#899198]">Diámetro interior</dt><dd className="mt-1 font-bold tabular-nums">{diameter.toFixed(1)} mm</dd></div>
+                <div><dt className="text-xs text-[#899198]">Ancho del aro</dt><dd className="mt-1 font-bold tabular-nums">{width.toFixed(1)} mm</dd></div>
+                <div><dt className="text-xs text-[#899198]">Espesor</dt><dd className="mt-1 font-bold tabular-nums">{thickness.toFixed(1)} mm</dd></div>
+                <div><dt className="text-xs text-[#899198]">Perfil</dt><dd className="mt-1 font-bold">{selectedProfile.title}</dd></div>
+                <div><dt className="text-xs text-[#899198]">Piedra central</dt><dd className="mt-1 font-bold">{stone === "round" ? "Sí" : "No"}</dd></div>
+              </dl>
+            </div>
+            <label className="flex items-start gap-3 rounded-xl border border-[#e8e4dc] p-4 text-sm leading-6 text-[#68727b]">
+              <input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} className="mt-1 size-4 accent-amber-600"/>
+              <span>Comprendo que esta vista es una representación conceptual y que el modelo debe construirse y validarse en un programa CAD antes de fabricarse.</span>
             </label>
-          ))}
-          <button type="button" onClick={() => { setDiameter(18); setWidth(4); setThickness(1.6); }} className="rounded-lg border border-[#e3ded4] px-3 py-2 text-xs font-semibold text-[#66717a] hover:bg-[#faf8f3]">Restablecer medidas</button>
+            <a href="/?interes=curso#solicitar-demostracion" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] transition hover:bg-[#dfb83e]">Quiero aprender a modelarlo en CAD <ArrowRight className="size-4"/></a>
+            <p className="text-center text-xs text-[#818b93]">Conoce el programa profesional de AURUM LAB y solicita información sobre próximas fechas.</p>
+          </div>}
         </div>
-        <div className="rounded-xl border border-[#e9e3d8] bg-[#fbfaf7] p-4">
-          <div className="flex min-h-[190px] items-center justify-center">
-            <svg viewBox="0 0 340 220" className="w-full max-w-[380px]" role="img" aria-label={`Esquema conceptual de anillo: diámetro interior ${diameter} milímetros, ancho ${width} milímetros`}>
-              <defs><linearGradient id="practiceGold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f8e7a6"/><stop offset=".45" stopColor="#bd8a32"/><stop offset="1" stopColor="#f4d77e"/></linearGradient></defs>
-              <ellipse cx="170" cy="112" rx={Math.max(48, 78 + (diameter - 18) * 5)} ry={Math.max(26, 46 + (diameter - 18) * 3)} fill="none" stroke="url(#practiceGold)" strokeWidth={Math.max(9, width * 2.5)} />
-              <ellipse cx="170" cy="112" rx={Math.max(42, 78 + (diameter - 18) * 5)} ry={Math.max(20, 46 + (diameter - 18) * 3)} fill="none" stroke="#fff2c4" strokeWidth="1.5" opacity=".8" />
-              <path d="M170 34 V190 M90 112 H250" stroke="#9ba6ae" strokeDasharray="4 4" opacity=".5"/>
-              <text x="170" y="207" textAnchor="middle" fill="#77818a" fontSize="10">Vista esquemática · no a escala de fabricación</text>
+
+        <div className="flex min-w-0 flex-col rounded-2xl border border-[#e9e3d8] bg-[#fbfaf7] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3"><span className="text-[10px] font-bold uppercase tracking-[.16em] text-[#987128]">Vista previa del diseño</span><span className="text-[10px] text-[#899198]">Conceptual</span></div>
+          <div className="flex min-h-[240px] flex-1 items-center justify-center">
+            <svg viewBox="0 0 340 250" className="w-full max-w-[390px]" role="img" aria-label={`Anillo conceptual estilo ${selectedProfile.title}, diámetro interior ${diameter} milímetros`}>
+              <defs>
+                <linearGradient id="openLabGold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff0a8"/><stop offset=".3" stopColor="#b78227"/><stop offset=".55" stopColor="#f8dc79"/><stop offset=".8" stopColor="#98651d"/><stop offset="1" stopColor="#f5d879"/></linearGradient>
+                <linearGradient id="openLabStone" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset=".55" stopColor="#d9e6ed"/><stop offset="1" stopColor="#8ba6b5"/></linearGradient>
+              </defs>
+              <ellipse cx="170" cy="190" rx="105" ry="17" fill="#8c7447" opacity=".12"/>
+              <ellipse cx="170" cy="145" rx={rx} ry={ry} fill="none" stroke="url(#openLabGold)" strokeWidth={profile === "signet" ? bandWidth + 8 : bandWidth} transform="rotate(-12 170 145)"/>
+              <ellipse cx="170" cy="141" rx={rx - 9} ry={Math.max(20, ry - 8)} fill="none" stroke="#fff0ad" strokeWidth="1.5" opacity=".85" transform="rotate(-12 170 141)"/>
+              {profile === "signet" && <path d="M128 82 Q170 53 212 82 L205 111 Q170 125 135 111 Z" fill="url(#openLabGold)" stroke="#a77b2b" strokeWidth="2"/>}
+              {stone === "round" && <g><path d="M170 58 L194 83 L170 108 L146 83 Z" fill="url(#openLabStone)" stroke="#fff" strokeWidth="3"/><path d="M170 58 V108 M146 83 H194 M170 58 L157 83 L170 108 L183 83 Z" fill="none" stroke="#fff" strokeWidth="1.3"/><path d="M145 75 L170 45 L195 75" fill="none" stroke="url(#openLabGold)" strokeWidth="5" strokeLinecap="round"/></g>}
+              <text x="170" y="232" textAnchor="middle" fill="#77818a" fontSize="10">Diagrama de concepto · no a escala de fabricación</text>
             </svg>
           </div>
           <div className="grid grid-cols-3 gap-2 border-t border-[#e9e3d8] pt-3 text-center">
@@ -100,37 +159,16 @@ function RingPractice() {
             <div><p className="text-[10px] text-[#858d94]">Ancho</p><p className="mt-1 text-sm font-bold tabular-nums">{width.toFixed(1)} mm</p></div>
             <div><p className="text-[10px] text-[#858d94]">Espesor</p><p className="mt-1 text-sm font-bold tabular-nums">{thickness.toFixed(1)} mm</p></div>
           </div>
+          <p className="mt-3 text-center text-xs leading-5 text-[#818b93]">La vista cambia con tus decisiones. No es un sólido CAD ni una validación para fabricación.</p>
         </div>
       </div>
-      <div className="border-t border-[#eee9df] p-5">
-        <h3 className="font-bold">Comprueba lo aprendido</h3>
-        <p className="mt-1 text-xs text-[#7d858c]">Responde las tres preguntas. Puedes cambiar tus respuestas antes de terminar.</p>
-        <div className="mt-4 space-y-4">
-          {questions.map((q, index) => (
-            <fieldset key={q.q} className="rounded-lg border border-[#ece7de] p-3">
-              <legend className="px-1 text-sm font-semibold text-[#46515b]">{index + 1}. {q.q}</legend>
-              <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                {q.options.map((option, optionIndex) => <button key={option} type="button" aria-pressed={answers[index] === optionIndex} onClick={() => setAnswers(current => ({ ...current, [index]: optionIndex }))} className={`rounded-lg border px-3 py-2 text-left text-xs transition ${answers[index] === optionIndex ? "border-[#bd8a32] bg-[#fff6df] font-semibold text-[#76551e]" : "border-[#e9e5dd] text-[#68727b] hover:bg-[#faf8f3]"}`}>{option}</button>)}
-              </div>
-              {answers[index] !== undefined && <p className={`mt-2 text-xs leading-5 ${answers[index] === q.correct ? "text-emerald-700" : "text-[#9a6724]"}`}>{answers[index] === q.correct ? "Correcto. " : "Revisa esta idea. "}{q.why}</p>}
-            </fieldset>
-          ))}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eee9df] bg-[#fbfaf7] px-5 py-4 sm:px-7">
+        <button type="button" onClick={() => { setStep(0); setChecked(false); }} className="min-h-10 rounded-lg px-3 text-xs font-semibold text-[#727d85] hover:bg-white">Reiniciar experiencia</button>
+        <div className="flex items-center gap-2">
+          {step > 0 && <button type="button" onClick={() => setStep(value => Math.max(0, value - 1))} className="min-h-10 rounded-lg border border-[#e1d9ca] px-4 text-xs font-semibold text-[#76551e]">Anterior</button>}
+          {!complete && <button type="button" onClick={() => setStep(value => Math.min(2, value + 1))} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#e9c65f] px-5 text-xs font-bold text-[#202b35] hover:bg-[#dfb83e]">Siguiente <ArrowRight className="size-4"/></button>}
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#f8f6f1] p-3">
-          <p className="text-sm font-semibold tabular-nums text-[#4d5962]">{Object.keys(answers).length}/3 respondidas · {score}/3 correctas</p>
-          <button type="button" disabled={Object.keys(answers).length !== 3} onClick={() => setAnswers({})} className="rounded-lg border border-[#e1d9ca] px-3 py-2 text-xs font-semibold text-[#76551e] disabled:opacity-40">Repetir evaluación</button>
-        </div>
-      </div>
-      <div className="border-t border-[#eee9df] p-5">
-        <h3 className="font-bold">Tu avance en esta práctica</h3>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          {([{ id: "dimensions", label: "Ajusté las medidas" }, { id: "concepts", label: "Revisé los conceptos" }, { id: "quiz", label: "Completé las preguntas" }] as const).map(({ id, label }) => <button key={id} type="button" onClick={() => mark(id)} aria-pressed={completed.includes(id)} className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold ${completed.includes(id) ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-[#e8e3d9] text-[#69737c]"}`}><Check className="size-4"/>{label}</button>)}
-        </div>
-        <p className="mt-3 text-xs text-[#838b92]">{completed.length}/3 hitos marcados. El avance se conserva mientras esta página permanezca abierta.</p>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eee9df] bg-[#fbfaf7] px-5 py-4">
-        <span className="text-xs text-[#79828a]">Ficha de apoyo para practicar en Rhino</span>
-        <a href="/recursos/open-lab-ficha-anillo.md" download className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#e9c65f] px-4 text-xs font-bold text-[#202b35] hover:bg-[#dfb83e]"><ArrowRight className="size-4"/> Descargar ficha técnica</a>
       </div>
     </section>
   );
@@ -145,7 +183,7 @@ function OpenLabJoyeriaPage() {
   const share = async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Diseña tu primera joya en 3D", url: window.location.href });
+        await navigator.share({ title: "Diseña tu primer anillo en 3D", url: window.location.href });
       } else {
         await navigator.clipboard.writeText(window.location.href);
         setShareMessage("Enlace copiado.");
@@ -173,7 +211,7 @@ function OpenLabJoyeriaPage() {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="inline-flex rounded-full border border-[#ead7a5] bg-[#fff8e6] px-3 py-1 text-[10px] font-bold uppercase tracking-[.16em] text-[#987128]">Microcurso gratuito</span>
-              <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Diseña tu primera joya en 3D</h1>
+              <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Diseña tu primer anillo en 3D</h1>
               <p className="mt-2 text-sm text-[#7a838b]">Categoría: <span className="font-medium text-[#46515b]">Diseño CAD y fabricación digital para joyería</span></p>
             </div>
             <div className="flex items-center gap-2 text-sm text-[#7a838b]">
@@ -214,7 +252,7 @@ function OpenLabJoyeriaPage() {
                   <div className="space-y-8">
                     <section>
                       <h2 className="text-lg font-bold">Acerca de este curso</h2>
-                      <p className="mt-3 text-sm leading-7 text-[#59636d]">Descubre cómo una idea puede convertirse en una joya digital. En esta experiencia introductoria conocerás los fundamentos del diseño CAD aplicado a joyería y el recorrido que sigue una pieza desde su forma inicial hasta su presentación visual.</p>
+                      <p className="mt-3 text-sm leading-7 text-[#59636d]">Crea el concepto de tu primer anillo con una experiencia guiada e interactiva. En esta experiencia introductoria conocerás los fundamentos del diseño CAD aplicado a joyería y el recorrido que sigue una pieza desde su forma inicial hasta su presentación visual.</p>
                       <p className="mt-3 text-sm leading-7 text-[#59636d]">No necesitas experiencia previa. El objetivo es que comprendas el proceso, identifiques las partes de un anillo y conozcas las posibilidades del diseño y la fabricación digital.</p>
                       <h3 className="mt-6 text-sm font-bold">Conceptos clave cubiertos:</h3>
                       <ul className="mt-3 list-disc space-y-3 pl-5 text-sm leading-6 text-[#59636d]">
@@ -276,7 +314,7 @@ function OpenLabJoyeriaPage() {
                 <div className="space-y-4 border-t border-[#e8e5df] p-6 text-sm text-[#58636c]">
                   <div className="flex items-center gap-3"><Laptop className="size-4"/> Nivel principiante</div>
                   <div className="flex items-center gap-3"><Users className="size-4"/> Experiencia abierta</div>
-                  <div className="flex items-center gap-3"><Clock3 className="size-4"/> 45 minutos de duración</div>
+                  <div className="flex items-center gap-3"><Clock3 className="size-4"/> 15–20 minutos de duración</div>
                   <div className="flex items-center gap-3"><Sparkles className="size-4"/> Introducción práctica</div>
                 </div>
               </section>
