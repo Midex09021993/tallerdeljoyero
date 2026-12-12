@@ -156,6 +156,42 @@ function CursosDiseno3DPage() {
         </div>
       </section>
 
+      <section id="catalogo-cursos" className="border-b border-[#e6e2d9] bg-[#faf9f6]">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-7 lg:px-10 lg:py-16">
+          <div className="max-w-3xl">
+            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#a17a2e]">Catálogo de formación AURUM LAB</p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#1d2b39] sm:text-4xl">Elige cómo quieres aprender</h2>
+            <p className="mt-3 text-sm leading-7 text-[#64778a]">Encuentra una ruta profesional completa o comienza con una experiencia práctica gratuita. Cada propuesta tiene su propio contenido y modalidad.</p>
+          </div>
+          <div className="mt-7 grid gap-5 lg:grid-cols-2">
+            <article className="flex h-full flex-col rounded-2xl border border-[#e5d7b5] bg-white p-5 shadow-sm sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex rounded-full bg-[#fff5d9] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#8e6926]">Programa profesional</span>
+                <span className="text-xs font-semibold text-[#8b6b32]">Matrícula cerrada</span>
+              </div>
+              <div className="mt-5 flex items-start gap-3">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#fff3cc] text-[#9d772e]"><GraduationCap className="size-6" /></span>
+                <div><h3 className="text-lg font-bold leading-snug text-[#26394b]">Diseño CAD 3D para Joyería · Nivel 1</h3><p className="mt-1 text-xs text-[#7a8792]">20 horas · 10 sesiones · clases online en vivo</p></div>
+              </div>
+              <p className="mt-4 flex-1 text-sm leading-6 text-[#65788a]">Formación progresiva con docente, laboratorios de Rhinoceros, AURI Tutor y proyecto integrador.</p>
+              <a href="#inversion" className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#d9c28b] bg-[#fffaf0] px-4 text-sm font-bold text-[#765a24] transition hover:bg-[#fff2cf]">Consultar próximas fechas <ArrowRight className="size-4" /></a>
+            </article>
+            <article className="flex h-full flex-col rounded-2xl border border-[#dfe6e9] bg-white p-5 shadow-sm sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex rounded-full bg-[#edf4f7] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#496476]">Open Lab · FADILAB</span>
+                <span className="text-xs font-semibold text-emerald-700">Acceso gratuito</span>
+              </div>
+              <div className="mt-5 flex items-start gap-3">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#edf4f7] text-[#496476]"><Sparkles className="size-6" /></span>
+                <div><h3 className="text-lg font-bold leading-snug text-[#26394b]">Diseña tu primera joya en 3D</h3><p className="mt-1 text-xs text-[#7a8792]">45 minutos · 3 módulos · nivel principiante</p></div>
+              </div>
+              <p className="mt-4 flex-1 text-sm leading-6 text-[#65788a]">Microcurso interactivo para conocer las proporciones de un anillo, practicar conceptos CAD y comprobar lo aprendido.</p>
+              <Link to="/open-lab-joyeria-3d" className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-4 text-sm font-bold text-[#202b35] transition hover:bg-[#dfb83e]">Comenzar Open Lab <ArrowRight className="size-4" /></Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
       {programaAbierto && <section id="programa" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-14 sm:px-7 lg:px-10 lg:py-20" aria-label="Programa académico">
         <div className="max-w-3xl">
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#a17a2e]">Programa académico</p>
