@@ -58,7 +58,8 @@ export function RegistroTaller({ className = "" }: Props) {
         if (importTransfer && /^[A-Za-z0-9_-]{30,100}$/.test(importTransfer)) {
           window.location.href = `/mi-nube?importTransfer=${encodeURIComponent(importTransfer)}`;
         } else {
-          window.location.href = "/inicio";
+          const next = new URLSearchParams(window.location.search).get("next");
+          window.location.href = next === "/open-lab-inscripcion" ? next : "/inicio";
         }
       }, 450);
     } catch (e2) {
