@@ -18,6 +18,28 @@ begin
   limit 1;
 
   if v_participante_id is null then
+    select ep.id, ur.user_id
+      into v_participante_id, v_creado_por
+    from public.user_roles ur
+    join public.profiles p on p.id = ur.user_id
+    join public.ecosistema_participantes ep
+      on ep.id = p.participante_id and ep.estado = 'activo'
+    where ur.role = 'dueno'
+    limit 1;
+  end if;
+
+  if v_participante_id is null then
+    select ep.id, ur.user_id
+      into v_participante_id, v_creado_por
+    from public.user_roles ur
+    join public.profiles p on p.id = ur.user_id
+    join public.ecosistema_participantes ep
+      on ep.sede_id = p.sede_id and ep.estado = 'activo'
+    where ur.role = 'dueno'
+    limit 1;
+  end if;
+
+  if v_participante_id is null then
     raise exception 'No se encontró un participante activo vinculado a una cuenta dueña. No se creó el curso.';
   end if;
 
