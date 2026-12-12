@@ -256,6 +256,14 @@ export const inscribirOpenLabPrimerAnillo = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const userId = context.userId;
+    const { data: roles, error: rolesError } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+    if (rolesError) throw new Error("No se pudieron verificar los permisos de tu cuenta.");
+    if (!(roles ?? []).some((item: { role: string }) => ["gerente", "operario", "dueno"].includes(item.role))) {
+      throw new Error("Tu cuenta todavía no tiene un perfil habilitado para el Aula Virtual.");
+    }
     const [{ data: authResult, error: authError }, { data: perfil, error: perfilError }] = await Promise.all([
       supabaseAdmin.auth.admin.getUserById(userId),
       supabaseAdmin.from("profiles").select("nombre,apellidos,usuario").eq("id", userId).maybeSingle(),
@@ -322,6 +330,15 @@ export const completarOpenLabPrimerAnillo = createServerFn({ method: "POST" })
       .eq("slug", "open-lab-primer-anillo-3d")
       .maybeSingle();
     if (cursoError || !curso) throw new Error("No se encontró el curso en el Aula Virtual.");
+
+    const { data: inscripcion, error: inscripcionError } = await supabaseAdmin
+      .from("formacion_inscripciones")
+      .select("id")
+      .eq("curso_id", curso.id)
+      .eq("alumno_user_id", context.userId)
+      .in("estado", ["activo", "finalizado"])
+      .maybeSingle();
+    if (inscripcionError || !inscripcion) throw new Error("Necesitas estar inscrito en este microcurso para guardar el progreso.");
 
     const { data: sesiones, error: sesionesError } = await supabaseAdmin
       .from("formacion_sesiones")
