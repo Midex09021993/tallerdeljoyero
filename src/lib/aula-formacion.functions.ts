@@ -243,3 +243,70 @@ export const listarInscripcionesAlumnoFormacion = createServerFn({ method: "POST
     });
   });
 
+
+
+/**
+ * Inscribe la cuenta autenticada en el microcurso gratuito de AURUM OPEN LAB.
+ * El identificador del alumno procede del middleware; el curso se resuelve
+ * por su slug fijo y la inserción se ejecuta en servidor con validación de duplicados.
+ */
+export const inscribirOpenLabPrimerAnillo = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: Record<string, never>) => input)
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const userId = context.userId;
+    const [{ data: authResult, error: authError }, { data: perfil, error: perfilError }] = await Promise.all([
+      supabaseAdmin.auth.admin.getUserById(userId),
+      supabaseAdmin.from("profiles").select("nombre,apellidos,usuario").eq("id", userId).maybeSingle(),
+    ]);
+    const email = authResult?.user?.email?.trim().toLowerCase();
+    if (authError || !email) throw new Error("No se pudo verificar el correo de tu cuenta.");
+    if (perfilError) throw new Error("No se pudo recuperar tu perfil.");
+
+    const { data: curso, error: cursoError } = await supabaseAdmin
+      .from("formacion_cursos")
+      .select("id,participante_id,titulo")
+      .eq("slug", "open-lab-primer-anillo-3d")
+      .maybeSingle();
+    if (cursoError) throw new Error("No se pudo consultar el microcurso.");
+    if (!curso) throw new Error("El microcurso aún no está habilitado. Vuelve a intentarlo más tarde.");
+
+    const { data: existente, error: existenteError } = await supabaseAdmin
+      .from("formacion_inscripciones")
+      .select("id,alumno_user_id")
+      .eq("curso_id", curso.id)
+      .eq("participante_id", curso.participante_id)
+      .eq("email_alumno", email)
+      .maybeSingle();
+    if (existenteError) throw new Error("No se pudo comprobar tu matrícula.");
+
+    if (existente) {
+      if (existente.alumno_user_id && existente.alumno_user_id !== userId) {
+        throw new Error("Esta dirección de correo ya está vinculada a otra cuenta.");
+      }
+      if (!existente.alumno_user_id) {
+        const { error } = await supabaseAdmin.from("formacion_inscripciones")
+          .update({ alumno_user_id: userId, estado: "activo" })
+          .eq("id", existente.id);
+        if (error) throw new Error("No se pudo vincular tu matrícula a esta cuenta.");
+      }
+      return { cursoId: curso.id, yaInscrito: true };
+    }
+
+    const nombre = [perfil?.nombre, perfil?.apellidos].filter(Boolean).join(" ").trim()
+      || perfil?.usuario
+      || authResult.user.user_metadata?.["nombre"]
+      || email.split("@")[0];
+
+    const { error: insertError } = await supabaseAdmin.from("formacion_inscripciones").insert({
+      participante_id: curso.participante_id,
+      curso_id: curso.id,
+      email_alumno: email,
+      nombre_alumno: String(nombre),
+      alumno_user_id: userId,
+      estado: "activo",
+    });
+    if (insertError) throw new Error("No se pudo completar tu inscripción gratuita.");
+    return { cursoId: curso.id, yaInscrito: false };
+  });
