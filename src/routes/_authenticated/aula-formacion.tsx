@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/aula-formacion")({
   component: AulaFormacionPage,
 });
 
-type Curso = { id: string; participante_id: string; titulo: string; descripcion: string | null; duracion_horas: number; estado: string };
+type Curso = { id: string; participante_id: string; titulo: string; descripcion: string | null; duracion_horas: number; estado: string; slug?: string };
 type Inscripcion = { id: string; curso_id: string; email_alumno: string; nombre_alumno: string | null; alumno_user_id?: string | null; estado: string; formacion_cursos: Curso | null };
 type Material = { id: string; curso_id: string; sesion_id: string | null; titulo: string; descripcion: string | null; nombre_archivo: string; ruta_storage: string; mime_type: string; tamano_bytes: number; created_at: string; publicado: boolean };
 type SesionCurso = { id: string; curso_id: string; numero: number; titulo: string; descripcion: string | null; duracion_horas: number; fecha_programada: string | null; publicada: boolean; bloqueada: boolean };
@@ -902,7 +902,7 @@ function AulaFormacionPage() {
     enabled: Boolean(esDocente && participanteId),
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("formacion_cursos")
-        .select("id,participante_id,titulo,descripcion,duracion_horas,estado")
+        .select("id,participante_id,titulo,descripcion,duracion_horas,estado,slug")
         .eq("participante_id", participanteId).order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Curso[];
@@ -3871,7 +3871,7 @@ function AulaFormacionPage() {
             <header className="relative overflow-hidden border-b border-[#e8edf2] bg-gradient-to-br from-[#fbf8f0] via-white to-[#f5f8fb] p-6 sm:p-8">
               <div className="pointer-events-none absolute -right-14 -top-20 size-64 rounded-full border border-[#d8c39b]/20"/>
               <div className="relative max-w-3xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#d8c39b]/50 bg-[#edf3f8] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#8b6b35]"><BookOpen className="size-3.5"/> Aula de formación · FADILAB</div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#d8c39b]/50 bg-[#edf3f8] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#8b6b35]"><BookOpen className="size-3.5"/> {i.formacion_cursos?.slug === "open-lab-primer-anillo-3d" ? "AURUM LAB · Open Lab" : "Aula de formación"}</div>
                 <h1 className="mt-4 font-display text-2xl leading-tight text-[#1d2b3a] sm:text-3xl">{i.formacion_cursos?.titulo ?? "Curso de formación"}</h1>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-[#647386]">{i.formacion_cursos?.descripcion || "Materiales y actividades de tu formación."}</p>
                 <div className="mt-5 flex flex-wrap gap-2.5">
@@ -3881,6 +3881,7 @@ function AulaFormacionPage() {
                 </div>
               </div>
             </header>
+            {i.formacion_cursos?.slug === "open-lab-primer-anillo-3d" ? <div className="border-b border-[#e8edf2] bg-[#fffaf0] px-5 py-4 sm:px-6"><a href="/open-lab-primer-anillo" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] transition hover:bg-[#dfb83e]">Abrir laboratorio: diseña tu anillo <ArrowRight className="size-4"/></a><p className="mt-2 text-xs text-[#718096]">Tu práctica interactiva está disponible dentro del Aula Virtual.</p></div> : null}
             <div className="grid gap-3 border-b border-[#e8edf2] p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
               <button type="button" onClick={() => setPanelCursoActivo({ inscripcionId: i.id, panel: "sesiones" })} className="group rounded-2xl border border-[#c4a46a] bg-[#fffaf0] p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                 <span className="flex items-center gap-2 text-xs font-medium text-[#647386]"><BookOpen className="size-4 text-[#a77b35]"/> Sesiones publicadas <ArrowRight className="ml-auto size-4"/></span>
