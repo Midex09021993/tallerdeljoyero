@@ -3877,7 +3877,7 @@ function AulaFormacionPage() {
                 <div className="mt-5 flex flex-wrap gap-2.5">
                   <span className="inline-flex items-center gap-2 rounded-xl border border-[#dce5ee] bg-white/90 px-3 py-2 text-xs font-medium text-[#294760]"><CalendarDays className="size-4 text-[#a77b35]"/>{i.formacion_cursos?.duracion_horas ?? "—"} horas académicas</span>
                   <span className="inline-flex items-center gap-2 rounded-xl border border-[#dce5ee] bg-white/90 px-3 py-2 text-xs font-medium text-[#294760]"><ShieldCheck className="size-4 text-[#a77b35]"/> Inscripción {vistaPreviaAlumno ? "activa" : i.estado}</span>
-                  <span className="inline-flex items-center gap-2 rounded-xl border border-[#dce5ee] bg-white/90 px-3 py-2 text-xs font-medium text-[#294760]"><Users className="size-4 text-[#a77b35]"/> Formación FADILAB</span>
+                  <span className="inline-flex items-center gap-2 rounded-xl border border-[#dce5ee] bg-white/90 px-3 py-2 text-xs font-medium text-[#294760]"><Users className="size-4 text-[#a77b35]"/> {i.formacion_cursos?.slug === "open-lab-primer-anillo-3d" ? "AURUM LAB · Open Lab" : "Formación profesional"}</span>
                 </div>
               </div>
             </header>
