@@ -285,12 +285,10 @@ export const inscribirOpenLabPrimerAnillo = createServerFn({ method: "POST" })
       if (existente.alumno_user_id && existente.alumno_user_id !== userId) {
         throw new Error("Esta dirección de correo ya está vinculada a otra cuenta.");
       }
-      if (!existente.alumno_user_id) {
-        const { error } = await supabaseAdmin.from("formacion_inscripciones")
-          .update({ alumno_user_id: userId, estado: "activo" })
-          .eq("id", existente.id);
-        if (error) throw new Error("No se pudo vincular tu matrícula a esta cuenta.");
-      }
+      const { error } = await supabaseAdmin.from("formacion_inscripciones")
+        .update({ alumno_user_id: userId, estado: "activo" })
+        .eq("id", existente.id);
+      if (error) throw new Error("No se pudo vincular tu matrícula a esta cuenta.");
       return { cursoId: curso.id, yaInscrito: true };
     }
 
