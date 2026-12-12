@@ -21,7 +21,7 @@ begin
     raise exception 'No se encontró un participante activo vinculado a una cuenta dueña. No se creó el curso.';
   end if;
 
-  select id into v_curso_id
+  select id, participante_id into v_curso_id, v_participante_id
   from public.formacion_cursos
   where slug = 'open-lab-primer-anillo-3d'
   limit 1;
