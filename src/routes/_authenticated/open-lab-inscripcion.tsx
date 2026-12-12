@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, LoaderCircle } from "lucide-react";
@@ -11,9 +11,11 @@ export const Route = createFileRoute("/_authenticated/open-lab-inscripcion")({
 function InscripcionOpenLabPage() {
   const inscribir = useServerFn(inscribirOpenLabPrimerAnillo);
   const [error, setError] = useState("");
-  const [intentado, setIntentado] = useState(false);
+  const iniciado = useRef(false);
 
   useEffect(() => {
+    if (iniciado.current) return;
+    iniciado.current = true;
     let vigente = true;
     void inscribir({ data: {} })
       .then(() => {
@@ -22,7 +24,6 @@ function InscripcionOpenLabPage() {
       .catch((cause: unknown) => {
         if (vigente) {
           setError(cause instanceof Error ? cause.message : "No se pudo completar la matrícula.");
-          setIntentado(true);
         }
       });
     return () => { vigente = false; };
@@ -44,7 +45,6 @@ function InscripcionOpenLabPage() {
             <LoaderCircle className="mx-auto size-9 animate-spin text-[#b58b35]" aria-hidden="true"/>
             <h1 className="mt-4 text-xl font-bold">Preparando tu aula</h1>
             <p className="mt-2 text-sm leading-6 text-[#687783]">Estamos vinculando tu cuenta al microcurso gratuito. Enseguida entrarás al Aula Virtual.</p>
-            {intentado ? <p role="status" className="sr-only">Comprobando matrícula…</p> : null}
           </>
         )}
       </section>
