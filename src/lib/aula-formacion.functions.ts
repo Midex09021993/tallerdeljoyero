@@ -310,3 +310,44 @@ export const inscribirOpenLabPrimerAnillo = createServerFn({ method: "POST" })
     if (insertError) throw new Error("No se pudo completar tu inscripción gratuita.");
     return { cursoId: curso.id, yaInscrito: false };
   });
+
+
+/** Registra la finalización del microcurso en el progreso académico del Aula. */
+export const completarOpenLabPrimerAnillo = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: Record<string, never>) => input)
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: curso, error: cursoError } = await supabaseAdmin
+      .from("formacion_cursos")
+      .select("id")
+      .eq("slug", "open-lab-primer-anillo-3d")
+      .maybeSingle();
+    if (cursoError || !curso) throw new Error("No se encontró el curso en el Aula Virtual.");
+
+    const { data: sesiones, error: sesionesError } = await supabaseAdmin
+      .from("formacion_sesiones")
+      .select("id")
+      .eq("curso_id", curso.id)
+      .eq("publicada", true)
+      .order("numero");
+    if (sesionesError || !sesiones?.length) throw new Error("No se encontraron las lecciones publicadas.");
+
+    const sessionIds = sesiones.map((sesion: { id: string }) => sesion.id);
+    const { data: existentes, error: progresoError } = await supabaseAdmin
+      .from("formacion_progreso_lecturas")
+      .select("sesion_id")
+      .eq("alumno_user_id", context.userId)
+      .in("sesion_id", sessionIds);
+    if (progresoError) throw new Error("No se pudo consultar tu progreso.");
+
+    const completadas = new Set((existentes ?? []).map((item: { sesion_id: string }) => item.sesion_id));
+    const pendientes = sessionIds
+      .filter((sesionId: string) => !completadas.has(sesionId))
+      .map((sesion_id: string) => ({ sesion_id, alumno_user_id: context.userId }));
+    if (pendientes.length) {
+      const { error } = await supabaseAdmin.from("formacion_progreso_lecturas").insert(pendientes);
+      if (error) throw new Error("No se pudo guardar la finalización del microcurso.");
+    }
+    return { sesionesCompletadas: sessionIds.length };
+  });
