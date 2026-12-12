@@ -248,10 +248,6 @@ function OpenLabJoyeriaPage() {
                   </div>
                   <aside className="space-y-5">
                     <section className="rounded-xl border border-[#e7e2d9] bg-white p-5">
-                      <h3 className="font-bold">Un curso de</h3>
-                      <div className="mt-4 flex items-center gap-3"><span className="grid size-11 place-items-center rounded-full bg-[#f8edcf] text-[#987128]"><GraduationCap className="size-5"/></span><span className="text-sm font-semibold">FADILAB · Taller del Joyero</span></div>
-                    </section>
-                    <section className="rounded-xl border border-[#e7e2d9] bg-white p-5">
                       <h3 className="font-bold">Materiales de apoyo</h3>
                       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#626d76]"><li>Guía de conceptos básicos de diseño CAD.</li><li>Ficha de referencia: partes y medidas de un anillo.</li><li>Ruta de aprendizaje para continuar practicando.</li></ul>
                       <h3 className="mt-6 font-bold">Requisitos</h3>
