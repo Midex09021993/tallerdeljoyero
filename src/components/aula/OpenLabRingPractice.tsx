@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 
-export function OpenLabRingPractice() {
+export function OpenLabRingPractice({ onComplete }: { onComplete: () => Promise<unknown> }) {
   const [step, setStep] = useState(0);
   const [diameter, setDiameter] = useState(18);
   const [width, setWidth] = useState(4);
@@ -9,6 +9,8 @@ export function OpenLabRingPractice() {
   const [profile, setProfile] = useState<"classic" | "comfort" | "signet">("classic");
   const [stone, setStone] = useState<"none" | "round">("round");
   const [checked, setChecked] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
 
   const profileOptions = [
     { id: "classic" as const, title: "Clásico", detail: "Aro uniforme y limpio." },
@@ -85,6 +87,8 @@ export function OpenLabRingPractice() {
               <span>Comprendo que esta vista es una representación conceptual y que el modelo debe construirse y validarse en un programa CAD antes de fabricarse.</span>
             </label>
             <a href="/?interes=curso#solicitar-demostracion" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#e9c65f] px-5 text-sm font-bold text-[#202b35] transition hover:bg-[#dfb83e]">Quiero aprender a modelarlo en CAD <ArrowRight className="size-4"/></a>
+            <button type="button" disabled={!checked || saving} onClick={async () => { setSaving(true); setSaveMessage(""); try { await onComplete(); setSaveMessage("Tu avance quedó guardado en el Aula Virtual."); } catch (error) { setSaveMessage(error instanceof Error ? error.message : "No se pudo guardar tu avance."); } finally { setSaving(false); } }} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#d9c28b] bg-[#fffaf0] px-4 text-sm font-bold text-[#765a24] disabled:cursor-not-allowed disabled:opacity-50">{saving ? "Guardando avance…" : "Guardar mi progreso"} <Check className="size-4"/></button>
+            {saveMessage ? <p role="status" className="text-center text-xs text-[#687783]">{saveMessage}</p> : null}
             <p className="text-center text-xs text-[#818b93]">Conoce el programa profesional de AURUM LAB y solicita información sobre próximas fechas.</p>
           </div>}
         </div>
