@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { iniciarSesionUsuario } from "@/lib/cuentas.functions";
 import {
-  ArrowRight, Bookmark, Check, ChevronDown, Clock3, GraduationCap,
+  ArrowRight, Bookmark, Check, ChevronDown, Clock3,
   Laptop, Share2, Sparkles, Users, X, Eye, EyeOff, LockKeyhole,
 } from "lucide-react";
 
@@ -225,7 +225,7 @@ function OpenLabJoyeriaPage() {
                 <div className="space-y-4 border-t border-[#e8e5df] p-6 text-sm text-[#58636c]">
                   <div className="flex items-center gap-3"><Laptop className="size-4"/> Nivel principiante</div>
                   <div className="flex items-center gap-3"><Users className="size-4"/> Experiencia abierta</div>
-                  <div className="flex items-center gap-3"><Clock3 className="size-4"/> 15–20 minutos de duración</div>
+                  <div className="flex items-center gap-3"><Clock3 className="size-4"/> 45 minutos de duración</div>
                   <div className="flex items-center gap-3"><Sparkles className="size-4"/> Introducción práctica</div>
                 </div>
               </section>
