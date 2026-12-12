@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { iniciarSesionUsuario } from "@/lib/cuentas.functions";
 import {
   ArrowRight, Bookmark, Check, ChevronDown, Clock3, GraduationCap,
-  Laptop, Share2, Sparkles, Users,
+  Laptop, Share2, Sparkles, Users, X, Eye, EyeOff, LockKeyhole,
 } from "lucide-react";
 
 export const Route = createFileRoute("/open-lab-joyeria-3d")({
@@ -179,6 +181,38 @@ function OpenLabJoyeriaPage() {
   const [openModule, setOpenModule] = useState<number | null>(0);
   const [saved, setSaved] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
+  const [loginAbierto, setLoginAbierto] = useState(false);
+  const [usuario, setUsuario] = useState("");
+  const [password, setPassword] = useState("");
+  const [mostrarPassword, setMostrarPassword] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const [loginCargando, setLoginCargando] = useState(false);
+
+  const comenzarOpenLab = async () => {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      window.location.assign("/open-lab-inscripcion");
+      return;
+    }
+    setLoginAbierto(true);
+    setLoginError("");
+  };
+
+  const entrarOpenLab = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLoginError("");
+    setLoginCargando(true);
+    try {
+      const tokens = await iniciarSesionUsuario({ data: { usuario: usuario.trim(), password } });
+      const { error } = await supabase.auth.setSession(tokens);
+      if (error) throw new Error("No se pudo iniciar la sesión.");
+      window.location.assign("/open-lab-inscripcion");
+    } catch (cause) {
+      setLoginError(cause instanceof Error ? cause.message : "No se pudo iniciar sesión.");
+    } finally {
+      setLoginCargando(false);
+    }
+  };
 
   const share = async () => {
     try {
@@ -308,8 +342,8 @@ function OpenLabJoyeriaPage() {
               <section className="overflow-hidden rounded-xl border border-[#e5e1d9] bg-white shadow-sm">
                 <div className="bg-[#f3f4f6] p-6">
                   <p className="text-2xl font-bold">Gratis</p>
-                  <a href="/?interes=curso#solicitar-demostracion" className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ed8b08] px-4 text-sm font-bold uppercase tracking-[.12em] text-white transition hover:bg-[#d97b00]">Quiero participar <ArrowRight className="size-4"/></a>
-                  <p className="mt-4 text-center text-xs text-[#838b92]">Solicita información para participar</p>
+                  <button type="button" onClick={() => void comenzarOpenLab()} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#e9c65f] px-4 text-sm font-bold text-[#202b35] transition hover:bg-[#dfb83e]">Comenzar gratis <ArrowRight className="size-4"/></button>
+                  <p className="mt-4 text-center text-xs text-[#838b92]">Inicia sesión o crea tu cuenta AURUM LAB para matricularte.</p>
                 </div>
                 <div className="space-y-4 border-t border-[#e8e5df] p-6 text-sm text-[#58636c]">
                   <div className="flex items-center gap-3"><Laptop className="size-4"/> Nivel principiante</div>
@@ -331,6 +365,35 @@ function OpenLabJoyeriaPage() {
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-7 text-center text-xs text-[#838b92] sm:px-8"><span className="font-semibold tracking-wide text-[#59636d]">AURUM LAB · Open Lab</span><span>El arte de crear. La inteligencia de gestionar.</span></div>
         </footer>
       </main>
+
+      {loginAbierto ? (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111820]/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="open-lab-login-title">
+          <section className="relative w-full max-w-md rounded-2xl border border-[#e8e1d9] bg-white px-6 py-9 shadow-2xl sm:px-8">
+            <button type="button" onClick={() => setLoginAbierto(false)} aria-label="Cerrar acceso" className="absolute right-4 top-4 rounded-lg p-2 text-[#899097] transition hover:bg-[#f3f4f5] hover:text-[#263746]"><X className="size-5"/></button>
+            <div className="mb-7 flex items-center gap-3">
+              <img src="/brand/aurum-symbol.svg" alt="AURUM LAB" width="42" height="42" className="size-11 object-contain"/>
+              <div><p className="text-sm font-extrabold tracking-wide text-[#1d2b39]">AURUM LAB</p><p className="text-[10px] uppercase tracking-[.18em] text-[#9b7a3c]">Acceso al Aula Virtual</p></div>
+            </div>
+            <h2 id="open-lab-login-title" className="text-2xl font-semibold text-[#263746]">¡Hola, bienvenido de nuevo!</h2>
+            <p className="mt-2 text-sm text-[#78838c]">Ingresa con tu usuario y contraseña de AURUM LAB.</p>
+            <form onSubmit={entrarOpenLab} className="mt-7 space-y-4">
+              <label className="block text-xs font-medium text-[#59636d]">Usuario
+                <input required autoComplete="username" value={usuario} onChange={event => setUsuario(event.target.value)} className="mt-2 w-full rounded-lg border border-[#dce2e8] bg-[#f3f7ff] px-4 py-3 text-sm text-[#263746] outline-none focus:border-[#8ea6e9] focus:ring-2 focus:ring-[#8ea6e9]/25"/>
+              </label>
+              <label className="block text-xs font-medium text-[#59636d]">Contraseña
+                <span className="relative mt-2 block">
+                  <input required minLength={6} maxLength={256} type={mostrarPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} className="w-full rounded-lg border border-[#dce2e8] bg-[#f3f7ff] px-4 py-3 pr-11 text-sm text-[#263746] outline-none focus:border-[#8ea6e9] focus:ring-2 focus:ring-[#8ea6e9]/25"/>
+                  <button type="button" onClick={() => setMostrarPassword(value => !value)} aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#899097]">{mostrarPassword ? <EyeOff className="size-4"/> : <Eye className="size-4"/>}</button>
+                </span>
+              </label>
+              <div className="flex justify-end"><a href="/recuperar-contrasena" className="text-xs text-[#78838c] underline underline-offset-2">¿Olvidaste la contraseña?</a></div>
+              {loginError ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{loginError}</p> : null}
+              <button type="submit" disabled={loginCargando} className="w-full rounded-lg bg-[#e9a000] py-3.5 text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[#d98d00] disabled:opacity-50">{loginCargando ? "Accediendo…" : "Acceder"}</button>
+            </form>
+            <p className="mt-6 text-center text-sm text-[#59636d]">¿No tienes una cuenta? <a href="/auth?next=%2Fopen-lab-inscripcion" className="font-semibold text-[#b47d20] underline underline-offset-2">Regístrate ahora</a></p>
+          </section>
+        </div>
+      ) : null}
     </>
   );
 }
