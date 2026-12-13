@@ -206,8 +206,8 @@ function MarketplaceArchivosPage() {
       <section className="relative overflow-hidden border-b border-[#e8e1d5] bg-[#f1ede5] text-[#29251f]">
         <div className="relative mx-auto grid max-w-[1440px] gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1fr_.8fr] lg:items-center lg:px-12 lg:py-[4.5rem]">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.28em] text-[#987844]"><Sparkles className="size-4" /> El universo digital de la joyería</p>
-            <h1 className="mt-5 font-display text-4xl font-medium leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[3.65rem]">Diseños que inspiran.<br /><span className="text-[#a48750]">Archivos listos para crear.</span></h1>
+            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.28em] text-[#987844]"><Sparkles className="size-4 text-[#10aaa2]" /> El universo digital de la joyería</p>
+            <h1 className="mt-5 font-display text-4xl font-medium leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[3.65rem]">Diseños que inspiran.<br /><span className="text-[#10aaa2]">Archivos listos para crear.</span></h1>
             <p className="mt-5 max-w-xl text-sm leading-6 text-[#71695e]">Descubre modelos 3D, archivos CAD y recursos técnicos creados por diseñadores y talleres de joyería.</p>
             <label className="mt-7 flex h-12 max-w-xl items-center gap-3 rounded-lg border border-[#e4dccd] bg-white px-4 text-[#29251f] shadow-sm md:hidden">
               <Search className="size-4 shrink-0 text-[#9a7942]" />
