@@ -123,29 +123,52 @@ function MarketplaceArchivosPage() {
     const Icono = iconoCategoria(archivo.categoria);
     const comprando = comprandoId === archivo.archivo_id;
     const tieneOferta = archivo.oferta_activa && archivo.precio_oferta !== null && archivo.precio_oferta > 0 && archivo.precio_oferta < archivo.precio;
-    const descuento = tieneOferta ? Math.round((1 - Number(archivo.precio_oferta) / archivo.precio) * 100) : 0;
+    const precioVisible = tieneOferta ? archivo.precio_oferta! : archivo.precio;
+
     return (
-      <article key={archivo.archivo_id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e9e4da] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c7ad77] hover:shadow-[0_18px_45px_rgba(39,32,21,.10)]">
-        <div className="relative aspect-[1/1] overflow-hidden bg-[#f4f1eb]">
-          {archivo.imagen_portada_url ? <img src={archivo.imagen_portada_url} alt={`Vista previa de ${archivo.titulo}`} width={600} height={600} loading="lazy" decoding="async" className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04]" /> : <div className="grid h-full place-items-center text-[#ad9565]"><Icono className="size-16" strokeWidth={1} /></div>}
-          <span className="absolute left-3 top-3 rounded-md border border-white/70 bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#665333] shadow-sm">{archivo.categoria}</span>
-          {tieneOferta ? <span className="absolute right-3 top-3 rounded-md bg-[#9d793d] px-2.5 py-1.5 text-[10px] font-bold text-white">-{descuento}%</span> : null}
-          <span className="absolute bottom-3 right-3 rounded-md bg-[#25221d]/85 px-2 py-1 text-[9px] font-semibold tracking-wide text-white">ARCHIVO DIGITAL</span>
-        </div>
-        <div className="flex flex-1 flex-col p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[.15em] text-[#9b7c43]">{archivo.nombre_vendedor}</p>
-          <h3 className="mt-1.5 line-clamp-2 min-h-11 text-[15px] font-semibold leading-5 text-[#29251f]">{archivo.titulo}</h3>
-          <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-[#81796d]">{archivo.descripcion || "Diseño digital para profesionales de la joyería."}</p>
-          <div className="mt-3 flex flex-wrap gap-1.5">{(archivo.formatos ?? []).slice(0, 4).map((formato) => <span key={formato} className="rounded border border-[#e9e3d7] bg-[#faf9f6] px-2 py-1 text-[9px] font-semibold text-[#6d6251]">{formato}</span>)}</div>
-          <div className="mt-auto flex items-end justify-between gap-2 border-t border-[#eee9df] pt-4 mt-4">
-            <div>{tieneOferta ? <><span className="block text-[10px] text-[#a49b8e] line-through">{formatoPrecio(archivo.precio, archivo.moneda)}</span><span className="text-lg font-bold text-[#8c6c35]">{formatoPrecio(archivo.precio_oferta!, archivo.moneda)}</span></> : <span className="text-lg font-bold text-[#8c6c35]">{formatoPrecio(archivo.precio, archivo.moneda)}</span>}</div>
-            <span className="inline-flex items-center gap-1 text-[9px] text-[#8b8378]"><ShieldCheck className="size-3.5" /> Entrega privada</span>
+      <article key={archivo.archivo_id} className="group relative min-w-0 overflow-hidden rounded-md bg-[#f3f0ea]">
+        <div className="relative aspect-square overflow-hidden">
+          {archivo.imagen_portada_url ? (
+            <img
+              src={archivo.imagen_portada_url}
+              alt={`Vista previa de ${archivo.titulo}`}
+              width={600}
+              height={600}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+            />
+          ) : (
+            <div className="grid h-full place-items-center bg-[#f3f0ea] text-[#ad9565]">
+              <Icono className="size-16" strokeWidth={1} />
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-white/95 via-white/75 to-transparent px-3 pb-3 pt-12 opacity-100 transition-all duration-300 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-medium tracking-[.01em] text-[#514a40]">{archivo.titulo}</p>
+                <p className="mt-0.5 text-[9px] text-[#81796d]">{archivo.categoria}</p>
+              </div>
+              <div className="shrink-0 text-right">
+                {tieneOferta ? <span className="block text-[9px] text-[#9b9488] line-through">{formatoPrecio(archivo.precio, archivo.moneda)}</span> : null}
+                <span className="text-[12px] font-semibold text-[#8c6c35]">{formatoPrecio(precioVisible, archivo.moneda)}</span>
+              </div>
+            </div>
           </div>
-          <button type="button" onClick={() => void iniciarCompra(archivo)} disabled={comprandoId !== null || archivo.moneda !== "PEN"} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#29251f] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#9a7942] disabled:cursor-not-allowed disabled:opacity-50">
-            {comprando ? <LoaderCircle className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />}
-            {comprando ? "Preparando pago..." : archivo.moneda !== "PEN" ? "Pago en USD próximamente" : "Ver opciones de compra"}
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={() => void iniciarCompra(archivo)}
+          disabled={comprandoId !== null || archivo.moneda !== "PEN"}
+          aria-label={`Comprar ${archivo.titulo} por ${formatoPrecio(precioVisible, archivo.moneda)}`}
+          className="absolute inset-0 z-10 cursor-pointer rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a48750] disabled:cursor-not-allowed"
+        >
+          <span className="sr-only">
+            {comprando ? "Preparando pago..." : archivo.moneda !== "PEN" ? "Pago en USD próximamente" : "Ver opciones de compra"}
+          </span>
+        </button>
+        {comprando ? <span className="absolute right-3 top-3 z-20 rounded-full bg-white/95 p-2 text-[#8c6c35] shadow-sm"><LoaderCircle className="size-4 animate-spin" /></span> : null}
+        {archivo.moneda !== "PEN" ? <span className="absolute right-2 top-2 z-20 rounded bg-white/90 px-2 py-1 text-[9px] text-[#756d61]">USD próximamente</span> : null}
       </article>
     );
   };
