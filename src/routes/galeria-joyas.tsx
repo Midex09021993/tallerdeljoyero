@@ -220,7 +220,7 @@ function MarketplaceArchivosPage() {
             </div>
           </div>
           <div className="relative min-h-[250px] overflow-hidden rounded-2xl border border-[#e4dccd] bg-[radial-gradient(ellipse_at_50%_38%,rgba(255,255,255,.98),rgba(250,247,240,.92)_55%,rgba(232,222,203,.72)_100%)] shadow-[0_18px_45px_rgba(67,54,31,.08)] lg:min-h-[330px]">
-            {destacado?.imagen_portada_url ? <img src={destacado.imagen_portada_url} alt={`Diseño destacado: ${destacado.titulo}`} className="absolute inset-0 h-full w-full object-contain p-5" /> : <div className="absolute inset-0 grid place-items-center"><Gem className="size-28 text-[#a48750]/70" strokeWidth={0.7} /></div>}
+            {destacado?.imagen_portada_url ? <img src={destacado.imagen_portada_url} alt={`Diseño destacado: ${destacado.titulo}`} className="absolute inset-0 h-full w-full object-cover p-0" /> : <div className="absolute inset-0 grid place-items-center"><Gem className="size-28 text-[#a48750]/70" strokeWidth={0.7} /></div>}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-white via-white/95 to-transparent p-5 pt-16 sm:p-7 sm:pt-20">
               <p className="text-[9px] font-bold uppercase tracking-[.25em] text-[#a48750]">Selección del catálogo</p>
               <p className="mt-1 line-clamp-1 text-lg font-semibold">{destacado?.titulo ?? "Diseño digital para joyería"}</p>
