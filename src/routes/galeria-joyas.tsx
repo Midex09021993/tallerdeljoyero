@@ -222,12 +222,12 @@ function MarketplaceArchivosPage() {
               <span className="inline-flex items-center gap-2"><Gem className="size-3.5 text-[#d4bd83]" /> Especialistas en joyería</span>
             </div>
           </div>
-          <div className="relative mx-auto flex h-[330px] w-full max-w-[570px] items-center justify-center sm:h-[390px]">
+          <div className="relative mx-auto flex h-[410px] w-full max-w-[680px] items-center justify-center sm:h-[490px] lg:h-[520px]">
             <div className="absolute left-1/2 top-1/2 aspect-square w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15" />
             <div className="absolute left-1/2 top-1/2 aspect-square w-[65%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#b8eee4]/20" />
             <div className="absolute left-1/2 top-1/2 aspect-square w-[48%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15" />
             <div className="absolute inset-x-[12%] inset-y-[7%] rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,.18),transparent_68%)] blur-xl" />
-            <div className="relative z-10 flex h-[82%] w-[76%] items-center justify-center overflow-hidden rounded-[2rem] border border-white/25 bg-[linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.06))] p-4 shadow-[0_25px_70px_rgba(0,30,34,.28)] backdrop-blur-sm sm:w-[72%] sm:p-6">
+            <div className="relative z-10 flex h-[92%] w-[88%] items-center justify-center overflow-hidden rounded-[2rem] border border-white/30 bg-[linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08))] p-3 shadow-[0_30px_85px_rgba(0,25,30,.34)] backdrop-blur-md sm:w-[84%] sm:p-5">
               {destacado?.imagen_portada_url ? (
                 <img
                   src={destacado.imagen_portada_url}
