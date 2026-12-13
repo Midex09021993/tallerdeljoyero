@@ -203,28 +203,49 @@ function MarketplaceArchivosPage() {
         </div>
       </header>
 
-      <section className="relative overflow-hidden border-b border-[#e8e1d5] bg-[#f1ede5] text-[#29251f]">
-        <div className="relative mx-auto grid max-w-[1440px] gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1fr_.8fr] lg:items-center lg:px-12 lg:py-[4.5rem]">
+      <section className="relative isolate overflow-hidden border-b border-[#0e5c5a] bg-[radial-gradient(ellipse_at_72%_48%,rgba(16,170,162,.55),transparent_38%),linear-gradient(112deg,#073f49_0%,#075b60_48%,#087d77_100%)] text-white">
+        <div className="pointer-events-none absolute inset-0 opacity-[.12] [background-image:linear-gradient(rgba(255,255,255,.22)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.22)_1px,transparent_1px)] [background-size:54px_54px]" />
+        <div className="pointer-events-none absolute -right-28 -top-36 size-[520px] rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute right-8 top-8 size-[390px] rounded-full border border-white/10" />
+        <div className="relative mx-auto grid max-w-[1440px] gap-10 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:px-12 lg:py-[4.6rem]">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.28em] text-[#987844]"><Sparkles className="size-4 text-[#10aaa2]" /> El universo digital de la joyería</p>
-            <h1 className="mt-5 font-display text-4xl font-medium leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[3.65rem]">Diseños que inspiran.<br /><span className="text-[#10aaa2]">Archivos listos para crear.</span></h1>
-            <p className="mt-5 max-w-xl text-sm leading-6 text-[#71695e]">Descubre modelos 3D, archivos CAD y recursos técnicos creados por diseñadores y talleres de joyería.</p>
-            <label className="mt-7 flex h-12 max-w-xl items-center gap-3 rounded-lg border border-[#e4dccd] bg-white px-4 text-[#29251f] shadow-sm md:hidden">
-              <Search className="size-4 shrink-0 text-[#9a7942]" />
-              <input value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="¿Qué diseño estás buscando?" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#9d968a]" />
-              {busqueda ? <button type="button" onClick={() => setBusqueda("")} aria-label="Limpiar búsqueda"><X className="size-4" /></button> : null}
-            </label>
-            <div className="mt-7 flex flex-wrap gap-3 text-[10px] font-semibold uppercase tracking-[.1em] text-[#665e52]">
-              <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-[#a48750]" /> STL · 3DM · GLB · OBJ · STEP</span>
-              <span className="inline-flex items-center gap-2"><ShieldCheck className="size-3.5 text-[#a48750]" /> Descarga protegida</span>
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.08] px-3 py-2 text-[10px] font-bold uppercase tracking-[.24em] text-[#9de7df]"><Sparkles className="size-4" /> El siguiente nivel del diseño joyero</p>
+            <h1 className="mt-6 font-display text-4xl font-medium leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[3.65rem]">Diseños digitales<br />para <span className="text-[#d4bd83]">crear sin límites.</span></h1>
+            <p className="mt-5 max-w-xl text-sm leading-6 text-white/75">Explora modelos 3D, archivos CAD y recursos técnicos creados para diseñar, fabricar y llevar tus ideas más lejos.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <button type="button" onClick={() => document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#c5a968] px-5 py-3 text-xs font-bold text-[#28251e] shadow-lg shadow-black/10 transition hover:bg-[#d7bd80]">Explorar diseños <ArrowRight className="size-4" /></button>
+              <button type="button" onClick={() => document.getElementById("colecciones")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex min-h-11 items-center rounded-lg border border-white/30 bg-white/[.06] px-5 py-3 text-xs font-semibold text-white transition hover:bg-white/15">Ver categorías</button>
+            </div>
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-[10px] font-semibold tracking-wide text-white/75">
+              <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-[#d4bd83]" /> STL · 3DM · GLB · OBJ · STEP</span>
+              <span className="inline-flex items-center gap-2"><ShieldCheck className="size-3.5 text-[#9de7df]" /> Descargas protegidas</span>
+              <span className="inline-flex items-center gap-2"><Gem className="size-3.5 text-[#d4bd83]" /> Especialistas en joyería</span>
             </div>
           </div>
-          <div className="relative min-h-[250px] overflow-hidden rounded-2xl border border-[#e4dccd] bg-[radial-gradient(ellipse_at_50%_38%,rgba(255,255,255,.98),rgba(250,247,240,.92)_55%,rgba(232,222,203,.72)_100%)] shadow-[0_18px_45px_rgba(67,54,31,.08)] lg:min-h-[330px]">
-            {destacado?.imagen_portada_url ? <img src={destacado.imagen_portada_url} alt={`Diseño destacado: ${destacado.titulo}`} className="absolute inset-0 h-full w-full object-cover p-0" /> : <div className="absolute inset-0 grid place-items-center"><Gem className="size-28 text-[#a48750]/70" strokeWidth={0.7} /></div>}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-white via-white/95 to-transparent p-5 pt-16 sm:p-7 sm:pt-20">
-              <p className="text-[9px] font-bold uppercase tracking-[.25em] text-[#a48750]">Selección del catálogo</p>
-              <p className="mt-1 line-clamp-1 text-lg font-semibold">{destacado?.titulo ?? "Diseño digital para joyería"}</p>
-              <p className="mt-1 text-xs text-[#756d61]">{destacado ? destacado.categoria + " · " + destacado.nombre_vendedor : "Explora los próximos diseños de la comunidad"}</p>
+          <div className="relative mx-auto h-[330px] w-full max-w-[570px] sm:h-[390px]">
+            <svg aria-hidden="true" viewBox="0 0 560 380" className="absolute inset-0 h-full w-full">
+              <circle cx="280" cy="190" r="145" fill="none" stroke="rgba(190,244,235,.22)" strokeWidth="1.2" />
+              <circle cx="280" cy="190" r="112" fill="none" stroke="rgba(190,244,235,.18)" strokeWidth="1.2" />
+              <path d="M112 142 C180 142 205 190 280 190 S390 95 455 95 M280 190 C350 190 370 285 450 285" fill="none" stroke="rgba(190,244,235,.36)" strokeWidth="1.5" strokeDasharray="5 7" />
+              <circle cx="280" cy="190" r="61" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.26)" />
+            </svg>
+            <div className="absolute left-1/2 top-1/2 grid size-28 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-white/[.09] text-[#c9f4ec] shadow-[0_0_55px_rgba(133,242,224,.14)] backdrop-blur-sm">
+              <Sparkles className="size-12" strokeWidth={1.4} />
+            </div>
+            <div className="absolute left-0 top-[23%] flex w-[176px] items-center gap-3 rounded-2xl border border-white/20 bg-[#137c7b]/85 p-4 shadow-xl shadow-[#003c43]/20 backdrop-blur-md sm:left-2">
+              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-[#a9eee4]"><Box className="size-6" /></div>
+              <div><p className="text-xs font-bold">Modelos 3D</p><p className="mt-1 text-[9px] text-white/65">Diseños listos para crear</p></div>
+            </div>
+            <div className="absolute right-0 top-[3%] flex w-[176px] items-center gap-3 rounded-2xl border border-white/20 bg-[#073f49]/90 p-4 shadow-xl shadow-[#003c43]/20 backdrop-blur-md sm:right-3">
+              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#d4bd83]/15 text-[#e5d29e]"><Gem className="size-6" /></div>
+              <div><p className="text-xs font-bold">Diseño CAD</p><p className="mt-1 text-[9px] text-white/65">Precisión para joyeros</p></div>
+            </div>
+            <div className="absolute bottom-[5%] right-0 flex w-[190px] items-center gap-3 rounded-2xl border border-white/20 bg-[#0a5159]/90 p-4 shadow-xl shadow-[#003c43]/20 backdrop-blur-md sm:right-3">
+              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-[#a9eee4]"><ShieldCheck className="size-6" /></div>
+              <div><p className="text-xs font-bold">Entrega segura</p><p className="mt-1 text-[9px] text-white/65">Archivos protegidos</p></div>
+            </div>
+            <div className="absolute bottom-[19%] left-[7%] hidden rounded-xl border border-[#d4bd83]/45 bg-[#c5a968] px-4 py-3 text-[#29251f] shadow-xl sm:block">
+              <p className="text-[10px] font-bold">Un mercado para crear</p><p className="mt-1 text-[9px] text-[#51452d]">Inspiración · Técnica · Oficio</p>
             </div>
           </div>
         </div>
