@@ -126,8 +126,8 @@ function MarketplaceArchivosPage() {
     const precioVisible = tieneOferta ? archivo.precio_oferta! : archivo.precio;
 
     return (
-      <article key={archivo.archivo_id} className="group relative min-w-0 overflow-hidden rounded-md bg-[#f3f0ea]">
-        <div className="relative aspect-square overflow-hidden">
+      <article key={archivo.archivo_id} className="group relative min-w-0 overflow-hidden rounded-lg border border-[#e5dfd4] bg-white p-1 shadow-[0_1px_3px_rgba(40,32,20,.05)] transition duration-300 hover:border-[#c9b789] hover:shadow-[0_8px_24px_rgba(40,32,20,.10)]">
+        <div className="relative aspect-square overflow-hidden rounded-[5px] bg-[#f3f0ea]">
           {archivo.imagen_portada_url ? (
             <img
               src={archivo.imagen_portada_url}
