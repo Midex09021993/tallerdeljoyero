@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownWideNarrow, ArrowRight, Box, Check, ChevronDown, CreditCard, FileImage, FileText, Gem, LoaderCircle, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Tag, Upload, X } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowRight, Box, Check, CreditCard, FileImage, FileText, Gem, LoaderCircle, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Tag, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase, supabasePublic } from "@/integrations/supabase/client";
 
@@ -180,28 +180,28 @@ function MarketplaceArchivosPage() {
         </div>
       </header>
 
-      <section className="border-b border-[#e8e1d5] bg-[#24221e] text-white">
-        <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1fr_.8fr] lg:items-center lg:px-12 lg:py-[4.5rem]">
+      <section className="relative overflow-hidden border-b border-[#e8e1d5] bg-[#f1ede5] text-[#29251f]">
+        <div className="relative mx-auto grid max-w-[1440px] gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1fr_.8fr] lg:items-center lg:px-12 lg:py-[4.5rem]">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.28em] text-[#c8ad79]"><Sparkles className="size-4" /> El universo digital de la joyería</p>
-            <h1 className="mt-5 font-display text-4xl font-medium leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[3.65rem]">Diseños que inspiran.<br /><span className="text-[#c7ad79]">Archivos listos para crear.</span></h1>
-            <p className="mt-5 max-w-xl text-sm leading-6 text-[#d0cbc1]">Descubre modelos 3D, archivos CAD y recursos técnicos creados por diseñadores y talleres de joyería.</p>
-            <label className="mt-7 flex h-12 max-w-xl items-center gap-3 rounded-lg bg-white px-4 text-[#29251f] shadow-xl md:hidden">
+            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.28em] text-[#987844]"><Sparkles className="size-4" /> El universo digital de la joyería</p>
+            <h1 className="mt-5 font-display text-4xl font-medium leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[3.65rem]">Diseños que inspiran.<br /><span className="text-[#a48750]">Archivos listos para crear.</span></h1>
+            <p className="mt-5 max-w-xl text-sm leading-6 text-[#71695e]">Descubre modelos 3D, archivos CAD y recursos técnicos creados por diseñadores y talleres de joyería.</p>
+            <label className="mt-7 flex h-12 max-w-xl items-center gap-3 rounded-lg border border-[#e4dccd] bg-white px-4 text-[#29251f] shadow-sm md:hidden">
               <Search className="size-4 shrink-0 text-[#9a7942]" />
               <input value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="¿Qué diseño estás buscando?" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-[#9d968a]" />
               {busqueda ? <button type="button" onClick={() => setBusqueda("")} aria-label="Limpiar búsqueda"><X className="size-4" /></button> : null}
             </label>
-            <div className="mt-7 flex flex-wrap gap-3 text-[10px] font-semibold uppercase tracking-[.1em] text-[#e5dfd3]">
-              <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-[#c7ad79]" /> STL · 3DM · GLB · OBJ · STEP</span>
+            <div className="mt-7 flex flex-wrap gap-3 text-[10px] font-semibold uppercase tracking-[.1em] text-[#665e52]">
+              <span className="inline-flex items-center gap-2"><Check className="size-3.5 text-[#a48750]" /> STL · 3DM · GLB · OBJ · STEP</span>
               <span className="inline-flex items-center gap-2"><ShieldCheck className="size-3.5 text-[#c7ad79]" /> Descarga protegida</span>
             </div>
           </div>
-          <div className="relative min-h-[250px] overflow-hidden rounded-xl border border-white/10 bg-[radial-gradient(ellipse_at_50%_40%,rgba(199,173,121,.24),transparent_60%),linear-gradient(135deg,#39352e,#171613)] lg:min-h-[330px]">
+          <div className="relative min-h-[250px] overflow-hidden rounded-2xl border border-[#e4dccd] bg-[radial-gradient(ellipse_at_50%_38%,rgba(255,255,255,.98),rgba(250,247,240,.92)_55%,rgba(232,222,203,.72)_100%)] shadow-[0_18px_45px_rgba(67,54,31,.08)] lg:min-h-[330px]">
             {destacado?.imagen_portada_url ? <img src={destacado.imagen_portada_url} alt={`Diseño destacado: ${destacado.titulo}`} className="absolute inset-0 h-full w-full object-contain p-5" /> : <div className="absolute inset-0 grid place-items-center"><Gem className="size-28 text-[#c7ad79]/70" strokeWidth={0.7} /></div>}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#171613] via-[#171613]/80 to-transparent p-5 pt-16 sm:p-7 sm:pt-20">
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-white via-white/95 to-transparent p-5 pt-16 sm:p-7 sm:pt-20">
               <p className="text-[9px] font-bold uppercase tracking-[.25em] text-[#c7ad79]">Selección del catálogo</p>
               <p className="mt-1 line-clamp-1 text-lg font-semibold">{destacado?.titulo ?? "Diseño digital para joyería"}</p>
-              <p className="mt-1 text-xs text-[#d0cbc1]">{destacado ? destacado.categoria + " · " + destacado.nombre_vendedor : "Explora los próximos diseños de la comunidad"}</p>
+              <p className="mt-1 text-xs text-[#756d61]">{destacado ? destacado.categoria + " · " + destacado.nombre_vendedor : "Explora los próximos diseños de la comunidad"}</p>
             </div>
           </div>
         </div>
