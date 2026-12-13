@@ -251,10 +251,45 @@ function MarketplaceArchivosPage() {
         </div>
       </section>
 
-      <section id="colecciones" className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
-        <div className="mb-5 flex items-end justify-between gap-4"><div><p className="text-[9px] font-bold uppercase tracking-[.24em] text-[#9a7942]">Explora por especialidad</p><h2 className="mt-1 font-display text-2xl tracking-tight">Encuentra tu próximo diseño</h2></div><span className="hidden text-[10px] text-[#918879] sm:block">Un espacio creado para joyeros</span></div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {[{ name: "Anillos", note: "Diseño y modelado", icon: Gem }, { name: "Alianzas", note: "Piezas para pareja", icon: Gem }, { name: "Engastes", note: "Monturas y soportes", icon: Box }, { name: "Dijes", note: "Colgantes y símbolos", icon: Tag }, { name: "Modelos 3D", note: "Archivos CAD", icon: Box }, { name: "Planos técnicos", note: "Recursos de taller", icon: FileText }].map(({ name, note, icon: Icon }) => <button key={name} type="button" onClick={() => { setCategoriaActiva(name); document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }); }} className={`group flex min-h-[112px] flex-col items-start justify-between rounded-xl border p-4 text-left transition hover:-translate-y-0.5 hover:border-[#c7ad79] hover:bg-[#f6f2e9] ${categoriaActiva === name ? "border-[#c7ad79] bg-[#f6f2e9]" : "border-[#e9e4da] bg-white"}`}><Icon className="size-5 text-[#a48750]" strokeWidth={1.5} /><span><strong className="block text-xs font-semibold">{name}</strong><span className="mt-1 block text-[10px] text-[#92897c]">{note}</span></span></button>)}
+      <section id="colecciones" className="relative isolate overflow-hidden border-y border-[#e5e0d6] bg-[radial-gradient(ellipse_at_8%_10%,rgba(16,170,162,.10),transparent_32%),radial-gradient(ellipse_at_92%_90%,rgba(196,169,104,.13),transparent_34%),linear-gradient(135deg,#fbfaf7,#f2f0e9)]">
+        <div className="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full border border-[#10aaa2]/10" />
+        <div className="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full border border-[#10aaa2]/10" />
+        <div className="relative mx-auto max-w-[1440px] px-4 py-10 sm:px-7 lg:px-10 lg:py-12">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <p className="inline-flex items-center gap-2 text-[9px] font-bold uppercase tracking-[.24em] text-[#0c8e89]"><Sparkles className="size-3.5" /> Explora por especialidad</p>
+              <h2 className="mt-2 font-display text-2xl tracking-tight text-[#29251f] sm:text-3xl">Encuentra tu próximo diseño</h2>
+            </div>
+            <span className="hidden items-center gap-2 text-[10px] font-medium text-[#81796d] sm:inline-flex"><Gem className="size-3.5 text-[#a48750]" /> Un espacio creado para joyeros</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { name: "Anillos", note: "Diseño y modelado", icon: Gem, tone: "from-[#07505a] via-[#087b7a] to-[#10aaa2]" },
+              { name: "Alianzas", note: "Piezas para pareja", icon: Gem, tone: "from-[#69542e] via-[#9c7b3e] to-[#c6a968]" },
+              { name: "Engastes", note: "Monturas y soportes", icon: Box, tone: "from-[#263d55] via-[#315e78] to-[#4d91a0]" },
+              { name: "Dijes", note: "Colgantes y símbolos", icon: Tag, tone: "from-[#07524d] via-[#08776c] to-[#24a58e]" },
+              { name: "Modelos 3D", note: "Archivos CAD", icon: Box, tone: "from-[#26354c] via-[#345b76] to-[#478ba0]" },
+              { name: "Planos técnicos", note: "Recursos de taller", icon: FileText, tone: "from-[#55462f] via-[#826b43] to-[#b49a62]" },
+            ].map(({ name, note, icon: Icon, tone }) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => { setCategoriaActiva(name); document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }); }}
+                className={`group relative isolate flex min-h-[142px] flex-col items-start justify-between overflow-hidden rounded-xl border border-white/20 bg-gradient-to-br ${tone} p-4 text-left text-white shadow-[0_8px_22px_rgba(27,54,55,.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_30px_rgba(27,54,55,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10aaa2] ${categoriaActiva === name ? "ring-2 ring-[#10aaa2] ring-offset-2 ring-offset-[#f5f3ed]" : ""}`}
+              >
+                <span className="pointer-events-none absolute -right-7 -top-8 size-28 rounded-full border border-white/15 transition-transform duration-500 group-hover:scale-125" />
+                <span className="pointer-events-none absolute -right-3 -top-4 size-16 rounded-full border border-white/10" />
+                <span className="relative grid size-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-[#e4f8f3] shadow-inner backdrop-blur-sm">
+                  <Icon className="size-5" strokeWidth={1.6} />
+                </span>
+                <span className="relative mt-5">
+                  <strong className="block text-xs font-semibold tracking-wide">{name}</strong>
+                  <span className="mt-1.5 block text-[10px] text-white/75">{note}</span>
+                  <span className="mt-2 inline-flex items-center gap-1 text-[9px] font-semibold text-white/90">Explorar <ArrowRight className="size-3 transition-transform group-hover:translate-x-1" /></span>
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
