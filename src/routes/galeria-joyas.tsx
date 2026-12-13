@@ -227,22 +227,20 @@ function MarketplaceArchivosPage() {
             <div className="absolute left-1/2 top-1/2 aspect-square w-[65%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#b8eee4]/20" />
             <div className="absolute left-1/2 top-1/2 aspect-square w-[48%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15" />
             <div className="absolute inset-x-[12%] inset-y-[7%] rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,.18),transparent_68%)] blur-xl" />
-            <div className="relative z-10 flex h-[92%] w-[88%] items-center justify-center overflow-hidden rounded-[2rem] border border-white/30 bg-[linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08))] p-3 shadow-[0_30px_85px_rgba(0,25,30,.34)] backdrop-blur-md sm:w-[84%] sm:p-5">
-              {destacado?.imagen_portada_url ? (
-                <img
-                  src={destacado.imagen_portada_url}
-                  alt={`Joya destacada: ${destacado.titulo}`}
-                  className="h-full w-full rounded-2xl object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,.22)]"
-                />
-              ) : (
-                <div className="grid h-full w-full place-items-center rounded-2xl bg-white/10 text-[#e5d29e]">
-                  <Gem className="size-28" strokeWidth={1} />
-                </div>
-              )}
-              <div className="pointer-events-none absolute inset-x-4 bottom-4 rounded-xl border border-white/25 bg-[#063f46]/75 px-4 py-3 shadow-lg backdrop-blur-md sm:inset-x-6 sm:bottom-6">
+            <div className="relative z-10 flex h-[92%] w-[88%] flex-col overflow-hidden rounded-[2rem] border border-white/30 bg-[linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08))] p-3 shadow-[0_30px_85px_rgba(0,25,30,.34)] backdrop-blur-md sm:w-[84%] sm:p-5">
+              <div className="min-h-0 flex-1 overflow-hidden rounded-t-2xl bg-white">
+                {destacado?.imagen_portada_url ? (
+                  <img src={destacado.imagen_portada_url} alt="Joya destacada del catálogo" className="h-full w-full object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,.22)]" />
+                ) : (
+                  <div className="grid h-full w-full place-items-center bg-white text-[#a48750]">
+                    <Gem className="size-28" strokeWidth={1} />
+                  </div>
+                )}
+              </div>
+              <div className="shrink-0 rounded-b-xl border border-t-0 border-white/25 bg-[#063f46]/90 px-4 py-3 shadow-lg sm:px-5">
                 <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#d4bd83]">Joya destacada</p>
                 <p className="mt-1 truncate text-sm font-semibold text-white">{destacado?.titulo ?? "Diseños creados para joyería"}</p>
-                <p className="mt-0.5 text-[10px] text-white/65">{destacado ? destacado.categoria + " · " + destacado.nombre_vendedor : "Modelos 3D · Diseño CAD"}</p>
+                <p className="mt-0.5 text-[10px] text-white/70">{destacado ? destacado.categoria + " · " + destacado.nombre_vendedor : "Modelos 3D · Diseño CAD"}</p>
               </div>
             </div>
             <div className="absolute right-[1%] top-[10%] z-20 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-[#073f49]/90 px-3 py-2 text-[10px] font-semibold text-white shadow-xl backdrop-blur-md">
