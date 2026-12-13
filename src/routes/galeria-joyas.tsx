@@ -230,7 +230,7 @@ function MarketplaceArchivosPage() {
             <div className="relative z-10 flex h-[92%] w-[88%] flex-col overflow-hidden rounded-[2rem] border border-white/30 bg-[linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08))] p-3 shadow-[0_30px_85px_rgba(0,25,30,.34)] backdrop-blur-md sm:w-[84%] sm:p-5">
               <div className="min-h-0 flex-1 overflow-hidden rounded-t-2xl bg-white">
                 {destacado?.imagen_portada_url ? (
-                  <img src={destacado.imagen_portada_url} alt="Joya destacada del catálogo" className="h-full w-full object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,.22)]" />
+                  <img src={destacado.imagen_portada_url} alt="Joya destacada del catálogo" className="h-full w-full object-cover object-center drop-shadow-[0_18px_24px_rgba(0,0,0,.22)]" />
                 ) : (
                   <div className="grid h-full w-full place-items-center bg-white text-[#a48750]">
                     <Gem className="size-28" strokeWidth={1} />
