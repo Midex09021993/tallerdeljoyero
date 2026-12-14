@@ -336,6 +336,9 @@ function GuiasPage() {
     const style = categoryStyles[guia.categoria] || categoryStyles["Metalurgia y materiales"]!;
     const Icon = style.icon;
     const updateDate = (guia as { fechaActualizacion?: string }).fechaActualizacion;
+    const hasUpdateDate = typeof updateDate === "string" &&
+      updateDate !== "[COMPLETAR]" &&
+      !Number.isNaN(Date.parse(updateDate));
     const publishedDate = (guia as { fechaPublicacion?: string }).fechaPublicacion;
     const isNew = typeof publishedDate === "string" && publishedDate !== "[COMPLETAR]" &&
       !Number.isNaN(Date.parse(publishedDate)) && Date.now() - Date.parse(publishedDate) <= 30 * 24 * 60 * 60 * 1000 &&
@@ -353,7 +356,7 @@ function GuiasPage() {
         <p className="guide-category" style={{ color: style.color }}>{guia.categoria.toUpperCase()}</p>
         <h2 className="guide-title"><Link to="/guias/$slug" params={{ slug: guia.slug }} title={`Leer: ${guia.titulo}`}>{guia.titulo}</Link></h2>
         <p className="guide-excerpt">{guia.descripcion}</p>
-        <p className="guide-updated">Actualizado: <span>{updateDate || "[COMPLETAR]"}</span></p>
+        {hasUpdateDate && <p className="guide-updated">Actualizado: <span>{updateDate}</span></p>}
         <div className="guide-card-footer">
           <div className="guide-tools">
             {"herramientaHref" in guia && guia.herramientaHref ? (
