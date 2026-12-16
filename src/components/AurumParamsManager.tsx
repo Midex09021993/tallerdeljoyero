@@ -370,7 +370,7 @@ export function AurumParamsManager() {
   );
 
   return (
-    <div className="w-full overflow-hidden border border-[#555] bg-[#3b3b3b] text-[#e6e6e6]">
+    <div className="relative left-1/2 w-[calc(100%+240px)] max-w-none -translate-x-1/2 overflow-hidden border border-[#555] bg-[#3b3b3b] text-[#e6e6e6] xl:w-[calc(100%+320px)]">
       <header className="flex flex-wrap items-start justify-between gap-3 flex h-11 items-center justify-between border-b border-[#242424] bg-[#303030] px-3">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-xl border border-[#f07861]/40 bg-[#454545] text-[#f07861]"><Settings2 className="size-5" /></span>
