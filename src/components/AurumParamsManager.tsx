@@ -380,10 +380,97 @@ export function AurumParamsManager() {
               </div>
             ) : null}
             {tab === "print" ? <>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {[{ key: "layerHeight" as const, label: "Layer Height", unit: "mm", step: "0.001" }, { key: "bottomLayers" as const, label: "Cantidad de capas inferiores", unit: "capas", step: "1" }, { key: "transitionLayers" as const, label: "Transition layer", unit: "capas", step: "1" }].map((item) => <label key={item.key} className="rounded-lg border border-[#555] bg-[#414141] p-3"><span className="block text-[10px] font-semibold text-[#aaa]">{item.label}</span><span className="mt-2 flex items-center gap-2"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-9 min-w-0 flex-1 rounded-md border border-[#555] bg-[#171717] px-2 text-right text-sm tabular-nums outline-none focus:border-[#f07861]" /><span className="text-[10px] text-[#aaa]">{item.unit}</span></span></label>)}
+              <div className="grid grid-cols-[minmax(130px,1fr)_minmax(110px,.8fr)_minmax(130px,1fr)_minmax(110px,.8fr)_minmax(130px,1fr)_minmax(70px,.5fr)] items-center gap-x-3 border-b border-[#555] pb-3">
+                {[
+                  { key: "layerHeight" as const, label: "Layer Height :", unit: "mm", step: "0.001" },
+                  { key: "bottomLayers" as const, label: "Cantidad de capas inferiores :", unit: "", step: "1" },
+                  { key: "transitionLayers" as const, label: "Transition layer :", unit: "", step: "1" },
+                ].map((item) => (
+                  <label key={item.key} className="contents">
+                    <span className="text-[11px] text-[#ddd]">{item.label}</span>
+                    <span className="relative">
+                      <input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-8 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
+                      {item.unit ? <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span> : null}
+                    </span>
+                  </label>
+                ))}
               </div>
-              <div className="grid gap-5 md:grid-cols-2">{sections.map((section) => <div key={section.title} className="rounded-lg border border-[#555] p-3"><h3 className="mb-1 text-xs font-bold">{section.title}</h3>{section.fields.map((item) => field(item.key, item.label, item.unit, item.step))}</div>)}</div>
+
+              <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
+                <section className="min-w-0">
+                  <h3 className="mb-1 border-b border-[#555] pb-2 text-[11px] font-bold text-[#eee]">Bottom layer settings</h3>
+                  {[
+                    { key: "bottomExposure" as const, label: "Tiempo de exposición de capas inferiores :", unit: "s", step: "0.1" },
+                    { key: "bottomWaitAfterRetract" as const, label: "Tiempo de espera después del retorno inferior :", unit: "s", step: "0.1" },
+                    { key: "bottomWaitBeforeLift" as const, label: "Tiempo de espera antes de la elevación inferior :", unit: "s", step: "0.1" },
+                    { key: "bottomWaitAfterLift" as const, label: "Tiempo de espera después de la elevación inferior :", unit: "s", step: "0.1" },
+                  ].map((item) => (
+                    <label key={item.key} className="grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(110px,220px)] items-center gap-3 text-[11px] text-[#ddd]">
+                      <span className="leading-4">{item.label}</span>
+                      <span className="relative"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span></span>
+                    </label>
+                  ))}
+                  <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
+                    <span></span><span className="text-center">D1</span><span className="text-center">D2</span>
+                    {[
+                      ["Distancia de elevación inferior :", "bottomLiftDistance1", "bottomLiftDistance2"],
+                      ["Distancia de retracción inferior :", "bottomRetractDistance1", "bottomRetractDistance2"],
+                    ].map(([label, first, second]) => <React.Fragment key={first}>
+                      <span className="flex items-center text-[11px]">{label}</span>
+                      {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="0.001" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">mm</span></span>)}
+                    </React.Fragment>)}
+                  </div>
+                  <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
+                    <span></span><span className="text-center">S1</span><span className="text-center">S2</span>
+                    {[
+                      ["Velocidad de elevación inferior :", "bottomLiftSpeed1", "bottomLiftSpeed2"],
+                      ["Velocidad de retracción inferior :", "bottomRetractSpeed1", "bottomRetractSpeed2"],
+                    ].map(([label, first, second]) => <React.Fragment key={first}>
+                      <span className="flex items-center text-[11px]">{label}</span>
+                      {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="1" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-12 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-[#aaa]">mm/min</span></span>)}
+                    </React.Fragment>)}
+                  </div>
+                </section>
+
+                <section className="min-w-0">
+                  <h3 className="mb-1 border-b border-[#555] pb-2 text-[11px] font-bold text-[#eee]">Common layer settings</h3>
+                  {[
+                    { key: "normalExposure" as const, label: "Tiempo de exposición :", unit: "s", step: "0.1" },
+                    { key: "waitBeforeCure" as const, label: "Esperar antes de curar :", unit: "s", step: "0.1" },
+                    { key: "waitAfterCure" as const, label: "Esperar después de curar :", unit: "s", step: "0.1" },
+                    { key: "waitAfterLift" as const, label: "Esperar después de elevar :", unit: "s", step: "0.1" },
+                  ].map((item) => (
+                    <label key={item.key} className="grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(110px,220px)] items-center gap-3 text-[11px] text-[#ddd]">
+                      <span className="leading-4">{item.label}</span>
+                      <span className="relative"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span></span>
+                    </label>
+                  ))}
+                  <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
+                    <span></span><span className="text-center">D1</span><span className="text-center">D2</span>
+                    {[
+                      ["Distancia de elevación :", "liftDistance1", "liftDistance2"],
+                      ["Distancia de retracción :", "retractDistance1", "retractDistance2"],
+                    ].map(([label, first, second]) => <React.Fragment key={first}>
+                      <span className="flex items-center text-[11px]">{label}</span>
+                      {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="0.001" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">mm</span></span>)}
+                    </React.Fragment>)}
+                  </div>
+                  <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
+                    <span></span><span className="text-center">S1</span><span className="text-center">S2</span>
+                    {[
+                      ["Velocidad de elevación :", "liftSpeed1", "liftSpeed2"],
+                      ["Velocidad de retracción :", "retractSpeed1", "retractSpeed2"],
+                    ].map(([label, first, second]) => <React.Fragment key={first}>
+                      <span className="flex items-center text-[11px]">{label}</span>
+                      {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="1" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-12 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-[#aaa]">mm/min</span></span>)}
+                    </React.Fragment>)}
+                  </div>
+                </section>
+              </div>
+              <label className="grid grid-cols-[minmax(160px,1fr)_minmax(150px,220px)] items-center gap-3 border-t border-[#555] pt-3 text-xs text-[#ddd]">
+                <span>Modo de parámetros</span>
+                <select value={parameters.parameterMode} onChange={(event) => setParameters((current) => ({ ...current, parameterMode: event.target.value }))} className="h-8 rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="static">El modo estático</option><option value="dynamic">El modo dinámico</option></select>
+              </label>
             </> : null}
             {tab === "advanced" ? <>
               <div className="space-y-3">
