@@ -466,10 +466,7 @@ export function AurumParamsManager() {
                   </div>
                 </section>
               </div>
-              <label className="grid grid-cols-[minmax(160px,1fr)_minmax(150px,220px)] items-center gap-3 border-t border-[#555] pt-3 text-xs text-[#ddd]">
-                <span>Modo de parámetros</span>
-                <select value={parameters.parameterMode} onChange={(event) => setParameters((current) => ({ ...current, parameterMode: event.target.value }))} className="h-8 rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="static">El modo estático</option><option value="dynamic">El modo dinámico</option></select>
-              </label>
+     </label>
             </> : null}
             {tab === "advanced" ? <>
               <div className="space-y-3">
