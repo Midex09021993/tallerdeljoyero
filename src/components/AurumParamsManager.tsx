@@ -37,6 +37,12 @@ type SavedProfile = {
   name: string;
   printer: string;
   resin: string;
+  resinType: string;
+  resinDensity: number;
+  resinCost: number;
+  resinCurrency: string;
+  resinUnit: string;
+  notes: string;
   parameters: ParameterSet;
   updatedAt: string;
 };
@@ -105,6 +111,12 @@ export function AurumParamsManager() {
   const [profileName, setProfileName] = useState("Mi configuración");
   const [printer, setPrinter] = useState<string>(PRINTER_CATALOG[0].id);
   const [resin, setResin] = useState("Resina estándar");
+  const [resinType, setResinType] = useState("normal");
+  const [resinDensity, setResinDensity] = useState(1.3);
+  const [resinCost, setResinCost] = useState(0);
+  const [resinCurrency, setResinCurrency] = useState("USD");
+  const [resinUnit, setResinUnit] = useState("L");
+  const [notes, setNotes] = useState("");
   const [parameters, setParameters] = useState<ParameterSet>(DEFAULT_PARAMETERS);
   const [tab, setTab] = useState<"price" | "print" | "advanced">("print");
   const [notice, setNotice] = useState("");
@@ -141,6 +153,12 @@ export function AurumParamsManager() {
     setSelectedId("");
     setProfileName("Nueva configuración");
     setResin("Resina estándar");
+    setResinType("normal");
+    setResinDensity(1.3);
+    setResinCost(0);
+    setResinCurrency("USD");
+    setResinUnit("L");
+    setNotes("");
     setParameters(DEFAULT_PARAMETERS);
     setNotice("Impresora seleccionada. Crea su primer perfil.");
   };
@@ -154,6 +172,12 @@ export function AurumParamsManager() {
     setProfileName(profile.name);
     setPrinter(profile.printer);
     setResin(profile.resin);
+    setResinType(profile.resinType || "normal");
+    setResinDensity(profile.resinDensity ?? 1.3);
+    setResinCost(profile.resinCost ?? 0);
+    setResinCurrency(profile.resinCurrency || "USD");
+    setResinUnit(profile.resinUnit || "L");
+    setNotes(profile.notes || "");
     setParameters({ ...DEFAULT_PARAMETERS, ...profile.parameters });
     setNotice("Configuración cargada");
   };
@@ -175,7 +199,7 @@ export function AurumParamsManager() {
     const now = new Date().toISOString();
     const profile: SavedProfile = {
       id: selectedId || (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now())),
-      name, printer, resin, parameters, updatedAt: now,
+      name, printer, resin, resinType, resinDensity, resinCost, resinCurrency, resinUnit, notes, parameters, updatedAt: now,
     };
     const next = selectedId
       ? profiles.map((item) => item.id === selectedId ? profile : item)
@@ -218,6 +242,12 @@ export function AurumParamsManager() {
         name: typeof candidate.name === "string" ? candidate.name : file.name.replace(/\.json$/i, ""),
         printer: typeof candidate.printer === "string" ? candidate.printer : "Impresora 3D",
         resin: typeof candidate.resin === "string" ? candidate.resin : "Resina estándar",
+        resinType: typeof candidate.resinType === "string" ? candidate.resinType : "normal",
+        resinDensity: typeof candidate.resinDensity === "number" ? candidate.resinDensity : 1.3,
+        resinCost: typeof candidate.resinCost === "number" ? candidate.resinCost : 0,
+        resinCurrency: typeof candidate.resinCurrency === "string" ? candidate.resinCurrency : "USD",
+        resinUnit: typeof candidate.resinUnit === "string" ? candidate.resinUnit : "L",
+        notes: typeof candidate.notes === "string" ? candidate.notes : "",
         parameters: { ...DEFAULT_PARAMETERS, ...candidate.parameters },
         updatedAt: new Date().toISOString(),
       };
@@ -306,7 +336,34 @@ export function AurumParamsManager() {
           </nav>
 
           <div className="space-y-5 p-4 sm:p-5">
-            {tab === "price" ? <div className="rounded-lg border border-dashed border-[#555] p-6 text-center"><p className="text-sm font-semibold">Datos de coste del perfil</p><p className="mt-2 text-xs text-[#aaa]">La ficha de coste se incorporará en una siguiente etapa. Los parámetros de impresión se guardan desde la pestaña Imprimir y Avanzado.</p></div> : null}
+            {tab === "price" ? (
+              <div className="space-y-3">
+                <label className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-center gap-3 text-xs text-[#ddd]">
+                  <span>Tipo de resina :</span>
+                  <select value={resinType} onChange={(event) => setResinType(event.target.value)} className="h-8 min-w-0 rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]">
+                    <option value="normal">normal</option><option value="castable">Castable / calcinable</option><option value="water-washable">Lavable con agua</option><option value="tough">Tough / resistente</option><option value="flexible">Flexible</option><option value="other">Otra</option>
+                  </select>
+                </label>
+                <label className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-center gap-3 text-xs text-[#ddd]">
+                  <span>Densidad de la resina :</span>
+                  <span className="relative"><input type="number" min="0" step="0.001" value={resinDensity} onChange={(event) => setResinDensity(Math.max(0, Number(event.target.value)))} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-14 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">g/ml</span></span>
+                </label>
+                <div className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-center gap-3 text-xs text-[#ddd]">
+                  <span>Costo de la resina :</span>
+                  <div className="grid min-w-0 grid-cols-[minmax(75px,1fr)_minmax(130px,1.7fr)_18px_minmax(55px,.7fr)] items-center gap-2">
+                    <input type="number" min="0" step="0.001" value={resinCost} onChange={(event) => setResinCost(Math.max(0, Number(event.target.value)))} className="h-8 min-w-0 rounded-sm border border-[#222] bg-[#171717] px-2 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
+                    <select value={resinCurrency} onChange={(event) => setResinCurrency(event.target.value)} className="h-8 min-w-0 rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="USD">USD (dólar estadounidense)</option><option value="PEN">PEN (sol peruano)</option><option value="EUR">EUR (euro)</option><option value="MXN">MXN (peso mexicano)</option><option value="COP">COP (peso colombiano)</option><option value="CLP">CLP (peso chileno)</option></select>
+                    <span className="text-center text-[#aaa]">/</span>
+                    <select value={resinUnit} onChange={(event) => setResinUnit(event.target.value)} className="h-8 min-w-0 rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="L">L</option><option value="ml">ml</option><option value="kg">kg</option><option value="g">g</option></select>
+                  </div>
+                </div>
+                <label className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-start gap-3 text-xs text-[#ddd]">
+                  <span className="pt-2">Notas :</span>
+                  <textarea rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} className="min-h-8 w-full resize-y rounded-sm border border-[#222] bg-[#171717] px-2 py-2 text-xs text-white outline-none focus:border-[#f07861]" />
+                </label>
+                <p className="pt-2 text-[10px] text-[#999]">Estos datos se guardan junto con el perfil de impresora y resina.</p>
+              </div>
+            ) : null}
             {tab === "print" ? <>
               <div className="grid gap-3 sm:grid-cols-3">
                 {[{ key: "layerHeight" as const, label: "Layer Height", unit: "mm", step: "0.001" }, { key: "bottomLayers" as const, label: "Cantidad de capas inferiores", unit: "capas", step: "1" }, { key: "transitionLayers" as const, label: "Transition layer", unit: "capas", step: "1" }].map((item) => <label key={item.key} className="rounded-lg border border-[#555] bg-[#414141] p-3"><span className="block text-[10px] font-semibold text-[#aaa]">{item.label}</span><span className="mt-2 flex items-center gap-2"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-9 min-w-0 flex-1 rounded-md border border-[#555] bg-[#171717] px-2 text-right text-sm tabular-nums outline-none focus:border-[#f07861]" /><span className="text-[10px] text-[#aaa]">{item.unit}</span></span></label>)}
