@@ -325,13 +325,32 @@ export function AurumParamsManager() {
 
       <div className="grid gap-0 lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="overflow-hidden border-r border-[#222] bg-[#303030]">
-          <div className="border-b border-[#555] p-3"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#aaa]">Mis configuraciones</p><p className="mt-1 text-xs text-[#aaa]">{profiles.length} perfiles guardados en este dispositivo</p></div>
+          <div className="border-b border-[#555] p-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#aaa]">Impresoras disponibles</p>
+            <p className="mt-1 text-xs text-[#aaa]">{PRINTER_CATALOG.length} equipos en el catálogo</p>
+          </div>
           <div className="max-h-[520px] space-y-1 overflow-y-auto p-2">
-            {profiles.length === 0 ? <p className="px-3 py-6 text-center text-xs leading-5 text-[#aaa]">Todavía no tienes perfiles guardados. Configura los valores y pulsa Guardar.</p> : profiles.map((profile) => (
-              <button key={profile.id} type="button" onClick={() => loadProfile(profile)} className={`w-full rounded-lg border p-3 text-left transition ${selectedId === profile.id ? "border-[#f07861]/50 bg-[#454545]" : "border-transparent hover:border-[#555] hover:bg-[#454545]"}`}>
-                <span className="block truncate text-sm font-semibold">{profile.name}</span><span className="mt-1 block truncate text-[10px] text-[#aaa]">{profile.printer} · {profile.resin}</span>
-              </button>
-            ))}
+            {PRINTER_CATALOG.map((item) => {
+              const count = profiles.filter((profile) => profile.printer === item.id).length;
+              const isSelected = printer === item.id;
+              return (
+                <button key={item.id} type="button" onClick={() => selectPrinter(item.id)} aria-pressed={isSelected} className={`w-full rounded-md border p-3 text-left transition ${isSelected ? "border-[#f07861]/60 bg-[#454545]" : "border-transparent hover:border-[#555] hover:bg-[#3b3b3b]"}`}>
+                  <span className="flex items-center gap-2 text-xs font-semibold text-[#eee]"><Printer className="size-3.5 shrink-0 text-[#f07861]" />{item.id}</span>
+                  <span className="mt-1 block pl-5 text-[10px] text-[#aaa]">{count} {count === 1 ? "perfil guardado" : "perfiles guardados"}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="border-t border-[#555] p-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#aaa]">Perfiles de esta impresora</p>
+            <div className="mt-2 space-y-1">
+              {printerProfiles.length === 0 ? <p className="px-1 py-3 text-center text-[10px] leading-4 text-[#999]">Aún no hay perfiles guardados para este equipo.</p> : printerProfiles.map((profile) => (
+                <button key={profile.id} type="button" onClick={() => loadProfile(profile)} className={`w-full rounded-md border p-2 text-left transition ${selectedId === profile.id ? "border-[#f07861]/50 bg-[#454545]" : "border-transparent hover:border-[#555] hover:bg-[#3b3b3b]"}`}>
+                  <span className="block truncate text-xs font-semibold text-[#eee]">{profile.name}</span>
+                  <span className="mt-1 block truncate text-[10px] text-[#aaa]">{profile.resin}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </aside>
 
