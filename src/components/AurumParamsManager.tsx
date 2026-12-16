@@ -124,6 +124,7 @@ export function AurumParamsManager() {
   const [profiles, setProfiles] = useState<SavedProfile[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [profileName, setProfileName] = useState("Mi configuración");
+  const [isNewResin, setIsNewResin] = useState(false);
   const [printer, setPrinter] = useState<string>(PRINTER_CATALOG[0].id);
   const [resin, setResin] = useState("Resina estándar");
   const [resinType, setResinType] = useState("normal");
@@ -183,6 +184,7 @@ export function AurumParamsManager() {
   };
 
   const loadProfile = (profile: SavedProfile) => {
+    setIsNewResin(false);
     setSelectedId(profile.id);
     setProfileName(profile.name);
     setPrinter(profile.printer);
@@ -220,15 +222,17 @@ export function AurumParamsManager() {
       ? profiles.map((item) => item.id === selectedId ? profile : item)
       : [...profiles, profile];
     if (persist(next)) {
+      setIsNewResin(false);
       setSelectedId(profile.id);
       setNotice("Configuración guardada en este dispositivo");
     }
   };
 
   const newProfile = () => {
+    setIsNewResin(true);
     setSelectedId("");
-    setProfileName("Nueva configuración");
-    setResin("Resina estándar");
+    setProfileName("");
+    setResin("");
     setParameters(DEFAULT_PARAMETERS);
     setNotice("Nueva configuración lista");
   };
@@ -356,9 +360,27 @@ export function AurumParamsManager() {
 
         <section className="min-w-0 overflow-hidden rounded-xl border border-[#555] bg-[#3b3b3b]">
           <div className="flex flex-wrap items-center gap-2 border-b border-[#555] bg-[#414141] p-3">
-            <label className="min-w-[180px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#aaa]">Nombre del perfil</span><input value={profileName} onChange={(event) => setProfileName(event.target.value)} className="h-8 w-full rounded-sm border border-[#555] bg-[#171717] px-3 text-sm outline-none focus:border-[#f07861]" /></label>
+            <label className="min-w-[180px] flex-1">
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#aaa]">{isNewResin ? "Nombre del perfil" : "Resina / perfil"}</span>
+              {isNewResin ? (
+                <div className="flex gap-1">
+                  <input autoFocus value={profileName} onChange={(event) => setProfileName(event.target.value)} placeholder="Nombre del perfil" className="h-8 min-w-0 flex-1 rounded-sm border border-[#555] bg-[#171717] px-3 text-sm outline-none focus:border-[#f07861]" />
+                  <button type="button" onClick={() => setIsNewResin(false)} className="h-8 rounded-sm border border-[#666] px-2 text-[10px] text-[#ddd] hover:bg-[#505050]">Cancelar</button>
+                </div>
+              ) : (
+                <select value={selectedId} onChange={(event) => {
+                  if (event.target.value === "__new_resin__") { newProfile(); return; }
+                  const selected = profiles.find((profile) => profile.id === event.target.value);
+                  if (selected) loadProfile(selected);
+                }} className="h-8 w-full rounded-sm border border-[#555] bg-[#171717] px-3 text-sm text-white outline-none focus:border-[#f07861]">
+                  <option value="">Seleccionar resina / perfil…</option>
+                  {printerProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.resin || profile.name} — {profile.name}</option>)}
+                  <option value="__new_resin__">＋ New Resin</option>
+                </select>
+              )}
+            </label>
             <div className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#aaa]">Equipo activo</span><p className="flex h-8 items-center rounded-sm border border-[#555] bg-[#171717] px-3 text-xs text-white">{printer}</p></div>
-            <label className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#aaa]">Resina</span><input value={resin} onChange={(event) => setResin(event.target.value)} className="h-10 w-full rounded-lg border border-[#555] bg-[#171717] px-3 text-sm outline-none focus:border-[#f07861]" /></label>
+            <label className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#aaa]">Nombre de resina</span><input value={resin} onChange={(event) => setResin(event.target.value)} placeholder="Ej. BlueCast X-One" className="h-8 w-full rounded-sm border border-[#555] bg-[#171717] px-3 text-sm outline-none focus:border-[#f07861]" /></label>
           </div>
 
           <nav aria-label="Secciones de parámetros" className="grid grid-cols-3 border-b border-[#555]">
