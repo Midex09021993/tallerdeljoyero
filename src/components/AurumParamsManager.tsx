@@ -30,6 +30,17 @@ type ParameterSet = {
   retractSpeed1: number;
   retractSpeed2: number;
   parameterMode: string;
+  antiAliasLevel: number;
+  grayscaleLevel: number;
+  imageBlurLevel: number;
+  supportAntiAliasing: string;
+  toleranceCompensation: number;
+  bottomLightPwm: number;
+  lightPwm: number;
+  scaleX: number;
+  scaleY: number;
+  scaleZ: number;
+  pixelTolerance: number;
 };
 
 type SavedProfile = {
@@ -67,6 +78,10 @@ const DEFAULT_PARAMETERS: ParameterSet = {
   bottomRetractSpeed1: 60, bottomRetractSpeed2: 60,
   liftSpeed1: 60, liftSpeed2: 60, retractSpeed1: 60, retractSpeed2: 60,
   parameterMode: "static",
+  antiAliasLevel: 8, grayscaleLevel: 0, imageBlurLevel: 0,
+  supportAntiAliasing: "disabled", toleranceCompensation: 0,
+  bottomLightPwm: 255, lightPwm: 255,
+  scaleX: 1, scaleY: 1, scaleZ: 1, pixelTolerance: 0,
 };
 
 const sections: { title: string; fields: { key: keyof ParameterSet; label: string; unit: string; step?: string }[] }[] = [
@@ -371,11 +386,51 @@ export function AurumParamsManager() {
               <div className="grid gap-5 md:grid-cols-2">{sections.map((section) => <div key={section.title} className="rounded-lg border border-[#555] p-3"><h3 className="mb-1 text-xs font-bold">{section.title}</h3>{section.fields.map((item) => field(item.key, item.label, item.unit, item.step))}</div>)}</div>
             </> : null}
             {tab === "advanced" ? <>
-              <div className="grid gap-5 xl:grid-cols-2">
-                <div className="space-y-5 rounded-lg border border-[#555] p-4"><h3 className="text-xs font-bold">Ajustes de movimiento · capas inferiores</h3>{distanceFields("Distancia de elevación inferior", "bottomLiftDistance1", "bottomLiftDistance2")}{distanceFields("Distancia de retracción inferior", "bottomRetractDistance1", "bottomRetractDistance2")}{speedFields("Velocidad de elevación inferior", "bottomLiftSpeed1", "bottomLiftSpeed2")}{speedFields("Velocidad de retracción inferior", "bottomRetractSpeed1", "bottomRetractSpeed2")}</div>
-                <div className="space-y-5 rounded-lg border border-[#555] p-4"><h3 className="text-xs font-bold">Ajustes de movimiento · capas normales</h3>{distanceFields("Distancia de elevación", "liftDistance1", "liftDistance2")}{distanceFields("Distancia de retracción", "retractDistance1", "retractDistance2")}{speedFields("Velocidad de elevación", "liftSpeed1", "liftSpeed2")}{speedFields("Velocidad de retracción", "retractSpeed1", "retractSpeed2")}</div>
+              <div className="space-y-3">
+                {[
+                  { key: "antiAliasLevel" as const, label: "Nivel de anti-alias", options: [0, 2, 4, 8, 16].map((n) => ({ value: String(n), label: String(n) })) },
+                  { key: "grayscaleLevel" as const, label: "Nivel de gris", options: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: String(n), label: n === 0 ? "0 [Desactivado]" : String(n) })) },
+                  { key: "imageBlurLevel" as const, label: "Nivel de desenfoque de imagen", options: [0, 1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: n === 0 ? "0 [Desactivado]" : String(n) })) },
+                ].map((item) => (
+                  <label key={item.key} className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
+                    <span>{item.label} :</span>
+                    <select value={String(parameters[item.key])} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]">{item.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+                  </label>
+                ))}
+                <label className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
+                  <span>Anti-Aliasing of support :</span>
+                  <select value={parameters.supportAntiAliasing} onChange={(event) => setParameters((current) => ({ ...current, supportAntiAliasing: event.target.value }))} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="disabled">Desactivado</option><option value="enabled">Activado</option></select>
+                </label>
               </div>
-              <label className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#555] p-3"><span><span className="block text-xs font-semibold">Modo de parámetros</span><span className="text-[10px] text-[#aaa]">Selecciona cómo se aplican los valores de movimiento.</span></span><select value={parameters.parameterMode} onChange={(event) => setParameters((current) => ({ ...current, parameterMode: event.target.value }))} className="h-10 rounded-lg border border-[#555] bg-[#171717] px-3 text-xs"><option value="static">Modo estático</option><option value="dynamic">Modo dinámico</option></select></label>
+              <div className="space-y-3 border-y border-[#555] py-3">
+                {[
+                  { key: "toleranceCompensation" as const, label: "Compensación de tolerancia", unit: "mm", step: "0.001" },
+                  { key: "bottomLightPwm" as const, label: "PWM de la luz inferior", unit: "", step: "1" },
+                  { key: "lightPwm" as const, label: "PWM de la luz", unit: "", step: "1" },
+                ].map((item) => (
+                  <label key={item.key} className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
+                    <span>{item.label} :</span>
+                    <span className="relative"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-10 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span></span>
+                  </label>
+                ))}
+              </div>
+              <div className="space-y-3 border-b border-[#555] pb-3">
+                <div className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]"><span>Factor de escalado :</span><span className="text-right text-[10px] text-[#aaa]">X / Y / Z</span></div>
+                {([{ key: "scaleX", axis: "X" }, { key: "scaleY", axis: "Y" }, { key: "scaleZ", axis: "Z" }] as const).map((item) => (
+                  <label key={item.key} className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
+                    <span className="pl-2">{item.axis} :</span>
+                    <input type="number" min="0" step="0.0001" value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
+                  </label>
+                ))}
+              </div>
+              <label className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
+                <span>Tolerancia de reducción de punto de lámina :</span>
+                <span className="relative"><input type="number" min="0" step="0.001" value={parameters.pixelTolerance} onChange={(event) => updateNumber("pixelTolerance", event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-10 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">mm</span></span>
+              </label>
+              <label className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 border-t border-[#555] pt-3 text-xs text-[#ddd]">
+                <span>Modo de parámetros :</span>
+                <select value={parameters.parameterMode} onChange={(event) => setParameters((current) => ({ ...current, parameterMode: event.target.value }))} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="static">El modo estático</option><option value="dynamic">El modo dinámico</option></select>
+              </label>
             </> : null}
           </div>
 
