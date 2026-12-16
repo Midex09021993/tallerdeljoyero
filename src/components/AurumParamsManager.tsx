@@ -466,7 +466,6 @@ export function AurumParamsManager() {
                   </div>
                 </section>
               </div>
-     </label>
             </> : null}
             {tab === "advanced" ? <>
               <div className="space-y-3">
