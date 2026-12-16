@@ -415,20 +415,20 @@ export function AurumParamsManager() {
                     {[
                       ["Distancia de elevación inferior :", "bottomLiftDistance1", "bottomLiftDistance2"],
                       ["Distancia de retracción inferior :", "bottomRetractDistance1", "bottomRetractDistance2"],
-                    ].map(([label, first, second]) => <React.Fragment key={first}>
+                    ].map(([label, first, second]) => <div key={first} className="contents">
                       <span className="flex items-center text-[11px]">{label}</span>
                       {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="0.001" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">mm</span></span>)}
-                    </React.Fragment>)}
+                    </div>)}
                   </div>
                   <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
                     <span></span><span className="text-center">S1</span><span className="text-center">S2</span>
                     {[
                       ["Velocidad de elevación inferior :", "bottomLiftSpeed1", "bottomLiftSpeed2"],
                       ["Velocidad de retracción inferior :", "bottomRetractSpeed1", "bottomRetractSpeed2"],
-                    ].map(([label, first, second]) => <React.Fragment key={first}>
+                    ].map(([label, first, second]) => <div key={first} className="contents">
                       <span className="flex items-center text-[11px]">{label}</span>
                       {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="1" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-12 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-[#aaa]">mm/min</span></span>)}
-                    </React.Fragment>)}
+                    </div>)}
                   </div>
                 </section>
 
@@ -450,20 +450,20 @@ export function AurumParamsManager() {
                     {[
                       ["Distancia de elevación :", "liftDistance1", "liftDistance2"],
                       ["Distancia de retracción :", "retractDistance1", "retractDistance2"],
-                    ].map(([label, first, second]) => <React.Fragment key={first}>
+                    ].map(([label, first, second]) => <div key={first} className="contents">
                       <span className="flex items-center text-[11px]">{label}</span>
                       {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="0.001" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">mm</span></span>)}
-                    </React.Fragment>)}
+                    </div>)}
                   </div>
                   <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
                     <span></span><span className="text-center">S1</span><span className="text-center">S2</span>
                     {[
                       ["Velocidad de elevación :", "liftSpeed1", "liftSpeed2"],
                       ["Velocidad de retracción :", "retractSpeed1", "retractSpeed2"],
-                    ].map(([label, first, second]) => <React.Fragment key={first}>
+                    ].map(([label, first, second]) => <div key={first} className="contents">
                       <span className="flex items-center text-[11px]">{label}</span>
                       {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="1" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-12 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-[#aaa]">mm/min</span></span>)}
-                    </React.Fragment>)}
+                    </div>)}
                   </div>
                 </section>
               </div>
