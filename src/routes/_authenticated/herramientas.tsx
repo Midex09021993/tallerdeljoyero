@@ -8,7 +8,6 @@ import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { CalculadoraYeso } from "@/components/CalculadoraYesoAgua";
 import { CalculadoraPesoGemas } from "@/components/CalculadoraPesoGemas";
 import { AsistenteImpresion3D } from "@/components/AsistenteImpresion3D";
-import { AurumCausticsLab } from "@/components/aurum-caustics/AurumCausticsLab";
 import { AurumArchitectureExplorer } from "@/components/aurum/AurumArchitectureExplorer";
 import { AurumParamsManager } from "@/components/AurumParamsManager";
 import { useSesion } from "@/lib/auth";
@@ -32,7 +31,6 @@ type HerramientaInterna =
   | "gemas"
   | "tallas"
   | "impresion"
-  | "caustics"
   | "parametros"
   | null;
 
@@ -105,7 +103,6 @@ function HerramientasPage() {
     gemas: "Calculadora de peso de gemas",
     tallas: "Conversor de tallas de anillo",
     impresion: "Asistente de impresión 3D",
-    caustics: "AURUM CAUSTICS · Laboratorio óptico",
     parametros: "AURUM PARAMS · Gestor de parámetros",
   };
 
@@ -116,7 +113,6 @@ function HerramientasPage() {
     { id: "gemas" as const, titulo: "Peso de gemas", Icono: CircleDot },
     { id: "tallas" as const, titulo: "Tallas de anillo", Icono: Ruler },
     { id: "impresion" as const, titulo: "Impresión 3D", Icono: CircleDot },
-    { id: "caustics" as const, titulo: "AURUM CAUSTICS", Icono: Gem },
     { id: "parametros" as const, titulo: "AURUM PARAMS", Icono: Settings2 },
   ];
 
@@ -380,7 +376,6 @@ function HerramientasPage() {
               {herramientaActiva === "gemas" ? <CalculadoraPesoGemas /> : null}
               {herramientaActiva === "tallas" ? <ConversorTallasAnillo /> : null}
               {herramientaActiva === "impresion" ? <AsistenteImpresion3D /> : null}
-              {herramientaActiva === "caustics" ? <AurumCausticsLab /> : null}
               {herramientaActiva === "parametros" ? <AurumParamsManager /> : null}
             </div>
           </section>
