@@ -116,10 +116,9 @@ export function AurumParamsManager() {
   }, []);
 
   useEffect(() => {
-    if (notice) {
-      const timer = window.setTimeout(() => setNotice(""), 2800);
-      return () => window.clearTimeout(timer);
-    }
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(""), 2800);
+    return () => window.clearTimeout(timer);
   }, [notice]);
 
   const activeProfile = useMemo(() => profiles.find((profile) => profile.id === selectedId), [profiles, selectedId]);
