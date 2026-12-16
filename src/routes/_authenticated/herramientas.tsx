@@ -121,6 +121,7 @@ function HerramientasPage() {
       titulo="Herramientas"
       subtitulo="Utilidades técnicas del taller"
       atrasMovil={{ to: "/inicio" }}
+      ocultarEncabezado
     >
       <div className="mx-auto w-full max-w-[1440px] space-y-5">
         <section aria-label="Seleccionar herramienta" className="relative rounded-2xl border border-border bg-card p-2 shadow-card">
