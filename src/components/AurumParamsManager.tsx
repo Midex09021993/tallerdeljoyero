@@ -41,6 +41,13 @@ type SavedProfile = {
   updatedAt: string;
 };
 
+const PRINTER_CATALOG = [
+  { id: "ELEGOO MARS 4 DLP", brand: "ELEGOO", model: "MARS 4 DLP" },
+  { id: "AnyCubic Photon D2", brand: "AnyCubic", model: "Photon D2" },
+  { id: "AnyCubic Photon Ultra", brand: "AnyCubic", model: "Photon Ultra" },
+  { id: "ELEGOO MARS 4 ULTRA 16K", brand: "ELEGOO", model: "MARS 4 ULTRA 16K" },
+] as const;
+
 const STORAGE_KEY = "aurum:params:profiles:v1";
 const DEFAULT_PARAMETERS: ParameterSet = {
   layerHeight: 0.03, bottomLayers: 5, transitionLayers: 10,
@@ -96,7 +103,7 @@ export function AurumParamsManager() {
   const [profiles, setProfiles] = useState<SavedProfile[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [profileName, setProfileName] = useState("Mi configuración");
-  const [printer, setPrinter] = useState("Impresora 3D");
+  const [printer, setPrinter] = useState<string>(PRINTER_CATALOG[0].id);
   const [resin, setResin] = useState("Resina estándar");
   const [parameters, setParameters] = useState<ParameterSet>(DEFAULT_PARAMETERS);
   const [tab, setTab] = useState<"price" | "print" | "advanced">("print");
@@ -121,7 +128,22 @@ export function AurumParamsManager() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  const printerProfiles = useMemo(() => profiles.filter((profile) => profile.printer === printer), [profiles, printer]);
   const activeProfile = useMemo(() => profiles.find((profile) => profile.id === selectedId), [profiles, selectedId]);
+
+  const selectPrinter = (nextPrinter: string) => {
+    setPrinter(nextPrinter);
+    const firstProfile = profiles.find((profile) => profile.printer === nextPrinter);
+    if (firstProfile) {
+      loadProfile(firstProfile);
+      return;
+    }
+    setSelectedId("");
+    setProfileName("Nueva configuración");
+    setResin("Resina estándar");
+    setParameters(DEFAULT_PARAMETERS);
+    setNotice("Impresora seleccionada. Crea su primer perfil.");
+  };
 
   const updateNumber = (key: keyof ParameterSet, value: string) => {
     setParameters((current) => ({ ...current, [key]: value === "" ? 0 : Number(value) }));
@@ -272,7 +294,7 @@ export function AurumParamsManager() {
         <section className="min-w-0 overflow-hidden rounded-xl border border-[#555] bg-[#3b3b3b]">
           <div className="flex flex-wrap items-center gap-2 border-b border-[#555] bg-[#414141] p-3">
             <label className="min-w-[180px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#aaa]">Nombre del perfil</span><input value={profileName} onChange={(event) => setProfileName(event.target.value)} className="h-8 w-full rounded-sm border border-[#555] bg-[#171717] px-3 text-sm outline-none focus:border-[#f07861]" /></label>
-            <label className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#aaa]">Impresora</span><input value={printer} onChange={(event) => setPrinter(event.target.value)} className="h-10 w-full rounded-lg border border-[#555] bg-[#171717] px-3 text-sm outline-none focus:border-[#f07861]" /></label>
+            <div className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#aaa]">Equipo activo</span><p className="flex h-8 items-center rounded-sm border border-[#555] bg-[#171717] px-3 text-xs text-white">{printer}</p></div>
             <label className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#aaa]">Resina</span><input value={resin} onChange={(event) => setResin(event.target.value)} className="h-10 w-full rounded-lg border border-[#555] bg-[#171717] px-3 text-sm outline-none focus:border-[#f07861]" /></label>
           </div>
 
