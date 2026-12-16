@@ -19,12 +19,14 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CatalogoPublicoRouteImport } from './routes/catalogo-publico'
 import { Route as ClienteRouteImport } from './routes/cliente'
 import { Route as ComunidadRouteImport } from './routes/comunidad'
+import { Route as CursoDisenoCad3dJoyeriaRouteImport } from './routes/curso-diseno-cad-3d-joyeria'
 import { Route as CursosDiseno3dRouteImport } from './routes/cursos-diseno-3d'
 import { Route as DirectorioRouteImport } from './routes/directorio'
 import { Route as GaleriaJoyasRouteImport } from './routes/galeria-joyas'
 import { Route as GuiasRouteImport } from './routes/guias'
 import { Route as HerramientasPublicasRouteImport } from './routes/herramientas-publicas'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as OpenLabJoyeria3dRouteImport } from './routes/open-lab-joyeria-3d'
 import { Route as RecuperarContrasenaRouteImport } from './routes/recuperar-contrasena'
 import { Route as TiendaRouteImport } from './routes/tienda'
 import { Route as SlugIndexRouteImport } from './routes/$slug.index'
@@ -57,6 +59,8 @@ import { Route as AuthenticatedMensajesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedMiNubeRouteImport } from './routes/_authenticated/mi-nube'
 import { Route as AuthenticatedMigracionRouteImport } from './routes/_authenticated/migracion'
 import { Route as AuthenticatedMonitorRouteImport } from './routes/_authenticated/monitor'
+import { Route as AuthenticatedOpenLabInscripcionRouteImport } from './routes/_authenticated/open-lab-inscripcion'
+import { Route as AuthenticatedOpenLabPrimerAnilloRouteImport } from './routes/_authenticated/open-lab-primer-anillo'
 import { Route as AuthenticatedOperarioRouteImport } from './routes/_authenticated/operario'
 import { Route as AuthenticatedPedidosRouteImport } from './routes/_authenticated/pedidos'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
@@ -141,6 +145,11 @@ const ComunidadRoute = ComunidadRouteImport.update({
   path: '/comunidad',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CursoDisenoCad3dJoyeriaRoute = CursoDisenoCad3dJoyeriaRouteImport.update({
+  id: '/curso-diseno-cad-3d-joyeria',
+  path: '/curso-diseno-cad-3d-joyeria',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CursosDiseno3dRoute = CursosDiseno3dRouteImport.update({
   id: '/cursos-diseno-3d',
   path: '/cursos-diseno-3d',
@@ -169,6 +178,11 @@ const HerramientasPublicasRoute = HerramientasPublicasRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpenLabJoyeria3dRoute = OpenLabJoyeria3dRouteImport.update({
+  id: '/open-lab-joyeria-3d',
+  path: '/open-lab-joyeria-3d',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecuperarContrasenaRoute = RecuperarContrasenaRouteImport.update({
@@ -344,6 +358,18 @@ const AuthenticatedMonitorRoute = AuthenticatedMonitorRouteImport.update({
   path: '/monitor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOpenLabInscripcionRoute =
+  AuthenticatedOpenLabInscripcionRouteImport.update({
+    id: '/open-lab-inscripcion',
+    path: '/open-lab-inscripcion',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOpenLabPrimerAnilloRoute =
+  AuthenticatedOpenLabPrimerAnilloRouteImport.update({
+    id: '/open-lab-primer-anillo',
+    path: '/open-lab-primer-anillo',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOperarioRoute = AuthenticatedOperarioRouteImport.update({
   id: '/operario',
   path: '/operario',
@@ -537,12 +563,14 @@ export interface FileRoutesByFullPath {
   '/catalogo-publico': typeof CatalogoPublicoRoute
   '/cliente': typeof ClienteRoute
   '/comunidad': typeof ComunidadRoute
+  '/curso-diseno-cad-3d-joyeria': typeof CursoDisenoCad3dJoyeriaRoute
   '/cursos-diseno-3d': typeof CursosDiseno3dRoute
   '/directorio': typeof DirectorioRoute
   '/galeria-joyas': typeof GaleriaJoyasRoute
   '/guias': typeof GuiasRouteWithChildren
   '/herramientas-publicas': typeof HerramientasPublicasRouteWithChildren
   '/mcp': typeof McpRoute
+  '/open-lab-joyeria-3d': typeof OpenLabJoyeria3dRoute
   '/recuperar-contrasena': typeof RecuperarContrasenaRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
@@ -574,6 +602,8 @@ export interface FileRoutesByFullPath {
   '/mi-nube': typeof AuthenticatedMiNubeRoute
   '/migracion': typeof AuthenticatedMigracionRoute
   '/monitor': typeof AuthenticatedMonitorRoute
+  '/open-lab-inscripcion': typeof AuthenticatedOpenLabInscripcionRoute
+  '/open-lab-primer-anillo': typeof AuthenticatedOpenLabPrimerAnilloRoute
   '/operario': typeof AuthenticatedOperarioRoute
   '/pedidos': typeof AuthenticatedPedidosRouteWithChildren
   '/perfil': typeof AuthenticatedPerfilRoute
@@ -619,12 +649,14 @@ export interface FileRoutesByTo {
   '/catalogo-publico': typeof CatalogoPublicoRoute
   '/cliente': typeof ClienteRoute
   '/comunidad': typeof ComunidadRoute
+  '/curso-diseno-cad-3d-joyeria': typeof CursoDisenoCad3dJoyeriaRoute
   '/cursos-diseno-3d': typeof CursosDiseno3dRoute
   '/directorio': typeof DirectorioRoute
   '/galeria-joyas': typeof GaleriaJoyasRoute
   '/guias': typeof GuiasRouteWithChildren
   '/herramientas-publicas': typeof HerramientasPublicasRouteWithChildren
   '/mcp': typeof McpRoute
+  '/open-lab-joyeria-3d': typeof OpenLabJoyeria3dRoute
   '/recuperar-contrasena': typeof RecuperarContrasenaRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
@@ -655,6 +687,8 @@ export interface FileRoutesByTo {
   '/mi-nube': typeof AuthenticatedMiNubeRoute
   '/migracion': typeof AuthenticatedMigracionRoute
   '/monitor': typeof AuthenticatedMonitorRoute
+  '/open-lab-inscripcion': typeof AuthenticatedOpenLabInscripcionRoute
+  '/open-lab-primer-anillo': typeof AuthenticatedOpenLabPrimerAnilloRoute
   '/operario': typeof AuthenticatedOperarioRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/pizarra': typeof AuthenticatedPizarraRoute
@@ -702,12 +736,14 @@ export interface FileRoutesById {
   '/catalogo-publico': typeof CatalogoPublicoRoute
   '/cliente': typeof ClienteRoute
   '/comunidad': typeof ComunidadRoute
+  '/curso-diseno-cad-3d-joyeria': typeof CursoDisenoCad3dJoyeriaRoute
   '/cursos-diseno-3d': typeof CursosDiseno3dRoute
   '/directorio': typeof DirectorioRoute
   '/galeria-joyas': typeof GaleriaJoyasRoute
   '/guias': typeof GuiasRouteWithChildren
   '/herramientas-publicas': typeof HerramientasPublicasRouteWithChildren
   '/mcp': typeof McpRoute
+  '/open-lab-joyeria-3d': typeof OpenLabJoyeria3dRoute
   '/recuperar-contrasena': typeof RecuperarContrasenaRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
@@ -739,6 +775,8 @@ export interface FileRoutesById {
   '/_authenticated/mi-nube': typeof AuthenticatedMiNubeRoute
   '/_authenticated/migracion': typeof AuthenticatedMigracionRoute
   '/_authenticated/monitor': typeof AuthenticatedMonitorRoute
+  '/_authenticated/open-lab-inscripcion': typeof AuthenticatedOpenLabInscripcionRoute
+  '/_authenticated/open-lab-primer-anillo': typeof AuthenticatedOpenLabPrimerAnilloRoute
   '/_authenticated/operario': typeof AuthenticatedOperarioRoute
   '/_authenticated/pedidos': typeof AuthenticatedPedidosRouteWithChildren
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
@@ -787,12 +825,14 @@ export interface FileRouteTypes {
     | '/catalogo-publico'
     | '/cliente'
     | '/comunidad'
+    | '/curso-diseno-cad-3d-joyeria'
     | '/cursos-diseno-3d'
     | '/directorio'
     | '/galeria-joyas'
     | '/guias'
     | '/herramientas-publicas'
     | '/mcp'
+    | '/open-lab-joyeria-3d'
     | '/recuperar-contrasena'
     | '/tienda'
     | '/$slug/$producto'
@@ -824,6 +864,8 @@ export interface FileRouteTypes {
     | '/mi-nube'
     | '/migracion'
     | '/monitor'
+    | '/open-lab-inscripcion'
+    | '/open-lab-primer-anillo'
     | '/operario'
     | '/pedidos'
     | '/perfil'
@@ -869,12 +911,14 @@ export interface FileRouteTypes {
     | '/catalogo-publico'
     | '/cliente'
     | '/comunidad'
+    | '/curso-diseno-cad-3d-joyeria'
     | '/cursos-diseno-3d'
     | '/directorio'
     | '/galeria-joyas'
     | '/guias'
     | '/herramientas-publicas'
     | '/mcp'
+    | '/open-lab-joyeria-3d'
     | '/recuperar-contrasena'
     | '/tienda'
     | '/$slug/$producto'
@@ -905,6 +949,8 @@ export interface FileRouteTypes {
     | '/mi-nube'
     | '/migracion'
     | '/monitor'
+    | '/open-lab-inscripcion'
+    | '/open-lab-primer-anillo'
     | '/operario'
     | '/perfil'
     | '/pizarra'
@@ -951,12 +997,14 @@ export interface FileRouteTypes {
     | '/catalogo-publico'
     | '/cliente'
     | '/comunidad'
+    | '/curso-diseno-cad-3d-joyeria'
     | '/cursos-diseno-3d'
     | '/directorio'
     | '/galeria-joyas'
     | '/guias'
     | '/herramientas-publicas'
     | '/mcp'
+    | '/open-lab-joyeria-3d'
     | '/recuperar-contrasena'
     | '/tienda'
     | '/$slug/$producto'
@@ -988,6 +1036,8 @@ export interface FileRouteTypes {
     | '/_authenticated/mi-nube'
     | '/_authenticated/migracion'
     | '/_authenticated/monitor'
+    | '/_authenticated/open-lab-inscripcion'
+    | '/_authenticated/open-lab-primer-anillo'
     | '/_authenticated/operario'
     | '/_authenticated/pedidos'
     | '/_authenticated/perfil'
@@ -1036,12 +1086,14 @@ export interface RootRouteChildren {
   CatalogoPublicoRoute: typeof CatalogoPublicoRoute
   ClienteRoute: typeof ClienteRoute
   ComunidadRoute: typeof ComunidadRoute
+  CursoDisenoCad3dJoyeriaRoute: typeof CursoDisenoCad3dJoyeriaRoute
   CursosDiseno3dRoute: typeof CursosDiseno3dRoute
   DirectorioRoute: typeof DirectorioRoute
   GaleriaJoyasRoute: typeof GaleriaJoyasRoute
   GuiasRoute: typeof GuiasRouteWithChildren
   HerramientasPublicasRoute: typeof HerramientasPublicasRouteWithChildren
   McpRoute: typeof McpRoute
+  OpenLabJoyeria3dRoute: typeof OpenLabJoyeria3dRoute
   RecuperarContrasenaRoute: typeof RecuperarContrasenaRoute
   TiendaRoute: typeof TiendaRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1130,6 +1182,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComunidadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/curso-diseno-cad-3d-joyeria': {
+      id: '/curso-diseno-cad-3d-joyeria'
+      path: '/curso-diseno-cad-3d-joyeria'
+      fullPath: '/curso-diseno-cad-3d-joyeria'
+      preLoaderRoute: typeof CursoDisenoCad3dJoyeriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cursos-diseno-3d': {
       id: '/cursos-diseno-3d'
       path: '/cursos-diseno-3d'
@@ -1170,6 +1229,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/open-lab-joyeria-3d': {
+      id: '/open-lab-joyeria-3d'
+      path: '/open-lab-joyeria-3d'
+      fullPath: '/open-lab-joyeria-3d'
+      preLoaderRoute: typeof OpenLabJoyeria3dRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recuperar-contrasena': {
@@ -1394,6 +1460,20 @@ declare module '@tanstack/react-router' {
       path: '/monitor'
       fullPath: '/monitor'
       preLoaderRoute: typeof AuthenticatedMonitorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/open-lab-inscripcion': {
+      id: '/_authenticated/open-lab-inscripcion'
+      path: '/open-lab-inscripcion'
+      fullPath: '/open-lab-inscripcion'
+      preLoaderRoute: typeof AuthenticatedOpenLabInscripcionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/open-lab-primer-anillo': {
+      id: '/_authenticated/open-lab-primer-anillo'
+      path: '/open-lab-primer-anillo'
+      fullPath: '/open-lab-primer-anillo'
+      preLoaderRoute: typeof AuthenticatedOpenLabPrimerAnilloRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/operario': {
@@ -1707,6 +1787,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMiNubeRoute: typeof AuthenticatedMiNubeRoute
   AuthenticatedMigracionRoute: typeof AuthenticatedMigracionRoute
   AuthenticatedMonitorRoute: typeof AuthenticatedMonitorRoute
+  AuthenticatedOpenLabInscripcionRoute: typeof AuthenticatedOpenLabInscripcionRoute
+  AuthenticatedOpenLabPrimerAnilloRoute: typeof AuthenticatedOpenLabPrimerAnilloRoute
   AuthenticatedOperarioRoute: typeof AuthenticatedOperarioRoute
   AuthenticatedPedidosRoute: typeof AuthenticatedPedidosRouteWithChildren
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
@@ -1751,6 +1833,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMiNubeRoute: AuthenticatedMiNubeRoute,
   AuthenticatedMigracionRoute: AuthenticatedMigracionRoute,
   AuthenticatedMonitorRoute: AuthenticatedMonitorRoute,
+  AuthenticatedOpenLabInscripcionRoute: AuthenticatedOpenLabInscripcionRoute,
+  AuthenticatedOpenLabPrimerAnilloRoute: AuthenticatedOpenLabPrimerAnilloRoute,
   AuthenticatedOperarioRoute: AuthenticatedOperarioRoute,
   AuthenticatedPedidosRoute: AuthenticatedPedidosRouteWithChildren,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
@@ -1826,12 +1910,14 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogoPublicoRoute: CatalogoPublicoRoute,
   ClienteRoute: ClienteRoute,
   ComunidadRoute: ComunidadRoute,
+  CursoDisenoCad3dJoyeriaRoute: CursoDisenoCad3dJoyeriaRoute,
   CursosDiseno3dRoute: CursosDiseno3dRoute,
   DirectorioRoute: DirectorioRoute,
   GaleriaJoyasRoute: GaleriaJoyasRoute,
   GuiasRoute: GuiasRouteWithChildren,
   HerramientasPublicasRoute: HerramientasPublicasRouteWithChildren,
   McpRoute: McpRoute,
+  OpenLabJoyeria3dRoute: OpenLabJoyeria3dRoute,
   RecuperarContrasenaRoute: RecuperarContrasenaRoute,
   TiendaRoute: TiendaRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
