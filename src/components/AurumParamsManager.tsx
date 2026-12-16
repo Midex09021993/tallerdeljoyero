@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download, FileUp, Plus, Save, Trash2, Printer, Settings2, Layers3, Copy, Check } from "lucide-react";
+import { Download, FileUp, Plus, Save, Trash2, Printer, Settings2, Layers3, Check } from "lucide-react";
 
 type ParameterSet = {
   layerHeight: number;
