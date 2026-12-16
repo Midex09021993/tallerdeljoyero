@@ -1,0 +1,319 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Download, FileUp, Plus, Save, Trash2, Printer, Settings2, Layers3, Copy, Check } from "lucide-react";
+
+type ParameterSet = {
+  layerHeight: number;
+  bottomLayers: number;
+  transitionLayers: number;
+  bottomExposure: number;
+  normalExposure: number;
+  bottomWaitAfterRetract: number;
+  bottomWaitBeforeLift: number;
+  bottomWaitAfterLift: number;
+  waitBeforeCure: number;
+  waitAfterCure: number;
+  waitAfterLift: number;
+  bottomLiftDistance1: number;
+  bottomLiftDistance2: number;
+  bottomRetractDistance1: number;
+  bottomRetractDistance2: number;
+  liftDistance1: number;
+  liftDistance2: number;
+  retractDistance1: number;
+  retractDistance2: number;
+  bottomLiftSpeed1: number;
+  bottomLiftSpeed2: number;
+  bottomRetractSpeed1: number;
+  bottomRetractSpeed2: number;
+  liftSpeed1: number;
+  liftSpeed2: number;
+  retractSpeed1: number;
+  retractSpeed2: number;
+  parameterMode: string;
+};
+
+type SavedProfile = {
+  id: string;
+  name: string;
+  printer: string;
+  resin: string;
+  parameters: ParameterSet;
+  updatedAt: string;
+};
+
+const STORAGE_KEY = "aurum:params:profiles:v1";
+const DEFAULT_PARAMETERS: ParameterSet = {
+  layerHeight: 0.03, bottomLayers: 5, transitionLayers: 10,
+  bottomExposure: 20, normalExposure: 4.5,
+  bottomWaitAfterRetract: 0, bottomWaitBeforeLift: 0, bottomWaitAfterLift: 0,
+  waitBeforeCure: 0, waitAfterCure: 0, waitAfterLift: 0,
+  bottomLiftDistance1: 5, bottomLiftDistance2: 0,
+  bottomRetractDistance1: 4.97, bottomRetractDistance2: 0,
+  liftDistance1: 5, liftDistance2: 0, retractDistance1: 4.97, retractDistance2: 0,
+  bottomLiftSpeed1: 60, bottomLiftSpeed2: 60,
+  bottomRetractSpeed1: 60, bottomRetractSpeed2: 60,
+  liftSpeed1: 60, liftSpeed2: 60, retractSpeed1: 60, retractSpeed2: 60,
+  parameterMode: "static",
+};
+
+const sections: { title: string; fields: { key: keyof ParameterSet; label: string; unit: string; step?: string }[] }[] = [
+  { title: "Capas inferiores", fields: [
+    { key: "bottomExposure", label: "Tiempo de exposición de capas inferiores", unit: "s", step: "0.1" },
+    { key: "bottomWaitAfterRetract", label: "Espera después del retorno inferior", unit: "s", step: "0.1" },
+    { key: "bottomWaitBeforeLift", label: "Espera antes de la elevación inferior", unit: "s", step: "0.1" },
+    { key: "bottomWaitAfterLift", label: "Espera después de la elevación inferior", unit: "s", step: "0.1" },
+  ] },
+  { title: "Capas normales", fields: [
+    { key: "normalExposure", label: "Tiempo de exposición", unit: "s", step: "0.1" },
+    { key: "waitBeforeCure", label: "Esperar antes de curar", unit: "s", step: "0.1" },
+    { key: "waitAfterCure", label: "Esperar después de curar", unit: "s", step: "0.1" },
+    { key: "waitAfterLift", label: "Esperar después de elevar", unit: "s", step: "0.1" },
+  ] },
+];
+
+function readProfiles(): SavedProfile[] {
+  try {
+    const value = window.localStorage.getItem(STORAGE_KEY);
+    if (!value) return [];
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed as SavedProfile[] : [];
+  } catch {
+    return [];
+  }
+}
+
+function downloadJson(profile: SavedProfile) {
+  const blob = new Blob([JSON.stringify(profile, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `aurum-parametros-${profile.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+export function AurumParamsManager() {
+  const [profiles, setProfiles] = useState<SavedProfile[]>([]);
+  const [selectedId, setSelectedId] = useState("");
+  const [profileName, setProfileName] = useState("Mi configuración");
+  const [printer, setPrinter] = useState("Impresora 3D");
+  const [resin, setResin] = useState("Resina estándar");
+  const [parameters, setParameters] = useState<ParameterSet>(DEFAULT_PARAMETERS);
+  const [tab, setTab] = useState<"price" | "print" | "advanced">("print");
+  const [notice, setNotice] = useState("");
+  const importRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const stored = readProfiles();
+    setProfiles(stored);
+    if (stored[0]) {
+      setSelectedId(stored[0].id);
+      setProfileName(stored[0].name);
+      setPrinter(stored[0].printer);
+      setResin(stored[0].resin);
+      setParameters({ ...DEFAULT_PARAMETERS, ...stored[0].parameters });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (notice) {
+      const timer = window.setTimeout(() => setNotice(""), 2800);
+      return () => window.clearTimeout(timer);
+    }
+  }, [notice]);
+
+  const activeProfile = useMemo(() => profiles.find((profile) => profile.id === selectedId), [profiles, selectedId]);
+
+  const updateNumber = (key: keyof ParameterSet, value: string) => {
+    setParameters((current) => ({ ...current, [key]: value === "" ? 0 : Number(value) }));
+  };
+
+  const loadProfile = (profile: SavedProfile) => {
+    setSelectedId(profile.id);
+    setProfileName(profile.name);
+    setPrinter(profile.printer);
+    setResin(profile.resin);
+    setParameters({ ...DEFAULT_PARAMETERS, ...profile.parameters });
+    setNotice("Configuración cargada");
+  };
+
+  const persist = (next: SavedProfile[]) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setProfiles(next);
+      return true;
+    } catch {
+      setNotice("No se pudo guardar. Revisa el espacio disponible del navegador.");
+      return false;
+    }
+  };
+
+  const saveProfile = () => {
+    const name = profileName.trim();
+    if (!name) { setNotice("Escribe un nombre para la configuración"); return; }
+    const now = new Date().toISOString();
+    const profile: SavedProfile = {
+      id: selectedId || (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now())),
+      name, printer, resin, parameters, updatedAt: now,
+    };
+    const next = selectedId
+      ? profiles.map((item) => item.id === selectedId ? profile : item)
+      : [...profiles, profile];
+    if (persist(next)) {
+      setSelectedId(profile.id);
+      setNotice("Configuración guardada en este dispositivo");
+    }
+  };
+
+  const newProfile = () => {
+    setSelectedId("");
+    setProfileName("Nueva configuración");
+    setPrinter("Impresora 3D");
+    setResin("Resina estándar");
+    setParameters(DEFAULT_PARAMETERS);
+    setNotice("Nueva configuración lista");
+  };
+
+  const deleteProfile = () => {
+    if (!activeProfile) return;
+    const next = profiles.filter((profile) => profile.id !== activeProfile.id);
+    if (persist(next)) {
+      setSelectedId("");
+      setProfileName("Nueva configuración");
+      setParameters(DEFAULT_PARAMETERS);
+      setNotice("Configuración eliminada");
+    }
+  };
+
+  const importProfile = async (file?: File) => {
+    if (!file) return;
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!parsed || typeof parsed !== "object" || !("parameters" in parsed)) throw new Error("Formato no válido");
+      const candidate = parsed as Partial<SavedProfile>;
+      if (!candidate.parameters || typeof candidate.parameters !== "object") throw new Error("Faltan los parámetros");
+      const imported: SavedProfile = {
+        id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()),
+        name: typeof candidate.name === "string" ? candidate.name : file.name.replace(/\.json$/i, ""),
+        printer: typeof candidate.printer === "string" ? candidate.printer : "Impresora 3D",
+        resin: typeof candidate.resin === "string" ? candidate.resin : "Resina estándar",
+        parameters: { ...DEFAULT_PARAMETERS, ...candidate.parameters },
+        updatedAt: new Date().toISOString(),
+      };
+      const next = [...profiles, imported];
+      if (persist(next)) loadProfile(imported);
+      setNotice("Configuración importada");
+    } catch {
+      setNotice("No se pudo importar: el archivo JSON no tiene un perfil válido");
+    } finally {
+      if (importRef.current) importRef.current.value = "";
+    }
+  };
+
+  const field = (key: keyof ParameterSet, label: string, unit: string, step = "0.01") => (
+    <label key={key} className="grid min-w-0 grid-cols-[1fr_116px] items-center gap-3 border-b border-border/70 py-3 last:border-0">
+      <span className="text-xs leading-5 text-muted-foreground">{label}</span>
+      <span className="relative">
+        <input type="number" min="0" step={step} value={parameters[key] as number} onChange={(event) => updateNumber(key, event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3 pr-9 text-right text-sm font-medium tabular-nums text-foreground outline-none focus:border-gold focus:ring-2 focus:ring-gold/20" />
+        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">{unit}</span>
+      </span>
+    </label>
+  );
+
+  const distanceFields = (title: string, first: keyof ParameterSet, second: keyof ParameterSet) => (
+    <div className="space-y-2">
+      <div className="grid grid-cols-[1fr_100px_100px] items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <span>{title}</span><span className="text-center">D1 · mm</span><span className="text-center">D2 · mm</span>
+      </div>
+      <div className="grid grid-cols-[1fr_100px_100px] items-center gap-2">
+        <span className="text-xs text-muted-foreground">Distancia</span>
+        {[first, second].map((key) => <input key={key} aria-label={String(key)} type="number" min="0" step="0.01" value={parameters[key] as number} onChange={(event) => updateNumber(key, event.target.value)} className="h-9 w-full rounded-lg border border-border bg-background px-2 text-right text-xs tabular-nums outline-none focus:border-gold" />)}
+      </div>
+    </div>
+  );
+
+  const speedFields = (title: string, first: keyof ParameterSet, second: keyof ParameterSet) => (
+    <div className="space-y-2">
+      <div className="grid grid-cols-[1fr_100px_100px] items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <span>{title}</span><span className="text-center">S1 · mm/min</span><span className="text-center">S2 · mm/min</span>
+      </div>
+      <div className="grid grid-cols-[1fr_100px_100px] items-center gap-2">
+        <span className="text-xs text-muted-foreground">Velocidad</span>
+        {[first, second].map((key) => <input key={key} aria-label={String(key)} type="number" min="0" step="1" value={parameters[key] as number} onChange={(event) => updateNumber(key, event.target.value)} className="h-9 w-full rounded-lg border border-border bg-background px-2 text-right text-xs tabular-nums outline-none focus:border-gold" />)}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto w-full max-w-[1180px] space-y-4 text-foreground">
+      <header className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-gradient-to-r from-gold/10 via-card to-card p-4 sm:p-5">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-xl border border-gold/30 bg-gold/10 text-gold"><Settings2 className="size-5" /></span>
+          <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">AURUM LAB · Biblioteca técnica</p><h2 className="text-xl font-semibold">AURUM PARAMS</h2><p className="text-xs text-muted-foreground">Perfiles de impresión 3D · resina</p></div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={newProfile} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-semibold hover:border-gold/60"><Plus className="size-4" /> Nuevo</button>
+          <button type="button" onClick={() => importRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-semibold hover:border-gold/60"><FileUp className="size-4" /> Importar</button>
+          <input ref={importRef} type="file" accept="application/json,.json" className="hidden" onChange={(event) => void importProfile(event.target.files?.[0])} />
+        </div>
+      </header>
+
+      <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="border-b border-border p-3"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Mis configuraciones</p><p className="mt-1 text-xs text-muted-foreground">{profiles.length} perfiles guardados en este dispositivo</p></div>
+          <div className="max-h-[520px] space-y-1 overflow-y-auto p-2">
+            {profiles.length === 0 ? <p className="px-3 py-6 text-center text-xs leading-5 text-muted-foreground">Todavía no tienes perfiles guardados. Configura los valores y pulsa Guardar.</p> : profiles.map((profile) => (
+              <button key={profile.id} type="button" onClick={() => loadProfile(profile)} className={`w-full rounded-lg border p-3 text-left transition ${selectedId === profile.id ? "border-gold/50 bg-gold/10" : "border-transparent hover:border-border hover:bg-muted/40"}`}>
+                <span className="block truncate text-sm font-semibold">{profile.name}</span><span className="mt-1 block truncate text-[10px] text-muted-foreground">{profile.printer} · {profile.resin}</span>
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/20 p-3">
+            <label className="min-w-[180px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Nombre del perfil</span><input value={profileName} onChange={(event) => setProfileName(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-gold" /></label>
+            <label className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Impresora</span><input value={printer} onChange={(event) => setPrinter(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-gold" /></label>
+            <label className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Resina</span><input value={resin} onChange={(event) => setResin(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-gold" /></label>
+          </div>
+
+          <nav aria-label="Secciones de parámetros" className="grid grid-cols-3 border-b border-border">
+            {([{ id: "price", label: "Precio", icon: Settings2 }, { id: "print", label: "Imprimir", icon: Printer }, { id: "advanced", label: "Avanzado", icon: Layers3 }] as const).map((item) => {
+              const Icon = item.icon;
+              return <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={tab === item.id} className={`inline-flex min-h-11 items-center justify-center gap-2 border-r border-border px-3 text-xs font-semibold last:border-r-0 ${tab === item.id ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"}`}><Icon className="size-4" />{item.label}</button>;
+            })}
+          </nav>
+
+          <div className="space-y-5 p-4 sm:p-5">
+            {tab === "price" ? <div className="rounded-lg border border-dashed border-border p-6 text-center"><p className="text-sm font-semibold">Datos de coste del perfil</p><p className="mt-2 text-xs text-muted-foreground">La ficha de coste se incorporará en una siguiente etapa. Los parámetros de impresión se guardan desde la pestaña Imprimir y Avanzado.</p></div> : null}
+            {tab === "print" ? <>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[{ key: "layerHeight" as const, label: "Layer Height", unit: "mm", step: "0.001" }, { key: "bottomLayers" as const, label: "Cantidad de capas inferiores", unit: "capas", step: "1" }, { key: "transitionLayers" as const, label: "Transition layer", unit: "capas", step: "1" }].map((item) => <label key={item.key} className="rounded-lg border border-border bg-muted/20 p-3"><span className="block text-[10px] font-semibold text-muted-foreground">{item.label}</span><span className="mt-2 flex items-center gap-2"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-right text-sm tabular-nums outline-none focus:border-gold" /><span className="text-[10px] text-muted-foreground">{item.unit}</span></span></label>)}
+              </div>
+              <div className="grid gap-5 md:grid-cols-2">{sections.map((section) => <div key={section.title} className="rounded-lg border border-border p-3"><h3 className="mb-1 text-xs font-bold">{section.title}</h3>{section.fields.map((item) => field(item.key, item.label, item.unit, item.step))}</div>)}</div>
+            </> : null}
+            {tab === "advanced" ? <>
+              <div className="grid gap-5 xl:grid-cols-2">
+                <div className="space-y-5 rounded-lg border border-border p-4"><h3 className="text-xs font-bold">Ajustes de movimiento · capas inferiores</h3>{distanceFields("Distancia de elevación inferior", "bottomLiftDistance1", "bottomLiftDistance2")}{distanceFields("Distancia de retracción inferior", "bottomRetractDistance1", "bottomRetractDistance2")}{speedFields("Velocidad de elevación inferior", "bottomLiftSpeed1", "bottomLiftSpeed2")}{speedFields("Velocidad de retracción inferior", "bottomRetractSpeed1", "bottomRetractSpeed2")}</div>
+                <div className="space-y-5 rounded-lg border border-border p-4"><h3 className="text-xs font-bold">Ajustes de movimiento · capas normales</h3>{distanceFields("Distancia de elevación", "liftDistance1", "liftDistance2")}{distanceFields("Distancia de retracción", "retractDistance1", "retractDistance2")}{speedFields("Velocidad de elevación", "liftSpeed1", "liftSpeed2")}{speedFields("Velocidad de retracción", "retractSpeed1", "retractSpeed2")}</div>
+              </div>
+              <label className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"><span><span className="block text-xs font-semibold">Modo de parámetros</span><span className="text-[10px] text-muted-foreground">Selecciona cómo se aplican los valores de movimiento.</span></span><select value={parameters.parameterMode} onChange={(event) => setParameters((current) => ({ ...current, parameterMode: event.target.value }))} className="h-10 rounded-lg border border-border bg-background px-3 text-xs"><option value="static">Modo estático</option><option value="dynamic">Modo dinámico</option></select></label>
+            </> : null}
+          </div>
+
+          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/20 p-3">
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={saveProfile} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90"><Save className="size-4" /> Guardar perfil</button>
+              <button type="button" disabled={!activeProfile} onClick={() => activeProfile && downloadJson(activeProfile)} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"><Download className="size-4" /> Exportar</button>
+            </div>
+            <div className="flex gap-2">
+              <button type="button" disabled={!activeProfile} onClick={deleteProfile} className="inline-flex h-10 items-center gap-2 rounded-lg border border-destructive/30 px-3 text-xs font-semibold text-destructive disabled:opacity-40"><Trash2 className="size-4" /> Eliminar</button>
+            </div>
+          </footer>
+        </section>
+      </div>
+      {notice ? <div role="status" className="fixed bottom-5 right-5 z-50 rounded-xl border border-gold/30 bg-card px-4 py-3 text-sm font-medium text-foreground shadow-xl"><Check className="mr-2 inline size-4 text-gold" />{notice}</div> : null}
+      <p className="text-[10px] leading-5 text-muted-foreground">Los perfiles se guardan localmente en este navegador. Exporta una copia JSON para trasladarlos a otro equipo o conservar un respaldo. Esta herramienta almacena parámetros; no envía configuraciones directamente a la impresora.</p>
+    </div>
+  );
+}
