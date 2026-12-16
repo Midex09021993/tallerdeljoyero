@@ -212,7 +212,8 @@ export function AurumParamsManager() {
 
   const saveProfile = () => {
     const name = profileName.trim();
-    if (!name) { setNotice("Escribe un nombre para la configuración"); return; }
+    if (!name) { setNotice("Escribe un nombre para el perfil"); return; }
+    if (!resin.trim()) { setNotice("Escribe el nombre de la resina"); return; }
     const now = new Date().toISOString();
     const profile: SavedProfile = {
       id: selectedId || (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now())),
@@ -233,8 +234,14 @@ export function AurumParamsManager() {
     setSelectedId("");
     setProfileName("");
     setResin("");
+    setResinType("normal");
+    setResinDensity(1.3);
+    setResinCost(0);
+    setResinCurrency("USD");
+    setResinUnit("L");
+    setNotes("");
     setParameters(DEFAULT_PARAMETERS);
-    setNotice("Nueva configuración lista");
+    setNotice("Nueva resina lista. Asigna un nombre de perfil y completa sus datos.");
   };
 
   const deleteProfile = () => {
