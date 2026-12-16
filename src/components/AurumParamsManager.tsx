@@ -145,7 +145,7 @@ notes:"Anota fabricante, referencia, lote, temperatura de trabajo y resultados d
 };
 
 function ParameterHint({ label, description }: { label: string; description: string }) {
-return <span className="group relative inline-flex w-fit max-w-full items-center gap-1.5"><span>{label}</span><span tabIndex={0} aria-label={`Ayuda: ${label}`} className="relative inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-[#d6a36a] outline-none transition hover:bg-[#d6a36a]/15 focus-visible:ring-2 focus-visible:ring-[#d6a36a]"><Info className="size-3.5" /><span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-0 z-50 mb-2 w-[min(300px,75vw)] rounded-lg border border-[#80694f] bg-[#202020] p-3 text-left text-[11px] font-normal leading-relaxed text-[#eee] opacity-0 shadow-2xl transition duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">{description}<span className="mt-2 block border-t border-[#555] pt-2 text-[9px] text-[#d6a36a]">Ayuda técnica AURUM · contrasta los valores con la ficha del fabricante.</span><a href="https://voxeldance.com/mobile/tangognlb.html" target="_blank" rel="noreferrer" className="pointer-events-auto mt-1 inline-block text-[10px] text-[#f39a82] underline">Documentación oficial VoxelDance</a></span></span></span>;
+return <span className="group relative inline-flex w-fit max-w-full items-center gap-1.5"><span>{label}</span><span tabIndex={0} aria-label={`Ayuda: ${label}`} title={description} className="relative inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-[#d6a36a] outline-none transition hover:bg-[#d6a36a]/15 focus-visible:ring-2 focus-visible:ring-[#d6a36a]"><Info className="size-3.5" /><span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-0 z-50 mb-2 w-[min(300px,75vw)] rounded-lg border border-[#80694f] bg-[#202020] p-3 text-left text-[11px] font-normal leading-relaxed text-[#eee] opacity-0 shadow-2xl transition duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">{description}<span className="mt-2 block border-t border-[#555] pt-2 text-[9px] text-[#d6a36a]">Ayuda técnica AURUM · contrasta los valores con la ficha del fabricante.</span><a href="https://voxeldance.com/mobile/tangognlb.html" target="_blank" rel="noreferrer" className="pointer-events-auto mt-1 inline-block text-[10px] text-[#f39a82] underline">Documentación oficial VoxelDance</a></span></span></span>;
 }
 
 function readProfiles(): SavedProfile[] {
@@ -337,7 +337,7 @@ export function AurumParamsManager() {
 
   const field = (key: keyof ParameterSet, label: string, unit: string, step = "0.01") => (
     <label key={key} className="grid min-w-0 grid-cols-[1fr_116px] items-center gap-3 border-b border-[#555]/70 py-3 last:border-0">
-      <span className="text-xs leading-5 text-[#aaa]">{label}</span>
+      <ParameterHint label={label} description={PARAMETER_HELP[key] || "Parámetro de impresión. Contrasta su función y rango con el manual de tu impresora."} />
       <span className="relative">
         <input type="number" min="0" step={step} value={parameters[key] as number} onChange={(event) => updateNumber(key, event.target.value)} className="h-10 w-full rounded-sm border border-[#222] bg-[#171717] px-3 pr-9 text-right text-sm font-medium tabular-nums text-[#eee] outline-none focus:border-[#f07861] focus:ring-2 focus:ring-gold/20" />
         <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{unit}</span>
@@ -483,7 +483,7 @@ export function AurumParamsManager() {
                   { key: "transitionLayers" as const, label: "Transition layer :", unit: "", step: "1" },
                 ].map((item) => (
                   <label key={item.key} className="contents">
-                    <span className="text-[11px] text-[#ddd]">{item.label}</span>
+                    <ParameterHint label={item.label} description={PARAMETER_HELP[item.key]} />
                     <span className="relative">
                       <input type="number" min="0" step={item.step} value={item.key === "layerHeight" ? parameters[item.key].toFixed(3) : parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-8 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
                       {item.unit ? <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span> : null}
@@ -594,7 +594,7 @@ export function AurumParamsManager() {
                 ))}
               </div>
               <div className="space-y-3 border-b border-[#555] pb-3">
-                <div className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]"><span>Factor de escalado :</span><span className="text-right text-[10px] text-[#aaa]">X / Y / Z</span></div>
+                <div className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]"><ParameterHint label="Factor de escalado :" description="Los factores X, Y y Z modifican el tamaño del modelo por eje. Un valor 1.0000 mantiene la dimensión original. Verifica cualquier corrección con una pieza de prueba." /><span className="text-right text-[10px] text-[#aaa]">X / Y / Z</span></div>
                 {([{ key: "scaleX", axis: "X" }, { key: "scaleY", axis: "Y" }, { key: "scaleZ", axis: "Z" }] as const).map((item) => (
                   <label key={item.key} className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
                     <ParameterHint label={item.axis + " :"} description={PARAMETER_HELP[item.key]} />
