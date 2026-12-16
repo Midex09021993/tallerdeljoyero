@@ -228,7 +228,6 @@ export function AurumParamsManager() {
   const newProfile = () => {
     setSelectedId("");
     setProfileName("Nueva configuración");
-    setPrinter("Impresora 3D");
     setResin("Resina estándar");
     setParameters(DEFAULT_PARAMETERS);
     setNotice("Nueva configuración lista");
@@ -513,10 +512,6 @@ export function AurumParamsManager() {
               <label className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
                 <span>Tolerancia de reducción de punto de lámina :</span>
                 <span className="relative"><input type="number" min="0" step="0.001" value={parameters.pixelTolerance} onChange={(event) => updateNumber("pixelTolerance", event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-10 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">mm</span></span>
-              </label>
-              <label className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 border-t border-[#555] pt-3 text-xs text-[#ddd]">
-                <span>Modo de parámetros :</span>
-                <select value={parameters.parameterMode} onChange={(event) => setParameters((current) => ({ ...current, parameterMode: event.target.value }))} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="static">El modo estático</option><option value="dynamic">El modo dinámico</option></select>
               </label>
             </> : null}
           </div>
