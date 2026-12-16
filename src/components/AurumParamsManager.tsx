@@ -118,7 +118,7 @@ export function AurumParamsManager() {
   const [resinUnit, setResinUnit] = useState("L");
   const [notes, setNotes] = useState("");
   const [parameters, setParameters] = useState<ParameterSet>(DEFAULT_PARAMETERS);
-  const [tab, setTab] = useState<"price" | "print" | "advanced">("print");
+  const [tab, setTab] = useState<"price" | "print" | "advanced">("price");
   const [notice, setNotice] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
 
