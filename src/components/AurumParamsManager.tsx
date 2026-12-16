@@ -446,7 +446,7 @@ export function AurumParamsManager() {
             })}
           </nav>
 
-          <div className="h-[560px] overflow-y-auto p-4 sm:p-5">
+          <div className="h-[560px] overflow-y-auto overflow-x-hidden p-4 sm:p-5">
             {tab === "price" ? (
               <div className="space-y-3">
                 <label className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-center gap-3 text-xs text-[#ddd]">
@@ -476,15 +476,15 @@ export function AurumParamsManager() {
               </div>
             ) : null}
             {tab === "print" ? <>
-              <div className="grid grid-cols-[minmax(130px,1fr)_minmax(110px,.8fr)_minmax(130px,1fr)_minmax(110px,.8fr)_minmax(130px,1fr)_minmax(70px,.5fr)] items-center gap-x-3 border-b border-[#555] pb-3">
+              <div className="grid min-w-0 grid-cols-1 gap-3 border-b border-[#555] pb-3 sm:grid-cols-2 2xl:grid-cols-3">
                 {[
                   { key: "layerHeight" as const, label: "Layer Height :", unit: "mm", step: "0.001" },
                   { key: "bottomLayers" as const, label: "Cantidad de capas inferiores :", unit: "", step: "1" },
                   { key: "transitionLayers" as const, label: "Transition layer :", unit: "", step: "1" },
                 ].map((item) => (
-                  <label key={item.key} className="contents">
-                    <ParameterHint label={item.label} description={PARAMETER_HELP[item.key]} />
-                    <span className="relative">
+                  <label key={item.key} className="flex min-w-0 items-center gap-2 text-[11px] text-[#ddd]">
+                    <span className="min-w-0 flex-1"><ParameterHint label={item.label} description={PARAMETER_HELP[item.key]} /></span>
+                    <span className="relative w-24 shrink-0">
                       <input type="number" min="0" step={item.step} value={item.key === "layerHeight" ? parameters[item.key].toFixed(3) : parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-8 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
                       {item.unit ? <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span> : null}
                     </span>
