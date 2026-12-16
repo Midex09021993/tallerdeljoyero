@@ -3,13 +3,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalculadoraAleacionOro } from "@/components/CalculadoraAleacionOro";
 import { ConversorTallasAnillo } from "@/components/ConversorTallasAnillo";
 import { AppShell } from "@/components/AppShell";
-import { ArrowLeft, ChevronLeft, ChevronRight, Calculator, Gem, Ruler, Scale, Send, CircleDot, Sparkles, Download, MonitorDown, Info, ShieldCheck, FileUp, Link2 } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Calculator, Gem, Ruler, Scale, Send, CircleDot, Sparkles, Download, MonitorDown, Info, ShieldCheck, FileUp, Link2, Settings2 } from "lucide-react";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { CalculadoraYeso } from "@/components/CalculadoraYesoAgua";
 import { CalculadoraPesoGemas } from "@/components/CalculadoraPesoGemas";
 import { AsistenteImpresion3D } from "@/components/AsistenteImpresion3D";
 import { AurumCausticsLab } from "@/components/aurum-caustics/AurumCausticsLab";
 import { AurumArchitectureExplorer } from "@/components/aurum/AurumArchitectureExplorer";
+import { AurumParamsManager } from "@/components/AurumParamsManager";
 import { useSesion } from "@/lib/auth";
 import { canViewAurumInternalArchitecture } from "@/lib/aurum/aurum-internal-access";
 
@@ -32,6 +33,7 @@ type HerramientaInterna =
   | "tallas"
   | "impresion"
   | "caustics"
+  | "parametros"
   | null;
 
 const tarjetaBase =
@@ -104,6 +106,7 @@ function HerramientasPage() {
     tallas: "Conversor de tallas de anillo",
     impresion: "Asistente de impresión 3D",
     caustics: "AURUM CAUSTICS · Laboratorio óptico",
+    parametros: "AURUM PARAMS · Gestor de parámetros",
   };
 
   const opciones = [
@@ -114,6 +117,7 @@ function HerramientasPage() {
     { id: "tallas" as const, titulo: "Tallas de anillo", Icono: Ruler },
     { id: "impresion" as const, titulo: "Impresión 3D", Icono: CircleDot },
     { id: "caustics" as const, titulo: "AURUM CAUSTICS", Icono: Gem },
+    { id: "parametros" as const, titulo: "AURUM PARAMS", Icono: Settings2 },
   ];
 
   return (
@@ -377,6 +381,7 @@ function HerramientasPage() {
               {herramientaActiva === "tallas" ? <ConversorTallasAnillo /> : null}
               {herramientaActiva === "impresion" ? <AsistenteImpresion3D /> : null}
               {herramientaActiva === "caustics" ? <AurumCausticsLab /> : null}
+              {herramientaActiva === "parametros" ? <AurumParamsManager /> : null}
             </div>
           </section>
         ) : (
