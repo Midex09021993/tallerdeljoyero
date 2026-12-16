@@ -345,7 +345,7 @@ export function AurumParamsManager() {
           <nav aria-label="Secciones de parámetros" className="grid grid-cols-3 border-b border-[#555]">
             {([{ id: "price", label: "Precio", icon: Settings2 }, { id: "print", label: "Imprimir", icon: Printer }, { id: "advanced", label: "Avanzado", icon: Layers3 }] as const).map((item) => {
               const Icon = item.icon;
-              return <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={tab === item.id} className={`inline-flex min-h-11 items-center justify-center gap-2 border-r border-[#555] px-3 text-xs font-semibold last:border-r-0 ${tab === item.id ? "bg-muted text-[#eee]" : "text-[#aaa] hover:bg-muted/50"}`}><Icon className="size-4" />{item.label}</button>;
+              return <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={tab === item.id} className={`inline-flex min-h-11 items-center justify-center gap-2 border-r border-[#555] px-3 text-xs font-semibold last:border-r-0 ${tab === item.id ? "bg-white text-[#171717]" : "text-[#aaa] hover:bg-[#505050]"}`}><Icon className="size-4" />{item.label}</button>;
             })}
           </nav>
 
