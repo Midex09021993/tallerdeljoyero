@@ -350,7 +350,7 @@ export function AurumParamsManager() {
             })}
           </nav>
 
-          <div className="space-y-5 p-4 sm:p-5">
+          <div className="h-[560px] overflow-y-auto p-4 sm:p-5">
             {tab === "price" ? (
               <div className="space-y-3">
                 <label className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-center gap-3 text-xs text-[#ddd]">
