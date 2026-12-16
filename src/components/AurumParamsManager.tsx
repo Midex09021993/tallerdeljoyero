@@ -407,7 +407,7 @@ export function AurumParamsManager() {
                   <label key={item.key} className="contents">
                     <span className="text-[11px] text-[#ddd]">{item.label}</span>
                     <span className="relative">
-                      <input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-8 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
+                      <input type="number" min="0" step={item.step} value={item.key === "layerHeight" ? parameters[item.key].toFixed(3) : parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-8 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
                       {item.unit ? <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span> : null}
                     </span>
                   </label>
