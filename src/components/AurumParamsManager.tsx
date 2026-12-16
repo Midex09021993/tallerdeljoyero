@@ -118,201 +118,113 @@ export function AurumParamsManager() {
   useEffect(() => {
     if (!notice) return undefined;
     const timer = window.setTimeout(() => setNotice(""), 2800);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
-
-  const activeProfile = useMemo(() => profiles.find((profile) => profile.id === selectedId), [profiles, selectedId]);
-
-  const updateNumber = (key: keyof ParameterSet, value: string) => {
-    setParameters((current) => ({ ...current, [key]: value === "" ? 0 : Number(value) }));
-  };
-
-  const loadProfile = (profile: SavedProfile) => {
-    setSelectedId(profile.id);
-    setProfileName(profile.name);
-    setPrinter(profile.printer);
-    setResin(profile.resin);
-    setParameters({ ...DEFAULT_PARAMETERS, ...profile.parameters });
-    setNotice("Configuración cargada");
-  };
-
-  const persist = (next: SavedProfile[]) => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setProfiles(next);
-      return true;
-    } catch {
-      setNotice("No se pudo guardar. Revisa el espacio disponible del navegador.");
-      return false;
-    }
-  };
-
-  const saveProfile = () => {
-    const name = profileName.trim();
-    if (!name) { setNotice("Escribe un nombre para la configuración"); return; }
-    const now = new Date().toISOString();
-    const profile: SavedProfile = {
-      id: selectedId || (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now())),
-      name, printer, resin, parameters, updatedAt: now,
-    };
-    const next = selectedId
-      ? profiles.map((item) => item.id === selectedId ? profile : item)
-      : [...profiles, profile];
-    if (persist(next)) {
-      setSelectedId(profile.id);
-      setNotice("Configuración guardada en este dispositivo");
-    }
-  };
-
-  const newProfile = () => {
-    setSelectedId("");
-    setProfileName("Nueva configuración");
-    setPrinter("Impresora 3D");
-    setResin("Resina estándar");
-    setParameters(DEFAULT_PARAMETERS);
-    setNotice("Nueva configuración lista");
-  };
-
-  const deleteProfile = () => {
-    if (!activeProfile) return;
-    const next = profiles.filter((profile) => profile.id !== activeProfile.id);
-    if (persist(next)) {
-      setSelectedId("");
-      setProfileName("Nueva configuración");
-      setParameters(DEFAULT_PARAMETERS);
-      setNotice("Configuración eliminada");
-    }
-  };
-
-  const importProfile = async (file?: File) => {
-    if (!file) return;
-    try {
-      const parsed: unknown = JSON.parse(await file.text());
-      if (!parsed || typeof parsed !== "object" || !("parameters" in parsed)) throw new Error("Formato no válido");
-      const candidate = parsed as Partial<SavedProfile>;
-      if (!candidate.parameters || typeof candidate.parameters !== "object") throw new Error("Faltan los parámetros");
-      const imported: SavedProfile = {
-        id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()),
-        name: typeof candidate.name === "string" ? candidate.name : file.name.replace(/\.json$/i, ""),
-        printer: typeof candidate.printer === "string" ? candidate.printer : "Impresora 3D",
-        resin: typeof candidate.resin === "string" ? candidate.resin : "Resina estándar",
-        parameters: { ...DEFAULT_PARAMETERS, ...candidate.parameters },
-        updatedAt: new Date().toISOString(),
-      };
-      const next = [...profiles, imported];
-      if (persist(next)) loadProfile(imported);
-      setNotice("Configuración importada");
-    } catch {
-      setNotice("No se pudo importar: el archivo JSON no tiene un perfil válido");
-    } finally {
-      if (importRef.current) importRef.current.value = "";
-    }
-  };
-
-  const field = (key: keyof ParameterSet, label: string, unit: string, step = "0.01") => (
-    <label key={key} className="grid min-w-0 grid-cols-[1fr_116px] items-center gap-3 border-b border-border/70 py-3 last:border-0">
-      <span className="text-xs leading-5 text-muted-foreground">{label}</span>
-      <span className="relative">
-        <input type="number" min="0" step={step} value={parameters[key] as number} onChange={(event) => updateNumber(key, event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3 pr-9 text-right text-sm font-medium tabular-nums text-foreground outline-none focus:border-gold focus:ring-2 focus:ring-gold/20" />
-        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">{unit}</span>
-      </span>
-    </label>
-  );
-
-  const distanceFields = (title: string, first: keyof ParameterSet, second: keyof ParameterSet) => (
-    <div className="space-y-2">
-      <div className="grid grid-cols-[1fr_100px_100px] items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-        <span>{title}</span><span className="text-center">D1 · mm</span><span className="text-center">D2 · mm</span>
-      </div>
-      <div className="grid grid-cols-[1fr_100px_100px] items-center gap-2">
-        <span className="text-xs text-muted-foreground">Distancia</span>
-        {[first, second].map((key) => <input key={key} aria-label={String(key)} type="number" min="0" step="0.01" value={parameters[key] as number} onChange={(event) => updateNumber(key, event.target.value)} className="h-9 w-full rounded-lg border border-border bg-background px-2 text-right text-xs tabular-nums outline-none focus:border-gold" />)}
-      </div>
-    </div>
-  );
-
-  const speedFields = (title: string, first: keyof ParameterSet, second: keyof ParameterSet) => (
-    <div className="space-y-2">
-      <div className="grid grid-cols-[1fr_100px_100px] items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-        <span>{title}</span><span className="text-center">S1 · mm/min</span><span className="text-center">S2 · mm/min</span>
-      </div>
-      <div className="grid grid-cols-[1fr_100px_100px] items-center gap-2">
-        <span className="text-xs text-muted-foreground">Velocidad</span>
-        {[first, second].map((key) => <input key={key} aria-label={String(key)} type="number" min="0" step="1" value={parameters[key] as number} onChange={(event) => updateNumber(key, event.target.value)} className="h-9 w-full rounded-lg border border-border bg-background px-2 text-right text-xs tabular-nums outline-none focus:border-gold" />)}
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="mx-auto w-full max-w-[1180px] space-y-4 text-foreground">
-      <header className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-gradient-to-r from-gold/10 via-card to-card p-4 sm:p-5">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-xl border border-gold/30 bg-gold/10 text-gold"><Settings2 className="size-5" /></span>
-          <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">AURUM LAB · Biblioteca técnica</p><h2 className="text-xl font-semibold">AURUM PARAMS</h2><p className="text-xs text-muted-foreground">Perfiles de impresión 3D · resina</p></div>
+    return (
+    <div className="w-full overflow-hidden border border-[#555] bg-[#3b3b3b] text-[#e6e6e6] shadow-2xl">
+      <header className="flex h-11 items-center justify-between border-b border-[#242424] bg-[#303030] px-3">
+        <div className="flex items-center gap-2 text-[15px] font-medium tracking-wide">
+          <span className="grid size-6 place-items-center rounded-sm bg-[#f07861] text-[#202020]"><Settings2 className="size-4" /></span>
+          <span>AURUM PARAMS</span>
+          <span className="ml-2 hidden text-[11px] font-normal text-[#aaa] sm:inline">Gestor de parámetros</span>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={newProfile} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-semibold hover:border-gold/60"><Plus className="size-4" /> Nuevo</button>
-          <button type="button" onClick={() => importRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-semibold hover:border-gold/60"><FileUp className="size-4" /> Importar</button>
-          <input ref={importRef} type="file" accept="application/json,.json" className="hidden" onChange={(event) => void importProfile(event.target.files?.[0])} />
-        </div>
+        <span className="text-lg leading-none text-[#ddd]">×</span>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className="border-b border-border p-3"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Mis configuraciones</p><p className="mt-1 text-xs text-muted-foreground">{profiles.length} perfiles guardados en este dispositivo</p></div>
-          <div className="max-h-[520px] space-y-1 overflow-y-auto p-2">
-            {profiles.length === 0 ? <p className="px-3 py-6 text-center text-xs leading-5 text-muted-foreground">Todavía no tienes perfiles guardados. Configura los valores y pulsa Guardar.</p> : profiles.map((profile) => (
-              <button key={profile.id} type="button" onClick={() => loadProfile(profile)} className={`w-full rounded-lg border p-3 text-left transition ${selectedId === profile.id ? "border-gold/50 bg-gold/10" : "border-transparent hover:border-border hover:bg-muted/40"}`}>
-                <span className="block truncate text-sm font-semibold">{profile.name}</span><span className="mt-1 block truncate text-[10px] text-muted-foreground">{profile.printer} · {profile.resin}</span>
+      <div className="grid min-h-[610px] grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)]">
+        <aside className="flex flex-col border-b border-[#222] bg-[#303030] md:border-b-0 md:border-r md:border-[#222]">
+          <div className="border-b border-[#222] px-4 py-3 text-xs font-medium text-[#eee]">Estándar</div>
+          <div className="flex-1 space-y-0.5 overflow-y-auto">
+            {profiles.length === 0 ? (
+              <div className="px-4 py-7 text-center text-xs leading-5 text-[#aaa]">Aún no hay configuraciones guardadas.</div>
+            ) : profiles.map((profile) => (
+              <button key={profile.id} type="button" onClick={() => loadProfile(profile)} className={`block w-full truncate px-4 py-3 text-left text-xs transition ${selectedId === profile.id ? "bg-[#454545] text-white" : "text-[#ccc] hover:bg-[#3c3c3c]"}`}>
+                {profile.name}
               </button>
             ))}
           </div>
+          <div className="flex items-center justify-around border-t border-[#222] px-2 py-3">
+            <button type="button" title="Añadir perfil" onClick={newProfile} className="text-[#f07861] hover:text-[#ff9a83]"><Plus className="size-6" /></button>
+            <button type="button" title="Importar perfil" onClick={() => importRef.current?.click()} className="text-[#f07861] hover:text-[#ff9a83]"><FileUp className="size-5" /></button>
+            <button type="button" title="Exportar perfil" disabled={!activeProfile} onClick={() => activeProfile && downloadJson(activeProfile)} className="text-[#f07861] hover:text-[#ff9a83] disabled:opacity-30"><Download className="size-5" /></button>
+            <button type="button" title="Eliminar perfil" disabled={!activeProfile} onClick={deleteProfile} className="text-[#f07861] hover:text-[#ff9a83] disabled:opacity-30"><Trash2 className="size-5" /></button>
+            <input ref={importRef} type="file" accept="application/json,.json" className="hidden" onChange={(event) => void importProfile(event.target.files?.[0])} />
+          </div>
         </aside>
 
-        <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
-          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/20 p-3">
-            <label className="min-w-[180px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Nombre del perfil</span><input value={profileName} onChange={(event) => setProfileName(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-gold" /></label>
-            <label className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Impresora</span><input value={printer} onChange={(event) => setPrinter(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-gold" /></label>
-            <label className="min-w-[150px] flex-1"><span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Resina</span><input value={resin} onChange={(event) => setResin(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-gold" /></label>
+        <main className="min-w-0 bg-[#3b3b3b]">
+          <div className="grid grid-cols-2 gap-0 border-b border-[#252525] px-3 pt-3">
+            <button type="button" className="h-9 border border-[#555] bg-[#424242] text-xs text-[#ddd]">Impresora</button>
+            <button type="button" className="h-9 border border-[#555] bg-[#777] text-xs text-white">Resina</button>
           </div>
 
-          <nav aria-label="Secciones de parámetros" className="grid grid-cols-3 border-b border-border">
+          <div className="grid grid-cols-1 items-center gap-2 px-3 py-3 sm:grid-cols-[minmax(180px,1fr)_auto_auto_auto]">
+            <input aria-label="Nombre del perfil" value={profileName} onChange={(event) => setProfileName(event.target.value)} className="h-8 min-w-0 rounded-sm border border-[#222] bg-[#171717] px-2 text-sm text-white outline-none focus:border-[#f07861]" />
+            <button type="button" onClick={saveProfile} className="px-3 py-2 text-xs text-[#eee] hover:bg-[#505050]">Guardar</button>
+            <button type="button" onClick={newProfile} className="px-3 py-2 text-xs text-[#eee] hover:bg-[#505050]">Añadir</button>
+            <button type="button" disabled={!activeProfile} onClick={deleteProfile} className="px-3 py-2 text-xs text-[#eee] hover:bg-[#505050] disabled:opacity-30">Eliminar</button>
+          </div>
+
+          <div className="grid grid-cols-3 border-y border-[#252525] px-3">
             {([{ id: "price", label: "Precio", icon: Settings2 }, { id: "print", label: "Imprimir", icon: Printer }, { id: "advanced", label: "Avanzado", icon: Layers3 }] as const).map((item) => {
               const Icon = item.icon;
-              return <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={tab === item.id} className={`inline-flex min-h-11 items-center justify-center gap-2 border-r border-border px-3 text-xs font-semibold last:border-r-0 ${tab === item.id ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"}`}><Icon className="size-4" />{item.label}</button>;
+              return <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-pressed={tab === item.id} className={`h-9 border-x border-[#555] text-xs ${tab === item.id ? "bg-[#777] text-white" : "bg-[#555] text-[#ddd] hover:bg-[#666]"}`}><Icon className="mr-2 inline size-3.5" />{item.label}</button>;
             })}
-          </nav>
+          </div>
 
-          <div className="space-y-5 p-4 sm:p-5">
-            {tab === "price" ? <div className="rounded-lg border border-dashed border-border p-6 text-center"><p className="text-sm font-semibold">Datos de coste del perfil</p><p className="mt-2 text-xs text-muted-foreground">La ficha de coste se incorporará en una siguiente etapa. Los parámetros de impresión se guardan desde la pestaña Imprimir y Avanzado.</p></div> : null}
+          <div className="space-y-4 p-3 sm:p-4">
+            {tab === "price" ? (
+              <div className="space-y-3">
+                <label className="grid grid-cols-[1fr_minmax(120px,220px)] items-center gap-3 text-xs text-[#ddd]">Nombre de impresora<input value={printer} onChange={(event) => setPrinter(event.target.value)} className="h-8 rounded-sm border border-[#222] bg-[#171717] px-2 text-right text-xs text-white outline-none focus:border-[#f07861]" /></label>
+                <label className="grid grid-cols-[1fr_minmax(120px,220px)] items-center gap-3 text-xs text-[#ddd]">Tipo de resina<input value={resin} onChange={(event) => setResin(event.target.value)} className="h-8 rounded-sm border border-[#222] bg-[#171717] px-2 text-right text-xs text-white outline-none focus:border-[#f07861]" /></label>
+                <p className="pt-3 text-[11px] text-[#aaa]">Identificación del equipo y material asociado al perfil.</p>
+              </div>
+            ) : null}
+
             {tab === "print" ? <>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {[{ key: "layerHeight" as const, label: "Layer Height", unit: "mm", step: "0.001" }, { key: "bottomLayers" as const, label: "Cantidad de capas inferiores", unit: "capas", step: "1" }, { key: "transitionLayers" as const, label: "Transition layer", unit: "capas", step: "1" }].map((item) => <label key={item.key} className="rounded-lg border border-border bg-muted/20 p-3"><span className="block text-[10px] font-semibold text-muted-foreground">{item.label}</span><span className="mt-2 flex items-center gap-2"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-right text-sm tabular-nums outline-none focus:border-gold" /><span className="text-[10px] text-muted-foreground">{item.unit}</span></span></label>)}
+              <div className="grid gap-3 border-b border-[#555] pb-3 sm:grid-cols-3">
+                {[{ key: "layerHeight" as const, label: "Layer Height", unit: "mm", step: "0.001" }, { key: "bottomLayers" as const, label: "Cantidad de capas inferiores", unit: "", step: "1" }, { key: "transitionLayers" as const, label: "Transition layer", unit: "", step: "1" }].map((item) => (
+                  <label key={item.key} className="grid grid-cols-[1fr_112px] items-center gap-2 text-[11px] text-[#ddd]"><span>{item.label} :</span><span className="relative"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-8 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span></span></label>
+                ))}
               </div>
-              <div className="grid gap-5 md:grid-cols-2">{sections.map((section) => <div key={section.title} className="rounded-lg border border-border p-3"><h3 className="mb-1 text-xs font-bold">{section.title}</h3>{section.fields.map((item) => field(item.key, item.label, item.unit, item.step))}</div>)}</div>
+              <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
+                {sections.map((section) => <section key={section.title} className="min-w-0">
+                  <h3 className="mb-1 border-b border-[#555] pb-2 text-[11px] font-bold text-[#eee]">{section.title}</h3>
+                  {section.fields.map((item) => (
+                    <label key={item.key} className="grid min-h-10 grid-cols-[minmax(0,1fr)_112px] items-center gap-2 text-[11px] text-[#ddd]">
+                      <span className="leading-4">{item.label} :</span>
+                      <span className="relative"><input type="number" min="0" step={item.step} value={parameters[item.key] as number} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span></span>
+                    </label>
+                  ))}
+                </section>)}
+              </div>
             </> : null}
+
             {tab === "advanced" ? <>
-              <div className="grid gap-5 xl:grid-cols-2">
-                <div className="space-y-5 rounded-lg border border-border p-4"><h3 className="text-xs font-bold">Ajustes de movimiento · capas inferiores</h3>{distanceFields("Distancia de elevación inferior", "bottomLiftDistance1", "bottomLiftDistance2")}{distanceFields("Distancia de retracción inferior", "bottomRetractDistance1", "bottomRetractDistance2")}{speedFields("Velocidad de elevación inferior", "bottomLiftSpeed1", "bottomLiftSpeed2")}{speedFields("Velocidad de retracción inferior", "bottomRetractSpeed1", "bottomRetractSpeed2")}</div>
-                <div className="space-y-5 rounded-lg border border-border p-4"><h3 className="text-xs font-bold">Ajustes de movimiento · capas normales</h3>{distanceFields("Distancia de elevación", "liftDistance1", "liftDistance2")}{distanceFields("Distancia de retracción", "retractDistance1", "retractDistance2")}{speedFields("Velocidad de elevación", "liftSpeed1", "liftSpeed2")}{speedFields("Velocidad de retracción", "retractSpeed1", "retractSpeed2")}</div>
+              <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+                <section className="space-y-4">
+                  <h3 className="border-b border-[#555] pb-2 text-[11px] font-bold text-[#eee]">Bottom layer settings</h3>
+                  {distanceFields("Distancia de elevación inferior", "bottomLiftDistance1", "bottomLiftDistance2")}
+                  {distanceFields("Distancia de retracción inferior", "bottomRetractDistance1", "bottomRetractDistance2")}
+                  {speedFields("Velocidad de elevación inferior", "bottomLiftSpeed1", "bottomLiftSpeed2")}
+                  {speedFields("Velocidad de retracción inferior", "bottomRetractSpeed1", "bottomRetractSpeed2")}
+                </section>
+                <section className="space-y-4">
+                  <h3 className="border-b border-[#555] pb-2 text-[11px] font-bold text-[#eee]">Common layer settings</h3>
+                  {distanceFields("Distancia de elevación", "liftDistance1", "liftDistance2")}
+                  {distanceFields("Distancia de retracción", "retractDistance1", "retractDistance2")}
+                  {speedFields("Velocidad de elevación", "liftSpeed1", "liftSpeed2")}
+                  {speedFields("Velocidad de retracción", "retractSpeed1", "retractSpeed2")}
+                </section>
               </div>
-              <label className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"><span><span className="block text-xs font-semibold">Modo de parámetros</span><span className="text-[10px] text-muted-foreground">Selecciona cómo se aplican los valores de movimiento.</span></span><select value={parameters.parameterMode} onChange={(event) => setParameters((current) => ({ ...current, parameterMode: event.target.value }))} className="h-10 rounded-lg border border-border bg-background px-3 text-xs"><option value="static">Modo estático</option><option value="dynamic">Modo dinámico</option></select></label>
+              <label className="grid grid-cols-[1fr_minmax(150px,220px)] items-center gap-3 border-t border-[#555] pt-4 text-xs text-[#ddd]">Modo de parámetros<select value={parameters.parameterMode} onChange={(event) => setParameters((current) => ({ ...current, parameterMode: event.target.value }))} className="h-8 rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="static">El modo estático</option><option value="dynamic">El modo dinámico</option></select></label>
             </> : null}
           </div>
 
-          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/20 p-3">
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={saveProfile} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90"><Save className="size-4" /> Guardar perfil</button>
-              <button type="button" disabled={!activeProfile} onClick={() => activeProfile && downloadJson(activeProfile)} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"><Download className="size-4" /> Exportar</button>
-            </div>
-            <div className="flex gap-2">
-              <button type="button" disabled={!activeProfile} onClick={deleteProfile} className="inline-flex h-10 items-center gap-2 rounded-lg border border-destructive/30 px-3 text-xs font-semibold text-destructive disabled:opacity-40"><Trash2 className="size-4" /> Eliminar</button>
-            </div>
+          <footer className="border-t border-[#555] px-3 py-3">
+            <button type="button" onClick={saveProfile} className="h-9 w-full border border-[#666] bg-[#414141] text-xs text-[#bbb] hover:bg-[#505050]">Guardar parámetros</button>
           </footer>
-        </section>
+        </main>
       </div>
-      {notice ? <div role="status" className="fixed bottom-5 right-5 z-50 rounded-xl border border-gold/30 bg-card px-4 py-3 text-sm font-medium text-foreground shadow-xl"><Check className="mr-2 inline size-4 text-gold" />{notice}</div> : null}
-      <p className="text-[10px] leading-5 text-muted-foreground">Los perfiles se guardan localmente en este navegador. Exporta una copia JSON para trasladarlos a otro equipo o conservar un respaldo. Esta herramienta almacena parámetros; no envía configuraciones directamente a la impresora.</p>
+      {notice ? <div role="status" className="fixed bottom-5 right-5 z-50 border border-[#f07861] bg-[#292929] px-4 py-3 text-sm text-white shadow-xl"><Check className="mr-2 inline size-4 text-[#f07861]" />{notice}</div> : null}
     </div>
   );
 }
