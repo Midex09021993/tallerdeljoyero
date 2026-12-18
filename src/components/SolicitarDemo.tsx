@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Clock3, Gem, Mail, Phone, UserRound, X, Chevr
 import { supabasePublic } from "@/integrations/supabase/client";
 import { registrarEvento } from "@/lib/analytics";
 
-type Props = { className?: string; abrirAlCargar?: boolean; origen?: string };
+type Props = { className?: string; abrirAlCargar?: boolean; origen?: string; id?: string };
 type HorarioPublico = { id: string; inicio_at: string; fin_at: string; zona_horaria: string; invitacion_titulo: string | null; invitacion_descripcion: string | null; invitacion_url: string | null };
 const DISCORD_DEMO_URL = "https://discord.gg/TEjqZUcbg";
 
@@ -19,7 +19,7 @@ const intereses = [
 
 const inputClass = "w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-[#17232d] outline-none transition placeholder:text-slate-400 focus:border-[#c59a18] focus:ring-2 focus:ring-[#f8c928]/25 lg:min-h-[36px] lg:py-1.5";
 
-export function SolicitarDemo({ className = "", origen = "homepage" }: Props) {
+export function SolicitarDemo({ className = "", origen = "homepage", id = "solicitar-demostracion" }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [cargando, setCargando] = useState(false);
@@ -109,7 +109,7 @@ export function SolicitarDemo({ className = "", origen = "homepage" }: Props) {
 
   return (
     <>
-      <button id="solicitar-demostracion" type="button" onClick={() => { setAbierto(true); setHorarioSeleccionado(""); registrarEvento("demo_request_started", { source: origen }); }}
+      <button id={id} type="button" onClick={() => { setAbierto(true); setHorarioSeleccionado(""); registrarEvento("demo_request_started", { source: origen }); }}
         className={className || "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#f8c928] px-6 py-3 text-sm font-bold text-[#17232d] shadow-lg shadow-amber-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffdf65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] focus-visible:ring-offset-2"}>
         Solicitar una demostración <ArrowRight className="size-4" />
       </button>

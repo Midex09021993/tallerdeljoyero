@@ -1,5 +1,7 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { OroAJoyaScroll } from "@/components/OroAJoyaScroll";
+import { SolicitarDemo } from "@/components/SolicitarDemo";
 import { ArrowRight, Calculator, Gem, Ruler, Factory, Search, Sparkles, X } from "lucide-react";
 
 const categorias = [
@@ -432,6 +434,16 @@ function GuiasPage() {
         </div>
       </div>
       </section>
+
+      <OroAJoyaScroll
+        cta={
+          <SolicitarDemo
+            origen="del-oro-a-la-joya"
+            id="solicitar-demostracion-oro-a-joya"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d4aa19] bg-[#f8c928] px-6 py-3 text-sm font-extrabold text-[#17232d] shadow-lg shadow-amber-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffdf65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] focus-visible:ring-offset-2"
+          />
+        }
+      />
 
       <section id="guia-destacada" className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         {featuredMatches ? card(featured, 0, true) : <p className="sr-only">La guía destacada no coincide con los filtros activos.</p>}
