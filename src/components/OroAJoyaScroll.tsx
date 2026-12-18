@@ -7,6 +7,43 @@ import { CAPITULOS, clamp01, css, FONDO_CLARO, FONDO_OSCURO, mezcla, nivelOscuro
 /** Puntos de reposo (0‑1 del recorrido): el scroll se "imanta" al más cercano en la dirección en que vas. */
 const REPOSO = [0, 0.4, 0.6, 0.84, 1];
 
+/** Desplazamiento animado propio (más lento y con aceleración suave); se cancela si la persona vuelve a mover el scroll. */
+let cancelarAnim: (() => void) | null = null;
+let animando = false;
+let reposoManual: number | null = null; // paso elegido con los puntos laterales
+function animarScroll(destino: number, ms = 1100) {
+  cancelarAnim?.();
+  const origen = window.scrollY;
+  const dist = destino - origen;
+  if (Math.abs(dist) < 2) return;
+  const dur = Math.min(1800, Math.max(700, ms * Math.min(1, Math.abs(dist) / 1200 + 0.35)));
+  const t0 = performance.now();
+  let id = 0;
+  const fin = () => {
+    cancelAnimationFrame(id);
+    animando = false;
+    cancelarAnim = null;
+    window.removeEventListener("wheel", fin);
+    window.removeEventListener("touchstart", fin);
+    window.removeEventListener("keydown", fin);
+    window.removeEventListener("mousedown", fin);
+  };
+  const paso = (ahora: number) => {
+    const k = Math.min(1, (ahora - t0) / dur);
+    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    window.scrollTo(0, origen + dist * e);
+    if (k < 1) id = requestAnimationFrame(paso);
+    else fin();
+  };
+  animando = true;
+  cancelarAnim = fin;
+  window.addEventListener("wheel", fin, { passive: true });
+  window.addEventListener("touchstart", fin, { passive: true });
+  window.addEventListener("keydown", fin);
+  window.addEventListener("mousedown", fin);
+  id = requestAnimationFrame(paso);
+}
+
 interface Capitulo { num: string; titulo: string; texto: string }
 
 const TEXTOS: Capitulo[] = [
@@ -18,7 +55,7 @@ const TEXTOS: Capitulo[] = [
 ];
 
 const ESTILOS = `
-.oro-seccion{position:relative;height:560vh;--oro-tinta:#17232d;--oro-suave:#4b5560;--oro-dorado:#b18a22;--oro-riel:rgba(23,35,45,.22)}
+.oro-seccion{position:relative;height:720vh;--oro-tinta:#17232d;--oro-suave:#4b5560;--oro-dorado:#b18a22;--oro-riel:rgba(23,35,45,.22)}
 .oro-seccion[data-oscuro="1"]{--oro-tinta:#f8efe0;--oro-suave:#d9c9ac;--oro-dorado:#e8c26a;--oro-riel:rgba(248,239,224,.28)}
 .oro-pegado{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#f6f1e6}
 .oro-escena{position:absolute;inset:0}
@@ -38,7 +75,7 @@ const ESTILOS = `
 .oro-barra{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#b18a22,#f1d27b)}
 .oro-aviso{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:500 .72rem/1 var(--font-sans-family,Inter,system-ui,sans-serif);letter-spacing:.2em;text-transform:uppercase;color:var(--oro-suave);transition:opacity .5s;pointer-events:none}
 @media (max-width:1023px){
-  .oro-seccion{height:460vh}
+  .oro-seccion{height:580vh}
   .oro-caja{left:20px;right:20px;bottom:26px;max-width:none;padding:18px 18px 16px;border-radius:18px;background:rgba(246,241,230,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   .oro-seccion[data-oscuro="1"] .oro-caja{background:rgba(28,22,18,.72)}
   .oro-titulo{font-size:1.75rem}
@@ -129,7 +166,7 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
       // suavizado independiente de los fps: la escena "persigue" al scroll con inercia
       const dt = antes ? Math.min(0.1, (ahora - antes) / 1000) : 1 / 60;
       antes = ahora;
-      actual += (objetivo - actual) * (1 - Math.exp(-dt * 7));
+      actual += (objetivo - actual) * (1 - Math.exp(-dt * 4.5));
       if (Math.abs(objetivo - actual) < 0.0004) actual = objetivo;
       pintar(ahora / 1000);
       if (!reducido) raf = requestAnimationFrame(ciclo);
@@ -144,7 +181,9 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
       const r = seccion.getBoundingClientRect();
       const total = Math.max(1, r.height - window.innerHeight);
       const p = clamp01(-r.top / total);
-      const desde = estable;
+      if (animando) return;
+      const desde = reposoManual ?? estable;
+      reposoManual = null;
       estable = p;
       if (r.top > window.innerHeight * 0.5 || r.bottom < window.innerHeight * 0.5) return; // la sección no está en pantalla
       let meta: number;
@@ -153,12 +192,12 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
       else meta = [...REPOSO].reverse().find((x) => x <= p + 0.001) ?? 0;
       estable = meta;
       if (Math.abs(meta - p) * total < 4) return;
-      window.scrollTo({ top: window.scrollY + r.top + total * meta, behavior: "smooth" });
+      animarScroll(window.scrollY + r.top + total * meta);
     };
     const alScroll = () => {
       leerScroll();
       arrancar();
-      if (reducido) return;
+      if (reducido || animando) return;
       window.clearTimeout(temporizador);
       temporizador = window.setTimeout(irAReposo, 320);
     };
@@ -181,6 +220,7 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.clearTimeout(temporizador);
+      cancelarAnim?.();
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("scroll", alScroll);
@@ -195,7 +235,8 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
     const r = s.getBoundingClientRect();
     const total = Math.max(1, r.height - window.innerHeight);
     const destino = window.scrollY + r.top + total * REPOSO[i];
-    window.scrollTo({ top: destino, behavior: "smooth" });
+    reposoManual = REPOSO[i];
+    animarScroll(destino);
   }, []);
 
   return (
