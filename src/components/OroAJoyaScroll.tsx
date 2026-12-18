@@ -67,18 +67,8 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
   const avisoRef = useRef<HTMLDivElement | null>(null);
   const [activo, setActivo] = useState(0);
   const [oscuro, setOscuro] = useState(false);
-  // El avance lo controla la persona con su scroll, así que se mantiene aunque pida "reducir movimiento";
-  // en ese caso solo se quitan las transiciones suaves (inercia y desplazamiento animado).
-  const sinAnim = useRef(false);
+  // El avance lo controla la persona con su scroll, así que se mantiene aunque pida "reducir movimiento".
   const reducido = false;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const act = () => { sinAnim.current = mq.matches; };
-    act();
-    mq.addEventListener?.("change", act);
-    return () => mq.removeEventListener?.("change", act);
-  }, []);
 
   useEffect(() => {
     const seccion = seccionRef.current;
@@ -132,10 +122,14 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
       if (osc !== oscAct) { oscAct = osc; setOscuro(osc); }
     };
 
+    let antes = 0;
     const ciclo = (ahora: number) => {
       raf = 0;
-      if (!visible) return;
-      actual += (objetivo - actual) * (sinAnim.current ? 1 : 0.14);
+      if (!visible) { antes = 0; return; }
+      // suavizado independiente de los fps: la escena "persigue" al scroll con inercia
+      const dt = antes ? Math.min(0.1, (ahora - antes) / 1000) : 1 / 60;
+      antes = ahora;
+      actual += (objetivo - actual) * (1 - Math.exp(-dt * 7));
       if (Math.abs(objetivo - actual) < 0.0004) actual = objetivo;
       pintar(ahora / 1000);
       if (!reducido) raf = requestAnimationFrame(ciclo);
@@ -159,14 +153,14 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
       else meta = [...REPOSO].reverse().find((x) => x <= p + 0.001) ?? 0;
       estable = meta;
       if (Math.abs(meta - p) * total < 4) return;
-      window.scrollTo({ top: window.scrollY + r.top + total * meta, behavior: sinAnim.current ? "auto" : "smooth" });
+      window.scrollTo({ top: window.scrollY + r.top + total * meta, behavior: "smooth" });
     };
     const alScroll = () => {
       leerScroll();
       arrancar();
       if (reducido) return;
       window.clearTimeout(temporizador);
-      temporizador = window.setTimeout(irAReposo, 160);
+      temporizador = window.setTimeout(irAReposo, 320);
     };
     const alRedim = () => { medir(); leerScroll(); arrancar(); };
 
@@ -201,7 +195,7 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
     const r = s.getBoundingClientRect();
     const total = Math.max(1, r.height - window.innerHeight);
     const destino = window.scrollY + r.top + total * REPOSO[i];
-    window.scrollTo({ top: destino, behavior: sinAnim.current ? "auto" : "smooth" });
+    window.scrollTo({ top: destino, behavior: "smooth" });
   }, []);
 
   return (
