@@ -424,7 +424,7 @@ void main(){
     col = shadeFloor(ro + rd * tF);
   }
   col += vec3(0.20, 0.10, 0.04) * uDark * 0.10 * exp(-dot(st, st) * 1.4);
-  float vig = 1.0 - 0.14 * smoothstep(0.9, 2.3, length(st * vec2(0.8, 1.0)));
+  float vig = 1.0 - 0.05 * smoothstep(0.9, 2.3, length(st * vec2(0.8, 1.0)));
   col *= vig;
   col = tono(col);
   col = pow(col, vec3(1.0 / 2.2));

@@ -67,11 +67,14 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
   const avisoRef = useRef<HTMLDivElement | null>(null);
   const [activo, setActivo] = useState(0);
   const [oscuro, setOscuro] = useState(false);
-  const [reducido, setReducido] = useState(false);
+  // El avance lo controla la persona con su scroll, así que se mantiene aunque pida "reducir movimiento";
+  // en ese caso solo se quitan las transiciones suaves (inercia y desplazamiento animado).
+  const sinAnim = useRef(false);
+  const reducido = false;
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const act = () => setReducido(mq.matches);
+    const act = () => { sinAnim.current = mq.matches; };
     act();
     mq.addEventListener?.("change", act);
     return () => mq.removeEventListener?.("change", act);
@@ -132,7 +135,7 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
     const ciclo = (ahora: number) => {
       raf = 0;
       if (!visible) return;
-      actual += (objetivo - actual) * 0.14;
+      actual += (objetivo - actual) * (sinAnim.current ? 1 : 0.14);
       if (Math.abs(objetivo - actual) < 0.0004) actual = objetivo;
       pintar(ahora / 1000);
       if (!reducido) raf = requestAnimationFrame(ciclo);
@@ -156,7 +159,7 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
       else meta = [...REPOSO].reverse().find((x) => x <= p + 0.001) ?? 0;
       estable = meta;
       if (Math.abs(meta - p) * total < 4) return;
-      window.scrollTo({ top: window.scrollY + r.top + total * meta, behavior: "smooth" });
+      window.scrollTo({ top: window.scrollY + r.top + total * meta, behavior: sinAnim.current ? "auto" : "smooth" });
     };
     const alScroll = () => {
       leerScroll();
@@ -198,7 +201,7 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
     const r = s.getBoundingClientRect();
     const total = Math.max(1, r.height - window.innerHeight);
     const destino = window.scrollY + r.top + total * REPOSO[i];
-    window.scrollTo({ top: destino, behavior: "smooth" });
+    window.scrollTo({ top: destino, behavior: sinAnim.current ? "auto" : "smooth" });
   }, []);
 
   return (
