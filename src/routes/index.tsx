@@ -1024,7 +1024,7 @@ function InicioPublico() {
               </ul>
               <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
                 <span className="text-xs font-semibold text-slate-500">Disponible en:</span>
-                {["Free", "Taller", "Profesional"].map((plan) => <span key={plan} className="rounded-full bg-[#edf3ff] px-3 py-1.5 text-xs font-semibold text-[#315b91]">{plan}</span>)}
+                {["Plan gratuito", "Taller", "Profesional"].map((plan) => <span key={plan} className="rounded-full bg-[#edf3ff] px-3 py-1.5 text-xs font-semibold text-[#315b91]">{plan}</span>)}
               </div>
             </article>
 
