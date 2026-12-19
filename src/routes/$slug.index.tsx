@@ -307,19 +307,20 @@ function CatalogoPublicoPage() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("obtener_campana_barra_publica", { _slug: slugNormalizado });
       if (error) return null;
-      const raw = Array.isArray(data) ? data[0] : data;
-      return raw && typeof raw === "object" ? raw as Record<string, unknown> : null;
+      const raw = Array.isArray(data) ? data : data && typeof data === "object" ? [data] : [];
+      return raw.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item));
     },
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
-  const campanaInicio = typeof campanaBarra?.inicio === "string" && campanaBarra.inicio.trim() ? new Date(campanaBarra.inicio).getTime() : Number.NEGATIVE_INFINITY;
-  const campanaFin = typeof campanaBarra?.fin === "string" && campanaBarra.fin.trim() ? new Date(campanaBarra.fin).getTime() : Number.POSITIVE_INFINITY;
-  const fechasCampanaValidas = (campanaInicio === Number.NEGATIVE_INFINITY || Number.isFinite(campanaInicio))
-    && (campanaFin === Number.POSITIVE_INFINITY || Number.isFinite(campanaFin))
-    && campanaInicio <= campanaFin;
-  const campanaActiva = campanaBarra?.activa === true && fechasCampanaValidas
-    && Date.now() >= campanaInicio && Date.now() <= campanaFin;
+  const campanaBarraActiva = (campanaBarra ?? []).map((campana) => {
+    const inicio = typeof campana.inicio === "string" && campana.inicio.trim() ? new Date(campana.inicio).getTime() : Number.NEGATIVE_INFINITY;
+    const fin = typeof campana.fin === "string" && campana.fin.trim() ? new Date(campana.fin).getTime() : Number.POSITIVE_INFINITY;
+    const fechasValidas = (inicio === Number.NEGATIVE_INFINITY || Number.isFinite(inicio))
+      && (fin === Number.POSITIVE_INFINITY || Number.isFinite(fin)) && inicio <= fin;
+    return { campana, inicio, fin, activaAhora: campana.activa === true && fechasValidas && Date.now() >= inicio && Date.now() <= fin };
+  }).filter((item) => item.activaAhora).sort((a, b) => b.inicio - a.inicio)[0]?.campana ?? null;
+  const campanaActiva = Boolean(campanaBarraActiva);
   useEffect(() => { setLogoError(false); }, [slugNormalizado, config?.logo_url]);
   const mensajePedido = "Hola, quisiera solicitar este pedido a " + (config?.nombre_publico ?? "") + ":\n\n" + carrito.map((x) => x.cantidad + " x " + x.nombre + " (" + x.codigo + ")" + (x.talla ? " — Talla americana US " + x.talla : "") + (x.tipoEnvio ? " — " + (x.tipoEnvio === "rapido" ? "Envío rápido" : "Hecho a pedido") + " (" + x.plazoEntrega + ", llegada estimada " + x.fechaEntregaDesde + " a " + x.fechaEntregaHasta + ")" : "") + (x.precio != null ? " — " + formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : " — precio por confirmar")).join("\n") + "\n\n" + (carritoConPrecio ? "Total referencial: " + formatPrice(totalCarrito, carrito[0]?.moneda ?? "PEN") : "Por favor, confirmen los precios finales.");
   const productos = useMemo<Producto[]>(() => rows
@@ -536,14 +537,14 @@ function CatalogoPublicoPage() {
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
       {campanaActiva ? (() => {
-        const colorInicio = typeof campanaBarra?.colorInicio === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarra.colorInicio) ? campanaBarra.colorInicio : "#087d66";
-        const colorFin = typeof campanaBarra?.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarra.colorFin) ? campanaBarra.colorFin : "#064e49";
-        const mensaje = typeof campanaBarra?.mensaje === "string" ? campanaBarra.mensaje : "";
-        const enlace = typeof campanaBarra?.enlace === "string" && /^https:\/\//i.test(campanaBarra.enlace) ? campanaBarra.enlace : "";
+        const colorInicio = typeof campanaBarraActiva?.colorInicio === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorInicio) ? campanaBarraActiva.colorInicio : "#087d66";
+        const colorFin = typeof campanaBarraActiva?.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorFin) ? campanaBarraActiva.colorFin : "#064e49";
+        const mensaje = typeof campanaBarraActiva?.mensaje === "string" ? campanaBarraActiva.mensaje : "";
+        const enlace = typeof campanaBarraActiva?.enlace === "string" && /^https:\/\//i.test(campanaBarraActiva.enlace) ? campanaBarraActiva.enlace : "";
         const style = { background: 'linear-gradient(100deg, ' + colorInicio + ', ' + colorFin + ')' };
         const contenido = <span className="relative z-10 block px-3 py-2 text-center text-[10px] font-bold uppercase tracking-[.12em] text-white sm:text-xs">{mensaje}</span>;
         return <div className="relative isolate overflow-hidden text-white" style={style}>
-          {campanaBarra?.animacion !== false ? <><span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-16 -translate-y-1/2 rounded-full bg-white/15 blur-xl motion-safe:animate-pulse" /><span aria-hidden="true" className="pointer-events-none absolute right-[12%] top-0 size-12 rounded-full bg-white/15 blur-lg motion-safe:animate-pulse" /></> : null}
+          {campanaBarraActiva?.animacion !== false ? <><span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-16 -translate-y-1/2 rounded-full bg-white/15 blur-xl motion-safe:animate-pulse" /><span aria-hidden="true" className="pointer-events-none absolute right-[12%] top-0 size-12 rounded-full bg-white/15 blur-lg motion-safe:animate-pulse" /></> : null}
           {enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
         </div>;
       })() : null}
