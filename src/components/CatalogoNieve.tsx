@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-type Copo = { x: number; y: number; radio: number; velocidad: number; fase: number; deriva: number; alpha: number };
+type Copo = { x: number; y: number; radio: number; velocidad: number; fase: number; deriva: number; alpha: number; giro: number; detalle: boolean };
 
 export function CatalogoNieve() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -30,14 +30,40 @@ export function CatalogoNieve() {
           if (copo.x < -12) copo.x = ancho + 8;
           if (copo.x > ancho + 12) copo.x = -8;
         }
-        ctx.globalAlpha = copo.alpha * (animado ? 0.88 + 0.12 * Math.sin(ahora / 900 + copo.fase) : 0.65);
+        const pulso = animado ? 0.9 + 0.1 * Math.sin(ahora / 850 + copo.fase) : 1;
+        ctx.save();
+        ctx.translate(copo.x, copo.y);
+        ctx.rotate(copo.giro + (animado ? Math.sin(ahora / 1800 + copo.fase) * 0.12 : 0));
+        ctx.globalAlpha = copo.alpha * pulso;
+        ctx.strokeStyle = "#ffffff";
         ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = "#ffffff";
-        ctx.shadowBlur = copo.radio * 2.2;
-        ctx.beginPath();
-        ctx.arc(copo.x, copo.y, copo.radio, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        ctx.lineWidth = Math.max(1.15, copo.radio * 0.34);
+        ctx.lineCap = "round";
+        ctx.shadowColor = "rgba(255,255,255,.95)";
+        ctx.shadowBlur = copo.radio * 2.8;
+        if (copo.detalle) {
+          for (let brazo = 0; brazo < 6; brazo++) {
+            ctx.save();
+            ctx.rotate((Math.PI * 2 * brazo) / 6);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -copo.radio * 1.65);
+            ctx.moveTo(0, -copo.radio * 0.72);
+            ctx.lineTo(-copo.radio * 0.38, -copo.radio * 1.08);
+            ctx.moveTo(0, -copo.radio * 0.72);
+            ctx.lineTo(copo.radio * 0.38, -copo.radio * 1.08);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(1, copo.radio * 0.24), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, copo.radio * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
     };
@@ -49,14 +75,16 @@ export function CatalogoNieve() {
       canvas.width = Math.round(ancho * escala);
       canvas.height = Math.round(alto * escala);
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
-      copos = Array.from({ length: ancho < 700 ? 32 : 58 }, () => ({
+      copos = Array.from({ length: ancho < 700 ? 48 : 92 }, () => ({
         x: Math.random() * ancho,
         y: Math.random() * alto,
-        radio: 1.2 + Math.random() * 2.7,
-        velocidad: 24 + Math.random() * 38,
+        radio: 2.2 + Math.random() * 3.8,
+        velocidad: 28 + Math.random() * 48,
         fase: Math.random() * Math.PI * 2,
         deriva: 5 + Math.random() * 16,
-        alpha: 0.42 + Math.random() * 0.42,
+        alpha: 0.68 + Math.random() * 0.28,
+        giro: Math.random() * Math.PI,
+        detalle: Math.random() > 0.24,
       }));
       dibujar(0, false);
     };
