@@ -939,16 +939,26 @@ function InicioPublico() {
                 {soluciones.map((solucion) => {
                   const IconoSolucion = solucion.icono;
                   return (
-                    <Link key={solucion.titulo} to={solucion.to} {..."hash" in solucion ? { hash: solucion.hash } : {}} className="group flex min-w-0 items-center gap-4 py-5 transition-colors hover:bg-white/60 sm:py-6">
-                      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e8e9ff] text-[#4f46e5] transition-colors group-hover:bg-[#dedfff] group-hover:text-[#3730a3]">
-                        <IconoSolucion aria-hidden="true" className="size-5" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-lg font-extrabold tracking-tight text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-xl">{solucion.titulo}</span>
-                        <span className="mt-1 block text-sm leading-relaxed text-slate-600 sm:text-base">{solucion.texto}</span>
-                      </span>
-                      <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4542d8]" />
-                    </Link>
+                    <div key={solucion.titulo} className="min-w-0">
+                      <Link to={solucion.to} {..."hash" in solucion ? { hash: solucion.hash } : {}} className="group flex min-w-0 items-center gap-4 py-5 transition-colors hover:bg-white/60 sm:py-6">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e8e9ff] text-[#4f46e5] transition-colors group-hover:bg-[#dedfff] group-hover:text-[#3730a3]">
+                          <IconoSolucion aria-hidden="true" className="size-5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-lg font-extrabold tracking-tight text-[#17232d] transition-colors group-hover:text-[#4542d8] sm:text-xl">{solucion.titulo}</span>
+                          <span className="mt-1 block text-sm leading-relaxed text-slate-600 sm:text-base">{solucion.texto}</span>
+                        </span>
+                        <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4542d8]" />
+                      </Link>
+                      {solucion.titulo === "Mi Nube y catálogo digital" ? (
+                        <div className="pb-4 pl-[60px] sm:pl-[60px]">
+                          <Link to="/" hash="catalogo-en-tu-web" className="inline-flex min-h-8 items-center gap-1.5 text-xs font-bold text-[#8b6a13] transition-colors hover:text-[#4f46e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">
+                            Conoce cómo integrar tu catálogo en tu web
+                            <ArrowRight aria-hidden="true" className="size-3.5" />
+                          </Link>
+                        </div>
+                      ) : null}
+                    </div>
                   );
                 })}
               </div>
@@ -978,6 +988,81 @@ function InicioPublico() {
           <div className="relative min-w-0">
             <div className="absolute inset-8 rounded-full bg-cyan-400/10 blur-3xl" />
             <img src="/aurum-connect-equipment.svg" alt="Concepto de AURUM CONNECT: laptop, balanza de precisión, lector de códigos, impresora de etiquetas y equipo de fabricación conectados" width="960" height="520" loading="lazy" decoding="async" className="relative w-full drop-shadow-[0_18px_35px_rgba(0,174,255,.16)]" />
+          </div>
+        </div>
+      </section>
+
+      <section id="catalogo-en-tu-web" aria-labelledby="catalogo-en-tu-web-title" className="scroll-mt-24 border-b border-slate-200 bg-white">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[.9fr_1.1fr] lg:gap-14 lg:px-12">
+          <div className="max-w-xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#eadca8] bg-[#fff9df] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-[#876500]">
+              <Cloud aria-hidden="true" className="size-3.5" /> Una nueva forma de compartir tu catálogo
+            </span>
+            <h2 id="catalogo-en-tu-web-title" className="mt-5 text-3xl font-extrabold leading-[1.08] tracking-[-.035em] text-[#17232d] sm:text-4xl">
+              Tu catálogo de AURUM LAB, también en tu propia web.
+            </h2>
+            <p className="mt-5 text-base leading-7 text-slate-600">
+              ¿Ya tienes una página para tu joyería? Estamos preparando una opción para mostrar allí tu catálogo digital de AURUM LAB, sin migrar tu sitio ni administrar dos catálogos.
+            </p>
+            <div className="mt-6 space-y-4">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-[#f5f0df] text-[#94731e]"><Globe aria-hidden="true" className="size-4" /></span>
+                <div><p className="text-sm font-bold text-[#17232d]">Conserva tu página actual</p><p className="mt-1 text-sm leading-6 text-slate-500">Tu web mantiene su dominio, diseño, menú y contenido.</p></div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-[#f5f0df] text-[#94731e]"><Code2 aria-hidden="true" className="size-4" /></span>
+                <div><p className="text-sm font-bold text-[#17232d]">Integra una vitrina digital</p><p className="mt-1 text-sm leading-6 text-slate-500">La propuesta es insertar tu catálogo en una página de tu sitio mediante un bloque de contenido incrustado.</p></div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-[#f5f0df] text-[#94731e]"><RefreshCw aria-hidden="true" className="size-4" /></span>
+                <div><p className="text-sm font-bold text-[#17232d]">Actualiza una sola vez</p><p className="mt-1 text-sm leading-6 text-slate-500">Los productos, imágenes y colecciones seguirán administrándose desde AURUM LAB.</p></div>
+              </div>
+            </div>
+            <p className="mt-7 rounded-xl border border-slate-200 bg-[#f8f9fb] px-4 py-3 text-xs leading-5 text-slate-500">
+              Funcionalidad en evaluación. La integración dependerá de que la plataforma y la configuración de seguridad de tu sitio permitan contenido incrustado.
+            </p>
+          </div>
+          <div className="relative">
+            <div className="absolute -inset-5 rounded-[32px] bg-[radial-gradient(ellipse_at_50%_50%,rgba(218,184,91,.16),transparent_72%)]" />
+            <div className="relative overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_24px_65px_rgba(23,35,45,.12)]">
+              <div className="flex items-center gap-2 border-b border-slate-200 bg-[#f7f8fa] px-4 py-3">
+                <span className="size-2.5 rounded-full bg-[#f1a6a1]" /><span className="size-2.5 rounded-full bg-[#e8c56a]" /><span className="size-2.5 rounded-full bg-[#91c9a1]" />
+                <div className="ml-2 flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[10px] text-slate-500">
+                  <Globe aria-hidden="true" className="size-3 shrink-0" />
+                  <span className="truncate">www.tunegocio.com/catalogo</span>
+                </div>
+              </div>
+              <div className="p-5 sm:p-7">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                  <div><p className="text-sm font-extrabold tracking-[.12em] text-[#17232d]">TU JOYERÍA</p><p className="mt-0.5 text-[9px] uppercase tracking-[.18em] text-slate-400">Diseño · Calidad · Detalle</p></div>
+                  <div className="flex gap-3 text-[9px] font-medium text-slate-500"><span>Inicio</span><span>Nosotros</span><span>Contacto</span></div>
+                </div>
+                <div className="py-5 text-center">
+                  <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#a17b20]">Nuestra colección</p>
+                  <p className="mt-1 text-xl font-extrabold tracking-tight text-[#17232d] sm:text-2xl">Joyas para momentos únicos</p>
+                  <p className="mt-2 text-xs text-slate-500">Una muestra de cómo podría verse tu catálogo integrado.</p>
+                </div>
+                <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                  {[
+                    { nombre: "Anillos", detalle: "Diseños únicos", fondo: "from-[#f4eee3] to-[#e8dfcf]" },
+                    { nombre: "Collares", detalle: "Líneas delicadas", fondo: "from-[#edf0f3] to-[#dce4e9]" },
+                    { nombre: "Aretes", detalle: "Detalles que brillan", fondo: "from-[#f4e9e6] to-[#e8d6d0]" },
+                  ].map((pieza) => (
+                    <div key={pieza.nombre} className="min-w-0">
+                      <div className={`flex aspect-[4/5] items-center justify-center rounded-xl bg-gradient-to-br ${pieza.fondo} text-[#9b7b35]`}>
+                        <Gem aria-hidden="true" className="size-9 sm:size-12" strokeWidth={1.2} />
+                      </div>
+                      <p className="mt-2 truncate text-[11px] font-bold text-[#17232d] sm:text-xs">{pieza.nombre}</p>
+                      <p className="mt-0.5 truncate text-[9px] text-slate-500 sm:text-[10px]">{pieza.detalle}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5 flex items-center justify-between rounded-xl bg-[#f8f9fb] px-3 py-2.5">
+                  <span className="text-[10px] font-medium text-slate-500">Catálogo gestionado con AURUM LAB</span>
+                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#92701d]"><Sparkles aria-hidden="true" className="size-3" /> Vista conceptual</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
