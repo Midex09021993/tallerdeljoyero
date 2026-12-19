@@ -15,6 +15,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AgendaDemoRouteImport } from './routes/agenda-demo'
 import { Route as AurumDiamondLabRouteImport } from './routes/aurum-diamond-lab'
 import { Route as AurumRenderPublicRouteImport } from './routes/aurum-render-public'
+import { Route as AurumStoresRouteImport } from './routes/aurum-stores'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CatalogoPublicoRouteImport } from './routes/catalogo-publico'
 import { Route as ClienteRouteImport } from './routes/cliente'
@@ -118,6 +119,11 @@ const AgendaDemoRoute = AgendaDemoRouteImport.update({
 const AurumDiamondLabRoute = AurumDiamondLabRouteImport.update({
   id: '/aurum-diamond-lab',
   path: '/aurum-diamond-lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AurumStoresRoute = AurumStoresRouteImport.update({
+  id: '/aurum-stores',
+  path: '/aurum-stores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AurumRenderPublicRoute = AurumRenderPublicRouteImport.update({
@@ -559,6 +565,7 @@ export interface FileRoutesByFullPath {
   '/agenda-demo': typeof AgendaDemoRoute
   '/aurum-diamond-lab': typeof AurumDiamondLabRoute
   '/aurum-render-public': typeof AurumRenderPublicRoute
+  '/aurum-stores': typeof AurumStoresRoute
   '/auth': typeof AuthRoute
   '/catalogo-publico': typeof CatalogoPublicoRoute
   '/cliente': typeof ClienteRoute
@@ -1082,6 +1089,7 @@ export interface RootRouteChildren {
   AgendaDemoRoute: typeof AgendaDemoRoute
   AurumDiamondLabRoute: typeof AurumDiamondLabRoute
   AurumRenderPublicRoute: typeof AurumRenderPublicRoute
+  AurumStoresRoute: typeof AurumStoresRoute
   AuthRoute: typeof AuthRoute
   CatalogoPublicoRoute: typeof CatalogoPublicoRoute
   ClienteRoute: typeof ClienteRoute
@@ -1147,7 +1155,14 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AurumDiamondLabRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/aurum-render-public': {
+    '/aurum-stores': {
+    id: '/aurum-stores'
+    path: '/aurum-stores'
+    fullPath: '/aurum-stores'
+    preLoaderRoute: typeof AurumStoresRouteImport
+    parentRoute: typeof rootRouteImport
+  }
+  '/aurum-render-public': {
       id: '/aurum-render-public'
       path: '/aurum-render-public'
       fullPath: '/aurum-render-public'
@@ -1906,6 +1921,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgendaDemoRoute: AgendaDemoRoute,
   AurumDiamondLabRoute: AurumDiamondLabRoute,
   AurumRenderPublicRoute: AurumRenderPublicRoute,
+  AurumStoresRoute: AurumStoresRoute,
   AuthRoute: AuthRoute,
   CatalogoPublicoRoute: CatalogoPublicoRoute,
   ClienteRoute: ClienteRoute,
