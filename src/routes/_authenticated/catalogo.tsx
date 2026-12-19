@@ -44,6 +44,24 @@ type EnlaceCarrusel = {
   nueva_pestana: boolean;
   tipo_media: "imagen" | "video";
 };
+type CampanaBarra = { id: string; nombre: string; activa: boolean; mensaje: string; inicio: string; fin: string; colorInicio: string; colorFin: string; enlace: string; animacion: boolean };
+const CAMPANA_BARRA_INICIAL: CampanaBarra = { id: "campana-inicial", nombre: "Campaña 1", activa: false, mensaje: "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: "", fin: "", colorInicio: "#087d66", colorFin: "#064e49", enlace: "", animacion: true };
+function normalizarCampanaBarra(value: unknown): CampanaBarra[] {
+  const items = Array.isArray(value) ? value : value && typeof value === "object" ? [value] : [];
+  return items.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item)).slice(0, 20).map((item, index) => ({
+    id: typeof item.id === "string" ? item.id : "campana-" + index,
+    nombre: typeof item.nombre === "string" ? item.nombre : "Campaña " + (index + 1),
+    activa: item.activa === true,
+    mensaje: typeof item.mensaje === "string" ? item.mensaje : "",
+    inicio: typeof item.inicio === "string" ? item.inicio.slice(0, 16) : "",
+    fin: typeof item.fin === "string" ? item.fin.slice(0, 16) : "",
+    colorInicio: typeof item.colorInicio === "string" ? item.colorInicio : "#087d66",
+    colorFin: typeof item.colorFin === "string" ? item.colorFin : "#064e49",
+    enlace: typeof item.enlace === "string" ? item.enlace : "",
+    animacion: item.animacion !== false,
+  }));
+}
+
 type CatalogoConfiguracionDialogProps = {
   open: boolean;
   participanteId: string;
@@ -499,7 +517,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [descripcion, setDescripcion] = useState("");
   const [frasePortada, setFrasePortada] = useState("");
   const [textoSuperiorPortada, setTextoSuperiorPortada] = useState("");
-  const [campanaBarra, setCampanaBarra] = useState({ activa: false, mensaje: "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: "", fin: "", colorInicio: "#087d66", colorFin: "#064e49", enlace: "", animacion: true });
+  const [campanasBarra, setCampanasBarra] = useState<CampanaBarra[]>([]);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [subiendoLogo, setSubiendoLogo] = useState(false);
   const [imagenesPortada, setImagenesPortada] = useState<string[]>([]);
@@ -551,8 +569,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setDescripcion(configResult.data?.descripcion ?? "");
       setFrasePortada(configResult.data?.frase_portada ?? "");
       setTextoSuperiorPortada(configResult.data?.texto_superior_portada ?? "");
-      const campana = configResult.data?.campana_barra && typeof configResult.data.campana_barra === "object" ? configResult.data.campana_barra as Record<string, unknown> : {};
-      setCampanaBarra({ activa: campana.activa === true, mensaje: typeof campana.mensaje === "string" ? campana.mensaje : "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: typeof campana.inicio === "string" ? campana.inicio.slice(0, 16) : "", fin: typeof campana.fin === "string" ? campana.fin.slice(0, 16) : "", colorInicio: typeof campana.colorInicio === "string" ? campana.colorInicio : "#087d66", colorFin: typeof campana.colorFin === "string" ? campana.colorFin : "#064e49", enlace: typeof campana.enlace === "string" ? campana.enlace : "", animacion: campana.animacion !== false });
+      const campanasGuardadas = normalizarCampanaBarra(configResult.data?.campana_barra);
+      setCampanasBarra(campanasGuardadas.length ? campanasGuardadas : [{ ...CAMPANA_BARRA_INICIAL }]);
       // The showroom may use its own logo, independent from the workshop identity.
       setLogoUrl(configResult.data?.logo_url ?? identidadResult.data?.logo_url ?? null);
       setImagenesPortada(Array.isArray(configResult.data?.imagenes_portada) ? configResult.data.imagenes_portada.filter((url: unknown) => typeof url === "string").slice(0, 10) : []);
@@ -760,7 +778,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         descripcion: descripcion.trim() || null,
         frase_portada: frasePortada.trim() || null,
         texto_superior_portada: "SHOWROOM " + nombre.trim(),
-        campana_barra: campanaBarra,
+        campana_barra: campanasBarra,
         whatsapp: whatsapp.trim() || null,
         telefono_contacto: telefonoContacto.trim() || null,
         email_contacto: emailContacto.trim() || null,
@@ -864,21 +882,40 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               {([["instagram", "Instagram", "https://instagram.com/tuusuario"], ["tiktok", "TikTok", "https://tiktok.com/@tuusuario"], ["youtube", "YouTube", "https://youtube.com/@tuusuario"], ["facebook", "Facebook", "https://facebook.com/tuusuario"], ["pinterest", "Pinterest", "https://pinterest.com/tuusuario"]] as const).map(([key, label, placeholder]) => <label key={key} className="grid gap-1.5 text-xs font-semibold">{label}<input type="url" value={redesSociales[key]} onChange={e => setRedesSociales(actual => ({ ...actual, [key]: e.target.value }))} placeholder={placeholder} className="h-10 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>)}
             </div>
           </details>
-          <section className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:col-span-2 sm:p-5">
-            <div><p className="text-sm font-semibold">Franja promocional dinámica</p><p className="mt-1 text-xs font-normal text-muted-foreground">La barra superior cambia de colores automáticamente cuando la campaña está vigente.</p></div>
-            <label className="flex items-center gap-3 text-xs font-semibold"><input type="checkbox" checked={campanaBarra.activa} onChange={e => setCampanaBarra(actual => ({ ...actual, activa: e.target.checked }))} className="size-4 accent-gold" /> Activar campaña promocional</label>
-            <label className="grid gap-1.5 text-xs font-semibold">Mensaje de la franja<input maxLength={100} value={campanaBarra.mensaje} onChange={e => setCampanaBarra(actual => ({ ...actual, mensaje: e.target.value }))} placeholder="🎁 Regalo especial por tu compra" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-xs font-semibold">Color inicial<input type="color" value={campanaBarra.colorInicio} onChange={e => setCampanaBarra(actual => ({ ...actual, colorInicio: e.target.value }))} className="h-11 w-full cursor-pointer rounded-lg border border-input bg-background p-1" /></label>
-              <label className="grid gap-1.5 text-xs font-semibold">Color final<input type="color" value={campanaBarra.colorFin} onChange={e => setCampanaBarra(actual => ({ ...actual, colorFin: e.target.value }))} className="h-11 w-full cursor-pointer rounded-lg border border-input bg-background p-1" /></label>
+          <section className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:col-span-2 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><p className="text-sm font-semibold">Franja promocional dinámica</p><p className="mt-1 text-xs font-normal text-muted-foreground">Crea varias campañas. Cada una se despliega para editarla y se activa según sus fechas.</p></div>
+              <button type="button" onClick={() => setCampanasBarra(actual => [...actual, { ...CAMPANA_BARRA_INICIAL, id: "campana-" + Date.now(), nombre: "Campaña " + (actual.length + 1), activa: true, mensaje: "" }])} disabled={campanasBarra.length >= 20} className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm disabled:opacity-50"><Plus className="size-4" /> Añadir campaña</button>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-xs font-semibold">Inicio de campaña<input type="datetime-local" value={campanaBarra.inicio} onChange={e => setCampanaBarra(actual => ({ ...actual, inicio: e.target.value }))} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
-              <label className="grid gap-1.5 text-xs font-semibold">Fin de campaña<input type="datetime-local" value={campanaBarra.fin} onChange={e => setCampanaBarra(actual => ({ ...actual, fin: e.target.value }))} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
-            </div>
-            <label className="grid gap-1.5 text-xs font-semibold">Enlace promocional (opcional)<input type="url" value={campanaBarra.enlace} onChange={e => setCampanaBarra(actual => ({ ...actual, enlace: e.target.value }))} placeholder="https://..." className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
-            <label className="flex items-center gap-3 text-xs font-semibold"><input type="checkbox" checked={campanaBarra.animacion} onChange={e => setCampanaBarra(actual => ({ ...actual, animacion: e.target.checked }))} className="size-4 accent-gold" /> Animar degradado y destellos</label>
-            <div className="overflow-hidden rounded-xl text-center text-xs font-bold text-white shadow-sm" style={{ background: 'linear-gradient(100deg, ' + campanaBarra.colorInicio + ', ' + campanaBarra.colorFin + ')' }}><div className="px-3 py-3">{campanaBarra.mensaje || "Vista previa de la campaña"}</div></div>
+            {!campanasBarra.length ? <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">Todavía no hay campañas. Pulsa «Añadir campaña» para crear la primera.</p> : null}
+            {campanasBarra.map((campana, index) => <details key={campana.id} className="group overflow-hidden rounded-xl border border-border bg-background" open={index === 0}>
+              <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
+                <span className="size-3 shrink-0 rounded-full ring-2 ring-background" style={{ background: campana.colorInicio }} />
+                <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{campana.nombre || "Campaña sin nombre"}</span><span className="mt-0.5 block text-[10px] font-normal text-muted-foreground">{campana.activa ? "Activada" : "Desactivada"} · {campana.mensaje || "Sin mensaje"}</span></span>
+                <span className="rounded-full border border-border px-2 py-1 text-[10px] text-muted-foreground">{index + 1}</span>
+                <span className="text-muted-foreground transition-transform group-open:rotate-180">⌄</span>
+              </summary>
+              <div className="grid gap-3 border-t border-border bg-surface-muted/40 p-3 sm:p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={campana.activa} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, activa: e.target.checked } : item))} className="size-4 accent-gold" /> Campaña habilitada</label>
+                  <button type="button" onClick={() => setCampanasBarra(actual => actual.filter((_, i) => i !== index))} className="rounded-lg px-2 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10">Eliminar</button>
+                </div>
+                <label className="grid gap-1.5 text-xs font-semibold">Nombre interno<input maxLength={60} value={campana.nombre} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, nombre: e.target.value } : item))} placeholder="Ej. Navidad 2026" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+                <label className="grid gap-1.5 text-xs font-semibold">Mensaje de la franja<input maxLength={100} value={campana.mensaje} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, mensaje: e.target.value } : item))} placeholder="🎁 Regalo especial por tu compra" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="grid gap-1.5 text-xs font-semibold">Color inicial<input type="color" value={campana.colorInicio} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, colorInicio: e.target.value } : item))} className="h-11 w-full cursor-pointer rounded-lg border border-input bg-background p-1" /></label>
+                  <label className="grid gap-1.5 text-xs font-semibold">Color final<input type="color" value={campana.colorFin} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, colorFin: e.target.value } : item))} className="h-11 w-full cursor-pointer rounded-lg border border-input bg-background p-1" /></label>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="grid gap-1.5 text-xs font-semibold">Inicio de campaña<input type="datetime-local" value={campana.inicio} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, inicio: e.target.value } : item))} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+                  <label className="grid gap-1.5 text-xs font-semibold">Fin de campaña<input type="datetime-local" value={campana.fin} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, fin: e.target.value } : item))} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+                </div>
+                <label className="grid gap-1.5 text-xs font-semibold">Enlace promocional (opcional)<input type="url" value={campana.enlace} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, enlace: e.target.value } : item))} placeholder="https://..." className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+                <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={campana.animacion} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, animacion: e.target.checked } : item))} className="size-4 accent-gold" /> Animar degradado y destellos</label>
+                <div className="overflow-hidden rounded-xl text-center text-xs font-bold text-white shadow-sm" style={{ background: 'linear-gradient(100deg, ' + campana.colorInicio + ', ' + campana.colorFin + ')' }}><div className="px-3 py-3">{campana.mensaje || "Vista previa de la campaña"}</div></div>
+              </div>
+            </details>)}
+            <p className="text-[10px] text-muted-foreground">Puedes guardar hasta 20 campañas. Si coinciden varias vigencias, se mostrará la que tenga la fecha de inicio más reciente.</p>
           </section>
           <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Texto superior de portada
             <input value={"SHOWROOM " + (nombre.trim() || "AURUM JOYERÍA")} readOnly disabled aria-readonly="true" className="h-11 cursor-not-allowed rounded-xl border border-input bg-muted/70 px-3.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground opacity-100" />
