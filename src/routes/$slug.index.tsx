@@ -635,7 +635,7 @@ function CatalogoPublicoPage() {
         </div>
       </header>
 
-      <section id="inicio" className="relative w-full overflow-hidden border-b border-[#1f1b1815]">
+      <section id="inicio" className="relative left-1/2 w-screen max-w-none -translate-x-1/2 overflow-hidden border-b border-[#1f1b1815]">
         {imagenesPortada.length ? (
           <div className="group relative min-h-[clamp(440px,48vw,720px)] w-full overflow-hidden bg-[#17251f]">
             <img
