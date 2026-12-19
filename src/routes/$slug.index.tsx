@@ -701,7 +701,7 @@ function CatalogoPublicoPage() {
                           height={76}
                           loading="lazy"
                           decoding="async"
-                          className="size-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          className={"size-full transition-transform duration-500 group-hover:scale-110 " + (/más vendidos|mas vendidos/i.test(collectionName) ? "object-contain object-center p-1" : "object-cover object-center")}
                           onError={(event) => { event.currentTarget.style.display = "none"; }}
                         />
                       ) : (
