@@ -1009,13 +1009,13 @@ function InicioPublico() {
           <div className="relative mx-auto w-full min-w-0 max-w-[690px]">
             <div aria-hidden="true" className="absolute -right-8 -top-8 size-48 rounded-full bg-[#c5a45b]/15 blur-3xl" />
             <div aria-hidden="true" className="absolute -bottom-8 -left-8 size-48 rounded-full bg-[#315b91]/10 blur-3xl" />
-            <div className="relative overflow-hidden rounded-[30px] border border-white bg-white shadow-[0_24px_70px_rgba(23,43,64,.12)]">
+            <div className="relative flex min-h-[250px] items-center justify-center overflow-hidden rounded-[30px] border border-white bg-white p-3 shadow-[0_24px_70px_rgba(23,43,64,.12)] sm:min-h-[300px] sm:p-5 lg:min-h-[390px]">
               <img
                 src={catalogoShowcase}
                 alt="Vista del catálogo digital de AURUM CATÁLOGO con una colección de colgantes, coronas y joyas"
                 width="1536"
                 height="1024"
-                className="block h-auto w-full"
+                className="block h-auto max-h-[360px] w-full object-contain"
                 loading="lazy"
                 decoding="async"
               />
