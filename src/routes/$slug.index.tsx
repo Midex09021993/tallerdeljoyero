@@ -623,9 +623,10 @@ function CatalogoPublicoPage() {
         </div>;
       })() : null}
       </div>
-      <header className="relative z-[70] border-b border-[#1f1b1815] bg-white px-3 pt-5 pb-3 sm:px-8 sm:py-3">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
-          <div className="relative flex w-full min-w-0 flex-col items-center gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
+      <header className="relative z-[70] border-b border-[#1f1b1815] bg-white px-3 py-2.5 sm:px-8 sm:py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
             {config.logo_url && !logoError ? (
               <img
                 draggable={false}
@@ -635,27 +636,20 @@ function CatalogoPublicoPage() {
                 alt={config.nombre_publico}
                 width={220}
                 height={48}
-                className="block h-auto max-h-9 w-auto max-w-[min(62vw,225px)] shrink object-contain object-center sm:max-h-12 sm:max-w-[220px] sm:object-left"
+                className="hidden h-12 w-[220px] shrink-0 object-contain object-left sm:block"
                 onError={() => setLogoError(true)}
               />
             ) : (
-              <p className="max-w-[min(62vw,225px)] truncate font-display text-2xl italic tracking-tight" aria-label={config.nombre_publico}>
-                {config.nombre_publico}
-              </p>
+              <p className="hidden max-w-[220px] truncate font-display text-2xl italic tracking-tight sm:block" aria-label={config.nombre_publico}>{config.nombre_publico}</p>
             )}
-            <div className="min-w-0">
-              <p className="mt-0.5 whitespace-nowrap text-[13px] font-bold uppercase tracking-[.16em] text-[#8a6b36] sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
-            </div>
-            <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="absolute right-0 top-1 grid size-10 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
+            <p className="hidden whitespace-nowrap text-[11px] font-bold uppercase tracking-[.25em] text-[#8a6b36] sm:block">Showroom digital</p>
           </div>
-          <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-center">
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={compartirCatalogo} className="inline-flex items-center gap-1.5 rounded-full border border-[#1f1b1820] px-3.5 py-2 text-xs font-semibold transition-colors hover:border-[#8a6b36]/40 hover:bg-[#8a6b36]/5" aria-label="Compartir catálogo"><Share2 className="size-3.5" /> Compartir</button>
-              {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1DA851]"><MessageCircle className="size-3.5" /> Escríbenos por WhatsApp</a> : null}
-            </div>
-            <button type="button" onClick={() => setCarritoAbierto(true)} className="relative inline-flex items-center gap-2 rounded-full border border-[#1f1b1820] px-3.5 py-2 text-xs font-semibold" aria-label={"Carrito de compras, " + cantidadCarrito + " artículos"}><ShoppingBag className="size-4" /> Carrito {cantidadCarrito > 0 ? <span className="rounded-full bg-[#8a6b36] px-1.5 py-0.5 text-[10px] text-white">{cantidadCarrito}</span> : null}</button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={compartirCatalogo} className="inline-flex size-10 items-center justify-center gap-1.5 rounded-full border border-[#1f1b1820] px-2.5 text-xs font-semibold transition-colors hover:border-[#8a6b36]/40 hover:bg-[#8a6b36]/5 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2" aria-label="Compartir catálogo"><Share2 className="size-4" /><span className="hidden sm:inline">Compartir</span></button>
+            {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noreferrer" aria-label="Escríbenos por WhatsApp" className="hidden size-10 items-center justify-center rounded-full bg-[#25D366] text-white hover:bg-[#1DA851] sm:inline-flex sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs sm:font-semibold"><MessageCircle className="size-4" /><span className="hidden sm:inline">Escríbenos por WhatsApp</span></a> : null}
+            <button type="button" onClick={() => setCarritoAbierto(true)} className="relative inline-flex size-10 items-center justify-center rounded-full border border-[#1f1b1820] text-[#292724] transition-colors hover:border-[#8a6b36]/40 hover:bg-[#8a6b36]/5 sm:h-auto sm:w-auto sm:gap-2 sm:rounded-full sm:px-3.5 sm:py-2 sm:text-xs sm:font-semibold" aria-label={"Carrito de compras, " + cantidadCarrito + " artículos"}><ShoppingBag className="size-[18px]" /><span className="hidden sm:inline">Carrito</span>{cantidadCarrito > 0 ? <span className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-[#8a6b36] px-1 py-0.5 text-[10px] text-white sm:static">{cantidadCarrito}</span> : null}</button>
           </div>
-          {menuMovilAbierto ? <nav className="w-full border-t border-[#1f1b1815] pt-3 sm:hidden" aria-label="Menú principal">
+          {menuMovilAbierto ? <nav className="absolute inset-x-0 top-full z-[80] border-b border-[#1f1b1815] bg-white px-4 pb-3 shadow-lg sm:hidden" aria-label="Menú principal">
             <a onClick={() => setMenuMovilAbierto(false)} href="#coleccion" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Colección</a>
             {config.enlaces_carrusel?.length ? <a onClick={() => setMenuMovilAbierto(false)} href="#enlaces-carrusel" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inspiración</a> : null}
             <a onClick={() => setMenuMovilAbierto(false)} href="#preguntas-frecuentes" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Preguntas frecuentes</a>
@@ -673,6 +667,14 @@ function CatalogoPublicoPage() {
         ) : colecciones.length ? (
         <nav aria-label="Explorar colecciones">
           <div className="mx-auto flex max-w-[1440px] items-start justify-center gap-5 overflow-x-auto px-4 py-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-7 sm:px-8">
+            <Link to="/$slug" params={{ slug: slugNormalizado }} aria-label={"Inicio de " + config.nombre_publico} className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center sm:hidden">
+              <span className="grid size-[76px] place-items-center overflow-hidden rounded-full border-[3px] border-[#0b8063] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)]">
+                <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#f5f1e9]">
+                  {config.logo_url && !logoError ? <img src={config.logo_url} alt="" width={76} height={76} loading="eager" decoding="async" className="size-full object-contain p-1" /> : <span className="px-1 text-[9px] font-bold uppercase text-[#806331]">{config.nombre_publico}</span>}
+                </span>
+              </span>
+              <span className="line-clamp-2 w-full text-[10px] font-semibold uppercase leading-[1.25] tracking-[.055em] text-[#292724]">Inicio</span>
+            </Link>
             {colecciones.map(([collectionSlug, collectionName, collectionImage]) => {
               const esNavidena = /navidad|navideñ|nochebuena|christmas/i.test(collectionName);
               const colorAro = esNavidena ? "border-[#c62828] group-hover:border-[#a71919]" : "border-[#0b8063] group-hover:border-[#075d49]";
