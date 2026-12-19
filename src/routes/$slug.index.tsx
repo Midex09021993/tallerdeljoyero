@@ -302,6 +302,27 @@ function CatalogoPublicoPage() {
   }, [queryClient, rows, slugNormalizado, isLoading, error]);
 
   const config = rows[0] ?? null;
+  // La portada se consulta de forma independiente para que no dependa de que
+  // existan productos publicados ni de que el RPC del catálogo devuelva filas.
+  const { data: portadaPublica } = useQuery({
+    queryKey: ["catalogo-portada-publica", slugNormalizado],
+    enabled: !slugReservado,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("obtener_configuracion_portada_publica", { _slug: slugNormalizado });
+      if (error) {
+        console.error("[Catálogo público] No se pudo cargar la configuración de portada:", error);
+        return null;
+      }
+      const resultado = Array.isArray(data) ? data[0] : data;
+      return resultado && typeof resultado === "object" ? resultado as {
+        frase_portada?: string | null;
+        imagenes_portada?: unknown;
+        intervalo_portada_segundos?: number | null;
+      } : null;
+    },
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
   const { data: campanaBarra } = useQuery({
     queryKey: ["catalogo-campana-barra", slugNormalizado],
     enabled: !slugReservado,
@@ -416,9 +437,9 @@ function CatalogoPublicoPage() {
   }, [busqueda, categoria, productos]);
 
   const destacado = productos.find((producto) => producto.destacado) ?? productos[0] ?? null;
-  const imagenesPortada = useMemo(() => Array.isArray(config?.imagenes_portada)
-    ? config.imagenes_portada.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 10)
-    : [], [config?.imagenes_portada]);
+  const imagenesPortada = useMemo(() => Array.isArray(portadaPublica?.imagenes_portada)
+    ? portadaPublica.imagenes_portada.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 10)
+    : [], [portadaPublica?.imagenes_portada]);
   useEffect(() => {
     const track = carruselEnlacesRef.current;
     if (!config?.enlaces_carrusel || config.enlaces_carrusel.length <= 1 || !track) return;
@@ -497,7 +518,7 @@ function CatalogoPublicoPage() {
   useEffect(() => {
     setIndicePortada(0);
     if (imagenesPortada.length < 2) return;
-    const intervalo = Math.min(30, Math.max(2, Number(config?.intervalo_portada_segundos ?? 5)));
+    const intervalo = Math.min(30, Math.max(2, Number(portadaPublica?.intervalo_portada_segundos ?? config?.intervalo_portada_segundos ?? 5)));
     const timer = window.setInterval(() => {
       setPortadaVisible(false);
       window.setTimeout(() => {
@@ -506,7 +527,7 @@ function CatalogoPublicoPage() {
       }, 280);
     }, intervalo * 1000);
     return () => window.clearInterval(timer);
-  }, [imagenesPortada, config?.intervalo_portada_segundos]);
+  }, [imagenesPortada, portadaPublica?.intervalo_portada_segundos, config?.intervalo_portada_segundos]);
 
   const whatsappHref = config?.whatsapp
     ? `https://wa.me/${config.whatsapp.replace(/\D/g, "")}`
