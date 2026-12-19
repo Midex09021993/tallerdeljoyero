@@ -109,7 +109,7 @@ function AurumStoresPage() {
               </div>
               <div className="mt-7 flex items-center gap-3">
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-[#EAE6DE] text-[#182838]"><Cloud className="size-5" aria-hidden="true" /></div>
-                <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]">Alojado en AURUM LAB</span>
+                <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En AURUM LAB</h3>
               <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Tu catálogo funciona sobre la plataforma de Taller del Joyero y tiene una dirección propia: tallerdeljoyero.com/tujoyeria.</p>
@@ -132,7 +132,7 @@ function AurumStoresPage() {
               </div>
               <div className="mt-7 flex items-center gap-3">
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-[#EAE6DE] text-[#182838]"><Globe2 className="size-5" aria-hidden="true" /></div>
-                <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]">Integrado en tu página</span>
+                <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En tu web</h3>
               <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Integra AURUM CATÁLOGO en la web que ya tiene tu joyería, conservando su diseño e identidad.</p>
@@ -151,7 +151,7 @@ function AurumStoresPage() {
               </div>
               <div className="mt-7 flex items-center gap-3">
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-[#F0E8DA] text-[#92734B]"><Globe2 className="size-5" aria-hidden="true" /></div>
-                <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]">Tu marca, tu dominio</span>
+                <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu dominio</h3>
               <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Tu catálogo funciona con un dominio propio, como www.tujoyeria.com, con una presentación personalizada y conectado a la gestión de AURUM LAB.</p>
