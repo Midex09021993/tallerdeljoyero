@@ -4,13 +4,11 @@ import { CAPITULOS, clamp01, css, FONDO_CLARO, FONDO_OSCURO, mezcla, nivelOscuro
 
 /* ───────────────────────────── componente ───────────────────────────── */
 
-/** Puntos de reposo (0‑1 del recorrido): el scroll se "imanta" al más cercano en la dirección en que vas. */
-const REPOSO = [0, 0.4, 0.6, 0.84, 1];
+/** Los controles laterales llevan al inicio exacto de cada capítulo. */
+const REPOSO = CAPITULOS;
 
 /** Desplazamiento animado propio (más lento y con aceleración suave); se cancela si la persona vuelve a mover el scroll. */
 let cancelarAnim: (() => void) | null = null;
-let animando = false;
-let reposoManual: number | null = null; // paso elegido con los puntos laterales
 function animarScroll(destino: number, ms = 1100) {
   cancelarAnim?.();
   const origen = window.scrollY;
@@ -21,7 +19,6 @@ function animarScroll(destino: number, ms = 1100) {
   let id = 0;
   const fin = () => {
     cancelAnimationFrame(id);
-    animando = false;
     cancelarAnim = null;
     window.removeEventListener("wheel", fin);
     window.removeEventListener("touchstart", fin);
@@ -35,7 +32,6 @@ function animarScroll(destino: number, ms = 1100) {
     if (k < 1) id = requestAnimationFrame(paso);
     else fin();
   };
-  animando = true;
   cancelarAnim = fin;
   window.addEventListener("wheel", fin, { passive: true });
   window.addEventListener("touchstart", fin, { passive: true });
@@ -104,8 +100,15 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
   const avisoRef = useRef<HTMLDivElement | null>(null);
   const [activo, setActivo] = useState(0);
   const [oscuro, setOscuro] = useState(false);
-  // El avance lo controla la persona con su scroll, así que se mantiene aunque pida "reducir movimiento".
-  const reducido = false;
+  const [reducido, setReducido] = useState(false);
+
+  useEffect(() => {
+    const preferencia = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const actualizar = () => setReducido(preferencia.matches);
+    actualizar();
+    preferencia.addEventListener("change", actualizar);
+    return () => preferencia.removeEventListener("change", actualizar);
+  }, []);
 
   useEffect(() => {
     const seccion = seccionRef.current;
@@ -176,33 +179,9 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
     };
     const arrancar = () => { if (!raf) raf = requestAnimationFrame(ciclo); };
 
-    let temporizador = 0;
-    const r0 = seccion.getBoundingClientRect();
-    let estable = clamp01(-r0.top / Math.max(1, r0.height - window.innerHeight)); // último p en reposo
-    const irAReposo = () => {
-      temporizador = 0;
-      const r = seccion.getBoundingClientRect();
-      const total = Math.max(1, r.height - window.innerHeight);
-      const p = clamp01(-r.top / total);
-      if (animando) return;
-      const desde = reposoManual ?? estable;
-      reposoManual = null;
-      estable = p;
-      if (r.top > window.innerHeight * 0.5 || r.bottom < window.innerHeight * 0.5) return; // la sección no está en pantalla
-      let meta: number;
-      if (Math.abs(p - desde) < 0.01) meta = REPOSO.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a));
-      else if (p > desde) meta = REPOSO.find((x) => x >= p - 0.001) ?? 1;
-      else meta = [...REPOSO].reverse().find((x) => x <= p + 0.001) ?? 0;
-      estable = meta;
-      if (Math.abs(meta - p) * total < 4) return;
-      animarScroll(window.scrollY + r.top + total * meta);
-    };
     const alScroll = () => {
       leerScroll();
       arrancar();
-      if (reducido || animando) return;
-      window.clearTimeout(temporizador);
-      temporizador = window.setTimeout(irAReposo, 320);
     };
     const alRedim = () => { medir(); leerScroll(); arrancar(); };
 
@@ -222,7 +201,6 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
     else arrancar();
     return () => {
       if (raf) cancelAnimationFrame(raf);
-      window.clearTimeout(temporizador);
       cancelarAnim?.();
       io.disconnect();
       ro.disconnect();
@@ -240,7 +218,6 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
     const puntoReposo = REPOSO[i];
     if (puntoReposo === undefined) return;
     const destino = window.scrollY + r.top + total * puntoReposo;
-    reposoManual = puntoReposo;
     animarScroll(destino);
   }, []);
 
