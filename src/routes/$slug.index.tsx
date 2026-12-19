@@ -306,14 +306,18 @@ function CatalogoPublicoPage() {
     enabled: !slugReservado,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("obtener_campana_barra_publica", { _slug: slugNormalizado });
-      if (error) return null;
-      const raw = Array.isArray(data) ? data : data && typeof data === "object" ? [data] : [];
-      return raw.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item));
+      if (error) return { campanas: [], nieveNavidad: false };
+      const payload = data && typeof data === "object" && !Array.isArray(data) ? data as Record<string, unknown> : {};
+      const raw = Array.isArray(payload.campanas) ? payload.campanas : Array.isArray(data) ? data : data && typeof data === "object" ? [data] : [];
+      return {
+        campanas: raw.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item)),
+        nieveNavidad: payload.nieveNavidad === true,
+      };
     },
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
-  const campanasVigentes = (campanaBarra ?? []).filter((campana) => {
+  const campanasVigentes = (campanaBarra?.campanas ?? []).filter((campana) => {
     const inicio = typeof campana.inicio === "string" && campana.inicio.trim() ? new Date(campana.inicio).getTime() : Number.NEGATIVE_INFINITY;
     const fin = typeof campana.fin === "string" && campana.fin.trim() ? new Date(campana.fin).getTime() : Number.POSITIVE_INFINITY;
     const fechasValidas = (inicio === Number.NEGATIVE_INFINITY || Number.isFinite(inicio))
@@ -548,6 +552,10 @@ function CatalogoPublicoPage() {
 
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
+      {campanaBarra?.nieveNavidad ? <div aria-hidden="true" className="catalogo-nieve pointer-events-none fixed inset-0 z-[60] overflow-hidden">
+        <style>{'@keyframes catalogo-copo-caida{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}8%{opacity:.78}90%{opacity:.68}100%{transform:translate3d(var(--nieve-deriva),108vh,0) rotate(360deg);opacity:0}}.catalogo-copo{position:absolute;top:-12px;left:var(--nieve-x);color:#fff;font-size:var(--nieve-size);line-height:1;text-shadow:0 1px 5px rgba(40,70,75,.22);animation:catalogo-copo-caida var(--nieve-duracion) linear var(--nieve-retardo) infinite;will-change:transform,opacity}@media(prefers-reduced-motion:reduce){.catalogo-copo{animation:none;opacity:.32;top:var(--nieve-y)}}'}</style>
+        {Array.from({ length: 32 }, (_, i) => <span key={i} className="catalogo-copo" style={{ "--nieve-x": ((i * 37) % 100) + "%", "--nieve-y": ((i * 19) % 90) + "vh", "--nieve-size": (7 + (i % 4) * 3) + "px", "--nieve-duracion": (9 + (i % 8) * 1.7) + "s", "--nieve-retardo": (-((i * 1.9) % 18)) + "s", "--nieve-deriva": (((i % 7) - 3) * 28) + "px" } as React.CSSProperties}>✦</span>)}
+      </div> : null}
       {campanaActiva ? (() => {
         const colorInicio = typeof campanaBarraActiva?.colorInicio === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorInicio) ? campanaBarraActiva.colorInicio : "#087d66";
         const colorFin = typeof campanaBarraActiva?.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorFin) ? campanaBarraActiva.colorFin : "#064e49";
