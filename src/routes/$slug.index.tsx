@@ -611,19 +611,19 @@ function CatalogoPublicoPage() {
         const colorFin = typeof campanaBarraActiva?.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorFin) ? campanaBarraActiva.colorFin : "#064e49";
         const mensaje = typeof campanaBarraActiva?.mensaje === "string" ? campanaBarraActiva.mensaje : "";
         const enlace = typeof campanaBarraActiva?.enlace === "string" && /^https:\/\//i.test(campanaBarraActiva.enlace) ? campanaBarraActiva.enlace : "";
-        const style = { backgroundImage: 'linear-gradient(90deg, ' + colorInicio + ' 0%, ' + colorFin + ' 50%, ' + colorInicio + ' 100%)', backgroundSize: '300% 100%', backgroundPosition: '100% 50%' };
+        const style = { backgroundImage: 'linear-gradient(90deg, ' + colorInicio + ' 0%, ' + colorFin + ' 100%)' };
         const contenido = <span className="relative z-10 flex h-9 items-center justify-center overflow-hidden px-3 text-center text-[10px] font-bold uppercase tracking-[.12em] text-white sm:text-xs">
           {campanaBarraActiva?.animacion !== false
             ? <span key={String(campanaBarraActiva?.id ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span>
             : mensaje}
         </span>;
-        return <div key={String(campanaBarraActiva?.id ?? mensaje) + "-" + indiceCampanaVisible} className={"relative isolate overflow-hidden text-white " + (campanaBarraActiva?.animacion !== false ? "catalogo-campana-fondo catalogo-campana-transicion" : "")} style={style}>
+        return <div key={String(campanaBarraActiva?.id ?? mensaje) + "-" + indiceCampanaVisible} className="relative z-[70] isolate overflow-hidden text-white" style={style}>
           {campanaBarraActiva?.animacion !== false ? <><style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}8%{transform:translate3d(0,120%,0);opacity:0}14%{transform:translate3d(0,0,0);opacity:1}34%{transform:translate3d(0,0,0);opacity:1}40%{transform:translate3d(0,-120%,0);opacity:0}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 30000ms cubic-bezier(.22,1,.36,1) 2000ms both}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}@keyframes catalogo-campana-degradado{0%{background-position:100% 50%}100%{background-position:0% 50%}}@keyframes catalogo-campana-suavizar{0%{opacity:.35;filter:saturate(.82);transform:translateY(2px)}100%{opacity:1;filter:saturate(1);transform:translateY(0)}}.catalogo-campana-fondo{animation:catalogo-campana-degradado 4s linear infinite;will-change:background-position}.catalogo-campana-transicion{animation:catalogo-campana-degradado 4s linear infinite,catalogo-campana-suavizar 1100ms cubic-bezier(.22,1,.36,1) both;will-change:background-position,opacity}.catalogo-campana-transicion{background-repeat:repeat-x}'}</style><span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-16 -translate-y-1/2 rounded-full bg-white/15 blur-xl motion-safe:animate-pulse" /><span aria-hidden="true" className="pointer-events-none absolute right-[12%] top-0 size-12 rounded-full bg-white/15 blur-lg motion-safe:animate-pulse" /></> : null}
           {enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
         </div>;
       })() : null}
       </div>
-      <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-3 pt-5 pb-3 backdrop-blur sm:px-8 sm:py-5">
+      <header className="relative z-[70] border-b border-[#1f1b1815] bg-white px-3 pt-5 pb-3 sm:px-8 sm:py-3">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
           <div className="relative flex w-full min-w-0 flex-col items-center gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
             {config.logo_url && !logoError ? (
@@ -665,7 +665,7 @@ function CatalogoPublicoPage() {
         </div>
       </header>
 
-      <div className="min-h-[112px] border-b border-[#e9e2d8] bg-white">
+      <div className="relative z-[70] min-h-[112px] border-b border-[#e9e2d8] bg-white">
         {cargandoColeccionesPublicas ? (
           <div aria-hidden="true" className="mx-auto flex max-w-[1440px] justify-center gap-5 overflow-hidden px-4 py-3.5 sm:gap-7 sm:px-8">
             {Array.from({ length: 8 }, (_, index) => <span key={index} className="flex w-[76px] shrink-0 flex-col items-center gap-2 sm:w-[82px]"><span className="size-[76px] rounded-full border-[3px] border-[#e7e0d5] bg-[#f5f1e9] sm:size-[82px]" /><span className="h-3 w-14 rounded bg-[#eee9e1]" /></span>)}
