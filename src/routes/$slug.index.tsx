@@ -313,12 +313,13 @@ function CatalogoPublicoPage() {
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
-  const campanaInicio = typeof campanaBarra?.inicio === "string" ? new Date(campanaBarra.inicio).getTime() : Number.NEGATIVE_INFINITY;
-  const campanaFin = typeof campanaBarra?.fin === "string" ? new Date(campanaBarra.fin).getTime() : Number.POSITIVE_INFINITY;
-  const campanaActiva = campanaBarra?.activa === true
-    && Number.isFinite(campanaInicio) || campanaBarra?.activa === true && campanaInicio === Number.NEGATIVE_INFINITY
-    ? Date.now() >= campanaInicio && Date.now() <= campanaFin
-    : false;
+  const campanaInicio = typeof campanaBarra?.inicio === "string" && campanaBarra.inicio.trim() ? new Date(campanaBarra.inicio).getTime() : Number.NEGATIVE_INFINITY;
+  const campanaFin = typeof campanaBarra?.fin === "string" && campanaBarra.fin.trim() ? new Date(campanaBarra.fin).getTime() : Number.POSITIVE_INFINITY;
+  const fechasCampanaValidas = (campanaInicio === Number.NEGATIVE_INFINITY || Number.isFinite(campanaInicio))
+    && (campanaFin === Number.POSITIVE_INFINITY || Number.isFinite(campanaFin))
+    && campanaInicio <= campanaFin;
+  const campanaActiva = campanaBarra?.activa === true && fechasCampanaValidas
+    && Date.now() >= campanaInicio && Date.now() <= campanaFin;
   useEffect(() => { setLogoError(false); }, [slugNormalizado, config?.logo_url]);
   const mensajePedido = "Hola, quisiera solicitar este pedido a " + (config?.nombre_publico ?? "") + ":\n\n" + carrito.map((x) => x.cantidad + " x " + x.nombre + " (" + x.codigo + ")" + (x.talla ? " — Talla americana US " + x.talla : "") + (x.tipoEnvio ? " — " + (x.tipoEnvio === "rapido" ? "Envío rápido" : "Hecho a pedido") + " (" + x.plazoEntrega + ", llegada estimada " + x.fechaEntregaDesde + " a " + x.fechaEntregaHasta + ")" : "") + (x.precio != null ? " — " + formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : " — precio por confirmar")).join("\n") + "\n\n" + (carritoConPrecio ? "Total referencial: " + formatPrice(totalCarrito, carrito[0]?.moneda ?? "PEN") : "Por favor, confirmen los precios finales.");
   const productos = useMemo<Producto[]>(() => rows
