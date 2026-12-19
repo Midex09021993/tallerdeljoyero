@@ -637,6 +637,48 @@ function CatalogoPublicoPage() {
         </div>
       </header>
 
+      {colecciones.length ? (
+        <nav aria-label="Explorar colecciones" className="border-b border-[#e9e2d8] bg-white">
+          <div className="mx-auto flex max-w-[1440px] items-start justify-center gap-5 overflow-x-auto px-4 py-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-7 sm:px-8">
+            {colecciones.map(([collectionSlug, collectionName]) => {
+              const collectionRow = rows.find((row) => row.coleccion_slug === collectionSlug && row.coleccion_nombre === collectionName);
+              const collectionImage = collectionRow?.coleccion_imagen_portada_url ?? null;
+              return (
+                <Link
+                  key={collectionSlug}
+                  to="/$slug/coleccion/$coleccion"
+                  params={{ slug: slugNormalizado, coleccion: collectionSlug }}
+                  aria-label={"Explorar colección " + collectionName}
+                  className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center sm:w-[82px]"
+                >
+                  <span className="grid size-[76px] place-items-center rounded-full border-2 border-[#b89b5e] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)] transition duration-300 group-hover:scale-[1.045] group-hover:border-[#087d66] sm:size-[82px]">
+                    <span className="grid size-full overflow-hidden rounded-full bg-[#f5f1e9]">
+                      {collectionImage ? (
+                        <img
+                          src={collectionImage}
+                          alt=""
+                          width={76}
+                          height={76}
+                          loading="lazy"
+                          decoding="async"
+                          className="size-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          onError={(event) => { event.currentTarget.style.display = "none"; }}
+                        />
+                      ) : (
+                        <span className="grid size-full place-items-center"><Gem className="size-7 text-[#a48750]" /></span>
+                      )}
+                    </span>
+                  </span>
+                  <span className="line-clamp-2 w-full text-[10px] font-semibold uppercase leading-[1.25] tracking-[.055em] text-[#292724] transition-colors group-hover:text-[#087d66] sm:text-[11px]">
+                    {collectionName}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      ) : null}
+
       <section id="inicio" className="relative left-1/2 w-screen max-w-none -translate-x-1/2 overflow-hidden border-b border-[#1f1b1815]">
         {imagenesPortada.length ? (
           <div className="group relative min-h-[clamp(440px,48vw,720px)] w-full overflow-hidden bg-[#17251f]">
