@@ -837,7 +837,8 @@ function CatalogoPublicoPage() {
         ) : null}
         <div className="flex flex-col gap-5">
           <div className="text-center">
-            <h2 className="font-display text-4xl">Explora productos</h2>
+            <h2 className="font-display text-4xl">Nuestras categorías</h2>
+            <p className="mt-2 text-sm text-[#746b62]">Encuentra tus joyas por tipo y estilo.</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative">
