@@ -623,7 +623,7 @@ function CatalogoPublicoPage() {
         </div>;
       })() : null}
       </div>
-      <header className="relative z-[70] border-b border-[#1f1b1815] bg-white px-3 py-2.5 sm:px-8 sm:py-3">
+      <header className="relative z-[100] border-b border-[#1f1b1815] bg-white px-3 py-2.5 sm:px-8 sm:py-3">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
@@ -649,7 +649,7 @@ function CatalogoPublicoPage() {
             {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noreferrer" aria-label="Escríbenos por WhatsApp" className="hidden size-10 items-center justify-center rounded-full bg-[#25D366] text-white hover:bg-[#1DA851] sm:inline-flex sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs sm:font-semibold"><MessageCircle className="size-4" /><span className="hidden sm:inline">Escríbenos por WhatsApp</span></a> : null}
             <button type="button" onClick={() => setCarritoAbierto(true)} className="relative inline-flex size-10 items-center justify-center rounded-full border border-[#1f1b1820] text-[#292724] transition-colors hover:border-[#8a6b36]/40 hover:bg-[#8a6b36]/5 sm:h-auto sm:w-auto sm:gap-2 sm:rounded-full sm:px-3.5 sm:py-2 sm:text-xs sm:font-semibold" aria-label={"Carrito de compras, " + cantidadCarrito + " artículos"}><ShoppingBag className="size-[18px]" /><span className="hidden sm:inline">Carrito</span>{cantidadCarrito > 0 ? <span className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-[#8a6b36] px-1 py-0.5 text-[10px] text-white sm:static">{cantidadCarrito}</span> : null}</button>
           </div>
-          {menuMovilAbierto ? <nav className="absolute inset-x-0 top-full z-[80] border-b border-[#1f1b1815] bg-white px-4 pb-3 shadow-lg sm:hidden" aria-label="Menú principal">
+          {menuMovilAbierto ? <nav className="absolute inset-x-0 top-full z-[110] border-b border-[#1f1b1815] bg-white px-4 pb-3 shadow-[0_14px_28px_rgba(0,0,0,.14)] sm:hidden" aria-label="Menú principal">
             <a onClick={() => setMenuMovilAbierto(false)} href="#coleccion" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Colección</a>
             {config.enlaces_carrusel?.length ? <a onClick={() => setMenuMovilAbierto(false)} href="#enlaces-carrusel" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inspiración</a> : null}
             <a onClick={() => setMenuMovilAbierto(false)} href="#preguntas-frecuentes" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Preguntas frecuentes</a>
