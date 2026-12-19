@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
+import { CatalogoImagenEditor } from "@/components/CatalogoImagenEditor";
 import { supabase } from "@/integrations/supabase/client";
 
 type Coleccion = {
@@ -58,6 +59,7 @@ export function CatalogoColeccionesDialog({
   const [publicado, setPublicado] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [subiendoImagen, setSubiendoImagen] = useState(false);
+  const [imagenPendienteEncuadre, setImagenPendienteEncuadre] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [coleccionPendienteEliminar, setColeccionPendienteEliminar] = useState<Coleccion | null>(null);
 
@@ -119,21 +121,27 @@ export function CatalogoColeccionesDialog({
   }
 
   async function subirImagenPortada(event: ChangeEvent<HTMLInputElement>) {
-    const file = (event.target.files?.[0] ?? null) as File | null;
+    const file = event.target.files?.[0] ?? null;
     event.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) { setError("Selecciona un archivo de imagen."); return; }
+    if (file.type === "image/svg+xml" || file.type === "image/gif") { setError("Utiliza JPG, PNG, WebP o AVIF."); return; }
     if (file.size > 8 * 1024 * 1024) { setError("La imagen debe pesar como máximo 8 MB."); return; }
+    setError(null);
+    setImagenPendienteEncuadre(file);
+  }
+
+  async function confirmarImagenPortada(file: File) {
     setSubiendoImagen(true);
     setError(null);
     try {
-      const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const destino = participanteId + "/colecciones/" + crypto.randomUUID() + "." + extension;
-      const { error: uploadError } = await supabase.storage.from("catalogo-joyas").upload(destino, file, { upsert: false, contentType: file.type });
+      const destino = participanteId + "/colecciones/" + crypto.randomUUID() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("catalogo-joyas").upload(destino, file, { upsert: false, contentType: "image/webp" });
       if (uploadError) throw uploadError;
       const { data } = supabase.storage.from("catalogo-joyas").getPublicUrl(destino);
       if (!data?.publicUrl) throw new Error("No se pudo obtener la URL pública de la imagen.");
       setImagenUrl(data.publicUrl);
+      setImagenPendienteEncuadre(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo subir la imagen.");
     } finally { setSubiendoImagen(false); }
@@ -272,6 +280,13 @@ export function CatalogoColeccionesDialog({
           </div>
         </div>
       )}
+      {imagenPendienteEncuadre ? (
+        <CatalogoImagenEditor
+          file={imagenPendienteEncuadre}
+          onCancel={() => { if (!subiendoImagen) setImagenPendienteEncuadre(null); }}
+          onConfirm={(file) => void confirmarImagenPortada(file)}
+        />
+      ) : null}
     </div>
   );
 }
