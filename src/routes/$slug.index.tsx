@@ -542,9 +542,13 @@ function CatalogoPublicoPage() {
         const mensaje = typeof campanaBarraActiva?.mensaje === "string" ? campanaBarraActiva.mensaje : "";
         const enlace = typeof campanaBarraActiva?.enlace === "string" && /^https:\/\//i.test(campanaBarraActiva.enlace) ? campanaBarraActiva.enlace : "";
         const style = { background: 'linear-gradient(100deg, ' + colorInicio + ', ' + colorFin + ')' };
-        const contenido = <span className="relative z-10 block px-3 py-2 text-center text-[10px] font-bold uppercase tracking-[.12em] text-white sm:text-xs">{mensaje}</span>;
+        const contenido = <span className="relative z-10 block overflow-hidden px-3 py-2 text-center text-[10px] font-bold uppercase tracking-[.12em] text-white sm:text-xs">
+          {campanaBarraActiva?.animacion !== false
+            ? <span key={String(campanaBarraActiva?.id ?? mensaje)} className="catalogo-campana-texto block motion-safe:animate-[catalogo-campana-entrada_650ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">{mensaje}</span>
+            : mensaje}
+        </span>;
         return <div className="relative isolate overflow-hidden text-white" style={style}>
-          {campanaBarraActiva?.animacion !== false ? <><span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-16 -translate-y-1/2 rounded-full bg-white/15 blur-xl motion-safe:animate-pulse" /><span aria-hidden="true" className="pointer-events-none absolute right-[12%] top-0 size-12 rounded-full bg-white/15 blur-lg motion-safe:animate-pulse" /></> : null}
+          {campanaBarraActiva?.animacion !== false ? <><style>{'@keyframes catalogo-campana-entrada{0%{transform:translateY(115%);opacity:0}100%{transform:translateY(0);opacity:1}}'}</style><span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-16 -translate-y-1/2 rounded-full bg-white/15 blur-xl motion-safe:animate-pulse" /><span aria-hidden="true" className="pointer-events-none absolute right-[12%] top-0 size-12 rounded-full bg-white/15 blur-lg motion-safe:animate-pulse" /></> : null}
           {enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
         </div>;
       })() : null}
