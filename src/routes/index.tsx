@@ -980,7 +980,7 @@ function InicioPublico() {
           </div>
           <div className="relative min-w-0">
             <div className="absolute inset-8 rounded-full bg-cyan-400/10 blur-3xl" />
-            <img src="/aurum-connect-equipment.svg" alt="Concepto de AURUM CONNECT: laptop, balanza de precisión, lector de códigos, impresora de etiquetas y equipo de fabricación conectados" width="960" height="520" loading="lazy" decoding="async" className="relative w-full drop-shadow-[0_18px_35px_rgba(0,174,255,.16)]" />
+            <img src="/aurum-connect-equipment.svg" alt="Concepto de AURUM CONNECT: laptop, balanza de precisión, lector de códigos, impresora de etiquetas y equipo de fabricación conectados" width="960" height="520" loading="eager" fetchPriority="high" decoding="sync" className="relative w-full drop-shadow-[0_18px_35px_rgba(0,174,255,.16)]" />
           </div>
         </div>
       </section>
