@@ -13,7 +13,7 @@ const CuentaRegresivaNavidad = lazy(() => import("@/components/CuentaRegresivaNa
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
 import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
-import catalogoShowcase from "@/assets/Catálogo digital de joyería elegante-5.webp";
+import catalogoShowcase from "@/assets/Collage de joyería premium en tonos dorados-1.webp";
 const heroTallerConnected = "/taller_del_joyero_web_cabello.webp";
 
 
