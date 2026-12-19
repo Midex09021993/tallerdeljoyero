@@ -313,13 +313,25 @@ function CatalogoPublicoPage() {
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
-  const campanaBarraActiva = (campanaBarra ?? []).map((campana) => {
+  const campanasVigentes = (campanaBarra ?? []).filter((campana) => {
     const inicio = typeof campana.inicio === "string" && campana.inicio.trim() ? new Date(campana.inicio).getTime() : Number.NEGATIVE_INFINITY;
     const fin = typeof campana.fin === "string" && campana.fin.trim() ? new Date(campana.fin).getTime() : Number.POSITIVE_INFINITY;
     const fechasValidas = (inicio === Number.NEGATIVE_INFINITY || Number.isFinite(inicio))
       && (fin === Number.POSITIVE_INFINITY || Number.isFinite(fin)) && inicio <= fin;
-    return { campana, inicio, fin, activaAhora: campana.activa === true && fechasValidas && Date.now() >= inicio && Date.now() <= fin };
-  }).filter((item) => item.activaAhora).sort((a, b) => b.inicio - a.inicio)[0]?.campana ?? null;
+    return campana.activa === true && fechasValidas && Date.now() >= inicio && Date.now() <= fin;
+  });
+  const [indiceCampanaVisible, setIndiceCampanaVisible] = useState(0);
+  useEffect(() => {
+    setIndiceCampanaVisible(0);
+    if (campanasVigentes.length < 2) return;
+    const intervalo = window.setInterval(() => {
+      setIndiceCampanaVisible((indice) => (indice + 1) % campanasVigentes.length);
+    }, 5000);
+    return () => window.clearInterval(intervalo);
+  }, [campanasVigentes.length, slugNormalizado]);
+  const campanaBarraActiva = campanasVigentes.length
+    ? campanasVigentes[indiceCampanaVisible % campanasVigentes.length]
+    : null;
   const campanaActiva = Boolean(campanaBarraActiva);
   useEffect(() => { setLogoError(false); }, [slugNormalizado, config?.logo_url]);
   const mensajePedido = "Hola, quisiera solicitar este pedido a " + (config?.nombre_publico ?? "") + ":\n\n" + carrito.map((x) => x.cantidad + " x " + x.nombre + " (" + x.codigo + ")" + (x.talla ? " — Talla americana US " + x.talla : "") + (x.tipoEnvio ? " — " + (x.tipoEnvio === "rapido" ? "Envío rápido" : "Hecho a pedido") + " (" + x.plazoEntrega + ", llegada estimada " + x.fechaEntregaDesde + " a " + x.fechaEntregaHasta + ")" : "") + (x.precio != null ? " — " + formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : " — precio por confirmar")).join("\n") + "\n\n" + (carritoConPrecio ? "Total referencial: " + formatPrice(totalCarrito, carrito[0]?.moneda ?? "PEN") : "Por favor, confirmen los precios finales.");
@@ -544,7 +556,7 @@ function CatalogoPublicoPage() {
         const style = { background: 'linear-gradient(100deg, ' + colorInicio + ', ' + colorFin + ')' };
         const contenido = <span className="relative z-10 block overflow-hidden px-3 py-2 text-center text-[10px] font-bold uppercase tracking-[.12em] text-white sm:text-xs">
           {campanaBarraActiva?.animacion !== false
-            ? <span key={String(campanaBarraActiva?.id ?? mensaje)} className="catalogo-campana-texto block motion-safe:animate-[catalogo-campana-entrada_650ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">{mensaje}</span>
+            ? <span key={String(campanaBarraActiva?.id ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block motion-safe:animate-[catalogo-campana-entrada_650ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none">{mensaje}</span>
             : mensaje}
         </span>;
         return <div className="relative isolate overflow-hidden text-white" style={style}>
