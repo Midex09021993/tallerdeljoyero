@@ -7,7 +7,8 @@ import { RegistroTaller } from "@/components/RegistroTaller";
 const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton").then((m) => ({ default: m.AuriPublicoBoton })));
 import { AurumProductShowcase } from "@/components/AurumProductShowcase";
 import { SolicitarDemo } from "@/components/SolicitarDemo";
-// El efecto de estrellas se retira de la portada para evitar que cubra textos e imágenes.
+// Decoración navideña: estrellas sutiles en los márgenes, sin cubrir el contenido.
+const EstrellasNavidad = lazy(() => import("@/components/EstrellasNavidad").then((m) => ({ default: m.EstrellasNavidad })));
 const CuentaRegresivaNavidad = lazy(() => import("@/components/CuentaRegresivaNavidad").then((m) => ({ default: m.CuentaRegresivaNavidad })));
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
 import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles } from "lucide-react";
@@ -494,6 +495,7 @@ function InicioPublico() {
     <>
       <ClientOnly fallback={null}>
         <Suspense fallback={null}>
+          <EstrellasNavidad />
           <CuentaRegresivaNavidad />
         </Suspense>
       </ClientOnly>
