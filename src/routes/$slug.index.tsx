@@ -614,44 +614,57 @@ function CatalogoPublicoPage() {
         </div>
       </header>
 
-      <section id="inicio" className="relative overflow-hidden border-b border-[#1f1b1815]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(180,145,75,.16),transparent_38%)]" />
-        <div className="mx-auto grid max-w-7xl gap-7 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-8 lg:py-24">
-          <div>
-            {config.texto_superior_portada?.trim() ? <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#8a6b36] sm:text-[10px] sm:tracking-[.3em]">{config.texto_superior_portada}</p> : null}
-            <h1 className="mt-3 max-w-xl break-words font-display text-4xl leading-[1.08] tracking-tight sm:mt-4 sm:text-5xl">{config.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
-            {config.descripcion_publica?.trim() ? (
-              <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-[#625b54] sm:text-base">{config.descripcion_publica}</p>
-            ) : (
-              <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-[#625b54] sm:text-base">
-                Explora los modelos publicados por {config.nombre_publico} y solicita una propuesta personalizada directamente con el taller.
-              </p>
-            )}
-          </div>
-
-          <div className="group relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-[26px] border border-white/70 bg-[radial-gradient(ellipse_at_50%_42%,#ffffff_0%,#fffdfa_54%,#eee7dc_100%)] shadow-[0_24px_70px_-30px_rgba(39,30,19,0.35)] sm:rounded-[32px]">
-            {imagenesPortada.length ? (
-              <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} key={imagenesPortada[indicePortada]} src={imagenesPortada[indicePortada]} alt={"Imagen de portada " + (indicePortada + 1)} className={"size-full object-cover will-change-transform transition-[opacity,transform] duration-700 ease-in-out " + (portadaVisible ? "scale-[1.015] opacity-100" : "scale-100 opacity-0")} onError={(event) => { event.currentTarget.style.display = "none"; }} />
-            ) : destacado?.imagen ? (
-              <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={destacado.imagen} alt={destacado.nombre} className="size-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.02]" onError={(event) => { event.currentTarget.style.display = "none"; }} />
-            ) : (
-              <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_35%,rgba(180,145,75,.28),transparent_55%)]">
-                <Sparkles className="size-12 text-[#8a6b36]" />
+      <section id="inicio" className="relative w-full overflow-hidden border-b border-[#1f1b1815]">
+        {imagenesPortada.length ? (
+          <div className="group relative min-h-[clamp(440px,48vw,720px)] w-full overflow-hidden bg-[#17251f]">
+            <img
+              draggable={false}
+              onContextMenu={(event) => event.preventDefault()}
+              onDragStart={(event) => event.preventDefault()}
+              key={imagenesPortada[indicePortada]}
+              src={imagenesPortada[indicePortada]}
+              alt={"Portada panorámica de " + config.nombre_publico}
+              fetchPriority="high"
+              className={"absolute inset-0 size-full object-cover object-center will-change-transform transition-[opacity,transform] duration-1000 ease-in-out " + (portadaVisible ? "scale-[1.015] opacity-100" : "scale-100 opacity-0")}
+              onError={(event) => { event.currentTarget.style.display = "none"; }}
+            />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
+            <div className="relative z-10 flex min-h-[clamp(440px,48vw,720px)] w-full items-center px-6 py-16 sm:px-12 lg:px-[7vw]">
+              <div className="max-w-2xl text-white drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]">
+                {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] text-white/85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
+                <h1 className="mt-4 max-w-2xl break-words font-display text-4xl leading-[1.04] tracking-tight sm:text-5xl lg:text-7xl">{config.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
+                {config.descripcion_publica?.trim() ? (
+                  <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-white/90 sm:text-base">{config.descripcion_publica}</p>
+                ) : (
+                  <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-white/90 sm:text-base">
+                    Explora los modelos publicados por {config.nombre_publico} y solicita una propuesta personalizada directamente con el taller.
+                  </p>
+                )}
               </div>
-            )}
+            </div>
             {imagenesPortada.length > 1 ? (
               <>
-                <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual - 1 + imagenesPortada.length) % imagenesPortada.length); setPortadaVisible(true); }, 180); }} aria-label="Fotografía anterior" className="absolute left-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/60 bg-white/65 text-[#30271e] opacity-100 shadow-sm backdrop-blur-md transition hover:bg-white sm:opacity-0 sm:group-hover:opacity-100">
-                  <ChevronLeft className="size-4" />
+                <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual - 1 + imagenesPortada.length) % imagenesPortada.length); setPortadaVisible(true); }, 220); }} aria-label="Fotografía anterior" className="absolute left-4 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/20 text-white opacity-100 shadow-sm backdrop-blur-md transition hover:bg-black/40 sm:opacity-0 sm:group-hover:opacity-100">
+                  <ChevronLeft className="size-5" />
                 </button>
-                <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual + 1) % imagenesPortada.length); setPortadaVisible(true); }, 180); }} aria-label="Fotografía siguiente" className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/60 bg-white/65 text-[#30271e] opacity-100 shadow-sm backdrop-blur-md transition hover:bg-white sm:opacity-0 sm:group-hover:opacity-100">
-                  <ChevronRight className="size-4" />
+                <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual + 1) % imagenesPortada.length); setPortadaVisible(true); }, 220); }} aria-label="Fotografía siguiente" className="absolute right-4 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/20 text-white opacity-100 shadow-sm backdrop-blur-md transition hover:bg-black/40 sm:opacity-0 sm:group-hover:opacity-100">
+                  <ChevronRight className="size-5" />
                 </button>
-
               </>
             ) : null}
           </div>
-        </div>
+        ) : (
+          <div className="relative mx-auto grid max-w-7xl gap-7 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-8 lg:py-24">
+            <div>
+              {config.texto_superior_portada?.trim() ? <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#8a6b36] sm:text-[10px] sm:tracking-[.3em]">{config.texto_superior_portada}</p> : null}
+              <h1 className="mt-3 max-w-xl break-words font-display text-4xl leading-[1.08] tracking-tight sm:mt-4 sm:text-5xl">{config.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
+              <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-[#625b54] sm:text-base">{config.descripcion_publica?.trim() || "Explora los modelos publicados por " + config.nombre_publico + " y solicita una propuesta personalizada directamente con el taller."}</p>
+            </div>
+            <div className="group relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-[26px] border border-white/70 bg-[radial-gradient(ellipse_at_50%_42%,#ffffff_0%,#fffdfa_54%,#eee7dc_100%)] shadow-[0_24px_70px_-30px_rgba(39,30,19,0.35)] sm:rounded-[32px]">
+              {destacado?.imagen ? <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={destacado.imagen} alt={destacado.nombre} className="size-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.02]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_35%,rgba(180,145,75,.28),transparent_55%)]"><Sparkles className="size-12 text-[#8a6b36]" /></div>}
+            </div>
+          </div>
+        )}
       </section>
 
       <section id="coleccion" className="mx-auto max-w-[1600px] px-5 py-10 sm:px-8">
