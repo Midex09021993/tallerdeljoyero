@@ -418,7 +418,7 @@ function CatalogoPublicoPage() {
     () => ["Todos", ...new Set(productos.map((producto) => producto.categoria))],
     [productos],
   );
-  const { data: portadasColeccionesPublicas = [] } = useQuery({
+  const { data: portadasColeccionesPublicas = [], isLoading: cargandoColeccionesPublicas } = useQuery({
     queryKey: ["catalogo-colecciones-publicas", slugNormalizado],
     enabled: !slugReservado,
     queryFn: async () => {
@@ -605,6 +605,7 @@ function CatalogoPublicoPage() {
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
       {campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
+      <div className="min-h-9" aria-label={campanaActiva ? "Campaña promocional" : undefined}>
       {campanaActiva ? (() => {
         const colorInicio = typeof campanaBarraActiva?.colorInicio === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorInicio) ? campanaBarraActiva.colorInicio : "#087d66";
         const colorFin = typeof campanaBarraActiva?.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorFin) ? campanaBarraActiva.colorFin : "#064e49";
@@ -621,6 +622,7 @@ function CatalogoPublicoPage() {
           {enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
         </div>;
       })() : null}
+      </div>
       <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-3 pt-5 pb-3 backdrop-blur sm:px-8 sm:py-5">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
           <div className="relative flex w-full min-w-0 flex-col items-center gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
@@ -663,8 +665,13 @@ function CatalogoPublicoPage() {
         </div>
       </header>
 
-      {colecciones.length ? (
-        <nav aria-label="Explorar colecciones" className="border-b border-[#e9e2d8] bg-white">
+      <div className="min-h-[112px] border-b border-[#e9e2d8] bg-white">
+        {cargandoColeccionesPublicas ? (
+          <div aria-hidden="true" className="mx-auto flex max-w-[1440px] justify-center gap-5 overflow-hidden px-4 py-3.5 sm:gap-7 sm:px-8">
+            {Array.from({ length: 8 }, (_, index) => <span key={index} className="flex w-[76px] shrink-0 flex-col items-center gap-2 sm:w-[82px]"><span className="size-[76px] rounded-full border-[3px] border-[#e7e0d5] bg-[#f5f1e9] sm:size-[82px]" /><span className="h-3 w-14 rounded bg-[#eee9e1]" /></span>)}
+          </div>
+        ) : colecciones.length ? (
+        <nav aria-label="Explorar colecciones">
           <div className="mx-auto flex max-w-[1440px] items-start justify-center gap-5 overflow-x-auto px-4 py-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-7 sm:px-8">
             {colecciones.map(([collectionSlug, collectionName, collectionImage]) => {
               const esNavidena = /navidad|navideñ|nochebuena|christmas/i.test(collectionName);
@@ -703,7 +710,8 @@ function CatalogoPublicoPage() {
             })}
           </div>
         </nav>
-      ) : null}
+        ) : null}
+      </div>
 
       <section id="inicio" className="relative left-1/2 w-screen max-w-none -translate-x-1/2 overflow-hidden border-b border-[#1f1b1815]">
         {imagenesPortada.length ? (
@@ -754,7 +762,7 @@ function CatalogoPublicoPage() {
               <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-[#625b54] sm:text-base">{config.descripcion_publica?.trim() || "Explora los modelos publicados por " + config.nombre_publico + " y solicita una propuesta personalizada directamente con el taller."}</p>
             </div>
             <div className="group relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-[26px] border border-white/70 bg-[radial-gradient(ellipse_at_50%_42%,#ffffff_0%,#fffdfa_54%,#eee7dc_100%)] shadow-[0_24px_70px_-30px_rgba(39,30,19,0.35)] sm:rounded-[32px]">
-              {destacado?.imagen ? <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={destacado.imagen} alt={destacado.nombre} className="size-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.02]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_35%,rgba(180,145,75,.28),transparent_55%)]"><Sparkles className="size-12 text-[#8a6b36]" /></div>}
+              {destacado?.imagen ? <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={destacado.imagen} alt={destacado.nombre} width={1200} height={900} className="size-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.02]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_35%,rgba(180,145,75,.28),transparent_55%)]"><Sparkles className="size-12 text-[#8a6b36]" /></div>}
             </div>
           </div>
         )}
@@ -787,7 +795,7 @@ function CatalogoPublicoPage() {
                   <Link data-collection-card key={collectionSlug} to="/$slug/coleccion/$coleccion" params={{ slug: slugNormalizado, coleccion: collectionSlug }} className="group min-w-0 w-[84%] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#e9e2d8] bg-white transition-colors duration-300 hover:border-[#d3bd91] sm:w-auto sm:max-w-none">
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                       {collectionImage ? (
-                        <img src={collectionImage} alt={collectionName} loading="lazy" className="size-full object-cover p-0 transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none motion-reduce:transition-none" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                        <img src={collectionImage} alt={collectionName} width={800} height={1000} loading="lazy" className="size-full object-cover p-0 transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none motion-reduce:transition-none" onError={(event) => { event.currentTarget.style.display = "none"; }} />
                       ) : (
                         <div className="grid size-full place-items-center"><Gem className="size-10 text-[#b89a5b]" /></div>
                       )}
@@ -853,7 +861,7 @@ function CatalogoPublicoPage() {
                   className="relative block aspect-square overflow-hidden rounded-[24px] bg-white ring-1 ring-[#1f1b18]/[0.06] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_45px_-28px_rgba(31,27,24,.38)]"
                 >
                   {producto.imagen ? (
-                    <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={producto.imagen} alt={producto.nombre} loading="lazy" className="size-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03] sm:p-4" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                    <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={producto.imagen} alt={producto.nombre} width={600} height={600} loading="lazy" className="size-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03] sm:p-4" onError={(event) => { event.currentTarget.style.display = "none"; }} />
                   ) : (
                     <div className="grid size-full place-items-center"><Box className="size-10 text-[#b19a70]" /></div>
                   )}
@@ -908,7 +916,7 @@ function CatalogoPublicoPage() {
                 const instagramMatch = imageUrl.match(/^https?:\/\/(?:www\.)?instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/i);
                 const instagramEmbedUrl = instagramMatch ? 'https://www.instagram.com/' + instagramMatch[1] + '/' + instagramMatch[2] + '/embed/?autoplay=1&muted=1' : null;
                 const esVideo = slide.tipo_media === "video" || /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(imageUrl);
-                const content = instagramEmbedUrl ? <iframe src={instagramEmbedUrl} title={slide.texto?.trim() || "Publicación de Instagram"} loading="lazy" className="h-full w-full border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /> : esVideo ? <><video src={imageUrl} title={slide.texto?.trim() || "Video del catálogo"} autoPlay muted loop playsInline controls preload="metadata" className="h-full w-full object-cover" /><span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="pointer-events-none absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</> : <><img src={imageUrl} alt={slide.texto?.trim() || "Descubre más de esta joyería"} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</>;
+                const content = instagramEmbedUrl ? <iframe src={instagramEmbedUrl} title={slide.texto?.trim() || "Publicación de Instagram"} loading="lazy" className="h-full w-full border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /> : esVideo ? <><video src={imageUrl} title={slide.texto?.trim() || "Video del catálogo"} autoPlay muted loop playsInline controls preload="metadata" className="h-full w-full object-cover" /><span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="pointer-events-none absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</> : <><img src={imageUrl} alt={slide.texto?.trim() || "Descubre más de esta joyería"} width={720} height={1280} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</>;
                 const className = "group relative block aspect-[9/16] w-[72%] max-w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl bg-[#eee7dc] ring-1 ring-[#1f1b18]/[.06] sm:max-w-none sm:w-[calc(33.333%-0.75rem)] lg:w-[calc(25%-0.75rem)]";
                 return slide.enlace_url?.trim() ? <a data-carousel-card key={imageUrl} href={slide.enlace_url} target={slide.nueva_pestana === false ? undefined : "_blank"} rel={slide.nueva_pestana === false ? undefined : "noopener noreferrer"} className={className}>{content}</a> : <div data-carousel-card key={imageUrl} className={className}>{content}</div>;
               })}
@@ -960,7 +968,7 @@ function CatalogoPublicoPage() {
               <div className="grid flex-1 place-items-center p-8 text-center"><div><ShoppingBag className="mx-auto size-9 text-[#8a6b36]" /><p className="mt-3 font-semibold">Tu carrito está vacío</p><p className="mt-1 text-sm text-[#746b62]">Añade piezas desde el catálogo.</p><button type="button" onClick={() => setCarritoAbierto(false)} className="mt-5 rounded-full bg-[#1f1b18] px-5 py-3 text-xs font-semibold text-white">Seguir explorando</button></div></div>
             ) : (
               <>
-                <div className="flex-1 space-y-3 overflow-y-auto p-5">{carrito.map((x) => <article key={x.id + "-" + (x.talla ?? "sin-talla")} className="flex gap-3 rounded-2xl border border-[#1f1b1815] bg-white/70 p-3">{x.imagen ? <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={x.imagen} alt={x.nombre} className="size-20 rounded-xl object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-20 place-items-center rounded-xl bg-[#e9e3da]"><ShoppingBag className="size-5 text-[#8a6b36]" /></div>}<div className="min-w-0 flex-1"><p className="text-[9px] font-bold uppercase tracking-wider text-[#8a6b36]">{x.codigo}</p><p className="mt-1 font-semibold">{x.nombre}</p>{x.talla ? <p className="mt-1 text-xs text-[#746b62]">Talla americana (US): {x.talla}</p> : null}{x.tipoEnvio ? <p className="mt-1 text-xs text-[#746b62]">{x.tipoEnvio === "rapido" ? "Envío rápido" : "Hecho a pedido"} · {x.plazoEntrega}</p> : null}{x.fechaEntregaDesde && x.fechaEntregaHasta ? <p className="mt-1 text-xs text-[#746b62]">Llegada estimada: {x.fechaEntregaDesde} – {x.fechaEntregaHasta}</p> : null}{(!x.talla || !x.tipoEnvio || !x.fechaEntregaDesde || !x.fechaEntregaHasta) ? <div className="mt-2 rounded-lg bg-[#f5ead4] p-2"><p className="text-[11px] font-medium text-[#755a2b]">Falta completar talla y entrega.</p><Link to="/$slug/$producto" params={{ slug: slugNormalizado, producto: x.slug || x.id }} className="mt-1 inline-block text-[11px] font-semibold text-[#755a2b] underline underline-offset-2">Completar opciones de esta joya</Link></div> : null}<p className="mt-1 text-xs text-[#746b62]">{x.precio != null ? formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : "Precio por confirmar"}</p><div className="mt-2 flex items-center gap-2"><button type="button" onClick={() => setCarrito((a) => a.map((v) => v.id === x.id && (v.talla ?? "") === (x.talla ?? "") ? { ...v, cantidad: Math.max(1, v.cantidad - 1) } : v))} aria-label="Reducir cantidad" className="rounded-full border border-[#1f1b1820] p-1.5"><Minus className="size-3" /></button><span className="min-w-5 text-center text-xs">{x.cantidad}</span><button type="button" onClick={() => setCarrito((a) => a.map((v) => v.id === x.id && (v.talla ?? "") === (x.talla ?? "") ? { ...v, cantidad: v.cantidad + 1 } : v))} aria-label="Aumentar cantidad" className="rounded-full border border-[#1f1b1820] p-1.5"><Plus className="size-3" /></button><button type="button" onClick={() => setCarrito((a) => a.filter((v) => !(v.id === x.id && (v.talla ?? "") === (x.talla ?? ""))))} aria-label="Eliminar producto" className="ml-auto rounded-full p-1.5 text-[#8a5145]"><Trash2 className="size-3.5" /></button></div></div></article>)}</div>
+                <div className="flex-1 space-y-3 overflow-y-auto p-5">{carrito.map((x) => <article key={x.id + "-" + (x.talla ?? "sin-talla")} className="flex gap-3 rounded-2xl border border-[#1f1b1815] bg-white/70 p-3">{x.imagen ? <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={x.imagen} alt={x.nombre} width={80} height={80} className="size-20 rounded-xl object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-20 place-items-center rounded-xl bg-[#e9e3da]"><ShoppingBag className="size-5 text-[#8a6b36]" /></div>}<div className="min-w-0 flex-1"><p className="text-[9px] font-bold uppercase tracking-wider text-[#8a6b36]">{x.codigo}</p><p className="mt-1 font-semibold">{x.nombre}</p>{x.talla ? <p className="mt-1 text-xs text-[#746b62]">Talla americana (US): {x.talla}</p> : null}{x.tipoEnvio ? <p className="mt-1 text-xs text-[#746b62]">{x.tipoEnvio === "rapido" ? "Envío rápido" : "Hecho a pedido"} · {x.plazoEntrega}</p> : null}{x.fechaEntregaDesde && x.fechaEntregaHasta ? <p className="mt-1 text-xs text-[#746b62]">Llegada estimada: {x.fechaEntregaDesde} – {x.fechaEntregaHasta}</p> : null}{(!x.talla || !x.tipoEnvio || !x.fechaEntregaDesde || !x.fechaEntregaHasta) ? <div className="mt-2 rounded-lg bg-[#f5ead4] p-2"><p className="text-[11px] font-medium text-[#755a2b]">Falta completar talla y entrega.</p><Link to="/$slug/$producto" params={{ slug: slugNormalizado, producto: x.slug || x.id }} className="mt-1 inline-block text-[11px] font-semibold text-[#755a2b] underline underline-offset-2">Completar opciones de esta joya</Link></div> : null}<p className="mt-1 text-xs text-[#746b62]">{x.precio != null ? formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : "Precio por confirmar"}</p><div className="mt-2 flex items-center gap-2"><button type="button" onClick={() => setCarrito((a) => a.map((v) => v.id === x.id && (v.talla ?? "") === (x.talla ?? "") ? { ...v, cantidad: Math.max(1, v.cantidad - 1) } : v))} aria-label="Reducir cantidad" className="rounded-full border border-[#1f1b1820] p-1.5"><Minus className="size-3" /></button><span className="min-w-5 text-center text-xs">{x.cantidad}</span><button type="button" onClick={() => setCarrito((a) => a.map((v) => v.id === x.id && (v.talla ?? "") === (x.talla ?? "") ? { ...v, cantidad: v.cantidad + 1 } : v))} aria-label="Aumentar cantidad" className="rounded-full border border-[#1f1b1820] p-1.5"><Plus className="size-3" /></button><button type="button" onClick={() => setCarrito((a) => a.filter((v) => !(v.id === x.id && (v.talla ?? "") === (x.talla ?? ""))))} aria-label="Eliminar producto" className="ml-auto rounded-full p-1.5 text-[#8a5145]"><Trash2 className="size-3.5" /></button></div></div></article>)}</div>
                 <div className="border-t border-[#1f1b1815] bg-white/60 p-5"><div className="flex items-center justify-between gap-3"><span className="text-sm text-[#746b62]">{carritoConPrecio ? "Total referencial" : "Total"}</span><strong className="text-lg">{carritoConPrecio ? formatPrice(totalCarrito, carrito[0]?.moneda ?? "PEN") : "A confirmar"}</strong></div><p className="mt-2 text-[11px] leading-5 text-[#746b62]">El pedido se enviará al taller por WhatsApp para confirmar disponibilidad, precio final y entrega. Este carrito no procesa pagos en línea.</p>{whatsappHref ? <a href={whatsappHref + "?text=" + encodeURIComponent(mensajePedido)} target="_blank" rel="noreferrer" className="mt-4 block rounded-full bg-[#1f1b18] px-5 py-3.5 text-center text-xs font-semibold text-white">Enviar pedido por WhatsApp</a> : <p className="mt-3 rounded-xl bg-[#e9e3da] p-3 text-xs">Este taller todavía no configuró WhatsApp para recibir pedidos.</p>}<button type="button" onClick={() => setCarrito([])} className="mt-3 w-full rounded-full border border-[#1f1b1820] px-4 py-2.5 text-xs font-semibold">Vaciar carrito</button></div>
               </>
             )}
