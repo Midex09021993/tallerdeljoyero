@@ -283,6 +283,7 @@ export function CatalogoColeccionesDialog({
       )}
       {imagenPendienteEncuadre ? (
         <CatalogoImagenEditor
+          perfil="coleccion"
           file={imagenPendienteEncuadre}
           onCancel={() => { if (!subiendoImagen) setImagenPendienteEncuadre(null); }}
           onConfirm={(file) => void confirmarImagenPortada(file)}
