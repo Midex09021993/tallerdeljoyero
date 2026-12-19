@@ -96,6 +96,18 @@ La solución debe permitir únicamente el origen de la web que el propietario de
 
 ---
 
+
+### 2.4 Estado de calidad de la rama durante la auditoría
+
+En la verificación del HEAD previo a este documento (`dd1edf6d36025b229ec56e36cabaeb194031dfcf`), GitHub Actions confirmó:
+
+- El paso **Build** terminó antes de la comprobación TypeScript.
+- El job **edge-functions** terminó correctamente.
+- El paso **TypeScript** falló en `src/components/AurumParamsManager.tsx`, con errores TS2322, TS4111 y TS2538 relacionados con accesos a `PARAMETER_HELP` tipado como `Record<string, string>` y claves posiblemente indefinidas.
+- ESLint y las pruebas posteriores quedaron omitidos por el fallo de TypeScript.
+
+Por tanto, la rama no debe considerarse con CI verde ni lista para ampliar funcionalidades. La primera tarea técnica antes de Fase 1 será restablecer el baseline de calidad, revisar todas las claves de `PARAMETER_HELP` y confirmar build + TypeScript + ESLint + pruebas. Este saneamiento es independiente de AURUM STORES y no autoriza cambios en AURUM RENDER.
+
 ## 3. Diseño funcional
 
 ### 3.1 Experiencia del cliente
