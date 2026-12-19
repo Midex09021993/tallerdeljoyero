@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Box, ChevronLeft, ChevronRight, Gem, HeartHandshake, MessageCircle, Search, Share2, ShoppingBag, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
+import { CatalogoNieve } from "@/components/CatalogoNieve";
 
 export const Route = createFileRoute("/$slug/")({
   loader: async ({ params }) => {
@@ -306,12 +307,16 @@ function CatalogoPublicoPage() {
     enabled: !slugReservado,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("obtener_campana_barra_publica", { _slug: slugNormalizado });
-      if (error) return { campanas: [], nieveNavidad: false };
-      const payload = data && typeof data === "object" && !Array.isArray(data) ? data as Record<string, unknown> : {};
-      const raw = Array.isArray(payload.campanas) ? payload.campanas : Array.isArray(data) ? data : data && typeof data === "object" ? [data] : [];
+      if (error) {
+        console.error("[Catálogo público] No se pudo cargar la configuración de campañas y nieve:", error);
+        return { campanas: [], nieveNavidad: false };
+      }
+      const resultado = Array.isArray(data) ? data[0] : data;
+      const payload = resultado && typeof resultado === "object" ? resultado as Record<string, unknown> : {};
+      const raw = Array.isArray(payload.campanas) ? payload.campanas : [];
       return {
         campanas: raw.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item)),
-        nieveNavidad: payload.nieveNavidad === true,
+        nieveNavidad: payload.nieveNavidad === true || payload.nieve_navidad === true,
       };
     },
     staleTime: 30_000,
@@ -330,7 +335,7 @@ function CatalogoPublicoPage() {
     if (campanasVigentes.length < 2) return;
     const intervalo = window.setInterval(() => {
       setIndiceCampanaVisible((indice) => (indice + 1) % campanasVigentes.length);
-    }, 15000);
+    }, 24000);
     return () => window.clearInterval(intervalo);
   }, [campanasVigentes.length, slugNormalizado]);
   const campanaBarraActiva = campanasVigentes.length
@@ -552,10 +557,7 @@ function CatalogoPublicoPage() {
 
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
-      {campanaBarra?.nieveNavidad ? <div aria-hidden="true" className="catalogo-nieve pointer-events-none fixed inset-0 z-[60] overflow-hidden">
-        <style>{'@keyframes catalogo-copo-caida{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}8%{opacity:.78}90%{opacity:.68}100%{transform:translate3d(var(--nieve-deriva),108vh,0) rotate(360deg);opacity:0}}.catalogo-copo{position:absolute;top:-12px;left:var(--nieve-x);color:#fff;font-size:var(--nieve-size);line-height:1;text-shadow:0 1px 7px rgba(25,45,55,.48);animation:catalogo-copo-caida var(--nieve-duracion) linear var(--nieve-retardo) infinite;will-change:transform,opacity}@media(prefers-reduced-motion:reduce){.catalogo-copo{animation:none;opacity:.32;top:var(--nieve-y)}}'}</style>
-        {Array.from({ length: 32 }, (_, i) => <span key={i} className="catalogo-copo" style={{ "--nieve-x": ((i * 37) % 100) + "%", "--nieve-y": ((i * 19) % 90) + "vh", "--nieve-size": (7 + (i % 4) * 3) + "px", "--nieve-duracion": (9 + (i % 8) * 1.7) + "s", "--nieve-retardo": (-((i * 1.9) % 18)) + "s", "--nieve-deriva": (((i % 7) - 3) * 28) + "px" } as React.CSSProperties}>❄</span>)}
-      </div> : null}
+      {campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
       {campanaActiva ? (() => {
         const colorInicio = typeof campanaBarraActiva?.colorInicio === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorInicio) ? campanaBarraActiva.colorInicio : "#087d66";
         const colorFin = typeof campanaBarraActiva?.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorFin) ? campanaBarraActiva.colorFin : "#064e49";
@@ -568,7 +570,7 @@ function CatalogoPublicoPage() {
             : mensaje}
         </span>;
         return <div key={String(campanaBarraActiva?.id ?? mensaje) + "-" + indiceCampanaVisible} className={"relative isolate overflow-hidden text-white " + (campanaBarraActiva?.animacion !== false ? "catalogo-campana-fondo catalogo-campana-transicion" : "")} style={style}>
-          {campanaBarraActiva?.animacion !== false ? <><style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}15%{transform:translate3d(0,0,0);opacity:1}62%{transform:translate3d(0,0,0);opacity:1}76%{transform:translate3d(0,-120%,0);opacity:0}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 10000ms cubic-bezier(.22,1,.36,1) 2200ms both}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}@keyframes catalogo-campana-degradado{0%{background-position:100% 50%}100%{background-position:0% 50%}}@keyframes catalogo-campana-suavizar{0%{opacity:.35;filter:saturate(.82);transform:translateY(2px)}100%{opacity:1;filter:saturate(1);transform:translateY(0)}}.catalogo-campana-fondo{animation:catalogo-campana-degradado 4s linear infinite;will-change:background-position}.catalogo-campana-transicion{animation:catalogo-campana-degradado 4s linear infinite,catalogo-campana-suavizar 1100ms cubic-bezier(.22,1,.36,1) both;will-change:background-position,opacity}.catalogo-campana-transicion{background-repeat:repeat-x}'}</style><span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-16 -translate-y-1/2 rounded-full bg-white/15 blur-xl motion-safe:animate-pulse" /><span aria-hidden="true" className="pointer-events-none absolute right-[12%] top-0 size-12 rounded-full bg-white/15 blur-lg motion-safe:animate-pulse" /></> : null}
+          {campanaBarraActiva?.animacion !== false ? <><style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}12%{transform:translate3d(0,0,0);opacity:1}42%{transform:translate3d(0,0,0);opacity:1}52%{transform:translate3d(0,-120%,0);opacity:0}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 14000ms cubic-bezier(.22,1,.36,1) 4000ms both}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}@keyframes catalogo-campana-degradado{0%{background-position:100% 50%}100%{background-position:0% 50%}}@keyframes catalogo-campana-suavizar{0%{opacity:.35;filter:saturate(.82);transform:translateY(2px)}100%{opacity:1;filter:saturate(1);transform:translateY(0)}}.catalogo-campana-fondo{animation:catalogo-campana-degradado 4s linear infinite;will-change:background-position}.catalogo-campana-transicion{animation:catalogo-campana-degradado 4s linear infinite,catalogo-campana-suavizar 1100ms cubic-bezier(.22,1,.36,1) both;will-change:background-position,opacity}.catalogo-campana-transicion{background-repeat:repeat-x}'}</style><span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-16 -translate-y-1/2 rounded-full bg-white/15 blur-xl motion-safe:animate-pulse" /><span aria-hidden="true" className="pointer-events-none absolute right-[12%] top-0 size-12 rounded-full bg-white/15 blur-lg motion-safe:animate-pulse" /></> : null}
           {enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
         </div>;
       })() : null}
