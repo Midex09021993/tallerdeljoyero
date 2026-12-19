@@ -866,14 +866,8 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
     });
     void (async () => {
       const isWhiteDiamondPath = selectedFamily === "diamante";
-      // Mobile browsers can expose WebGL contexts that compile the BVH diamond shader
-      // but render its float-EXR path black. Keep the public mobile viewer on the
-      // existing physical gemstone material; desktop retains the calibrated BVH path.
-      if (isWhiteDiamondPath && compactViewportRef.current) {
-        setGemOpticsLoading(false);
-        renderRef.current?.();
-        return;
-      }
+      // The public mobile viewer uses the same calibrated white-diamond BVH path
+      // as desktop. Keep the fallback physical material only if BVH setup fails.
       const sharedEnvironmentMap = isWhiteDiamondPath ? null : await gemEnvironmentReadyRef.current;
       if (cancelled || modelRef.current !== model || gemIdRef.current !== gemId) return;
       const runtime = await createAurumDiamondBvhRuntime({
