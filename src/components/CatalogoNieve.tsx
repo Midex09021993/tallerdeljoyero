@@ -22,7 +22,7 @@ export function CatalogoNieve() {
       for (const copo of copos) {
         if (animado) {
           copo.y += copo.velocidad * dt;
-          copo.x += (Math.sin(ahora / 850 + copo.fase) * copo.deriva) * dt;
+          copo.x += (Math.sin(ahora / 720 + copo.fase) * copo.deriva + Math.sin(ahora / 1450 + copo.fase * 1.7) * copo.deriva * 0.65) * dt;
           if (copo.y > alto + copo.radio * 2) {
             copo.y = -copo.radio * 2;
             copo.x = Math.random() * ancho;
@@ -75,13 +75,13 @@ export function CatalogoNieve() {
       canvas.width = Math.round(ancho * escala);
       canvas.height = Math.round(alto * escala);
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
-      copos = Array.from({ length: ancho < 700 ? 48 : 92 }, () => ({
+      copos = Array.from({ length: ancho < 700 ? 64 : 124 }, () => ({
         x: Math.random() * ancho,
         y: Math.random() * alto,
         radio: 2.2 + Math.random() * 3.8,
-        velocidad: 68 + Math.random() * 62,
+        velocidad: 105 + Math.random() * 75,
         fase: Math.random() * Math.PI * 2,
-        deriva: 12 + Math.random() * 22,
+        deriva: 34 + Math.random() * 42,
         alpha: 0.68 + Math.random() * 0.28,
         giro: Math.random() * Math.PI,
         detalle: Math.random() > 0.24,
