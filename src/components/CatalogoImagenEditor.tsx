@@ -1,19 +1,30 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Check, RotateCcw, RotateCw, X } from "lucide-react";
 
+type Perfil = "producto" | "coleccion" | "estado" | "portada";
+
 type Props = {
   file: File;
+  perfil?: Perfil;
   onCancel: () => void;
   onConfirm: (file: File) => void;
 };
 
 type Guia = "ninguna" | "tercios" | "completa";
 
-export function CatalogoImagenEditor({ file, onCancel, onConfirm }: Props) {
+const PERFILES: Record<Perfil, { label: string; width: number; height: number; help: string }> = {
+  producto: { label: "Producto · 1:1", width: 1200, height: 1200, help: "Cuadrado para fotografías de productos." },
+  coleccion: { label: "Colección · 4:5", width: 1200, height: 1500, help: "Vertical para tarjetas de colecciones; el círculo marca la zona segura de la miniatura." },
+  estado: { label: "Estado · 9:16", width: 1080, height: 1920, help: "Vertical para historias y estados." },
+  portada: { label: "Portada · 16:9", width: 1920, height: 1080, help: "Horizontal para la portada panorámica del showroom." },
+};
+
+export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto", onCancel, onConfirm }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bitmapRef = useRef<ImageBitmap | null>(null);
   const dragRef = useRef<{ x: number; y: number; offsetX: number; offsetY: number } | null>(null);
   const [dimensiones, setDimensiones] = useState<{ width: number; height: number } | null>(null);
+  const [perfil, setPerfil] = useState<Perfil>(perfilInicial);
   const [zoom, setZoom] = useState(1);
   const [rotacion, setRotacion] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -48,16 +59,17 @@ export function CatalogoImagenEditor({ file, onCancel, onConfirm }: Props) {
     if (!canvas || !bitmap || !dimensiones) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const size = canvas.width;
-    ctx.clearRect(0, 0, size, size);
+    const width = canvas.width;
+    const height = canvas.height;
+    ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, width, height);
     const quarterTurn = Math.abs(rotacion % 180) === 90;
     const visualWidth = quarterTurn ? dimensiones.height : dimensiones.width;
     const visualHeight = quarterTurn ? dimensiones.width : dimensiones.height;
-    const scale = Math.min((size - 80) / visualWidth, (size - 80) / visualHeight) * zoom;
+    const scale = Math.min((width - 80) / visualWidth, (height - 80) / visualHeight) * zoom;
     ctx.save();
-    ctx.translate(size / 2 + offset.x, size / 2 + offset.y);
+    ctx.translate(width / 2 + offset.x, height / 2 + offset.y);
     ctx.rotate((rotacion * Math.PI) / 180);
     ctx.scale(scale, scale);
     ctx.imageSmoothingEnabled = true;
@@ -72,16 +84,28 @@ export function CatalogoImagenEditor({ file, onCancel, onConfirm }: Props) {
       ctx.setLineDash([5, 5]);
       const divisions = guia === "tercios" ? [1 / 3, 2 / 3] : Array.from({ length: 9 }, (_, i) => (i + 1) / 10);
       divisions.forEach((position) => {
-        const point = position * size;
-        ctx.beginPath(); ctx.moveTo(point, 0); ctx.lineTo(point, size); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, point); ctx.lineTo(size, point); ctx.stroke();
+        const pointX = position * width;
+        const pointY = position * height;
+        ctx.beginPath(); ctx.moveTo(pointX, 0); ctx.lineTo(pointX, height); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, pointY); ctx.lineTo(width, pointY); ctx.stroke();
       });
       ctx.setLineDash([]);
       ctx.strokeStyle = "rgba(110, 85, 42, 0.28)";
-      ctx.strokeRect(40, 40, size - 80, size - 80);
+      ctx.strokeRect(40, 40, width - 80, height - 80);
       ctx.restore();
     }
-  }, [dimensiones, zoom, rotacion, offset, guia]);
+    if (perfil === "coleccion") {
+      ctx.save();
+      ctx.strokeStyle = "rgba(11,128,99,.9)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 6]);
+      const diameter = Math.min(width * .72, height * .58);
+      ctx.beginPath();
+      ctx.arc(width / 2, height / 2, diameter / 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }, [dimensiones, zoom, rotacion, offset, guia, perfil]);
 
   function mover(event: ReactPointerEvent<HTMLCanvasElement>) {
     const drag = dragRef.current;
@@ -99,18 +123,19 @@ export function CatalogoImagenEditor({ file, onCancel, onConfirm }: Props) {
     setError(null);
     try {
       const output = document.createElement("canvas");
-      output.width = 1200;
-      output.height = 1200;
+      const formato = PERFILES[perfil];
+      output.width = formato.width;
+      output.height = formato.height;
       const ctx = output.getContext("2d");
       if (!ctx) throw new Error("No se pudo preparar la imagen final.");
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, 1200, 1200);
+      ctx.fillRect(0, 0, formato.width, formato.height);
       const quarterTurn = Math.abs(rotacion % 180) === 90;
       const visualWidth = quarterTurn ? dimensiones.height : dimensiones.width;
       const visualHeight = quarterTurn ? dimensiones.width : dimensiones.height;
-      const scale = Math.min(1056 / visualWidth, 1056 / visualHeight) * zoom;
+      const scale = Math.min((formato.width - 144) / visualWidth, (formato.height - 144) / visualHeight) * zoom;
       ctx.save();
-      ctx.translate(600 + offset.x * 2, 600 + offset.y * 2);
+      ctx.translate(formato.width / 2 + offset.x * (formato.width / 600), formato.height / 2 + offset.y * (formato.height / 600));
       ctx.rotate((rotacion * Math.PI) / 180);
       ctx.scale(scale, scale);
       ctx.imageSmoothingEnabled = true;
@@ -119,7 +144,7 @@ export function CatalogoImagenEditor({ file, onCancel, onConfirm }: Props) {
       ctx.restore();
       const blob = await new Promise<Blob>((resolve, reject) => output.toBlob((value) => value ? resolve(value) : reject(new Error("No se pudo generar el WebP.")), "image/webp", 0.9));
       const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
-      onConfirm(new File([blob], base + "-1200.webp", { type: "image/webp", lastModified: Date.now() }));
+      onConfirm(new File([blob], base + "-" + formato.width + "x" + formato.height + ".webp", { type: "image/webp", lastModified: Date.now() }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo preparar la fotografía.");
       setGuardando(false);
@@ -134,19 +159,29 @@ export function CatalogoImagenEditor({ file, onCancel, onConfirm }: Props) {
           <button type="button" onClick={onCancel} disabled={guardando} className="rounded-lg p-2 text-muted-foreground hover:bg-surface-muted" aria-label="Cerrar editor"><X className="size-5" /></button>
         </div>
         <div className="grid gap-4 p-5">
+          <section className="grid gap-2">
+            <span className="text-xs font-semibold">Formato de destino</span>
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.entries(PERFILES) as [Perfil, typeof PERFILES[Perfil]][]).map(([key, item]) => (
+                <button key={key} type="button" onClick={() => { setPerfil(key); setZoom(1); setOffset({ x: 0, y: 0 }); }} aria-pressed={perfil === key} className={"rounded-xl border px-3 py-2 text-xs font-semibold transition " + (perfil === key ? "border-gold bg-gold/10 text-foreground" : "border-border hover:bg-surface-muted")}>{item.label}</button>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted-foreground">{PERFILES[perfil].help}</p>
+          </section>
           <div className="mx-auto w-full max-w-[520px]">
             <canvas
               ref={canvasRef}
               width={600}
-              height={600}
-              className="block aspect-square w-full touch-none cursor-grab rounded-xl border border-border bg-white active:cursor-grabbing"
+              height={Math.round(600 * PERFILES[perfil].height / PERFILES[perfil].width)}
+              className="block w-full touch-none cursor-grab rounded-xl border border-border bg-white active:cursor-grabbing"
+              style={{ aspectRatio: PERFILES[perfil].width + " / " + PERFILES[perfil].height }}
               onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); dragRef.current = { x: event.clientX, y: event.clientY, offsetX: offset.x, offsetY: offset.y }; }}
               onPointerMove={mover}
               onPointerUp={() => { dragRef.current = null; }}
               onPointerCancel={() => { dragRef.current = null; }}
-              aria-label="Lienzo cuadrado para encuadrar la fotografía"
+              aria-label={"Lienzo para encuadrar la fotografía en formato " + PERFILES[perfil].label}
             />
-            <p className="mt-2 text-center text-[11px] text-muted-foreground">Vista cuadrada 1:1 · Fondo blanco · 1200 × 1200 px</p>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">{PERFILES[perfil].label} · Fondo blanco · {PERFILES[perfil].width} × {PERFILES[perfil].height} px</p>
           </div>
           <section className="grid gap-3 rounded-xl border border-border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold">Guías de composición</span><span className="text-[10px] text-muted-foreground">No se exportan</span></div>
