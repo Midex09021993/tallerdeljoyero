@@ -422,6 +422,18 @@ function GuiasPage() {
           <Link to="/auth" className="rounded-full border border-[#C9A227]/60 px-4 py-2.5 text-xs font-semibold text-[#C9A227] transition hover:bg-[#C9A227] hover:text-[#17232d]">Acceder</Link>
         </div>
       </header>
+
+
+      <OroAJoyaScroll
+        cta={
+          <SolicitarDemo
+            origen="del-oro-a-la-joya"
+            id="solicitar-demostracion-oro-a-joya"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d4aa19] bg-[#f8c928] px-6 py-3 text-sm font-extrabold text-[#17232d] shadow-lg shadow-amber-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffdf65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] focus-visible:ring-offset-2"
+          />
+        }
+      />
+
       <section ref={sectionRef} className="relative overflow-hidden border-b border-slate-200 bg-[#f7f7f5]">
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#C9A227]/12 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-5 py-9 sm:px-8 sm:py-12">
@@ -434,16 +446,6 @@ function GuiasPage() {
         </div>
       </div>
       </section>
-
-      <OroAJoyaScroll
-        cta={
-          <SolicitarDemo
-            origen="del-oro-a-la-joya"
-            id="solicitar-demostracion-oro-a-joya"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d4aa19] bg-[#f8c928] px-6 py-3 text-sm font-extrabold text-[#17232d] shadow-lg shadow-amber-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffdf65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] focus-visible:ring-offset-2"
-          />
-        }
-      />
 
       <section id="guia-destacada" className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         {featuredMatches ? card(featured, 0, true) : <p className="sr-only">La guía destacada no coincide con los filtros activos.</p>}
