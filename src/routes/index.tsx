@@ -987,8 +987,8 @@ function InicioPublico() {
 
       
       <section id="catalogo-en-tu-web" aria-labelledby="catalogo-en-tu-web-title" className="scroll-mt-24 overflow-hidden border-b border-[#dfe6ee] bg-[#f4f7fb]">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[.92fr_1.08fr] lg:gap-14 lg:px-12 lg:py-20">
-          <div className="max-w-2xl">
+        <div className="mx-auto grid w-full min-w-0 max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,.92fr)_minmax(0,1.08fr)] lg:gap-14 lg:px-12 lg:py-20">
+          <div className="min-w-0 max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#d7e0e9] bg-white px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#315b91] shadow-sm">
               <Cloud aria-hidden="true" className="size-3.5" /> AURUM CATÁLOGO
             </span>
@@ -1006,7 +1006,7 @@ function InicioPublico() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[690px]">
+          <div className="relative mx-auto w-full min-w-0 max-w-[690px]">
             <div aria-hidden="true" className="absolute -right-8 -top-8 size-48 rounded-full bg-[#c5a45b]/15 blur-3xl" />
             <div aria-hidden="true" className="absolute -bottom-8 -left-8 size-48 rounded-full bg-[#315b91]/10 blur-3xl" />
             <div className="relative overflow-hidden rounded-[30px] border border-white bg-white shadow-[0_24px_70px_rgba(23,43,64,.12)]">
