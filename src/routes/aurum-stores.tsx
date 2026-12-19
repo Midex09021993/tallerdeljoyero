@@ -119,30 +119,8 @@ function AurumStoresPage() {
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Administración centralizada desde tu taller.</li>
               </ul>
               <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#293B4A]/[0.08] pt-5">
-                <p className="text-xs font-semibold text-[#687887]">Incluido en Taller y Profesional</p>
+                <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-semibold text-[#687887]">Planes</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Taller</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Profesional</span></div>
                 <Link to="/auth" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#182838] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#293B4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5] focus-visible:ring-offset-2">Crear mi catálogo <ArrowRight className="size-4" aria-hidden="true" /></Link>
-              </div>
-            </article>
-
-            <article className="group rounded-[28px] border border-white bg-white p-6 shadow-[0_18px_50px_rgba(23,43,64,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(23,43,64,.13)] sm:p-8">
-              <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F0EDE6] px-4 py-3">
-                <span aria-hidden="true" className="text-sm text-[#718096]">⌑</span>
-                <p className="min-w-0 truncate text-sm font-extrabold text-[#00A99E]">tujoyeria.com</p>
-                <span className="ml-auto shrink-0 rounded-full bg-[#F0E8DA] px-2.5 py-1 text-[10px] font-bold text-[#92734B]">En preparación</span>
-              </div>
-              <div className="mt-7 flex items-center gap-3">
-                <div className="flex size-11 items-center justify-center rounded-2xl bg-[#F0E8DA] text-[#92734B]"><Globe2 className="size-5" aria-hidden="true" /></div>
-                <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]">Tu marca, tu dominio</span>
-              </div>
-              <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu propio dominio</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Una dirección web exclusiva para tu joyería, con una presencia digital alineada con la identidad de tu marca.</p>
-              <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Tu dominio y la identidad de tu joyería.</li>
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Configuración y presentación de marca.</li>
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Productos y colecciones gestionados desde AURUM LAB.</li>
-              </ul>
-              <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5">
-                <p className="text-sm leading-6 text-[#687887]">Esta modalidad está en preparación. Se requerirá un dominio registrado y configuración técnica.</p>
               </div>
             </article>
 
@@ -167,6 +145,28 @@ function AurumStoresPage() {
                 <p className="text-sm leading-6 text-[#687887]">Esta integración está en preparación. Todavía no está habilitada.</p>
               </div>
             </article>
+            <article className="group rounded-[28px] border border-white bg-white p-6 shadow-[0_18px_50px_rgba(23,43,64,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(23,43,64,.13)] sm:p-8">
+              <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F0EDE6] px-4 py-3">
+                <span aria-hidden="true" className="text-sm text-[#718096]">⌑</span>
+                <p className="min-w-0 truncate text-sm font-extrabold text-[#00A99E]">tujoyeria.com</p>
+                <span className="ml-auto shrink-0 rounded-full bg-[#F0E8DA] px-2.5 py-1 text-[10px] font-bold text-[#92734B]">En preparación</span>
+              </div>
+              <div className="mt-7 flex items-center gap-3">
+                <div className="flex size-11 items-center justify-center rounded-2xl bg-[#F0E8DA] text-[#92734B]"><Globe2 className="size-5" aria-hidden="true" /></div>
+                <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]">Tu marca, tu dominio</span>
+              </div>
+              <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu propio dominio</h3>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Una dirección web exclusiva para tu joyería, con una presencia digital alineada con la identidad de tu marca.</p>
+              <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Tu dominio y la identidad de tu joyería.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Configuración y presentación de marca.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Productos y colecciones gestionados desde AURUM LAB.</li>
+              </ul>
+              <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5">
+                <p className="text-sm leading-6 text-[#687887]">Esta modalidad está en preparación. Se requerirá un dominio registrado y configuración técnica.</p>
+              </div>
+            </article>
+
           </div>
         </div>
       </section>
