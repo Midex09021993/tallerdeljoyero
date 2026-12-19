@@ -605,6 +605,8 @@ function CatalogoPublicoPage() {
                 onDragStart={(event) => event.preventDefault()}
                 src={config.logo_url}
                 alt={config.nombre_publico}
+                width={220}
+                height={48}
                 className="block h-auto max-h-9 w-auto max-w-[min(62vw,225px)] shrink object-contain object-center sm:max-h-12 sm:max-w-[220px] sm:object-left"
                 onError={() => setLogoError(true)}
               />
@@ -645,6 +647,8 @@ function CatalogoPublicoPage() {
               key={imagenesPortada[indicePortada]}
               src={imagenesPortada[indicePortada]}
               alt={"Portada panorámica de " + config.nombre_publico}
+              width={2400}
+              height={1200}
               fetchPriority="high"
               className={"absolute inset-0 size-full object-cover object-center will-change-transform transition-[opacity,transform] duration-1000 ease-in-out " + (portadaVisible ? "scale-[1.015] opacity-100" : "scale-100 opacity-0")}
               onError={(event) => { event.currentTarget.style.display = "none"; }}
