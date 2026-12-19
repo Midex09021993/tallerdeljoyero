@@ -778,15 +778,11 @@ function CatalogoPublicoPage() {
       <section id="coleccion" className="mx-auto max-w-[1600px] px-5 py-10 sm:px-8">
         {colecciones.length ? (
           <section aria-labelledby="colecciones-publicas-titulo" className="mb-12">
-            <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[.25em] text-[#8a6b36]">Selección del taller</p>
-                <h2 id="colecciones-publicas-titulo" className="mt-1 font-display text-3xl sm:text-4xl">Nuestras colecciones</h2>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-[#625b54]">Descubre nuestras joyas agrupadas por estilo e inspiración.</p>
-              </div>
+            <div className="mb-6 flex justify-center text-center">
+              <h2 id="colecciones-publicas-titulo" className="font-display text-3xl sm:text-4xl">Nuestras colecciones</h2>
             </div>
             <div
-              className="group/colecciones relative max-w-[1320px]"
+              className="group/colecciones relative mx-auto w-full max-w-[1320px]"
               onMouseEnter={() => setControlesColeccionesVisibles(true)}
               onMouseLeave={() => setControlesColeccionesVisibles(false)}
               onTouchStart={() => setControlesColeccionesVisibles(true)}
