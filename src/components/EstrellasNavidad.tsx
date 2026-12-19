@@ -26,7 +26,11 @@ export function EstrellasNavidad() {
           e.x += Math.sin(ahora / 1000 + e.fase) * 12 * dt;
           if (e.y > alto + e.r) {
             e.y = -e.r;
-            e.x = Math.random() * ancho;
+            // Las estrellas siguen cayendo por los laterales, nunca sobre el contenido central.
+            const ladoDerecho = e.x > ancho / 2;
+            e.x = ladoDerecho
+              ? ancho * (0.94 + Math.random() * 0.06)
+              : Math.random() * ancho * 0.06;
           }
         }
         ctx.globalAlpha = animado ? 0.78 + 0.22 * Math.sin(ahora / 500 + e.fase) : 0.9;
@@ -58,17 +62,14 @@ export function EstrellasNavidad() {
       ancho = window.innerWidth; alto = window.innerHeight;
       lienzo.width = Math.round(ancho * escala); lienzo.height = Math.round(alto * escala);
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
-      estrellas = Array.from({ length: ancho < 700 ? 12 : 24 }, () => {
-        // Mantiene el brillo en los márgenes para no tapar títulos, botones ni imágenes.
-        const enBordeLateral = Math.random() < 0.72;
-        const x = enBordeLateral
-          ? (Math.random() < 0.5 ? Math.random() * ancho * 0.075 : ancho * (0.925 + Math.random() * 0.075))
-          : Math.random() * ancho;
-        const y = enBordeLateral
-          ? Math.random() * alto
-          : (Math.random() < 0.5 ? Math.random() * alto * 0.09 : alto * (0.91 + Math.random() * 0.09));
+      estrellas = Array.from({ length: ancho < 700 ? 10 : 18 }, () => {
+        // La animación se limita a los márgenes laterales para no cubrir imágenes ni textos.
+        const ladoDerecho = Math.random() < 0.5;
+        const x = ladoDerecho
+          ? ancho * (0.94 + Math.random() * 0.06)
+          : Math.random() * ancho * 0.06;
         return {
-          x, y, r: 3 + Math.random() * 4.5,
+          x, y: Math.random() * alto, r: 3 + Math.random() * 4,
           v: 22 + Math.random() * 32, fase: Math.random() * Math.PI * 2,
           color: COLORES[Math.floor(Math.random() * COLORES.length)] ?? "#ffffff",
         };
