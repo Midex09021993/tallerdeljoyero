@@ -187,6 +187,7 @@ function CatalogoPublicoPage() {
   const carruselColeccionesRef = useRef<HTMLDivElement>(null);
   const carruselEnlacesRef = useRef<HTMLDivElement>(null);
   const [portadaVisible, setPortadaVisible] = useState(true);
+  const [logoError, setLogoError] = useState(false);
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem("carrito-joyas-" + slugNormalizado);
@@ -300,6 +301,7 @@ function CatalogoPublicoPage() {
   }, [queryClient, rows, slugNormalizado, isLoading, error]);
 
   const config = rows[0] ?? null;
+  useEffect(() => { setLogoError(false); }, [slugNormalizado, config?.logo_url]);
   const mensajePedido = "Hola, quisiera solicitar este pedido a " + (config?.nombre_publico ?? "") + ":\n\n" + carrito.map((x) => x.cantidad + " x " + x.nombre + " (" + x.codigo + ")" + (x.talla ? " — Talla americana US " + x.talla : "") + (x.tipoEnvio ? " — " + (x.tipoEnvio === "rapido" ? "Envío rápido" : "Hecho a pedido") + " (" + x.plazoEntrega + ", llegada estimada " + x.fechaEntregaDesde + " a " + x.fechaEntregaHasta + ")" : "") + (x.precio != null ? " — " + formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : " — precio por confirmar")).join("\n") + "\n\n" + (carritoConPrecio ? "Total referencial: " + formatPrice(totalCarrito, carrito[0]?.moneda ?? "PEN") : "Por favor, confirmen los precios finales.");
   const productos = useMemo<Producto[]>(() => rows
     .filter((row) => row.producto_id && row.codigo && row.nombre && row.categoria)
@@ -517,10 +519,20 @@ function CatalogoPublicoPage() {
       <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-3 pt-5 pb-3 backdrop-blur sm:px-8 sm:py-5">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
           <div className="relative flex w-full min-w-0 flex-col items-center gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
-            {config.logo_url ? (
-              <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={config.logo_url} alt={config.nombre_publico} className="block h-auto max-h-9 w-auto max-w-[min(62vw,225px)] shrink object-contain object-center sm:max-h-12 sm:max-w-[220px] sm:object-left" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+            {config.logo_url && !logoError ? (
+              <img
+                draggable={false}
+                onContextMenu={(event) => event.preventDefault()}
+                onDragStart={(event) => event.preventDefault()}
+                src={config.logo_url}
+                alt={config.nombre_publico}
+                className="block h-auto max-h-9 w-auto max-w-[min(62vw,225px)] shrink object-contain object-center sm:max-h-12 sm:max-w-[220px] sm:object-left"
+                onError={() => setLogoError(true)}
+              />
             ) : (
-              <p className="truncate font-display text-2xl italic tracking-tight">{config.nombre_publico}</p>
+              <p className="max-w-[min(62vw,225px)] truncate font-display text-2xl italic tracking-tight" aria-label={config.nombre_publico}>
+                {config.nombre_publico}
+              </p>
             )}
             <div className="min-w-0">
               <p className="mt-0.5 whitespace-nowrap text-[13px] font-bold uppercase tracking-[.16em] text-[#8a6b36] sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
