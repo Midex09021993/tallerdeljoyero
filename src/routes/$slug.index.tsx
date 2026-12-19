@@ -835,10 +835,9 @@ function CatalogoPublicoPage() {
             </div>
           </section>
         ) : null}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.25em] text-[#8a6b36]">Catálogo</p>
-            <h2 className="mt-1 font-display text-4xl">Explora los modelos</h2>
+        <div className="flex flex-col gap-5">
+          <div className="text-center">
+            <h2 className="font-display text-4xl">Explora productos</h2>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative">
