@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Cloud, Globe2, Gem, ShieldCheck, Sparkles } from "lucide-react";
 
 const faqs = [
-  { q: "¿Necesito tener una página web para usar AURUM STORES?", a: "No. Puedes comenzar con el catálogo público alojado en AURUM LAB y compartir su enlace con tus clientes." },
+  { q: "¿Necesito tener una página web para usar AURUM CATÁLOGO?", a: "No. Puedes comenzar con el catálogo público alojado en AURUM LAB y compartir su enlace con tus clientes." },
   { q: "¿Puedo compartir mi catálogo por WhatsApp?", a: "Sí. El catálogo público permite compartir el enlace y recibir consultas de clientes por los canales de contacto configurados." },
   { q: "¿En qué planes está incluido el catálogo?", a: "El catálogo público está incluido en los planes Taller y Profesional." },
   { q: "¿Puedo integrar el catálogo en mi página actual?", a: "La integración dentro de una web existente está en preparación. Todavía no está habilitada para contratación." },
@@ -13,11 +13,11 @@ const faqs = [
 export const Route = createFileRoute("/aurum-stores")({
   head: () => ({
     meta: [
-      { title: "Catálogo Digital para Joyerías | AURUM STORES" },
-      { name: "description", content: "Crea tu catálogo digital para joyerías con AURUM STORES. Muestra tus joyas, comparte por WhatsApp y recibe consultas desde AURUM LAB." },
+      { title: "Catálogo Digital para Joyerías | AURUM CATÁLOGO" },
+      { name: "description", content: "Crea tu catálogo digital para joyerías con AURUM CATÁLOGO. Muestra tus joyas, comparte por WhatsApp y recibe consultas desde AURUM LAB." },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Catálogo Digital para Joyerías | AURUM STORES" },
+      { property: "og:title", content: "Catálogo Digital para Joyerías | AURUM CATÁLOGO" },
       { property: "og:description", content: "Presenta tus colecciones en un catálogo digital para joyeros. Organiza productos, comparte enlaces y recibe consultas." },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/aurum-stores" },
     ],
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/aurum-stores")({
             {
               "@type": "SoftwareApplication",
               "@id": "https://www.tallerdeljoyero.com/aurum-stores#software",
-              name: "AURUM STORES",
+              name: "AURUM CATÁLOGO",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web",
               description: "Catálogo digital para joyerías integrado en AURUM LAB.",
@@ -73,7 +73,7 @@ function AurumStoresPage() {
           </Link>
           <div className="mt-14 max-w-3xl sm:mt-20">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#C5A36B]/50 bg-[#C5A36B]/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[.2em] text-[#D9BD8B]">
-              <Gem className="size-4" aria-hidden="true" /> AURUM STORES
+              <Gem className="size-4" aria-hidden="true" /> AURUM CATÁLOGO
             </span>
             <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-[-.04em] sm:text-5xl lg:text-6xl">Catálogo digital para joyerías, creado para tu taller.</h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">
@@ -187,7 +187,7 @@ function AurumStoresPage() {
       </section>
 
       <section aria-labelledby="faq-title" className="mx-auto max-w-[1000px] px-5 py-16 sm:px-8 sm:py-20">
-        <div className="max-w-2xl"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#00A99E]">Preguntas frecuentes</p><h2 id="faq-title" className="mt-3 text-3xl font-black tracking-tight">Lo que necesitas saber sobre AURUM STORES.</h2></div>
+        <div className="max-w-2xl"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#00A99E]">Preguntas frecuentes</p><h2 id="faq-title" className="mt-3 text-3xl font-black tracking-tight">Lo que necesitas saber sobre AURUM CATÁLOGO.</h2></div>
         <div className="mt-8 divide-y divide-slate-200 border-y border-[#293B4A]/[0.11]">
           {faqs.map(({ q, a }) => <details key={q} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#182838] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5]"><span>{q}</span><span aria-hidden="true" className="text-xl text-[#92734B] transition-transform group-open:rotate-45">+</span></summary><p className="max-w-3xl pt-3 pr-8 text-sm leading-7 text-[#687887]">{a}</p></details>)}
         </div>
