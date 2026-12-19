@@ -603,7 +603,7 @@ export function AurumParamsManager() {
                 ))}
               </div>
               <label className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
-                <ParameterHint label="Tolerancia de reducción de punto de lámina :" description={PARAMETER_HELP.pixelTolerance} />
+                <ParameterHint label="Tolerancia de reducción de punto de lámina :" description={PARAMETER_HELP["pixelTolerance"] ?? "Tolerancia de simplificación de puntos, expresada en milímetros."} />
                 <span className="relative"><input type="number" min="0" step="0.001" value={parameters.pixelTolerance} onChange={(event) => updateNumber("pixelTolerance", event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-10 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">mm</span></span>
               </label>
             </> : null}
