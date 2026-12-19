@@ -246,6 +246,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
   const renderRef = useRef<(() => void) | null>(null);
   const materialIdRef = useRef(materialId);
   const gemIdRef = useRef(gemId);
+  const lastAppliedGemIdRef = useRef(gemId);
   materialIdRef.current = materialId;
   gemIdRef.current = gemId;
   const [status, setStatus] = useState("Preparando el visor 3D…");
@@ -941,11 +942,16 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
     if (!model) return;
     const metal = MATERIALES.find((item) => item.id === materialId) ?? MATERIALES.find((item) => item.id === "oro18a_pulido")!;
     const gem = GEMAS.find((item) => item.id === gemId) ?? GEMAS.find((item) => item.id === "diamante_natural")!;
+    const gemSelectionChanged = lastAppliedGemIdRef.current !== gemId;
+    lastAppliedGemIdRef.current = gemId;
     model.traverse((object: any) => {
       if (!object.isMesh || !object.material) return;
       const family = object.userData?.aurumPublicInferredGem ? "gema" : object.userData?.aurumPublicDefaultMetal ? "metal" : classifyMesh(object);
       const originalMaterials = Array.isArray(object.material) ? object.material : [object.material];
       if (family === "gema") {
+        // Metal changes must never reset or replace gemstone materials/BVH shaders.
+        // Only reapply a gemstone profile when the selected gem itself changes.
+        if (!gemSelectionChanged) return;
         const isWhiteDiamond = gem.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() === "diamante";
         if (isWhiteDiamond) {
           restorePublicWhiteDiamondMaterial(object, gem);
