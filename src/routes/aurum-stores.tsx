@@ -111,12 +111,12 @@ function AurumStoresPage() {
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-[#EAE6DE] text-[#182838]"><Cloud className="size-5" aria-hidden="true" /></div>
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]">Alojado en AURUM LAB</span>
               </div>
-              <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con enlace AURUM LAB</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Tu catálogo público con una dirección sencilla para compartir. Ideal para empezar a mostrar tus colecciones sin configurar un dominio.</p>
+              <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En AURUM LAB</h3>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Tu catálogo listo para compartir, alojado en AURUM LAB.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Activación desde tu espacio AURUM LAB.</li>
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Productos, fotografías y colecciones en un catálogo público.</li>
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Administración centralizada desde tu taller.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Activación directa desde tu cuenta.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Tus productos y colecciones en un solo lugar.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Gestiona todo desde tu taller.</li>
               </ul>
               <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#293B4A]/[0.08] pt-5">
                 <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-semibold text-[#687887]">Planes</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Taller</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Profesional</span></div>
@@ -134,15 +134,15 @@ function AurumStoresPage() {
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-[#EAE6DE] text-[#182838]"><Globe2 className="size-5" aria-hidden="true" /></div>
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]">Integrado en tu página</span>
               </div>
-              <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Dentro de tu web actual</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Incorpora el catálogo en la página que ya utiliza tu joyería y conserva la identidad de tu sitio.</p>
+              <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En tu web</h3>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Integra tus colecciones en tu sitio y conserva la identidad de tu joyería.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Conserva tu web y su diseño.</li>
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Muestra productos en una sección propia.</li>
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Administra el catálogo desde AURUM LAB.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Mantén el diseño de tu web.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Presenta tus joyas en una sección propia.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Gestiona el catálogo desde AURUM LAB.</li>
               </ul>
               <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5">
-                <p className="text-sm leading-6 text-[#687887]">Esta integración está en preparación. Todavía no está habilitada.</p>
+                <p className="text-sm leading-6 text-[#687887]"></p>
               </div>
             </article>
             <article className="group rounded-[28px] border border-white bg-white p-6 shadow-[0_18px_50px_rgba(23,43,64,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(23,43,64,.13)] sm:p-8">
@@ -155,15 +155,15 @@ function AurumStoresPage() {
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-[#F0E8DA] text-[#92734B]"><Globe2 className="size-5" aria-hidden="true" /></div>
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]">Tu marca, tu dominio</span>
               </div>
-              <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu propio dominio</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Una dirección web exclusiva para tu joyería, con una presencia digital alineada con la identidad de tu marca.</p>
+              <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu dominio</h3>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Tu catálogo con una dirección exclusiva y la identidad de tu marca.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Tu dominio y la identidad de tu joyería.</li>
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Configuración y presentación de marca.</li>
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Productos y colecciones gestionados desde AURUM LAB.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Tu dominio, tu marca.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Una presentación a tu medida.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Gestiona tus productos desde AURUM LAB.</li>
               </ul>
               <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5">
-                <p className="text-sm leading-6 text-[#687887]">Esta modalidad está en preparación. Se requerirá un dominio registrado y configuración técnica.</p>
+                <p className="text-sm leading-6 text-[#687887]"></p>
               </div>
             </article>
 
