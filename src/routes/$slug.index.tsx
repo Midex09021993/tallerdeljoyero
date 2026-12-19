@@ -301,6 +301,24 @@ function CatalogoPublicoPage() {
   }, [queryClient, rows, slugNormalizado, isLoading, error]);
 
   const config = rows[0] ?? null;
+  const { data: campanaBarra } = useQuery({
+    queryKey: ["catalogo-campana-barra", slugNormalizado],
+    enabled: !slugReservado,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("obtener_campana_barra_publica", { _slug: slugNormalizado });
+      if (error) return null;
+      const raw = Array.isArray(data) ? data[0] : data;
+      return raw && typeof raw === "object" ? raw as Record<string, unknown> : null;
+    },
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+  const campanaInicio = typeof campanaBarra?.inicio === "string" ? new Date(campanaBarra.inicio).getTime() : Number.NEGATIVE_INFINITY;
+  const campanaFin = typeof campanaBarra?.fin === "string" ? new Date(campanaBarra.fin).getTime() : Number.POSITIVE_INFINITY;
+  const campanaActiva = campanaBarra?.activa === true
+    && Number.isFinite(campanaInicio) || campanaBarra?.activa === true && campanaInicio === Number.NEGATIVE_INFINITY
+    ? Date.now() >= campanaInicio && Date.now() <= campanaFin
+    : false;
   useEffect(() => { setLogoError(false); }, [slugNormalizado, config?.logo_url]);
   const mensajePedido = "Hola, quisiera solicitar este pedido a " + (config?.nombre_publico ?? "") + ":\n\n" + carrito.map((x) => x.cantidad + " x " + x.nombre + " (" + x.codigo + ")" + (x.talla ? " — Talla americana US " + x.talla : "") + (x.tipoEnvio ? " — " + (x.tipoEnvio === "rapido" ? "Envío rápido" : "Hecho a pedido") + " (" + x.plazoEntrega + ", llegada estimada " + x.fechaEntregaDesde + " a " + x.fechaEntregaHasta + ")" : "") + (x.precio != null ? " — " + formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : " — precio por confirmar")).join("\n") + "\n\n" + (carritoConPrecio ? "Total referencial: " + formatPrice(totalCarrito, carrito[0]?.moneda ?? "PEN") : "Por favor, confirmen los precios finales.");
   const productos = useMemo<Producto[]>(() => rows
@@ -516,6 +534,18 @@ function CatalogoPublicoPage() {
 
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
+      {campanaActiva ? (() => {
+        const colorInicio = typeof campanaBarra?.colorInicio === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarra.colorInicio) ? campanaBarra.colorInicio : "#087d66";
+        const colorFin = typeof campanaBarra?.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarra.colorFin) ? campanaBarra.colorFin : "#064e49";
+        const mensaje = typeof campanaBarra?.mensaje === "string" ? campanaBarra.mensaje : "";
+        const enlace = typeof campanaBarra?.enlace === "string" && /^https:\/\//i.test(campanaBarra.enlace) ? campanaBarra.enlace : "";
+        const style = { background: 'linear-gradient(100deg, ' + colorInicio + ', ' + colorFin + ')' };
+        const contenido = <span className="relative z-10 block px-3 py-2 text-center text-[10px] font-bold uppercase tracking-[.12em] text-white sm:text-xs">{mensaje}</span>;
+        return <div className="relative isolate overflow-hidden text-white" style={style}>
+          {campanaBarra?.animacion !== false ? <><span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-16 -translate-y-1/2 rounded-full bg-white/15 blur-xl motion-safe:animate-pulse" /><span aria-hidden="true" className="pointer-events-none absolute right-[12%] top-0 size-12 rounded-full bg-white/15 blur-lg motion-safe:animate-pulse" /></> : null}
+          {enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
+        </div>;
+      })() : null}
       <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-3 pt-5 pb-3 backdrop-blur sm:px-8 sm:py-5">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
           <div className="relative flex w-full min-w-0 flex-col items-center gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
