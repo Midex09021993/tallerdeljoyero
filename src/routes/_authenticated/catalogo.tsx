@@ -518,6 +518,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [frasePortada, setFrasePortada] = useState("");
   const [textoSuperiorPortada, setTextoSuperiorPortada] = useState("");
   const [campanasBarra, setCampanasBarra] = useState<CampanaBarra[]>([]);
+  const [nieveNavidad, setNieveNavidad] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [subiendoLogo, setSubiendoLogo] = useState(false);
   const [imagenesPortada, setImagenesPortada] = useState<string[]>([]);
@@ -556,7 +557,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel").eq("participante_id", participanteId).maybeSingle(),
+      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       setWhatsapp(configResult.data?.whatsapp ?? "");
@@ -569,6 +570,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setDescripcion(configResult.data?.descripcion ?? "");
       setFrasePortada(configResult.data?.frase_portada ?? "");
       setTextoSuperiorPortada(configResult.data?.texto_superior_portada ?? "");
+      setNieveNavidad(configResult.data?.nieve_navidad === true);
       const campanasGuardadas = normalizarCampanaBarra(configResult.data?.campana_barra);
       setCampanasBarra(campanasGuardadas.length ? campanasGuardadas : [{ ...CAMPANA_BARRA_INICIAL }]);
       // The showroom may use its own logo, independent from the workshop identity.
@@ -887,6 +889,10 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <div><p className="text-sm font-semibold">Franja promocional dinámica</p><p className="mt-1 text-xs font-normal text-muted-foreground">Crea varias campañas. Cada una se despliega para editarla y se activa según sus fechas.</p></div>
               <button type="button" onClick={() => setCampanasBarra(actual => [...actual, { ...CAMPANA_BARRA_INICIAL, id: "campana-" + Date.now(), nombre: "Campaña " + (actual.length + 1), activa: true, mensaje: "" }])} disabled={campanasBarra.length >= 20} className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm disabled:opacity-50"><Plus className="size-4" /> Añadir campaña</button>
             </div>
+            <label className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-3">
+              <span><span className="block text-xs font-semibold">❄️ Nieve navideña</span><span className="mt-1 block text-[10px] text-muted-foreground">Copos suaves animados sobre todo el catálogo público.</span></span>
+              <input type="checkbox" checked={nieveNavidad} onChange={event => setNieveNavidad(event.target.checked)} className="size-4 accent-gold" aria-label="Activar nieve navideña" />
+            </label>
             {!campanasBarra.length ? <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">Todavía no hay campañas. Pulsa «Añadir campaña» para crear la primera.</p> : null}
             {campanasBarra.map((campana, index) => <details key={campana.id} className="group overflow-hidden rounded-xl border border-border bg-background" open={index === 0}>
               <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
