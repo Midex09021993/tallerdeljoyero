@@ -993,81 +993,37 @@ function InicioPublico() {
       </section>
 
       
-      <section id="catalogo-en-tu-web" aria-labelledby="catalogo-en-tu-web-title" className="scroll-mt-24 border-b border-slate-200 bg-[#f0f4ff]">
-        <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
-          <div className="grid items-start gap-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-14">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#d9e3f5] bg-white/75 px-3 py-1.5 text-[10px] font-bold tracking-wide text-[#315b91]">
-                <Cloud aria-hidden="true" className="size-3.5" /> AURUM STORES
-              </span>
-              <h2 id="catalogo-en-tu-web-title" className="mt-5 text-3xl font-extrabold leading-[1.08] tracking-[-.04em] text-[#111827] sm:text-4xl lg:text-5xl">
-                Tu catálogo. Tres formas de llevar tu joyería al mundo digital.
-              </h2>
-            </div>
-            <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-base lg:pt-8">
-              Elige cómo quieres presentar tus colecciones: con un enlace de AURUM LAB, integrado en tu web actual o como una tienda digital con tu propia marca y dominio.
+      <section id="catalogo-en-tu-web" aria-labelledby="catalogo-en-tu-web-title" className="scroll-mt-24 border-b border-slate-200 bg-[#f7f9fc]">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1fr_.9fr] lg:gap-14 lg:px-12">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#d8e3ef] bg-white px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.18em] text-[#315b91]">
+              <Cloud aria-hidden="true" className="size-3.5" /> AURUM STORES
+            </span>
+            <h2 id="catalogo-en-tu-web-title" className="mt-5 text-3xl font-black leading-[1.08] tracking-[-.04em] text-[#172b40] sm:text-4xl lg:text-5xl">
+              Tu catálogo digital, a la altura de tus joyas.
+            </h2>
+            <p className="mt-5 max-w-xl text-base leading-7 text-[#526174]">
+              Presenta tus colecciones, comparte un enlace público y recibe consultas. Comienza con el catálogo disponible en AURUM LAB y descubre las próximas modalidades.
             </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link to="/aurum-stores" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#172b40] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#25435e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18794e] focus-visible:ring-offset-2">
+                Conocer AURUM STORES <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+              <span className="text-xs font-semibold text-[#18794e]">Catálogo disponible en Taller y Profesional</span>
+            </div>
           </div>
-
-          <div className="mt-9 grid items-stretch gap-5 lg:grid-cols-3 lg:gap-5">
-            <article className="min-w-0 rounded-[26px] border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgba(23,35,45,.055)] sm:p-6">
-              <div className="flex min-h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-[#f5f7fb] px-4 py-3">
-                <span className="size-2.5 rounded-full bg-[#4c78c8]" />
-                <span className="truncate text-sm font-extrabold tracking-tight text-[#315b91]">tallerdeljoyero.com/tujoyeria</span>
-              </div>
-              <h3 className="mt-6 text-xl font-extrabold tracking-tight text-[#17232d] sm:text-2xl">Catálogo en AURUM LAB</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Para comenzar a mostrar tus joyas sin tener que crear una página web.</p>
-              <ul className="mt-5 space-y-3 text-sm text-slate-600">
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#3976c8]" /> Tu catálogo tiene un enlace público propio.</li>
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#3976c8]" /> Publica productos, fotografías y colecciones.</li>
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#3976c8]" /> Comparte por WhatsApp y recibe consultas.</li>
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#3976c8]" /> Administra todo desde AURUM LAB.</li>
-              </ul>
-              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-                <span className="text-xs font-semibold text-slate-500">Incluido en:</span>
-                {["Taller", "Profesional"].map((plan) => <span key={plan} className="rounded-full bg-[#edf3ff] px-3 py-1.5 text-xs font-semibold text-[#315b91]">{plan}</span>)}
-              </div>
-            </article>
-
-            <article className="min-w-0 rounded-[26px] border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgba(23,35,45,.055)] sm:p-6">
-              <div className="flex min-h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-[#f5f7fb] px-4 py-3">
-                <span className="size-2.5 rounded-full bg-emerald-600" />
-                <span className="truncate text-sm font-extrabold tracking-tight text-emerald-700">tuweb.com/catalogo</span>
-              </div>
-              <h3 className="mt-6 text-xl font-extrabold tracking-tight text-[#17232d] sm:text-2xl">Integra en tu web actual</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Para joyerías que ya tienen una página web y quieren incorporar su catálogo.</p>
-              <ul className="mt-5 space-y-3 text-sm text-slate-600">
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-600" /> Conserva tu página y su diseño actual.</li>
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-600" /> Inserta el catálogo en una sección de tu web.</li>
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-600" /> Mantén productos y colecciones sincronizados desde AURUM LAB.</li>
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-600" /> Evita administrar dos catálogos distintos.</li>
-              </ul>
-              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-                <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">Integración web · En preparación</span>
-              </div>
-            </article>
-
-            <article className="min-w-0 rounded-[26px] border border-[#d8e1f0] bg-white p-5 shadow-[0_12px_35px_rgba(23,35,45,.055)] sm:p-6">
-              <div className="flex min-h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-[#f5f7fb] px-4 py-3">
-                <span className="size-2.5 rounded-full bg-[#c49a32]" />
-                <span className="truncate text-sm font-extrabold tracking-tight text-[#8b6a13]">www.tujoyeria.com</span>
-              </div>
-              <h3 className="mt-6 text-xl font-extrabold tracking-tight text-[#17232d] sm:text-2xl">Tu tienda con dominio propio</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Para quien todavía no tiene web: una tienda digital de su joyería, alojada y gestionada con AURUM STORES.</p>
-              <ul className="mt-5 space-y-3 text-sm text-slate-600">
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#b58a25]" /> Presenta tu catálogo directamente en tu dominio.</li>
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#b58a25]" /> Personaliza nombre, logotipo y colores de tu marca.</li>
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#b58a25]" /> Publica productos y colecciones desde AURUM LAB.</li>
-                <li className="flex items-start gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#b58a25]" /> No necesitas construir ni mantener una web por separado.</li>
-              </ul>
-              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-                <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">Dominio y tienda personalizada · En preparación</span>
-              </div>
-            </article>
+          <div className="relative overflow-hidden rounded-[28px] border border-[#dce5ef] bg-white p-5 shadow-[0_18px_48px_rgba(23,43,64,.09)] sm:p-7">
+            <div aria-hidden="true" className="absolute -right-12 -top-12 size-48 rounded-full bg-[#e8f5ee] blur-2xl" />
+            <div className="relative flex items-center justify-between border-b border-slate-100 pb-4">
+              <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#18794e]">Catálogo digital</p><p className="mt-1 text-lg font-extrabold text-[#172b40]">Colección de joyería</p></div>
+              <Gem aria-hidden="true" className="size-7 text-[#b08b3c]" />
+            </div>
+            <div className="relative mt-5 grid grid-cols-2 gap-3">
+              <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-gradient-to-br from-[#f6f1e6] to-[#e8edf3]"><Gem aria-hidden="true" className="size-12 text-[#b08b3c]" /></div>
+              <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-gradient-to-br from-[#edf3fa] to-[#e3e9ef]"><Gem aria-hidden="true" className="size-12 text-[#7188a0]" /></div>
+            </div>
+            <div className="relative mt-4 flex items-center justify-between gap-3 rounded-xl bg-[#f4f7fa] px-4 py-3"><span className="text-xs font-semibold text-[#526174]">Tus piezas, organizadas en un solo lugar</span><Check aria-hidden="true" className="size-4 shrink-0 text-[#18794e]" /></div>
           </div>
-          <p className="mt-5 text-xs leading-5 text-slate-500">
-            Las modalidades de integración web y tienda con dominio propio están en preparación. El dominio personalizado requiere un dominio registrado y su configuración técnica; la disponibilidad se confirmará cuando el servicio esté habilitado.
-          </p>
         </div>
       </section>
 
