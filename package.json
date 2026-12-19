@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "images:webp": "bun scripts/optimize-images.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"
