@@ -781,6 +781,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         frase_portada: frasePortada.trim() || null,
         texto_superior_portada: "SHOWROOM " + nombre.trim(),
         campana_barra: campanasBarra,
+         nieve_navidad: nieveNavidad,
         whatsapp: whatsapp.trim() || null,
         telefono_contacto: telefonoContacto.trim() || null,
         email_contacto: emailContacto.trim() || null,
