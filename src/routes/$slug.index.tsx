@@ -642,7 +642,7 @@ function CatalogoPublicoPage() {
             ) : (
               <p className="hidden max-w-[220px] truncate font-display text-2xl italic tracking-tight sm:block" aria-label={config.nombre_publico}>{config.nombre_publico}</p>
             )}
-            <p className="hidden whitespace-nowrap text-[11px] font-bold uppercase tracking-[.25em] text-[#8a6b36] sm:block">Showroom digital</p>
+            <p className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[.16em] text-[#8a6b36] sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button type="button" onClick={compartirCatalogo} className="inline-flex size-10 items-center justify-center gap-1.5 rounded-full border border-[#1f1b1820] px-2.5 text-xs font-semibold transition-colors hover:border-[#8a6b36]/40 hover:bg-[#8a6b36]/5 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2" aria-label="Compartir catálogo"><Share2 className="size-4" /><span className="hidden sm:inline">Compartir</span></button>
