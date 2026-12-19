@@ -1014,6 +1014,11 @@ function InicioPublico() {
               decoding="async"
             />
           </div>
+          <div className="mx-auto mt-8 max-w-[1440px] text-center">
+            <Link to="/comparativa/aurum-vs-apps-de-gestion" className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#315b91] underline decoration-[#c5a45b] underline-offset-4 transition hover:text-[#987400]">
+              ¿Estás comparando programas de gestión? Conoce las diferencias <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -1103,6 +1108,12 @@ function InicioPublico() {
             <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">Compara los planes y elige el ideal para tu taller.</p>
           </div>
           <PlanesPublicos />
+          <p className="mt-7 text-center text-sm text-slate-600">
+            ¿Comparas alternativas antes de elegir?{" "}
+            <Link to="/comparativa/aurum-vs-apps-de-gestion" className="font-bold text-[#315b91] underline decoration-[#c5a45b] underline-offset-4 hover:text-[#987400]">
+              Compara AURUM LAB con apps genéricas <ArrowRight aria-hidden="true" className="inline size-3.5" />
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -1200,6 +1211,7 @@ function InicioPublico() {
                 <li><Link to="/guias" className="transition-colors hover:text-[#d9b76a]">Guías técnicas</Link></li>
                 <li><a href="mailto:noreply@tallerdeljoyero.com" className="transition-colors hover:text-[#d9b76a]">Escríbenos</a></li>
                 <li><a href="#planes" className="transition-colors hover:text-[#d9b76a]">Planes</a></li>
+                <li><Link to="/comparativa/aurum-vs-apps-de-gestion" className="transition-colors hover:text-[#d9b76a]">AURUM vs apps de gestión</Link></li>
               </ul>
             </div>
           </div>
