@@ -499,6 +499,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [descripcion, setDescripcion] = useState("");
   const [frasePortada, setFrasePortada] = useState("");
   const [textoSuperiorPortada, setTextoSuperiorPortada] = useState("");
+  const [campanaBarra, setCampanaBarra] = useState({ activa: false, mensaje: "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: "", fin: "", colorInicio: "#087d66", colorFin: "#064e49", enlace: "", animacion: true });
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [subiendoLogo, setSubiendoLogo] = useState(false);
   const [imagenesPortada, setImagenesPortada] = useState<string[]>([]);
@@ -537,7 +538,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel").eq("participante_id", participanteId).maybeSingle(),
+      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       setWhatsapp(configResult.data?.whatsapp ?? "");
@@ -550,6 +551,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setDescripcion(configResult.data?.descripcion ?? "");
       setFrasePortada(configResult.data?.frase_portada ?? "");
       setTextoSuperiorPortada(configResult.data?.texto_superior_portada ?? "");
+      const campana = configResult.data?.campana_barra && typeof configResult.data.campana_barra === "object" ? configResult.data.campana_barra as Record<string, unknown> : {};
+      setCampanaBarra({ activa: campana.activa === true, mensaje: typeof campana.mensaje === "string" ? campana.mensaje : "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: typeof campana.inicio === "string" ? campana.inicio.slice(0, 16) : "", fin: typeof campana.fin === "string" ? campana.fin.slice(0, 16) : "", colorInicio: typeof campana.colorInicio === "string" ? campana.colorInicio : "#087d66", colorFin: typeof campana.colorFin === "string" ? campana.colorFin : "#064e49", enlace: typeof campana.enlace === "string" ? campana.enlace : "", animacion: campana.animacion !== false });
       // The showroom may use its own logo, independent from the workshop identity.
       setLogoUrl(configResult.data?.logo_url ?? identidadResult.data?.logo_url ?? null);
       setImagenesPortada(Array.isArray(configResult.data?.imagenes_portada) ? configResult.data.imagenes_portada.filter((url: unknown) => typeof url === "string").slice(0, 10) : []);
@@ -757,6 +760,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         descripcion: descripcion.trim() || null,
         frase_portada: frasePortada.trim() || null,
         texto_superior_portada: "SHOWROOM " + nombre.trim(),
+        campana_barra: campanaBarra,
         whatsapp: whatsapp.trim() || null,
         telefono_contacto: telefonoContacto.trim() || null,
         email_contacto: emailContacto.trim() || null,
@@ -860,6 +864,22 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               {([["instagram", "Instagram", "https://instagram.com/tuusuario"], ["tiktok", "TikTok", "https://tiktok.com/@tuusuario"], ["youtube", "YouTube", "https://youtube.com/@tuusuario"], ["facebook", "Facebook", "https://facebook.com/tuusuario"], ["pinterest", "Pinterest", "https://pinterest.com/tuusuario"]] as const).map(([key, label, placeholder]) => <label key={key} className="grid gap-1.5 text-xs font-semibold">{label}<input type="url" value={redesSociales[key]} onChange={e => setRedesSociales(actual => ({ ...actual, [key]: e.target.value }))} placeholder={placeholder} className="h-10 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>)}
             </div>
           </details>
+          <section className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:col-span-2 sm:p-5">
+            <div><p className="text-sm font-semibold">Franja promocional dinámica</p><p className="mt-1 text-xs font-normal text-muted-foreground">La barra superior cambia de colores automáticamente cuando la campaña está vigente.</p></div>
+            <label className="flex items-center gap-3 text-xs font-semibold"><input type="checkbox" checked={campanaBarra.activa} onChange={e => setCampanaBarra(actual => ({ ...actual, activa: e.target.checked }))} className="size-4 accent-gold" /> Activar campaña promocional</label>
+            <label className="grid gap-1.5 text-xs font-semibold">Mensaje de la franja<input maxLength={100} value={campanaBarra.mensaje} onChange={e => setCampanaBarra(actual => ({ ...actual, mensaje: e.target.value }))} placeholder="🎁 Regalo especial por tu compra" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-xs font-semibold">Color inicial<input type="color" value={campanaBarra.colorInicio} onChange={e => setCampanaBarra(actual => ({ ...actual, colorInicio: e.target.value }))} className="h-11 w-full cursor-pointer rounded-lg border border-input bg-background p-1" /></label>
+              <label className="grid gap-1.5 text-xs font-semibold">Color final<input type="color" value={campanaBarra.colorFin} onChange={e => setCampanaBarra(actual => ({ ...actual, colorFin: e.target.value }))} className="h-11 w-full cursor-pointer rounded-lg border border-input bg-background p-1" /></label>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-xs font-semibold">Inicio de campaña<input type="datetime-local" value={campanaBarra.inicio} onChange={e => setCampanaBarra(actual => ({ ...actual, inicio: e.target.value }))} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+              <label className="grid gap-1.5 text-xs font-semibold">Fin de campaña<input type="datetime-local" value={campanaBarra.fin} onChange={e => setCampanaBarra(actual => ({ ...actual, fin: e.target.value }))} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+            </div>
+            <label className="grid gap-1.5 text-xs font-semibold">Enlace promocional (opcional)<input type="url" value={campanaBarra.enlace} onChange={e => setCampanaBarra(actual => ({ ...actual, enlace: e.target.value }))} placeholder="https://..." className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+            <label className="flex items-center gap-3 text-xs font-semibold"><input type="checkbox" checked={campanaBarra.animacion} onChange={e => setCampanaBarra(actual => ({ ...actual, animacion: e.target.checked }))} className="size-4 accent-gold" /> Animar degradado y destellos</label>
+            <div className="overflow-hidden rounded-xl text-center text-xs font-bold text-white shadow-sm" style={{ background: 'linear-gradient(100deg, ' + campanaBarra.colorInicio + ', ' + campanaBarra.colorFin + ')' }}><div className="px-3 py-3">{campanaBarra.mensaje || "Vista previa de la campaña"}</div></div>
+          </section>
           <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Texto superior de portada
             <input value={"SHOWROOM " + (nombre.trim() || "AURUM JOYERÍA")} readOnly disabled aria-readonly="true" className="h-11 cursor-not-allowed rounded-xl border border-input bg-muted/70 px-3.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground opacity-100" />
             <span className="text-[11px] font-normal text-muted-foreground">Identificador fijo del showroom. Se genera automáticamente con el nombre público de la joyería y no se puede editar.</span>
