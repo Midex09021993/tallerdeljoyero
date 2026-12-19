@@ -429,6 +429,8 @@ function GuiasPage() {
             id="solicitar-demostracion-oro-a-joya"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d4aa19] bg-[#f8c928] px-6 py-3 text-sm font-extrabold text-[#17232d] shadow-lg shadow-amber-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffdf65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] focus-visible:ring-offset-2"
           />
+        }
+      />
 
       <section ref={sectionRef} className="relative overflow-hidden border-b border-slate-200 bg-[#f7f7f5]">
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#C9A227]/12 blur-3xl" />
@@ -442,8 +444,6 @@ function GuiasPage() {
         </div>
       </div>
       </section>
-        }
-      />
 
       <section id="guia-destacada" className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         {featuredMatches ? card(featured, 0, true) : <p className="sr-only">La guía destacada no coincide con los filtros activos.</p>}
