@@ -1,4 +1,4 @@
-const CACHE_NAME = "taller-del-joyero-pwa-v5";
+const CACHE_NAME = "taller-del-joyero-pwa-v6";
 const CACHE_PREFIX = "taller-del-joyero-pwa-";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/pwa-icon.svg"];
 const STATIC_ASSET_PATTERN = /\.(?:avif|css|gif|ico|jpe?g|js|mjs|png|svg|webp|woff2?|ttf|otf)$/i;
@@ -37,6 +37,31 @@ async function responderNavegacion(request) {
       "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>AURUM LAB sin conexión</title><body style=\"font-family:system-ui,sans-serif;padding:2rem;max-width:34rem;margin:auto\"><h1>Conexión interrumpida</h1><p>No pudimos conectar con AURUM LAB. Comprueba tu conexión e inténtalo nuevamente.</p><button onclick=\"location.reload()\">Reintentar</button></body></html>",
       { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
     );
+  }
+}
+
+async function responderImagenAurumConnect(request) {
+  const cache = await caches.open(CACHE_NAME);
+
+  try {
+    // Esta imagen es contenido de marca: comprobar primero la versión del servidor
+    // evita que una caché antigua muestre una fotografía distinta entre visitas.
+    const response = await fetch(request, { cache: "no-cache" });
+    if (response.ok && response.type === "basic") {
+      try {
+        await cache.put(request, response.clone());
+      } catch {
+        // Un fallo de cuota no debe impedir mostrar la imagen recién descargada.
+      }
+    }
+    return response;
+  } catch {
+    const fallback = await cache.match(request);
+    if (fallback) return fallback;
+    return new Response("Imagen temporalmente no disponible.", {
+      status: 504,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
   }
 }
 
@@ -79,6 +104,11 @@ self.addEventListener("fetch", (event) => {
 
   // Sólo se guardan recursos estáticos del mismo origen. Nunca se cachean
   // respuestas de Supabase, autenticación, funciones, ni datos privados.
+  if (url.pathname === "/aurum-connect-equipment.svg") {
+    event.respondWith(responderImagenAurumConnect(request));
+    return;
+  }
+
   if (url.pathname.startsWith("/assets/") || STATIC_ASSET_PATTERN.test(url.pathname)) {
     event.respondWith(responderRecursoEstatico(request, url));
   }
