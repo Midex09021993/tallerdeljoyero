@@ -445,8 +445,13 @@ function CatalogoPublicoPage() {
       map.set(item.coleccion_slug, { nombre: item.coleccion_nombre, imagen: item.imagen_portada_url });
     }
     for (const row of rows) {
-      if (row.coleccion_slug && row.coleccion_nombre && !map.has(row.coleccion_slug)) {
-        map.set(row.coleccion_slug, { nombre: row.coleccion_nombre, imagen: row.coleccion_imagen_portada_url ?? null });
+      if (!row.coleccion_slug || !row.coleccion_nombre) continue;
+      const existente = map.get(row.coleccion_slug);
+      const imagenFallback = row.coleccion_imagen_portada_url ?? null;
+      if (!existente) {
+        map.set(row.coleccion_slug, { nombre: row.coleccion_nombre, imagen: imagenFallback });
+      } else if (!existente.imagen && imagenFallback) {
+        map.set(row.coleccion_slug, { ...existente, imagen: imagenFallback });
       }
     }
     return Array.from(map.entries()).map(([slug, item]) => [slug, item.nombre, item.imagen] as const);
