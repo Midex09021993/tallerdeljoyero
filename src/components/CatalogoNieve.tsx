@@ -10,7 +10,6 @@ export function CatalogoNieve() {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
-    const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let ancho = 0;
     let alto = 0;
     let frame = 0;
@@ -86,8 +85,7 @@ export function CatalogoNieve() {
     const visibilidad = () => document.hidden ? pausar() : iniciar();
 
     ajustar();
-    if (movimientoReducido) dibujar(0, false);
-    else iniciar();
+    iniciar();
     window.addEventListener("resize", ajustar, { passive: true });
     document.addEventListener("visibilitychange", visibilidad);
     return () => {
