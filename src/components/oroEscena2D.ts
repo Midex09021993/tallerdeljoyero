@@ -54,9 +54,12 @@ const RAMPA_BRASA: [number, RGB][] = [
 export function rampa(r: [number, RGB][], t: number): RGB {
   const x = clamp01(t);
   for (let i = 1; i < r.length; i++) {
-    if (x <= r[i][0]) return mezcla(r[i - 1][1], r[i][1], (x - r[i - 1][0]) / (r[i][0] - r[i - 1][0]));
+    const anterior = r[i - 1];
+    const siguiente = r[i];
+    if (!anterior || !siguiente) continue;
+    if (x <= siguiente[0]) return mezcla(anterior[1], siguiente[1], (x - anterior[0]) / (siguiente[0] - anterior[0]));
   }
-  return r[r.length - 1][1];
+  return r[r.length - 1]?.[1] ?? [0, 0, 0];
 }
 
 const norm3 = (v: [number, number, number]): [number, number, number] => {
@@ -81,9 +84,14 @@ function colorMetal(t: number, calor: number): RGB {
 }
 
 function poli(ctx: Ctx, pts: Pt[]) {
+  const primero = pts[0];
+  if (!primero) return;
   ctx.beginPath();
-  ctx.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.moveTo(primero[0], primero[1]);
+  for (let i = 1; i < pts.length; i++) {
+    const punto = pts[i];
+    if (punto) ctx.lineTo(punto[0], punto[1]);
+  }
   ctx.closePath();
 }
 
@@ -166,9 +174,13 @@ function crearPepita(rnd: () => number, x: number, y: number, r: number): Pepita
 
 function dentro(pts: Pt[], x: number, y: number) {
   let c = false;
+  if (pts.length < 3) return false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, yi] = pts[i];
-    const [xj, yj] = pts[j];
+    const puntoI = pts[i];
+    const puntoJ = pts[j];
+    if (!puntoI || !puntoJ) continue;
+    const [xi, yi] = puntoI;
+    const [xj, yj] = puntoJ;
     if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
   }
   return c;
@@ -183,6 +195,7 @@ export function crearMundo(granosTotal: number): Mundo {
   while (granos.length < granosTotal && guard++ < granosTotal * 40) {
     const idx = granos.length % 2;
     const pp = pepitas[idx];
+    if (!pp) continue;
     const lx = (rnd() - 0.5) * pp.r * 2.4;
     const ly = (rnd() - 0.5) * pp.r * 2.0;
     if (!dentro(pp.pts, lx, ly)) continue;
@@ -239,9 +252,11 @@ export function dibujarPepita(ctx: Ctx, pp: Pepita, t: number, rot: number, alph
   for (let i = 0; i < n; i++) {
     const a = pp.pts[i];
     const b = pp.pts[(i + 1) % n];
+    if (!a || !b) continue;
     const ang = Math.atan2((a[1] + b[1]) / 2, (a[0] + b[0]) / 2) + rot;
     const br = 0.5 + 0.5 * Math.cos(ang - luzAng);
-    const tono = 0.2 + 0.5 * br + (pp.facetas[i] - 0.5) * 0.3;
+    const faceta = pp.facetas[i] ?? 0.5;
+    const tono = 0.2 + 0.5 * br + (faceta - 0.5) * 0.3;
     ctx.fillStyle = css(rampa(RAMPA_ORO, tono));
     poli(ctx, [[cx, cy], a, b]);
     ctx.fill();
@@ -253,7 +268,10 @@ export function dibujarPepita(ctx: Ctx, pp: Pepita, t: number, rot: number, alph
   ctx.strokeStyle = "rgba(60,35,5,0.28)";
   ctx.lineWidth = 0.004;
   ctx.beginPath();
-  for (let i = 0; i < n; i += 2) { ctx.moveTo(cx, cy); ctx.lineTo(pp.pts[i][0] * 0.92, pp.pts[i][1] * 0.92); }
+  for (let i = 0; i < n; i += 2) {
+    const punto = pp.pts[i];
+    if (punto) { ctx.moveTo(cx, cy); ctx.lineTo(punto[0] * 0.92, punto[1] * 0.92); }
+  }
   ctx.stroke();
   poli(ctx, pp.pts);
   ctx.strokeStyle = "rgba(60,35,5,0.4)";
@@ -262,7 +280,9 @@ export function dibujarPepita(ctx: Ctx, pp: Pepita, t: number, rot: number, alph
   // lomos claros
   ctx.fillStyle = "rgba(255,244,200,0.28)";
   for (let i = 0; i < 3; i++) {
-    const q = pp.pts[pp.brillos[i]];
+    const indice = pp.brillos[i];
+    const q = indice === undefined ? undefined : pp.pts[indice];
+    if (!q) continue;
     ctx.beginPath();
     ctx.ellipse(q[0] * 0.55, q[1] * 0.55, pp.r * 0.12, pp.r * 0.06, ang3(i), 0, TAU);
     ctx.fill();
@@ -270,7 +290,9 @@ export function dibujarPepita(ctx: Ctx, pp: Pepita, t: number, rot: number, alph
   ctx.restore();
   // destellos (en coordenadas del mundo, sin rotar)
   for (let i = 0; i < 3; i++) {
-    const q = pp.pts[pp.brillos[i]];
+    const indice = pp.brillos[i];
+    const q = indice === undefined ? undefined : pp.pts[indice];
+    if (!q) continue;
     const c = Math.cos(rot), s = Math.sin(rot);
     const wx = pp.x + (q[0] * c - q[1] * s) * escala;
     const wy = pp.y + (flota ? Math.sin(t * 1.3 + pp.fase) * 0.018 : 0) + (q[0] * s + q[1] * c) * escala;
@@ -460,6 +482,7 @@ export function crisol(ctx: Ctx, mundo: Mundo, o: OpcCrisol) {
     if (cob > 0.01) {
       for (let i = 0; i < mundo.motas.length; i++) {
         const q = mundo.motas[i];
+        if (!q) continue;
         ctx.fillStyle = css(rampa(RAMPA_ORO, 0.35 + ((i * 37) % 100) / 180), clamp01(cob) * 0.95);
         ctx.beginPath();
         ctx.ellipse(q[0], q[1], 0.011, 0.007, 0, 0, TAU);
@@ -915,7 +938,11 @@ export function dibujar(ctx: Ctx, g: Geom, mundo: Mundo, p: number, t: number, s
     if (soloFx) {
       const m = matrizAnillo(e.giro, e.incl2 - ANILLO_AJUSTE_INCL);
       const v: [number, number, number] = [0, 0.292, 0];
-      const w: [number, number, number] = [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+      const w: [number, number, number] = [
+        (m[0] ?? 0) * v[0] + (m[1] ?? 0) * v[1] + (m[2] ?? 0) * v[2],
+        (m[3] ?? 0) * v[0] + (m[4] ?? 0) * v[1] + (m[5] ?? 0) * v[2],
+        (m[6] ?? 0) * v[0] + (m[7] ?? 0) * v[1] + (m[8] ?? 0) * v[2],
+      ];
       const q = proyectar(w[0], alto3D(e.anilloY) + w[1], w[2]);
       centroPlaca = q;
     } else {
