@@ -58,11 +58,21 @@ export function EstrellasNavidad() {
       ancho = window.innerWidth; alto = window.innerHeight;
       lienzo.width = Math.round(ancho * escala); lienzo.height = Math.round(alto * escala);
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
-      estrellas = Array.from({ length: ancho < 700 ? 18 : 36 }, () => ({
-        x: Math.random() * ancho, y: Math.random() * alto, r: 3.5 + Math.random() * 5.5,
-        v: 30 + Math.random() * 45, fase: Math.random() * Math.PI * 2,
-        color: COLORES[Math.floor(Math.random() * COLORES.length)] ?? "#ffffff",
-      }));
+      estrellas = Array.from({ length: ancho < 700 ? 12 : 24 }, () => {
+        // Mantiene el brillo en los márgenes para no tapar títulos, botones ni imágenes.
+        const enBordeLateral = Math.random() < 0.72;
+        const x = enBordeLateral
+          ? (Math.random() < 0.5 ? Math.random() * ancho * 0.075 : ancho * (0.925 + Math.random() * 0.075))
+          : Math.random() * ancho;
+        const y = enBordeLateral
+          ? Math.random() * alto
+          : (Math.random() < 0.5 ? Math.random() * alto * 0.09 : alto * (0.91 + Math.random() * 0.09));
+        return {
+          x, y, r: 3 + Math.random() * 4.5,
+          v: 22 + Math.random() * 32, fase: Math.random() * Math.PI * 2,
+          color: COLORES[Math.floor(Math.random() * COLORES.length)] ?? "#ffffff",
+        };
+      });
       dibujar(0, false);
     };
 
