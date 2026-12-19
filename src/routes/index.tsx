@@ -999,7 +999,7 @@ function InicioPublico() {
               Presenta tus colecciones, comparte un enlace público y recibe consultas. Comienza con el catálogo disponible en AURUM LAB y descubre las próximas modalidades.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/aurum-stores" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#c5a45b] px-6 py-3 text-sm font-extrabold text-[#172b40] shadow-[0_8px_22px_rgba(197,164,91,.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#d5b66f] hover:shadow-[0_12px_26px_rgba(197,164,91,.32)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315b91] focus-visible:ring-offset-2">
+              <Link to="/catalogo" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#c5a45b] px-6 py-3 text-sm font-extrabold text-[#172b40] shadow-[0_8px_22px_rgba(197,164,91,.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#d5b66f] hover:shadow-[0_12px_26px_rgba(197,164,91,.32)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315b91] focus-visible:ring-offset-2">
                 Conocer AURUM CATÁLOGO <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
               <span className="text-xs font-bold text-[#18794e]">Catálogo disponible en Taller y Profesional</span>
