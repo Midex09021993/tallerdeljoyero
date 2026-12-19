@@ -166,9 +166,6 @@ function PlanesPublicos() {
               <ul className="mt-4 flex-1 space-y-3 border-t border-slate-100 pt-4">
                 {plan.funciones.map((funcion) => <li key={funcion} className="flex items-start gap-2 text-xs leading-5 text-slate-600"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />{funcion}</li>)}
               </ul>
-              <Link to={plan.href} onClick={event => event.stopPropagation()} className={"mt-6 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] " + (plan.destacado ? "bg-[#17232d] text-white hover:bg-[#293b49]" : "border border-slate-300 text-[#17232d] hover:border-[#d4aa19] hover:bg-[#fffbee]")}>
-                {plan.accion} <ArrowRight className="size-3.5" />
-              </Link>
               {(() => {
                 const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
                 const formatoLimite = (value: number | null | undefined) =>
