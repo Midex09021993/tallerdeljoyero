@@ -942,7 +942,7 @@ function InicioPublico() {
                   const IconoSolucion = solucion.icono;
                   return (
                     <div key={solucion.titulo} className="min-w-0">
-                      <Link to={solucion.to} {..."hash" in solucion ? { hash: solucion.hash } : {}} className="group flex min-w-0 items-center gap-4 py-5 transition-colors hover:bg-white/60 sm:py-6">
+                      <Link to={solucion.titulo === "Mi Nube y catálogo digital" ? "/" : solucion.to} {...(solucion.titulo === "Mi Nube y catálogo digital" ? { hash: "catalogo-en-tu-web" } : "hash" in solucion ? { hash: solucion.hash } : {})} className="group flex min-w-0 items-center gap-4 py-5 transition-colors hover:bg-white/60 sm:py-6">
                         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e8e9ff] text-[#4f46e5] transition-colors group-hover:bg-[#dedfff] group-hover:text-[#3730a3]">
                           <IconoSolucion aria-hidden="true" className="size-5" />
                         </span>
@@ -952,14 +952,6 @@ function InicioPublico() {
                         </span>
                         <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#4542d8]" />
                       </Link>
-                      {solucion.titulo === "Mi Nube y catálogo digital" ? (
-                        <div className="pb-4 pl-[60px] sm:pl-[60px]">
-                          <Link to="/" hash="catalogo-en-tu-web" className="inline-flex min-h-8 items-center gap-1.5 text-xs font-bold text-[#8b6a13] transition-colors hover:text-[#4f46e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">
-                            Conoce cómo integrar tu catálogo en tu web
-                            <ArrowRight aria-hidden="true" className="size-3.5" />
-                          </Link>
-                        </div>
-                      ) : null}
                     </div>
                   );
                 })}
