@@ -791,9 +791,7 @@ function CatalogoPublicoPage() {
                 ref={carruselColeccionesRef}
                 className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3 2xl:grid-cols-4"
               >
-              {colecciones.map(([collectionSlug, collectionName]) => {
-                const collectionRow = rows.find((row) => row.coleccion_slug === collectionSlug && row.coleccion_nombre === collectionName);
-                const collectionImage = collectionRow?.coleccion_imagen_portada_url ?? null;
+              {colecciones.map(([collectionSlug, collectionName, collectionImage]) => {
                 return (
                   <Link data-collection-card key={collectionSlug} to="/$slug/coleccion/$coleccion" params={{ slug: slugNormalizado, coleccion: collectionSlug }} className="group min-w-0 w-[84%] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#e9e2d8] bg-white transition-colors duration-300 hover:border-[#d3bd91] sm:w-auto sm:max-w-none">
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
