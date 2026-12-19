@@ -154,6 +154,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
   const modelRef = useRef<THREE.Object3D | null>(null);
   const cameraRef = useRef<THREE.Camera | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const compactViewportRef = useRef(false);
   const diamondBvhRuntimeRef = useRef<Awaited<ReturnType<typeof createAurumDiamondBvhRuntime>> | null>(null);
   const sourceGemMaterialsRef = useRef(new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>());
   const restoreSourceGemMaterial = (mesh: THREE.Mesh) => {
@@ -288,7 +289,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         if (!object.isMesh || !object.material) return;
         const family = object.userData?.["aurumPublicInferredGem"] ? "gema" : object.userData?.["aurumPublicDefaultMetal"] ? "metal" : classifyMesh(object);
         const isWhiteDiamondSelection = gem.familia.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase() === "diamante";
-        if (family === "gema" && isWhiteDiamondSelection) {
+        if (family === "gema" && isWhiteDiamondSelection && !compactViewportRef.current) {
           if (!diamondBvhRuntimeRef.current) restorePublicWhiteDiamondMaterial(object, gem);
           return;
         }
@@ -330,6 +331,7 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
         // Keep desktop detail while reducing fragment workload on high-DPI phones.
         // This is scoped to the public viewer; the shared Aurum renderer is unchanged.
         const isCompactViewport = window.matchMedia("(max-width: 767px)").matches;
+        compactViewportRef.current = isCompactViewport;
         const viewerPixelRatio = Math.min(window.devicePixelRatio || 1, isCompactViewport ? 1 : 1.25);
         const viewer = createAurumWebGLViewer(THREE, host, { pixelRatio: viewerPixelRatio, controlsClass: OrbitControls, maxDistance: 100 });
         ({ scene, camera, renderer, controls } = viewer);
@@ -863,6 +865,14 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
     });
     void (async () => {
       const isWhiteDiamondPath = selectedFamily === "diamante";
+      // Mobile browsers can expose WebGL contexts that compile the BVH diamond shader
+      // but render its float-EXR path black. Keep the public mobile viewer on the
+      // existing physical gemstone material; desktop retains the calibrated BVH path.
+      if (isWhiteDiamondPath && compactViewportRef.current) {
+        setGemOpticsLoading(false);
+        renderRef.current?.();
+        return;
+      }
       const sharedEnvironmentMap = isWhiteDiamondPath ? null : await gemEnvironmentReadyRef.current;
       if (cancelled || modelRef.current !== model || gemIdRef.current !== gemId) return;
       const runtime = await createAurumDiamondBvhRuntime({
