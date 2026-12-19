@@ -12,9 +12,7 @@ const EstrellasNavidad = lazy(() => import("@/components/EstrellasNavidad").then
 const CuentaRegresivaNavidad = lazy(() => import("@/components/CuentaRegresivaNavidad").then((m) => ({ default: m.CuentaRegresivaNavidad })));
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
 import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles } from "lucide-react";
-import heroColgante from "@/assets/diseno-colgante.jpg";
-import heroCorona from "@/assets/diseno-corona.jpg";
-import heroFloral from "@/assets/diseno-floral.jpg";
+import catalogoShowcase from "@/assets/Catálogo digital de joyería elegante-5.webp";
 const heroTallerConnected = "/taller_del_joyero_web_cabello.webp";
 
 
@@ -1010,34 +1008,16 @@ function InicioPublico() {
           <div className="relative mx-auto w-full max-w-[690px]">
             <div aria-hidden="true" className="absolute -right-8 -top-8 size-48 rounded-full bg-[#c5a45b]/15 blur-3xl" />
             <div aria-hidden="true" className="absolute -bottom-8 -left-8 size-48 rounded-full bg-[#315b91]/10 blur-3xl" />
-            <div className="relative overflow-hidden rounded-[30px] border border-white bg-white p-4 shadow-[0_24px_70px_rgba(23,43,64,.12)] sm:p-6">
-              <div className="flex items-center justify-between gap-3 border-b border-[#e8edf2] pb-4">
-                <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#18794e]">Catálogo digital</p>
-                  <p className="mt-1 text-lg font-extrabold tracking-tight text-[#172b40] sm:text-xl">Colección de joyería</p>
-                </div>
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#f7f2e6] px-3 py-1.5 text-[10px] font-bold text-[#8a6b2d]"><Gem aria-hidden="true" className="size-3.5" /> Piezas destacadas</span>
-              </div>
-              <div className="mt-4 grid grid-cols-[1.25fr_.85fr] gap-3">
-                <figure className="group relative min-h-[230px] overflow-hidden rounded-2xl bg-[#edf0f3] sm:min-h-[300px]">
-                  <img src={heroColgante} alt="Diseño de joyería con colgante, presentado en fotografía de catálogo" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.04]" loading="lazy" decoding="async" />
-                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#172b40]/85 to-transparent px-4 pb-4 pt-12 text-xs font-semibold text-white">Diseños que cuentan historias</figcaption>
-                </figure>
-                <div className="grid min-h-[230px] grid-rows-2 gap-3 sm:min-h-[300px]">
-                  <figure className="group relative overflow-hidden rounded-2xl bg-[#edf0f3]">
-                    <img src={heroCorona} alt="Diseño de joyería tipo corona de inspiración artesanal" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.05]" loading="lazy" decoding="async" />
-                    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#172b40]/80 to-transparent px-3 pb-3 pt-8 text-[11px] font-semibold text-white">Colecciones únicas</figcaption>
-                  </figure>
-                  <figure className="group relative overflow-hidden rounded-2xl bg-[#edf0f3]">
-                    <img src={heroFloral} alt="Diseño de joyería floral para catálogo digital" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.05]" loading="lazy" decoding="async" />
-                    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#172b40]/80 to-transparent px-3 pb-3 pt-8 text-[11px] font-semibold text-white">Tu marca, tu estilo</figcaption>
-                  </figure>
-                </div>
-              </div>
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[#f4f7fb] px-4 py-3.5">
-                <div><p className="text-xs font-bold text-[#172b40]">Tus piezas, organizadas en un solo lugar</p><p className="mt-0.5 text-[10px] text-[#64748b]">Gestiona tu catálogo desde AURUM LAB</p></div>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#e8f5ee] text-[#18794e]"><Check aria-hidden="true" className="size-4" /></span>
-              </div>
+            <div className="relative overflow-hidden rounded-[30px] border border-white bg-white shadow-[0_24px_70px_rgba(23,43,64,.12)]">
+              <img
+                src={catalogoShowcase}
+                alt="Vista del catálogo digital de AURUM STORES con una colección de colgantes, coronas y joyas"
+                width="1536"
+                height="1024"
+                className="block h-auto w-full"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
           </div>
         </div>
