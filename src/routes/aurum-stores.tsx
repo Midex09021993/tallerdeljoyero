@@ -100,7 +100,7 @@ function AurumStoresPage() {
             <p className="mt-3 text-base leading-7 text-[#687887]">Comienza con una dirección lista para compartir o prepara tu presencia con un dominio propio.</p>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
+          <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
             <article className="group rounded-[28px] border border-white bg-white p-6 shadow-[0_18px_50px_rgba(23,43,64,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(23,43,64,.13)] sm:p-8">
               <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F0EDE6] px-4 py-3">
                 <span aria-hidden="true" className="text-sm text-[#718096]">⌑</span>
@@ -143,6 +143,28 @@ function AurumStoresPage() {
               </ul>
               <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5">
                 <p className="text-sm leading-6 text-[#687887]">Esta modalidad está en preparación. Se requerirá un dominio registrado y configuración técnica.</p>
+              </div>
+            </article>
+
+            <article className="group rounded-[28px] border border-white bg-white p-6 shadow-[0_18px_50px_rgba(23,43,64,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(23,43,64,.13)] sm:p-8">
+              <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F0EDE6] px-4 py-3">
+                <span aria-hidden="true" className="text-sm text-[#718096]">⌑</span>
+                <p className="min-w-0 truncate text-sm font-extrabold text-[#182838]">tuweb.com/catalogo</p>
+                <span className="ml-auto shrink-0 rounded-full bg-[#EAE6DE] px-2.5 py-1 text-[10px] font-bold text-[#182838]">En preparación</span>
+              </div>
+              <div className="mt-7 flex items-center gap-3">
+                <div className="flex size-11 items-center justify-center rounded-2xl bg-[#EAE6DE] text-[#182838]"><Globe2 className="size-5" aria-hidden="true" /></div>
+                <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]">Integrado en tu página</span>
+              </div>
+              <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Dentro de tu web actual</h3>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Incorpora el catálogo en la página que ya utiliza tu joyería y conserva la identidad de tu sitio.</p>
+              <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Conserva tu web y su diseño.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Muestra productos en una sección propia.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Administra el catálogo desde AURUM LAB.</li>
+              </ul>
+              <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5">
+                <p className="text-sm leading-6 text-[#687887]">Esta integración está en preparación. Todavía no está habilitada.</p>
               </div>
             </article>
           </div>
