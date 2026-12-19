@@ -12,7 +12,7 @@
 
 | Concepto | Precio | Regla |
 |---|---:|---|
-| Catálogo digital AURUM STORES | Incluido en Profesional | Sin cuota adicional de catálogo |
+| Catálogo digital AURUM STORES | Incluido en Taller y Profesional | Sin cuota adicional de catálogo; límites técnicos de productos según cada plan |
 | Integración en el sitio web existente | Incluida en Profesional | Inserción mediante iframe/código de integración, si el sitio anfitrión lo permite |
 | Dominio personalizado | S/ 25 al mes | Complemento de Profesional, por cada catálogo/dominio activo |
 | Configuración inicial | S/ 120, pago único | Preparación, validación DNS, vinculación y puesta en marcha |
@@ -29,7 +29,7 @@
 
 1. **Tiene web y dominio:** conserva su web; integra el catálogo AURUM STORES en una página propia. Profesional incluye la integración estándar. Puede añadir dominio personalizado si quiere una URL propia independiente, por ejemplo `catalogo.cliente.com`.
 2. **Tiene dominio, pero no una web operativa:** puede usar el dominio personalizado para abrir directamente el catálogo, sujeto al complemento mensual y configuración inicial.
-3. **No tiene web ni dominio:** utiliza el catálogo público bajo `www.tallerdeljoyero.com/{slug}`, incluido en Profesional. No necesita pagar el complemento de dominio.
+3. **No tiene web ni dominio:** utiliza el catálogo público bajo `www.tallerdeljoyero.com/{slug}`, incluido en los planes Taller y Profesional. No necesita pagar el complemento de dominio.
 
 El precio vigente del plan Profesional no se modifica en este proyecto. Los importes del complemento se expresan en soles peruanos y deben mantenerse separados de la tarifa base del plan.
 
@@ -68,7 +68,7 @@ La ruta pública construye canonical, Open Graph y datos estructurados con `http
 No aparece una entidad/tabla de dominio de catálogo ni un flujo de verificación de propiedad, estado TLS, renovación, suspensión o historial de cambios en el código auditado.
 
 **F. La cuota de catálogo ya está conectada a la metadata del participante.**  
-El trigger `aurum_validar_cuota_catalogo` lee `ecosistema_participantes.metadata.plan_comercial` y consulta `aurum_plan_quotas`. La elegibilidad de Profesional debe validarse en servidor/DB; ocultar botones en frontend no es suficiente.
+El trigger `aurum_validar_cuota_catalogo` lee `ecosistema_participantes.metadata.plan_comercial` y consulta `aurum_plan_quotas`. La elegibilidad de Taller y Profesional debe validarse en servidor/DB; ocultar botones en frontend no es suficiente. Emprendedor no incluye AURUM STORES.
 
 **G. No se debe abrir la política de iframe globalmente.**  
 La solución debe permitir únicamente el origen de la web que el propietario del catálogo haya autorizado. No utilizar `frame-ancestors *`, ni retirar la protección de rutas autenticadas.
@@ -241,7 +241,7 @@ Antes de implementar dominios de clientes se debe confirmar si la infraestructur
 - Preparar matriz de pruebas de iframe, dominios, SEO y aislamiento.
 - **Salida:** arquitectura técnica elegida y contratos aprobados.
 
-### Fase 1 — AURUM STORES para Profesional
+### Fase 1 — AURUM STORES para Taller y Profesional
 
 - Añadir elegibilidad de catálogo al plan Profesional en servidor/DB.
 - No romper catálogos existentes ni ocultar datos cuando un cliente cambie de plan.
