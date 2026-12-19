@@ -418,13 +418,39 @@ function CatalogoPublicoPage() {
     () => ["Todos", ...new Set(productos.map((producto) => producto.categoria))],
     [productos],
   );
+  const { data: portadasColeccionesPublicas = [] } = useQuery({
+    queryKey: ["catalogo-colecciones-publicas", slugNormalizado],
+    enabled: !slugReservado,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("obtener_portadas_colecciones_publicas", { _slug: slugNormalizado });
+      if (error) {
+        console.error("[Catálogo público] No se pudieron cargar las colecciones:", error);
+        return [] as { coleccion_slug: string; coleccion_nombre: string; imagen_portada_url: string | null }[];
+      }
+      const raw = Array.isArray(data) ? data : [];
+      return raw.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
+        .filter((item) => typeof item.coleccion_slug === "string" && typeof item.coleccion_nombre === "string")
+        .map((item) => ({
+          coleccion_slug: item.coleccion_slug as string,
+          coleccion_nombre: item.coleccion_nombre as string,
+          imagen_portada_url: typeof item.imagen_portada_url === "string" ? item.imagen_portada_url : null,
+        }));
+    },
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
   const colecciones = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const row of rows) {
-      if (row.coleccion_slug && row.coleccion_nombre) map.set(row.coleccion_slug, row.coleccion_nombre);
+    const map = new Map<string, { nombre: string; imagen: string | null }>();
+    for (const item of portadasColeccionesPublicas) {
+      map.set(item.coleccion_slug, { nombre: item.coleccion_nombre, imagen: item.imagen_portada_url });
     }
-    return Array.from(map.entries());
-  }, [rows]);
+    for (const row of rows) {
+      if (row.coleccion_slug && row.coleccion_nombre && !map.has(row.coleccion_slug)) {
+        map.set(row.coleccion_slug, { nombre: row.coleccion_nombre, imagen: row.coleccion_imagen_portada_url ?? null });
+      }
+    }
+    return Array.from(map.entries()).map(([slug, item]) => [slug, item.nombre, item.imagen] as const);
+  }, [portadasColeccionesPublicas, rows]);
 
   const productosFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -640,9 +666,9 @@ function CatalogoPublicoPage() {
       {colecciones.length ? (
         <nav aria-label="Explorar colecciones" className="border-b border-[#e9e2d8] bg-white">
           <div className="mx-auto flex max-w-[1440px] items-start justify-center gap-5 overflow-x-auto px-4 py-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-7 sm:px-8">
-            {colecciones.map(([collectionSlug, collectionName]) => {
-              const collectionRow = rows.find((row) => row.coleccion_slug === collectionSlug && row.coleccion_nombre === collectionName);
-              const collectionImage = collectionRow?.coleccion_imagen_portada_url ?? null;
+            {colecciones.map(([collectionSlug, collectionName, collectionImage]) => {
+              const esNavidena = /navidad|navideñ|nochebuena|christmas/i.test(collectionName);
+              const colorAro = esNavidena ? "border-[#c62828] group-hover:border-[#a71919]" : "border-[#0b8063] group-hover:border-[#075d49]";
               return (
                 <Link
                   key={collectionSlug}
@@ -651,7 +677,7 @@ function CatalogoPublicoPage() {
                   aria-label={"Explorar colección " + collectionName}
                   className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center sm:w-[82px]"
                 >
-                  <span className="grid size-[76px] place-items-center rounded-full border-2 border-[#b89b5e] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)] transition duration-300 group-hover:scale-[1.045] group-hover:border-[#087d66] sm:size-[82px]">
+                  <span className={"grid size-[76px] place-items-center rounded-full border-[3px] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)] transition duration-300 group-hover:scale-[1.045] sm:size-[82px] " + colorAro}>
                     <span className="grid size-full overflow-hidden rounded-full bg-[#f5f1e9]">
                       {collectionImage ? (
                         <img
