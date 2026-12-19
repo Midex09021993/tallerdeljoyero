@@ -957,6 +957,31 @@ function InicioPublico() {
         </div>
       </section>
 
+      <section id="aurum-connect" aria-labelledby="aurum-connect-title" className="relative isolate overflow-hidden border-b border-[#163b59] bg-[#06182b]">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_48%,rgba(0,155,230,.22),transparent_48%),linear-gradient(115deg,#06182b_0%,#0a2340_52%,#041323_100%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,177,255,.18),transparent_70%)]" />
+        <div className="relative mx-auto grid max-w-[1440px] items-center gap-7 px-5 py-12 sm:px-8 sm:py-14 lg:grid-cols-[.82fr_1.18fr] lg:gap-10 lg:px-12 lg:py-16">
+          <div className="relative z-10 max-w-xl">
+            <span className="inline-flex items-center rounded-full border border-[#e0b640]/70 bg-[#d4a72d]/10 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.24em] text-[#f4d36f] shadow-[0_0_22px_rgba(225,180,55,.16)]">Próximamente</span>
+            <p className="mt-5 text-[10px] font-bold uppercase tracking-[.25em] text-[#66dfff]">Nueva línea de integración</p>
+            <h2 id="aurum-connect-title" className="mt-2 text-3xl font-black leading-[1.05] tracking-[-.035em] text-white sm:text-4xl lg:text-5xl">AURUM <span className="text-[#e1b847]">CONNECT</span></h2>
+            <div className="mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#f1c64e] to-[#a97b1d]" />
+            <p className="mt-5 text-xl font-bold leading-snug text-white sm:text-2xl">Tu taller conectado.<br />Del mundo digital al físico.</p>
+            <p className="mt-4 max-w-lg text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">Estamos preparando nuevas formas de conectar AURUM LAB con los equipos de tu taller de joyería.</p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              {["Balanzas digitales", "Lectores de códigos", "Impresoras de etiquetas", "Equipos de producción"].map((equipo) => (
+                <span key={equipo} className="rounded-full border border-cyan-300/20 bg-cyan-300/[.07] px-3 py-2 text-[10px] font-semibold text-cyan-100 sm:text-xs">{equipo}</span>
+              ))}
+            </div>
+            <p className="mt-5 text-[10px] leading-5 text-slate-400">Concepto en desarrollo. Las compatibilidades y equipos admitidos se anunciarán más adelante.</p>
+          </div>
+          <div className="relative min-w-0">
+            <div className="absolute inset-8 rounded-full bg-cyan-400/10 blur-3xl" />
+            <img src="/aurum-connect-equipment.svg" alt="Concepto de AURUM CONNECT: laptop, balanza de precisión, lector de códigos, impresora de etiquetas y equipo de fabricación conectados" width="960" height="520" loading="lazy" decoding="async" className="relative w-full drop-shadow-[0_18px_35px_rgba(0,174,255,.16)]" />
+          </div>
+        </div>
+      </section>
+
       <section id="como-funciona" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 600px" }} className="scroll-mt-24 border-y border-slate-200 bg-[#f4f6fa]">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
           <div className="mb-9 max-w-3xl">
