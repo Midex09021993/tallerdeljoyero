@@ -153,7 +153,10 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
       if (barraRef.current) barraRef.current.style.transform = `scaleX(${actual})`;
       if (avisoRef.current) avisoRef.current.style.opacity = actual < 0.03 ? "1" : "0";
       let cap = 0;
-      for (let i = 0; i < CAPITULOS.length; i++) if (actual >= CAPITULOS[i]) cap = i;
+      for (let i = 0; i < CAPITULOS.length; i++) {
+        const umbral = CAPITULOS[i];
+        if (umbral !== undefined && actual >= umbral) cap = i;
+      }
       if (cap !== capAct) { capAct = cap; setActivo(cap); }
       const osc = os > 0.5;
       if (osc !== oscAct) { oscAct = osc; setOscuro(osc); }
@@ -234,8 +237,10 @@ export function OroAJoyaScroll({ cta, className }: OroAJoyaScrollProps) {
     if (!s) return;
     const r = s.getBoundingClientRect();
     const total = Math.max(1, r.height - window.innerHeight);
-    const destino = window.scrollY + r.top + total * REPOSO[i];
-    reposoManual = REPOSO[i];
+    const puntoReposo = REPOSO[i];
+    if (puntoReposo === undefined) return;
+    const destino = window.scrollY + r.top + total * puntoReposo;
+    reposoManual = puntoReposo;
     animarScroll(destino);
   }, []);
 
