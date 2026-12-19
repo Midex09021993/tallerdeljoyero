@@ -144,6 +144,7 @@ export function CatalogoColeccionesDialog({
       setImagenPendienteEncuadre(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo subir la imagen.");
+      setImagenPendienteEncuadre(null);
     } finally { setSubiendoImagen(false); }
   }
 
