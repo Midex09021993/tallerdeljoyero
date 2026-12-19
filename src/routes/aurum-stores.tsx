@@ -149,51 +149,6 @@ function AurumStoresPage() {
         </div>
       </section>
 
-      <section id="modalidades" aria-labelledby="modalidades-title" className="scroll-mt-8 mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-        <div className="max-w-3xl">
-          <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#00A99E]">Elige cómo mostrar tus colecciones</p>
-          <h2 id="modalidades-title" className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Tres formas de llevar tu joyería al mundo digital.</h2>
-          <p className="mt-4 text-base leading-7 text-[#687887]">Empieza con el catálogo disponible hoy y conoce las modalidades que estamos preparando.</p>
-        </div>
-        <div className="mt-10 grid items-stretch gap-5 lg:grid-cols-3">
-          <article className="flex min-w-0 flex-col rounded-3xl border-2 border-[#18794e] bg-white p-6 shadow-[0_18px_45px_rgba(23,43,64,.08)] sm:p-7">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#E8F5EE] px-3 py-1.5 text-xs font-bold text-[#18794e]"><span className="size-2 rounded-full bg-[#18794e]" /> Disponible</span>
-            <div className="mt-6 flex size-12 items-center justify-center rounded-2xl bg-[#EAE6DE] text-[#182838]"><Cloud className="size-6" aria-hidden="true" /></div>
-            <h3 className="mt-5 text-2xl font-extrabold tracking-tight">Tu catálogo en AURUM LAB</h3>
-            <p className="mt-3 text-sm leading-6 text-[#687887]">Muestra tus productos con un enlace público, sin tener que crear una página web propia.</p>
-            <ul className="mt-6 flex-1 space-y-3 text-sm leading-6 text-[#293B4A]">
-              {["Enlace público para compartir.", "Productos, fotografías y colecciones.", "Consultas de clientes por WhatsApp.", "Administración desde AURUM LAB."].map(item => <li key={item} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />{item}</li>)}
-            </ul>
-            <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5">
-              <p className="text-xs font-semibold text-[#687887]">Incluido en los planes Taller y Profesional.</p>
-              <Link to="/auth" className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#182838] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#293B4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5] focus-visible:ring-offset-2">Crear mi catálogo <ArrowRight className="size-4" aria-hidden="true" /></Link>
-            </div>
-          </article>
-
-          <article className="flex min-w-0 flex-col rounded-3xl border border-[#293B4A]/[0.11] bg-white p-6 shadow-[0_12px_35px_rgba(23,43,64,.045)] sm:p-7">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#EAE6DE] px-3 py-1.5 text-xs font-bold text-[#182838]">En preparación</span>
-            <div className="mt-6 flex size-12 items-center justify-center rounded-2xl bg-[#EAE6DE] text-[#182838]"><Globe2 className="size-6" aria-hidden="true" /></div>
-            <h3 className="mt-5 text-2xl font-extrabold tracking-tight">Dentro de tu web actual</h3>
-            <p className="mt-3 text-sm leading-6 text-[#687887]">Incorpora tu catálogo en la página que ya utiliza tu joyería.</p>
-            <ul className="mt-6 flex-1 space-y-3 text-sm leading-6 text-[#293B4A]">
-              {["Conserva tu web y su identidad visual.", "Presenta tus productos en una sección propia.", "Gestiona el catálogo desde AURUM LAB.", "Evita mantener dos catálogos separados."].map(item => <li key={item} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-[#182838]" aria-hidden="true" />{item}</li>)}
-            </ul>
-            <p className="mt-7 border-t border-[#293B4A]/[0.08] pt-5 text-sm leading-6 text-[#687887]">Estamos preparando esta integración. Todavía no está habilitada.</p>
-          </article>
-
-          <article className="flex min-w-0 flex-col rounded-3xl border border-[#293B4A]/[0.11] bg-white p-6 shadow-[0_12px_35px_rgba(23,43,64,.045)] sm:p-7">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F0E8DA] px-3 py-1.5 text-xs font-bold text-[#92734B]">En preparación</span>
-            <div className="mt-6 flex size-12 items-center justify-center rounded-2xl bg-[#F0E8DA] text-[#92734B]"><Sparkles className="size-6" aria-hidden="true" /></div>
-            <h3 className="mt-5 text-2xl font-extrabold tracking-tight">Tu tienda con dominio propio</h3>
-            <p className="mt-3 text-sm leading-6 text-[#687887]">Una presencia digital propia para tu marca, sin tener que construir una web desde cero.</p>
-            <ul className="mt-6 flex-1 space-y-3 text-sm leading-6 text-[#293B4A]">
-              {["Tu catálogo bajo tu propio dominio.", "Identidad visual con nombre y logotipo.", "Productos y colecciones gestionados en AURUM LAB.", "Una experiencia digital con tu marca."].map(item => <li key={item} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />{item}</li>)}
-            </ul>
-            <p className="mt-7 border-t border-[#293B4A]/[0.08] pt-5 text-sm leading-6 text-[#687887]">La modalidad requiere dominio registrado y configuración técnica. Aún no está habilitada.</p>
-          </article>
-        </div>
-      </section>
-
       <section className="border-y border-[#293B4A]/[0.11] bg-white">
         <div className="mx-auto grid max-w-[1240px] gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:px-12">
           <div>
