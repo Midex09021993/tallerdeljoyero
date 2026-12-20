@@ -114,13 +114,13 @@ function PlanesPublicos() {
     {
       id: "taller", nombre: "Taller", precioMensual: precios.taller, gratis: false,
       descripcion: "Lleva el control de tu trabajo diario.",
-      funciones: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Mi Nube", "Más herramientas según tu plan"],
+      funciones: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Mi Nube", "Más herramientas según tu plan"],
       destacado: false, accion: "Acceder a la plataforma", href: "/auth" as const,
     },
     {
       id: "profesional", nombre: "Profesional", precioMensual: precios.profesional, gratis: false,
       descripcion: "Incluye todo lo del plan Taller y permite trabajar con más capacidad.",
-      funciones: ["Todo lo del plan Taller", "Más espacio para gestionar el trabajo", "Más espacio para guardar archivos", "Más uso de las herramientas"],
+      funciones: ["Todo lo del plan Taller", "Integración del catálogo en tu propia web", "Más espacio para gestionar el trabajo", "Más espacio para guardar archivos", "Más uso de las herramientas"],
       destacado: true, accion: "Acceder a la plataforma", href: "/auth" as const,
     },
     {
@@ -993,7 +993,7 @@ function InicioPublico() {
               Tu catálogo digital, a la altura de tus joyas.
             </h2>
             <p className="mt-5 max-w-xl text-base leading-7 text-[#526174] sm:text-lg sm:leading-8">
-              Presenta tus colecciones, comparte un enlace público y recibe consultas. Comienza con el catálogo disponible en AURUM LAB y descubre las próximas modalidades.
+              Presenta tus colecciones, comparte un enlace público o integra tu catálogo en la web de tu joyería. Administra tus productos desde AURUM LAB.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/aurum-catalogo" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#c5a45b] px-6 py-3 text-sm font-extrabold text-[#172b40] shadow-[0_8px_22px_rgba(197,164,91,.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#d5b66f] hover:shadow-[0_12px_26px_rgba(197,164,91,.32)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315b91] focus-visible:ring-offset-2">
