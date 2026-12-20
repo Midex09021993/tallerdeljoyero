@@ -2,36 +2,29 @@
 
 **Repositorio:** `Midex09021993/tallerdeljoyero`  
 **Rama:** `main`  
-**Commit auditado:** `dd1edf6d36025b229ec56e36cabaeb194031dfcf`  
-**Fecha:** 2026-12-19  
-**Estado:** diseño aprobado como base de implementación; no incluye cambios de aplicación ni de base de datos.
+**Fecha de actualización:** 2026-12-20  
+**Estado:** documento de diseño; no incluye cambios de aplicación ni de base de datos.
 
 ---
 
-## 1. Decisiones comerciales
+## 1. Modalidades y decisiones comerciales vigentes
 
-| Concepto | Precio | Regla |
-|---|---:|---|
-| Catálogo digital AURUM STORES | Incluido en Taller y Profesional | Sin cuota adicional de catálogo; límites técnicos de productos según cada plan |
-| Integración en el sitio web existente | Incluida en Profesional | Inserción mediante iframe/código de integración, si el sitio anfitrión lo permite |
-| Dominio personalizado | S/ 25 al mes | Complemento de Profesional, por cada catálogo/dominio activo |
-| Configuración inicial | S/ 120, pago único | Preparación, validación DNS, vinculación y puesta en marcha |
+AURUM STORES reutiliza el catálogo existente de cada joyería. No se crea una segunda tienda ni se duplican productos.
 
-### Alcance del precio de dominio
+| Modalidad | Descripción | Condición comercial |
+|---|---|---|
+| 1. Catálogo público AURUM LAB | Catálogo publicado bajo `https://www.tallerdeljoyero.com/{slug}` | Incluido en los planes que ofrecen catálogo público, incluido Emprendedor. Se aplican los límites técnicos de cada plan. |
+| 2. Integración en web existente | El catálogo se muestra dentro de una página del sitio que ya tiene la joyería, por ejemplo `cliente.com/catalogo`. | US$35 de configuración e instalación, pago único. Sin mensualidad adicional. |
+| 3. Dominio propio | El catálogo se abre directamente con el dominio o subdominio de la joyería, por ejemplo `catalogo.cliente.com`. | US$35 de configuración e instalación, pago único. Sin mensualidad adicional de AURUM LAB. El dominio se paga anualmente al proveedor registrador. |
 
-- El cliente debe ser titular del dominio y conservar el control de su registrador/DNS.
-- Los S/ 25 mensuales cubren la vinculación, resolución y operación del catálogo bajo ese dominio; no incluyen compra ni renovación del dominio en un registrador externo.
-- Los S/ 120 se cobran una sola vez por la configuración inicial de cada dominio.
-- El cobro recurrente comienza cuando el dominio queda verificado, con HTTPS operativo y catálogo accesible.
-- Si el dominio vence o el complemento deja de pagarse, el catálogo original bajo `tallerdeljoyero.com/{slug}` no se elimina ni pierde sus datos. La suspensión afecta únicamente el dominio personalizado, con periodo de gracia y aviso previo por definir en la política comercial.
+### Reglas operativas y de cobro
 
-### Segmentos de cliente
-
-1. **Tiene web y dominio:** conserva su web; integra el catálogo AURUM STORES en una página propia. Profesional incluye la integración estándar. Puede añadir dominio personalizado si quiere una URL propia independiente, por ejemplo `catalogo.cliente.com`.
-2. **Tiene dominio, pero no una web operativa:** puede usar el dominio personalizado para abrir directamente el catálogo, sujeto al complemento mensual y configuración inicial.
-3. **No tiene web ni dominio:** utiliza el catálogo público bajo `www.tallerdeljoyero.com/{slug}`, incluido en los planes Taller y Profesional. No necesita pagar el complemento de dominio.
-
-El precio vigente del plan Profesional no se modifica en este proyecto. Los importes del complemento se expresan en soles peruanos y deben mantenerse separados de la tarifa base del plan.
+- Los US$35 corresponden a la configuración e instalación de la modalidad 2 o 3. No son una suscripción mensual.
+- Cuando el cliente contrata la instalación, **AURUM LAB realiza el trabajo técnico**: configuración, integración, pruebas y entrega. No se limita a entregar un fragmento de código para que el cliente lo instale por su cuenta.
+- Para dominio propio, el dominio se compra y renueva anualmente con el proveedor registrador. El cliente puede comprarlo directamente o solicitar que AURUM LAB gestione la compra, acordando previamente titularidad y acceso.
+- No existe una mensualidad adicional de AURUM LAB por integrar el catálogo ni por usar dominio propio.
+- El cliente conserva la propiedad y el control de su sitio web y dominio. AURUM LAB debe solicitar únicamente los accesos técnicos necesarios, preferentemente temporales y de alcance limitado.
+- La elegibilidad de las modalidades 2 y 3 por plan debe validarse contra la matriz comercial vigente antes de habilitar controles o restricciones en la aplicación. No inferirla de reglas antiguas de este documento.
 
 ---
 
@@ -47,40 +40,39 @@ El precio vigente del plan Profesional no se modifica en este proyecto. Los impo
 | Catálogo público | `src/routes/$slug.index.tsx` | Vitrina pública con productos, colecciones, contacto, redes, carrusel y carrito/solicitud. |
 | Ficha de producto | `src/routes/$slug.$producto.tsx` | Página pública de producto y solicitud de cotización. |
 | Contenido 3D | `supabase/functions/catalogo-modelo-3d-publico/index.ts` y visor público | Existe una vía para entregar modelos 3D publicados con validación de catálogo. |
-| Cuota de productos | `aurum_plan_quotas.productos_catalogo_max` y trigger SQL | El plan Profesional ya tiene una cuota configurada de 1.000 productos. |
-| Planes | `src/routes/index.tsx` | La página comercial consulta cuotas; Profesional ya existe como plan. |
+| Cuota de productos | `aurum_plan_quotas.productos_catalogo_max` y trigger SQL | Los límites técnicos de catálogo se gestionan por plan. |
+| Planes | `src/routes/index.tsx` | La página comercial consulta cuotas y planes. |
 
 ### 2.2 Hallazgos que condicionan AURUM STORES
 
-**A. El catálogo ya tiene una URL propia dentro de AURUM LAB.**  
+**A. El catálogo ya tiene una URL pública dentro de AURUM LAB.**  
 El patrón actual es `https://www.tallerdeljoyero.com/{slug}`, con ficha en `/{slug}/{producto}`. No se debe crear otro catálogo ni duplicar productos.
 
 **B. El catálogo pertenece al participante, no a la sede.**  
-La migración canónica `20260928130000_catalogo_joyas_participante_canonico.sql` establece `participante_id` como fuente de propiedad. El mapeo de dominios debe referenciar ese mismo identificador.
+La migración canónica `20260928130000_catalogo_joyas_participante_canonico.sql` establece `participante_id` como fuente de propiedad. Las configuraciones de integración y dominio deben referenciar ese mismo identificador.
 
-**C. La integración externa todavía no está habilitada para catálogos.**  
-`src/server.ts` aplica `X-Frame-Options: SAMEORIGIN` por defecto. Solo tiene excepciones concretas para `/aurum-render-public` y `/v/{token}`. Por ello, un iframe de catálogo en una web de terceros será bloqueado hoy.
+**C. La integración externa requiere autorización por origen.**  
+`src/server.ts` aplica `X-Frame-Options: SAMEORIGIN` por defecto. Solo tiene excepciones concretas para `/aurum-render-public` y `/v/{token}`. Un iframe de catálogo en una web de terceros será bloqueado mientras no exista una política explícita y segura.
 
 **D. El SEO presupone el dominio principal.**  
-La ruta pública construye canonical, Open Graph y datos estructurados con `https://www.tallerdeljoyero.com`. Para dominios personalizados se debe resolver el host y generar las URLs con el origen público correcto, sin romper el canonical de la URL original.
+La ruta pública construye canonical, Open Graph y datos estructurados con `https://www.tallerdeljoyero.com`. Para dominios propios se debe resolver el host y generar URLs con el origen público correcto, sin romper el canonical de la URL original.
 
-**E. No se encontró un registro de dominios personalizados ni un ciclo de verificación DNS.**  
+**E. No se encontró un registro de dominios propios ni un ciclo de verificación DNS.**  
 No aparece una entidad/tabla de dominio de catálogo ni un flujo de verificación de propiedad, estado TLS, renovación, suspensión o historial de cambios en el código auditado.
 
-**F. La cuota de catálogo ya está conectada a la metadata del participante.**  
-El trigger `aurum_validar_cuota_catalogo` lee `ecosistema_participantes.metadata.plan_comercial` y consulta `aurum_plan_quotas`. La elegibilidad de Taller y Profesional debe validarse en servidor/DB; ocultar botones en frontend no es suficiente. Emprendedor no incluye AURUM STORES.
+**F. No se debe abrir la política de iframe globalmente.**  
+La solución debe permitir únicamente el origen web que el propietario del catálogo haya autorizado y que AURUM LAB haya verificado. No utilizar `frame-ancestors *`, ni retirar la protección de rutas autenticadas.
 
-**G. No se debe abrir la política de iframe globalmente.**  
-La solución debe permitir únicamente el origen de la web que el propietario del catálogo haya autorizado. No utilizar `frame-ancestors *`, ni retirar la protección de rutas autenticadas.
-
-**H. El hosting usa el target Cloudflare de Nitro a través de la configuración de Lovable.**  
-`vite.config.ts` documenta el target Cloudflare por defecto. La resolución multi-dominio, los registros DNS, la emisión TLS y el enrutamiento del host deben validarse con la configuración real del despliegue antes de diseñar el mecanismo definitivo. No asumir que añadir un dominio en el panel del proyecto habilita automáticamente dominios de clientes.
+**G. La infraestructura multi-dominio debe validarse antes de la modalidad 3.**  
+`vite.config.ts` documenta el target Cloudflare de Nitro a través de la configuración existente. La resolución multi-dominio, los registros DNS, la emisión TLS y el enrutamiento del host deben validarse con la infraestructura activa. No asumir que añadir un dominio en el panel del proyecto habilita automáticamente dominios de clientes.
 
 ### 2.3 Archivos de referencia auditados
 
 - `src/routes/_authenticated/catalogo.tsx`
 - `src/routes/$slug.index.tsx`
 - `src/routes/$slug.$producto.tsx`
+- `src/routes/$slug/categoria/$categoria.tsx`
+- `src/routes/$slug/coleccion/$coleccion.tsx`
 - `src/server.ts`
 - `src/routes/index.tsx`
 - `src/lib/auth.ts`
@@ -96,42 +88,38 @@ La solución debe permitir únicamente el origen de la web que el propietario de
 
 ---
 
+## 3. Estado de calidad de la rama durante el trabajo
 
-### 2.4 Estado de calidad de la rama durante la auditoría
+El commit `cd9ee4cdf234b38ea3f54b02412aadf05a5ca053` corrigió los tipos de parámetros opcionales `returnTo` en enlaces del catálogo. La ejecución CI correspondiente debe confirmarse antes de declarar la rama con calidad verde. No se considera suficiente que Build haya pasado: también deben completarse TypeScript, ESLint y las pruebas configuradas.
 
-En la verificación del HEAD previo a este documento (`dd1edf6d36025b229ec56e36cabaeb194031dfcf`), GitHub Actions confirmó:
+---
 
-- El paso **Build** terminó antes de la comprobación TypeScript.
-- El job **edge-functions** terminó correctamente.
-- El paso **TypeScript** falló en `src/components/AurumParamsManager.tsx`, con errores TS2322, TS4111 y TS2538 relacionados con accesos a `PARAMETER_HELP` tipado como `Record<string, string>` y claves posiblemente indefinidas.
-- ESLint y las pruebas posteriores quedaron omitidos por el fallo de TypeScript.
+## 4. Diseño funcional
 
-Por tanto, la rama no debe considerarse con CI verde ni lista para ampliar funcionalidades. La primera tarea técnica antes de Fase 1 será restablecer el baseline de calidad, revisar todas las claves de `PARAMETER_HELP` y confirmar build + TypeScript + ESLint + pruebas. Este saneamiento es independiente de AURUM STORES y no autoriza cambios en AURUM RENDER.
+### 4.1 Experiencia del cliente
 
-## 3. Diseño funcional
-
-### 3.1 Experiencia del cliente
-
-En el módulo **Mi Nube y catálogo digital** se mostrará una entrada clara a **AURUM STORES** con dos capacidades:
+En el módulo de catálogo se debe distinguir claramente entre:
 
 - **Mi catálogo:** administrar productos, colecciones, imágenes, datos de contacto y publicación.
-- **Llevar mi catálogo a mi web:** asistente de integración con instrucciones y código listo para copiar.
+- **Integrar en mi web:** solicitud de instalación en el sitio existente.
+- **Usar dominio propio:** solicitud de configuración para abrir el catálogo bajo un dominio o subdominio del cliente.
 
-La pantalla de AURUM STORES debe mostrar:
+La pantalla debe mostrar:
+- URL pública actual del catálogo.
+- Modalidad seleccionada y estado de la solicitud.
+- Dominio u origen anfitrión registrado.
+- Estado de verificación, instalación y pruebas.
+- Resumen de los pasos que realizará AURUM LAB.
+- Estado de pago de configuración, cuando corresponda.
+- Ayuda contextual sin exponer detalles DNS innecesarios al cliente.
 
-- Estado del plan: Profesional activo / requiere Profesional.
-- Estado del catálogo: borrador, publicado o pausado.
-- URL pública AURUM LAB y botón para abrir/copiar.
-- Estado de integración: no configurada, pendiente de prueba o activa.
-- Dominio personalizado: no contratado, pendiente de configuración, verificando DNS, pendiente de HTTPS, activo, vencido o suspendido.
-- Resumen comercial: S/ 120 de configuración inicial y S/ 25 al mes por dominio.
-- Ayuda contextual y pasos concretos, evitando exponer términos DNS al usuario que solo quiere incrustar el catálogo.
+No mostrar precios antiguos ni mensualidades adicionales. La configuración de US$35 es un pago único para las modalidades 2 y 3.
 
-### 3.2 Integración en un sitio existente
+### 4.2 Integración en un sitio existente
 
-El cliente podrá crear una página en su sitio (por ejemplo `cliente.com/catalogo`) y pegar el fragmento generado por AURUM LAB.
+El cliente indica la dirección de la página donde desea mostrar su catálogo. AURUM LAB realiza la instalación y prueba el resultado.
 
-Fragmento conceptual:
+Fragmento técnico conceptual:
 
 ```html
 <iframe
@@ -145,65 +133,66 @@ Fragmento conceptual:
 
 Requisitos:
 
-- `?embed=true` presenta una vista de catálogo limpia, sin navegación global ni pie de página duplicado.
-- Debe conservar la navegación interna a colecciones y fichas de producto dentro del contexto embebido.
-- El botón de WhatsApp, solicitudes y visor 3D deben continuar funcionando.
-- El alto debe ser adaptable y la experiencia usable en móvil.
-- El asistente explica que Wix, Shopify, WordPress u otro proveedor puede aplicar restricciones propias a iframes.
-- La URL normal del catálogo sigue funcionando sin el parámetro `embed`.
+- `?embed=true` presenta una vista limpia, sin navegación global ni pie de página duplicado.
+- La URL pública normal funciona sin el parámetro `embed`.
+- Navegación interna a colecciones y fichas conserva el contexto embebido.
+- WhatsApp, solicitudes y visor 3D continúan funcionando.
+- Alto adaptable y experiencia usable en móvil.
+- La autorización del iframe depende de una lista de orígenes verificados en servidor, no de parámetros enviados por el navegador.
+- Wix, Shopify, WordPress u otro proveedor pueden aplicar restricciones propias que deben probarse durante la instalación.
 
-### 3.3 Dominio personalizado
+### 4.3 Dominio propio
 
-Se recomienda comenzar con un subdominio del cliente, por ejemplo `catalogo.cliente.com`, apuntado mediante CNAME al destino técnico que se defina para el hosting.
+La modalidad 3 permite abrir el catálogo directamente desde el dominio o subdominio del cliente.
 
-Flujo:
+Flujo propuesto:
 
-1. El cliente solicita activar dominio personalizado desde AURUM STORES.
-2. El sistema comprueba que el plan Profesional esté activo.
-3. Se crea una solicitud de configuración pendiente y se registra el pago único de S/ 120.
-4. AURUM LAB muestra el registro DNS requerido y un token TXT de verificación.
-5. El cliente configura DNS en su proveedor.
-6. El sistema verifica titularidad y destino DNS.
-7. Se registra el dominio y se inicia/provisiona HTTPS mediante el proveedor de hosting.
-8. Una vez que el dominio responde con certificado válido y resuelve al participante correcto, se activa el complemento de S/ 25/mes.
-9. Se ejecutan comprobaciones de catálogo, producto, recursos, canonical y redirecciones.
-10. El panel muestra el estado activo y permite probar/copiar el dominio.
+1. El cliente solicita dominio propio desde AURUM STORES.
+2. AURUM LAB confirma la elegibilidad y el alcance del servicio.
+3. Se acuerda la compra/uso del dominio y se confirma el pago único de configuración de US$35.
+4. Se verifica la titularidad y se configura DNS.
+5. Se valida que el proveedor de hosting admita el host y que TLS/HTTPS esté operativo.
+6. Se vincula el host al participante correcto.
+7. AURUM LAB prueba catálogo, fichas, recursos, enlaces y experiencia móvil.
+8. Se entrega el dominio funcionando al cliente.
 
-No activar un dominio solo porque exista un CNAME: debe validarse la propiedad mediante TXT y comprobarse que no esté vinculado a otro participante.
+La renovación anual del dominio se paga al proveedor registrador. No se debe implementar un cargo mensual adicional de AURUM LAB por esta modalidad.
 
-### 3.4 Resolución de dominios y aislamiento
+No activar un dominio solo porque exista un CNAME: debe validarse la propiedad y comprobarse que no esté vinculado a otro participante.
 
-- El host recibido debe normalizarse (minúsculas, sin puerto, sin punto final).
-- El host debe resolverse a un único `participante_id` mediante un registro verificado y activo.
-- El slug continúa siendo la ruta canónica interna para el catálogo; el dominio es un alias de publicación.
-- Un dominio no verificado, duplicado, vencido o suspendido no debe resolver a un catálogo ajeno.
+### 4.4 Resolución de dominios y aislamiento
+
+- Normalizar el host recibido (minúsculas, sin puerto, sin punto final).
+- Resolver el host a un único `participante_id` mediante un registro verificado y activo.
+- El slug continúa siendo la ruta canónica interna del catálogo; el dominio es un alias de publicación.
+- Un dominio no verificado, duplicado o revocado no debe resolver a un catálogo ajeno.
 - Las rutas autenticadas, ERP, API, AURUM RENDER y demás rutas internas no se deben servir bajo el dominio de un cliente.
 - La asignación debe ser única y transaccional.
-- No permitir dominios públicos reservados, localhost, IPs privadas ni sufijos no válidos.
-- Conservar el acceso original `tallerdeljoyero.com/{slug}` como URL de recuperación y origen SEO canónico configurable.
+- No permitir localhost, IPs privadas ni sufijos no válidos.
+- Conservar el acceso original `tallerdeljoyero.com/{slug}` como URL de recuperación.
 
-### 3.5 Seguridad de integración (iframe)
+### 4.5 Seguridad de integración (iframe)
 
 - Mantener `X-Frame-Options: SAMEORIGIN` en rutas privadas y no autorizadas.
-- Autorizar `frame-ancestors` solo para los orígenes web declarados y verificados por el participante.
-- No confiar en parámetros enviados por el navegador para autorizar un dominio padre.
-- Las políticas CSP deben construirse desde datos verificados en servidor y no permitir inyección de directivas.
-- La integración puede registrar múltiples orígenes autorizados, con límite razonable y proceso de revocación.
+- Autorizar `frame-ancestors` solo para los orígenes declarados y verificados por el participante.
+- No confiar en parámetros del navegador para autorizar un dominio padre.
+- Construir CSP desde datos verificados en servidor y evitar inyección de directivas.
+- Permitir revocación de orígenes autorizados.
 - Validar rutas de catálogo, ficha de producto, colección, 3D y recursos auxiliares.
 - La vista embebida no debe exponer datos privados ni controles de administración.
 
-### 3.6 SEO
+### 4.6 SEO
 
-- Catálogo normal: canonical en `tallerdeljoyero.com/{slug}`, salvo que el cliente active una estrategia SEO de dominio propio aprobada.
-- Dominio personalizado: decidir si se usa canonical en el dominio del cliente o canonical al dominio principal; no publicar dos versiones indexables duplicadas.
+- Catálogo normal: canonical en `tallerdeljoyero.com/{slug}`, salvo que se apruebe una estrategia SEO de dominio propio.
+- Dominio propio: decidir si se usa canonical en el dominio del cliente o canonical al dominio principal; no publicar dos versiones indexables duplicadas.
 - Fichas de producto y Open Graph deben usar el origen elegido de forma consistente.
 - La versión embebida debe llevar `noindex` y canonical hacia la URL pública principal.
-- Mantener JSON-LD y metadatos del catálogo con URLs absolutas correctas.
+- Mantener JSON-LD y metadatos con URLs absolutas correctas.
 - No hacer redirecciones automáticas hasta completar la verificación del host.
 
 ---
 
-## 4. Arquitectura propuesta
+## 5. Arquitectura propuesta
 
 ### Reutilizar
 
@@ -216,65 +205,62 @@ No activar un dominio solo porque exista un CNAME: debe validarse la propiedad m
 
 ### Añadir en una fase posterior
 
-1. **Configuración de integración** asociada a participante: origen anfitrión verificado, estado, fecha de verificación y revocación.
-2. **Registro de dominios**: dominio normalizado, participante, estado de verificación, token TXT, destino DNS, estado TLS, fechas de activación/renovación y auditoría.
-3. **Suscripción del complemento**: importe en PEN, ciclo mensual, estado, fechas de periodo y referencia al sistema de pagos existente.
-4. **Orden de configuración inicial**: importe único, estado de pago, responsable y trazabilidad del trabajo.
-5. **Resolución de host** en la capa de servidor/proxy, antes de renderizar la ruta pública.
+1. Configuración de integración asociada a participante: origen anfitrión verificado, estado, fecha de verificación y revocación.
+2. Registro de dominios propios: dominio normalizado, participante, estado de verificación, token TXT, destino DNS, estado TLS y auditoría.
+3. Solicitud de instalación: modalidad, URL de destino, plataforma, dominio/origen, estado del trabajo y trazabilidad.
+4. Registro de pago único de configuración y referencia al sistema de pagos existente, sin crear una mensualidad de servicio inexistente.
+5. Resolución de host en la capa de servidor/proxy, antes de renderizar la ruta pública.
 
-No crear tablas definitivas ni SQL hasta cerrar el mecanismo real de cobro y el proveedor/arquitectura de dominios. La implementación de esquema se entregará como migración SQL para que el propietario la aplique manualmente en Supabase.
+No crear tablas definitivas ni SQL hasta cerrar el mecanismo real de verificación, instalación y hosting. Cualquier cambio de base de datos se entregará como migración SQL para aplicación manual por el propietario en Supabase.
 
 ### Decisión de hosting pendiente de prueba
 
-Antes de implementar dominios de clientes se debe confirmar si la infraestructura activa permite múltiples dominios personalizados sobre el mismo deployment de Cloudflare/Nitro y quién provisiona certificados TLS. Si no lo soporta de forma nativa, evaluar una capa Cloudflare Worker/Custom Hostnames o proxy de dominio con resolución por Host. No crear un deployment por cliente.
+Antes de implementar dominios propios se debe confirmar si la infraestructura activa permite múltiples dominios personalizados sobre el mismo deployment de Cloudflare/Nitro y quién provisiona certificados TLS. Si no lo soporta de forma nativa, evaluar una capa Cloudflare Worker/Custom Hostnames o proxy con resolución por Host. No crear un deployment por cliente sin justificarlo.
 
 ---
 
-## 5. Plan de implementación por fases
+## 6. Plan de implementación por fases
 
-### Fase 0 — Validación técnica y de cobro
+### Fase 0 — Validación técnica
 
 - Confirmar hosting activo, DNS, TLS y capacidad multi-host.
-- Identificar proveedor actual de cobros recurrentes y forma de añadir un complemento en PEN sin alterar la tarifa base del plan.
-- Confirmar cómo se determina el plan efectivo y el estado de pago.
-- Verificar que la cuota actual de catálogo y sus reglas son consistentes.
+- Identificar cómo registrar y verificar orígenes autorizados para iframe.
+- Confirmar el mecanismo de registro del pago único de US$35.
+- Confirmar matriz de elegibilidad por plan para modalidades 2 y 3.
 - Preparar matriz de pruebas de iframe, dominios, SEO y aislamiento.
-- **Salida:** arquitectura técnica elegida y contratos aprobados.
+- **Salida:** arquitectura técnica elegida y reglas comerciales confirmadas.
 
-### Fase 1 — AURUM STORES para Taller y Profesional
+### Fase 1 — Integración en web existente
 
-- Añadir elegibilidad de catálogo al plan Profesional en servidor/DB.
-- No romper catálogos existentes ni ocultar datos cuando un cliente cambie de plan.
-- Incorporar la página/panel AURUM STORES en el área autenticada.
-- Mostrar URL pública, estado, compartir y guía de integración.
-- Añadir `embed=true` con layout limpio.
+- Reutilizar el catálogo público existente.
+- Completar y probar `embed=true` en homepage, categorías, colecciones y fichas.
+- Diseñar solicitud de instalación y seguimiento del trabajo realizado por AURUM LAB.
 - Añadir gestión de orígenes anfitriones autorizados.
 - Ajustar CSP por ruta, manteniendo cerradas las rutas privadas.
-- **Salida:** un cliente Profesional integra su catálogo en un sitio de prueba y las rutas privadas siguen bloqueadas.
+- Probar escritorio, móvil, navegación interna, WhatsApp, solicitudes y visor 3D.
+- **Salida:** un catálogo integrado en un sitio de prueba, con origen autorizado y rutas privadas protegidas.
 
-### Fase 2 — Dominio personalizado
+### Fase 2 — Dominio propio
 
-- Crear migración SQL para registro de dominios, verificación, estados y auditoría.
-- Implementar solicitud, token TXT y verificación DNS desde backend.
-- Resolver Host → participante de forma segura.
-- Provisionar y comprobar HTTPS.
+- Confirmar capacidad multi-host y TLS del proveedor.
+- Preparar migración SQL de dominios, verificación, estados y auditoría.
+- Implementar verificación DNS y resolución Host → participante.
 - Corregir canonical, Open Graph, JSON-LD y enlaces internos para el host activo.
-- Implementar desactivación, revocación, renovación y recuperación al dominio AURUM.
-- **Salida:** un dominio de prueba apunta al catálogo correcto, con TLS válido y sin acceso cruzado entre talleres.
+- Implementar revocación y recuperación al dominio AURUM.
+- **Salida:** dominio de prueba apunta al catálogo correcto, con TLS válido y sin acceso cruzado entre talleres.
 
-### Fase 3 — Monetización
+### Fase 3 — Operación y entrega
 
-- Integrar S/ 120 como pago único de configuración.
-- Integrar S/ 25/mes como complemento recurrente independiente del plan Profesional.
-- Activar el cargo mensual solo cuando dominio y HTTPS estén operativos.
-- Gestionar pago pendiente, renovación, fallos, cancelación, periodo de gracia y reactivación.
-- Mantener registro de facturación y trazabilidad por participante.
-- **Salida:** cobro y estado del servicio coinciden; una baja no elimina el catálogo ni los productos.
+- Registrar pago único de configuración de US$35.
+- Gestionar el trabajo interno de AURUM LAB: revisión, instalación, pruebas y entrega.
+- Documentar titularidad, renovación anual con el registrador y responsable del dominio.
+- Mantener trazabilidad de cambios y revocaciones.
+- **Salida:** instalación entregada y verificable, sin cargos mensuales adicionales de AURUM LAB.
 
 ### Fase 4 — Lanzamiento controlado
 
 - Piloto con un taller que ya tenga web (integración iframe).
-- Piloto con un taller que use dominio personalizado.
+- Piloto con un taller que use dominio propio.
 - Pruebas en Wix/WordPress/Shopify y móvil.
 - Verificación de SEO, rendimiento, privacidad, CSP y aislamiento multi-tenant.
 - Manual breve para el cliente y checklist operativo para soporte.
@@ -282,28 +268,29 @@ Antes de implementar dominios de clientes se debe confirmar si la infraestructur
 
 ---
 
-## 6. Criterios de aceptación
+## 7. Criterios de aceptación
 
-- Un participante Profesional puede publicar y gestionar su catálogo desde el panel actual.
-- El catálogo y sus fichas siguen funcionando bajo `tallerdeljoyero.com/{slug}`.
-- La integración se puede copiar y pegar sin duplicar catálogo ni productos.
+- El catálogo público actual sigue funcionando bajo `tallerdeljoyero.com/{slug}`.
+- Las rutas de catálogo y fichas conservan navegación coherente en modo embed.
+- La integración se instala y prueba por AURUM LAB después de contratar el servicio.
 - Solo los dominios anfitriones verificados pueden embeber el catálogo.
-- Un dominio personalizado verificado resuelve exclusivamente al participante propietario.
-- No hay acceso a ERP, administración o rutas internas desde un dominio de cliente.
-- TLS es válido y se renueva sin intervención manual del cliente.
-- El catálogo no se pierde si el complemento se cancela.
-- Los importes son exactamente S/ 120 por configuración inicial y S/ 25 mensuales por dominio activo.
-- La tarifa base del plan Profesional permanece sin cambios.
-- CI: build, TypeScript, ESLint, pruebas existentes y nuevas pruebas específicas pasan.
+- Un dominio propio verificado resuelve exclusivamente al participante propietario.
+- No hay acceso a ERP, administración o rutas internas desde el dominio de un cliente.
+- TLS es válido y se renueva mediante el proveedor de hosting.
+- El cliente conserva control del sitio y dominio.
+- La configuración de las modalidades 2 y 3 cuesta US$35 una sola vez.
+- No existe mensualidad adicional de AURUM LAB por integración o dominio.
+- La renovación del dominio propio se paga anualmente al proveedor registrador.
+- CI: build, TypeScript, ESLint y pruebas existentes/nuevas pasan.
 - No se modifica ni despliega AURUM RENDER.
 
 ---
 
-## 7. Pruebas técnicas obligatorias
+## 8. Pruebas técnicas obligatorias
 
 1. Catálogo publicado/no publicado.
-2. Cliente Profesional y cliente de otro plan.
-3. Cambio de Profesional a otro plan: preservar contenido y bloquear solo las capacidades que correspondan según política aprobada.
+2. Elegibilidad por plan de cada modalidad.
+3. Cambio de plan: preservar contenido y aplicar únicamente las restricciones aprobadas.
 4. Slug duplicado y dominio duplicado.
 5. TXT incorrecto, CNAME incorrecto, DNS propagando y dominio ya asociado a otro participante.
 6. Certificado TLS pendiente, válido y vencido.
@@ -311,12 +298,12 @@ Antes de implementar dominios de clientes se debe confirmar si la infraestructur
 8. CSP: origen permitido, origen no permitido, subdominio no autorizado y origen revocado.
 9. Intentos de acceder a rutas privadas desde el dominio personalizado.
 10. Canonical, Open Graph, JSON-LD y `noindex` en embed.
-11. Pago inicial, mensualidad, fallo de renovación, cancelación, gracia y reactivación.
+11. Estado de solicitud, instalación, pruebas y entrega.
 12. Responsive, Safari/iPad y navegadores de escritorio.
 
 ---
 
-## 8. Restricciones de implementación
+## 9. Restricciones de implementación
 
 - Trabajar exclusivamente en `main`.
 - Inspeccionar antes de modificar y reutilizar la arquitectura existente.
@@ -329,9 +316,10 @@ Antes de implementar dominios de clientes se debe confirmar si la infraestructur
 - Tras cada fase, verificar build, TypeScript, ESLint, pruebas y CI disponibles.
 - No declarar una fase terminada sin evidencia real de sus criterios de aceptación.
 
-## 9. Estado actual
+---
 
-**Auditoría completada; diseño y plan documentados.**  
-Este commit añade únicamente este documento. No modifica componentes, rutas, migraciones, datos, configuración de hosting ni servicios externos.
+## 10. Estado actual
 
-**Siguiente paso recomendado:** ejecutar la Fase 0, empezando por verificar el soporte multi-dominio y TLS de la infraestructura activa, y auditar el mecanismo de cobro recurrente antes de escribir código o SQL.
+La auditoría de arquitectura y el diseño funcional están documentados. La corrección reciente de los parámetros `embed` y `returnTo` está en la rama `main`; la ejecución CI debe confirmarse. La siguiente fase de trabajo es completar la modalidad de integración en web existente, empezando por la autorización segura de orígenes y el flujo de instalación gestionado por AURUM LAB.
+
+Este documento no modifica componentes, rutas, migraciones, datos, configuración de hosting ni servicios externos.
