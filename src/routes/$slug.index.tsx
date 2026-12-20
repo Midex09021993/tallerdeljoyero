@@ -1111,7 +1111,7 @@ function CatalogoPublicoPage() {
             <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl" style={{ color: colorTitulos }}>Nuestras categorías</h2>
           </div>
           <div
-            className="group/categorias relative mx-auto w-full max-w-[1320px] md:relative md:left-1/2 md:w-[min(100vw,1320px)] md:-translate-x-1/2"
+            className="group/categorias relative isolate mx-auto w-full max-w-[1320px] [perspective:1800px] md:relative md:left-1/2 md:w-[min(100vw,1320px)] md:-translate-x-1/2"
           >
             <div
               ref={carruselCategoriasRef}
@@ -1126,17 +1126,17 @@ function CatalogoPublicoPage() {
                   key={producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
-                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] bg-[#f7f4ef] shadow-[0_18px_50px_rgba(24,40,56,.12)] transition-[transform,box-shadow] duration-500 hover:shadow-[0_24px_60px_rgba(24,40,56,.18)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${index === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
-                  style={{ zIndex: index === indiceCategoriaActiva ? 100 : 50 - Math.abs(index - indiceCategoriaActiva), transform: index === indiceCategoriaActiva ? "scale(1.04)" : `scale(${Math.max(0.64, 0.86 - (Math.abs(index - indiceCategoriaActiva) - 1) * 0.09)})` }}
+                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${index === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
+                  style={{ zIndex: index === indiceCategoriaActiva ? 100 : 50 - Math.abs(index - indiceCategoriaActiva), transform: index === indiceCategoriaActiva ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, Math.abs(index - indiceCategoriaActiva) * 22)}px) rotateY(${index < indiceCategoriaActiva ? "7deg" : "-7deg"}) scale(${Math.max(0.64, 0.86 - (Math.abs(index - indiceCategoriaActiva) - 1) * 0.09)})`, boxShadow: index === indiceCategoriaActiva ? "0 22px 48px -30px rgba(126,99,48,.34), 0 5px 16px rgba(31,42,49,.07)" : "0 10px 24px -20px rgba(31,42,49,.16)", borderColor: index === indiceCategoriaActiva ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-700" style={{ opacity: Math.min(0.46, Math.abs(index - indiceCategoriaActiva) * 0.2) }} />
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-700" style={{ opacity: Math.min(0.24, Math.abs(index - indiceCategoriaActiva) * 0.105) }} />
                   </div>
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 via-black/20 to-transparent" />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#101b1b]/70 via-[#182322]/24 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-5 sm:pb-6">
-                    <span className="relative inline-flex max-w-[90%] items-center justify-center overflow-hidden rounded-full bg-[#17232b]/55 px-5 py-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,.2)] backdrop-blur-md">
-                      <span aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-white/25" />
+                    <span className="relative inline-flex max-w-[90%] items-center justify-center overflow-hidden rounded-full border border-[#d8c18b]/55 bg-[#172b2a]/78 px-6 py-2.5 text-center shadow-[0_5px_18px_rgba(12,25,24,.16)] backdrop-blur-lg">
+                      <span aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#f3dfaa]/90 to-transparent" />
                       <h3 className="relative font-display text-lg font-semibold uppercase tracking-[0.14em] text-white sm:text-xl sm:tracking-[0.16em]" style={{ fontFamily: "var(--font-display-family)", textShadow: "0 1px 2px rgba(0,0,0,.35)" }}>{producto.categoria}</h3>
                     </span>
                   </div>
