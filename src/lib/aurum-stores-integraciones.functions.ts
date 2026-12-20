@@ -99,7 +99,7 @@ export const registrarDominioIntegracionAurumStores = createServerFn({ method: "
     if (solicitud.pago_estado !== "confirmado") throw new Error("Confirma el pago único de US$35 antes de registrar el dominio.");
     if (["rechazada", "cancelada"].includes(solicitud.estado)) throw new Error("La solicitud está cerrada y no admite dominios.");
     const dominio = solicitud.dominio.trim().toLowerCase();
-    if (dominio.length > 253 || !/^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(dominio)) {
+    if (dominio.length > 253 || !/^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(dominio)) {
       throw new Error("El dominio de la solicitud no tiene un formato válido.");
     }
     const { data: existing, error: existingError } = await supabaseAdmin
