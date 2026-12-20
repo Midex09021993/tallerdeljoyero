@@ -949,7 +949,7 @@ function CatalogoPublicoPage() {
           </button>
         </form>
         {busqueda.trim().length >= 2 ? (
-          <div className="absolute inset-x-3 top-[calc(100%+8px)] z-40 overflow-hidden rounded-[20px] border border-[#e9e2d8] bg-white/-[.98] p-2 shadow-[0_18px_45px_rgba(35,29,20,.18)] backdrop-blur-xl sm:inset-x-5">
+          <div className="absolute inset-x-3 top-[calc(100%+8px)] z-40 overflow-hidden rounded-[20px] border border-[#e9e2d8] bg-white/95 p-2 shadow-[0_18px_45px_rgba(35,29,20,.18)] backdrop-blur-xl sm:inset-x-5">
             {sugerenciasBusqueda.length ? (
               <>
                 <p className="px-3 pb-1 pt-2 text-[9px] font-bold uppercase tracking-[.16em] text-[#8a6b36]">Coincidencias</p>
@@ -971,7 +971,6 @@ function CatalogoPublicoPage() {
                     <ArrowRight className="size-4 shrink-0 text-[#8a6b36]" />
                   </Link>
                 ))}
-                <button type="submit" form="buscador-catalogo-portada" className="hidden" aria-hidden="true" />
               </>
             ) : (
               <p className="px-3 py-4 text-center text-xs text-[#81796f]">No encontramos coincidencias. Prueba con otro término.</p>
@@ -1037,7 +1036,7 @@ function CatalogoPublicoPage() {
             ) : null}
           </div>
         </section>
-        <div className="flex flex-col gap-5">
+        <div id="productos-catalogo" className="flex scroll-mt-24 flex-col gap-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-3xl">Todos los productos</h2>
             <button type="button" onClick={() => setFiltrosCatalogoAbiertos((open) => !open)} aria-expanded={filtrosCatalogoAbiertos} aria-controls="filtros-catalogo-publico" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#ded8ce] bg-white px-4 py-2 text-xs font-semibold text-[#29231d] transition-colors hover:border-[#b89a5b]">
