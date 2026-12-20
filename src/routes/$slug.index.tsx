@@ -898,9 +898,16 @@ function CatalogoPublicoPage() {
         ) : null}
       </div>
 
-      <section id="inicio" style={altoPortada ? { height: `${altoPortada}px` } : undefined} className="relative w-full max-w-none overflow-hidden border-b border-[#1f1b1815]">
+      <section id="inicio" style={{ height: altoPortada ? `${altoPortada}px` : "calc(100svh - 228px)" }} className="relative w-full max-w-none overflow-hidden border-b border-[#1f1b1815]">
         {imagenesPortada.length ? (
           <div className="group relative h-full min-h-0 w-full overflow-hidden bg-[#17251f]">
+            <img
+              src={imagenesPortada[indicePortada]}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="pointer-events-none absolute inset-0 size-full scale-110 object-cover object-center opacity-45 blur-2xl"
+            />
             <img
               draggable={false}
               onContextMenu={(event) => event.preventDefault()}
@@ -918,9 +925,9 @@ function CatalogoPublicoPage() {
             <div className="relative z-10 flex h-full w-full items-center px-6 pb-24 pt-8 sm:px-12 sm:pb-28 lg:px-[7vw]">
               <div className="max-w-2xl text-white drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]">
                 {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] text-white/85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
-                <h1 className="mt-4 max-w-2xl break-words font-display text-4xl leading-[1.04] tracking-tight sm:text-5xl lg:text-7xl">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
+                <h1 className="mt-4 max-w-2xl break-words font-display text-[clamp(2rem,4.1vw,4.5rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
                 {config.descripcion_publica?.trim() ? (
-                  <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-white/90 sm:text-base">{config.descripcion_publica}</p>
+                  <p className="mt-5 max-w-xl font-sans text-[clamp(.78rem,1vw,1rem)] leading-[1.75] text-white/90">{config.descripcion_publica}</p>
                 ) : (
                   <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-white/90 sm:text-base">
                     Explora los modelos publicados por {config.nombre_publico} y solicita una propuesta personalizada directamente con el taller.
