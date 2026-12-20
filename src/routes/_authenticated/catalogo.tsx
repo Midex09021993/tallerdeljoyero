@@ -47,30 +47,6 @@ type EnlaceCarrusel = {
 type CampanaBarra = { id: string; nombre: string; activa: boolean; mensaje: string; inicio: string; fin: string; colorInicio: string; colorFin: string; enlace: string; animacion: boolean };
 const CAMPANA_BARRA_INICIAL: CampanaBarra = { id: "campana-inicial", nombre: "Campaña 1", activa: false, mensaje: "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: "", fin: "", colorInicio: "#087d66", colorFin: "#064e49", enlace: "", animacion: true };
 
-async function convertirPortadaAWebP(archivo: File): Promise<Blob> {
-  if (!archivo.type.startsWith("image/")) throw new Error("Solo puedes subir archivos de imagen.");
-  if (archivo.type === "image/svg+xml" || archivo.type === "image/gif") {
-    throw new Error("Para las portadas utiliza JPG, PNG, WebP o AVIF. Los SVG y GIF no se convierten automáticamente.");
-  }
-  const bitmap = await createImageBitmap(archivo);
-  try {
-    const maximo = 2400;
-    const escala = Math.min(1, maximo / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * escala));
-    canvas.height = Math.max(1, Math.round(bitmap.height * escala));
-    const contexto = canvas.getContext("2d");
-    if (!contexto) throw new Error("No se pudo preparar la imagen para convertirla a WebP.");
-    contexto.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.86));
-    if (!webp || webp.type !== "image/webp") {
-      throw new Error("Este navegador no pudo convertir la imagen a WebP. Prueba con Chrome o Edge actualizado.");
-    }
-    return webp;
-  } finally {
-    bitmap.close();
-  }
-}
 function normalizarCampanaBarra(value: unknown): CampanaBarra[] {
   const items = Array.isArray(value) ? value : value && typeof value === "object" ? [value] : [];
   return items.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item)).slice(0, 20).map((item, index) => ({
