@@ -62,6 +62,7 @@ function ColeccionPublicaPage() {
     staleTime: 60_000,
   });
   const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_titulos ?? "") ? colorTitulosRows[0].color_titulos : "#174633";
+  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_colecciones ?? "") ? colorTitulosRows[0].color_colecciones : "#76536E";
 
   if (isLoading) return <Estado titulo="Cargando colección…" texto="Estamos preparando el escaparate." />;
   if (error || !rows.length) return <Estado titulo="Colección no disponible" texto="La colección no existe, está oculta o todavía no tiene modelos publicados." />;
@@ -84,7 +85,7 @@ function ColeccionPublicaPage() {
       </header>
       <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <p className="text-[10px] font-bold uppercase tracking-[.3em] text-[#8a6b36]">Colección</p>
-        <h1 className="mt-3 font-display text-5xl" style={{ color: colorTitulos }}>{config.coleccion_nombre}</h1>
+        <h1 className="mt-3 font-display text-5xl" style={{ color: colorColecciones }}>{config.coleccion_nombre}</h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-[#625b54]">Modelos publicados de {config.nombre_publico} dentro de esta colección.</p>
 
         <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
