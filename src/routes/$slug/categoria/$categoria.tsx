@@ -44,7 +44,9 @@ function CategoriaPublicaPage() {
   const categoriaSlug = categoria.trim().toLowerCase();
   const [busqueda, setBusqueda] = useState("");
   const [orden, setOrden] = useState("recientes");
-  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);\n  const [menuAbierto, setMenuAbierto] = useState(false);\n  const [logoError, setLogoError] = useState(false);
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const [logoError, setLogoError] = useState(false);
   const { data: rows = [], isLoading, error } = useQuery({
     queryKey: ["portal-publico-productos-categoria", catalogoSlug],
     queryFn: async () => {
