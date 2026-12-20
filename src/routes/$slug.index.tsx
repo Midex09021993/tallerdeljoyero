@@ -725,16 +725,17 @@ function CatalogoPublicoPage() {
                 onContextMenu={(event) => event.preventDefault()}
                 onDragStart={(event) => event.preventDefault()}
                 src={config.logo_url}
-                alt={config.nombre_publico}
-                width={220}
-                height={48}
-                className="hidden h-12 w-[220px] shrink-0 object-contain object-left sm:block"
+                alt=""
+                width={56}
+                height={52}
+                className="h-11 w-12 shrink-0 object-contain object-center sm:h-12 sm:w-14"
                 onError={() => setLogoError(true)}
               />
-            ) : (
-              <p className="hidden max-w-[220px] truncate font-display text-2xl italic tracking-tight sm:block" aria-label={config.nombre_publico}>{config.nombre_publico}</p>
-            )}
-            <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[.16em] text-[#8a6b36] sm:block sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
+            ) : null}
+            <p className="min-w-0 max-w-[min(52vw,340px)] truncate font-display text-[17px] font-semibold leading-tight tracking-[-.015em] text-[#252b2d] sm:text-xl" aria-label={config.nombre_publico}>
+              {config.nombre_publico}
+            </p>
+            <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[.16em] text-[#4b443b] sm:block sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button type="button" onClick={compartirCatalogo} className="inline-flex size-10 items-center justify-center gap-1.5 rounded-full border border-[#1f1b1820] px-2.5 text-xs font-semibold transition-colors hover:border-[#8a6b36]/40 hover:bg-[#8a6b36]/5 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2" aria-label="Compartir catálogo"><Share2 className="size-4" /><span className="hidden sm:inline">Compartir</span></button>
