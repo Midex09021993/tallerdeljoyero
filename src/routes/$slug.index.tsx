@@ -523,6 +523,22 @@ function CatalogoPublicoPage() {
     }
     return Array.from(porCategoria.values());
   }, [productos]);
+  const { data: portadasCategorias = [] } = useQuery({
+    queryKey: ["catalogo-categorias-portadas-publicas", slugNormalizado],
+    enabled: Boolean(slugNormalizado),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("obtener_portadas_categorias_publicas", { _slug: slugNormalizado });
+      if (error) throw error;
+      return (Array.isArray(data) ? data : []).filter((item): item is { categoria_slug: string; imagen_portada_url: string } =>
+        item && typeof item.categoria_slug === "string" && typeof item.imagen_portada_url === "string" && Boolean(item.imagen_portada_url.trim())
+      );
+    },
+    staleTime: 60_000,
+  });
+  const portadasCategoriasPorSlug = useMemo(
+    () => new Map(portadasCategorias.map((item) => [item.categoria_slug, item.imagen_portada_url])),
+    [portadasCategorias],
+  );
   useEffect(() => {
     const track = carruselCategoriasRef.current;
     if (!track || productosPorCategoria.length < 2) return;
@@ -1122,7 +1138,7 @@ function CatalogoPublicoPage() {
                   style={{ zIndex: index === indiceCategoriaActiva ? 100 : 50 - Math.abs(index - indiceCategoriaActiva), transform: index === indiceCategoriaActiva ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, Math.abs(index - indiceCategoriaActiva) * 22)}px) rotateY(${index < indiceCategoriaActiva ? "7deg" : "-7deg"}) scale(${Math.max(0.64, 0.86 - (Math.abs(index - indiceCategoriaActiva) - 1) * 0.09)})`, boxShadow: index === indiceCategoriaActiva ? "0 22px 48px -30px rgba(126,99,48,.34), 0 5px 16px rgba(31,42,49,.07)" : "0 10px 24px -20px rgba(31,42,49,.16)", borderColor: index === indiceCategoriaActiva ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
-                    {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
+                    {(portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen) ? <img src={portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen || undefined} alt={producto.categoria} loading="lazy" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
                   </div>
                   <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#101b1b]/70 via-[#182322]/24 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-5 sm:pb-6">
