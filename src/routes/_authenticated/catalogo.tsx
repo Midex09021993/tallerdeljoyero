@@ -286,7 +286,9 @@ function CatalogoPage() {
       if (error) throw error;
       return data ?? [];
     },
-    staleTime: 30_000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
   const categoriasDisponibles = useMemo(() => {
     const principales = categoriasRows.filter((item) => item.activo && item.parent_id === null);
