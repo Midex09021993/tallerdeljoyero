@@ -1116,7 +1116,7 @@ function CatalogoPublicoPage() {
             <div
               ref={carruselCategoriasRef}
               className="snap-x snap-mandatory items-center gap-3 scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 lg:gap-6"
-              style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "max(5%, calc((100% - 460px) / 2))", scrollPaddingInline: "max(5%, calc((100% - 460px) / 2))", WebkitOverflowScrolling: "touch" }}
+              style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "max(5%, calc((100% - 460px) / 2))", paddingBlock: "30px 28px", scrollPaddingInline: "max(5%, calc((100% - 460px) / 2))", WebkitOverflowScrolling: "touch" }}
               onScroll={(event) => { const track = event.currentTarget; const trackRect = track.getBoundingClientRect(); const center = trackRect.left + track.clientWidth / 2; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]")); let nearestIndex = 0; let nearestDistance = Number.POSITIVE_INFINITY; cards.forEach((card, index) => { const rect = card.getBoundingClientRect(); const distance = Math.abs(rect.left + rect.width / 2 - center); if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; } }); setIndiceCategoriaActiva(nearestIndex); }}
             >
               {productosPorCategoria.map((producto, index) => (
@@ -1131,7 +1131,6 @@ function CatalogoPublicoPage() {
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-700" style={{ opacity: Math.min(0.24, Math.abs(index - indiceCategoriaActiva) * 0.105) }} />
                   </div>
                   <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#101b1b]/70 via-[#182322]/24 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-5 sm:pb-6">
