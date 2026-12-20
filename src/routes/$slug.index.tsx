@@ -1033,15 +1033,19 @@ function CatalogoPublicoPage() {
                   key={producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
-                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#eeeae3] bg-white transition-[transform,border-color] duration-500 hover:border-[#dcd6cc] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${index === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
+                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] bg-[#f7f4ef] shadow-[0_18px_50px_rgba(24,40,56,.12)] transition-[transform,box-shadow] duration-500 hover:shadow-[0_24px_60px_rgba(24,40,56,.18)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${index === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
                   style={{ zIndex: index === indiceCategoriaActiva ? 100 : 50 - Math.abs(index - indiceCategoriaActiva), transform: index === indiceCategoriaActiva ? "scale(1.04)" : `scale(${Math.max(0.64, 0.86 - (Math.abs(index - indiceCategoriaActiva) - 1) * 0.09)})` }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-700" style={{ opacity: Math.min(0.46, Math.abs(index - indiceCategoriaActiva) * 0.2) }} />
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 bg-transparent px-4 py-3 text-center sm:py-4">
-                    <h3 className="font-display text-lg font-semibold uppercase tracking-[0.14em] sm:text-xl sm:tracking-[0.16em]" style={{ color: colorCategorias, fontFamily: "var(--font-display-family)", WebkitTextStroke: "0.35px rgba(255,253,248,.9)", textShadow: "0 2px 5px rgba(24,40,56,.42)" }}>{producto.categoria}</h3>
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 via-black/20 to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-5 sm:pb-6">
+                    <span className="relative inline-flex max-w-[90%] items-center justify-center overflow-hidden rounded-full bg-[#17232b]/55 px-5 py-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,.2)] backdrop-blur-md">
+                      <span aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-white/25" />
+                      <h3 className="relative font-display text-lg font-semibold uppercase tracking-[0.14em] text-white sm:text-xl sm:tracking-[0.16em]" style={{ fontFamily: "var(--font-display-family)", textShadow: "0 1px 2px rgba(0,0,0,.35)" }}>{producto.categoria}</h3>
+                    </span>
                   </div>
                 </Link>
               ))}
