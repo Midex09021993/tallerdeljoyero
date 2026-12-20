@@ -196,3 +196,36 @@ export const verificarDominioIntegracionAurumStores = createServerFn({ method: "
     if (updateError) throw new Error("El TXT existe, pero no se pudo activar el dominio.");
     return { verificado: true as const, dominio: record.dominio };
   });
+
+
+export const revocarDominioIntegracionAurumStores = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Solicitud no válida.");
+    const value = input as Record<string, unknown>;
+    if (Object.keys(value).some((key) => key !== "id") ||
+      typeof value["id"] !== "string" || !/^[0-9a-f-]{36}$/i.test(value["id"])) {
+      throw new Error("Identificador de dominio no válido.");
+    }
+    return { id: value["id"] };
+  })
+  .handler(async ({ context, data }) => {
+    requireOwner(context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: record, error } = await supabaseAdmin
+      .from("catalogo_integraciones_dominios")
+      .select("id, dominio, estado")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error || !record) throw new Error("No se encontró el dominio.");
+    if (record.estado === "revocado") return { revocado: true as const, dominio: record.dominio };
+    const { data: updated, error: updateError } = await supabaseAdmin
+      .from("catalogo_integraciones_dominios")
+      .update({ estado: "revocado", revocado_at: new Date().toISOString() })
+      .eq("id", record.id)
+      .neq("estado", "revocado")
+      .select("id")
+      .maybeSingle();
+    if (updateError || !updated) throw new Error("No se pudo revocar el dominio.");
+    return { revocado: true as const, dominio: record.dominio };
+  });
