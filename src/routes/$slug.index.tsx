@@ -362,7 +362,7 @@ function CatalogoPublicoPage() {
     if (campanasVigentes.length < 2) return;
     const intervalo = window.setInterval(() => {
       setIndiceCampanaVisible((indice) => (indice + 1) % campanasVigentes.length);
-    }, 32000);
+    }, 8000);
     return () => window.clearInterval(intervalo);
   }, [campanasVigentes.length, slugNormalizado]);
   const campanaBarraActiva = campanasVigentes.length
@@ -712,7 +712,7 @@ function CatalogoPublicoPage() {
               return (
                 <div className="flex min-w-0 flex-1 items-center justify-center sm:absolute sm:inset-y-0 sm:left-1/2 sm:w-[min(62%,620px)] sm:-translate-x-1/2">
                   {campanaBarraActiva?.["animacion"] !== false ? (
-                    <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}8%{transform:translate3d(0,120%,0);opacity:0}14%{transform:translate3d(0,0,0);opacity:1}34%{transform:translate3d(0,0,0);opacity:1}40%{transform:translate3d(0,-120%,0);opacity:0}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 30000ms cubic-bezier(.22,1,.36,1) 2000ms both}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
+                    <style>{'@keyframes catalogo-campana-secuencia{0%,6%{transform:translate3d(0,120%,0);opacity:0}14%{transform:translate3d(0,0,0);opacity:1}72%{transform:translate3d(0,0,0);opacity:1}82%,100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 7500ms cubic-bezier(.22,1,.36,1) 300ms infinite}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
                     </style>
                   ) : null}
                   {enlace ? <a className="w-full" href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
