@@ -860,7 +860,7 @@ function CatalogoPublicoPage() {
                         <div className="grid size-full place-items-center"><Gem className="size-10 text-[#b89a5b]" /></div>
                       )}
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
-                        <span className="block text-left text-base font-semibold tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,.9)] sm:text-lg">{collectionName}</span>
+                        <span className="block text-left text-lg font-semibold tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,.9)] sm:text-xl">{collectionName}</span>
                       </div>
                     </div>
                   </Link>
