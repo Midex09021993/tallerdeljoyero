@@ -8,6 +8,9 @@ import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColec
 import { nombreCategoriaPublica, normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 
 export const Route = createFileRoute("/$slug/")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    embed: search.embed === true || search.embed === "true",
+  }),
   loader: async ({ params }) => {
     const slug = params.slug.trim().toLowerCase();
     if (RESERVED_SLUGS.has(slug)) return [];
@@ -39,7 +42,8 @@ export const Route = createFileRoute("/$slug/")({
       direccion_contacto: typeof contact["direccion_contacto"] === "string" ? contact["direccion_contacto"] as string : null,
     }));
   },
-  head: ({ params, loaderData }) => {
+  head: ({ params, loaderData, search }) => {
+    const embed = search.embed === true;
     const profile = (loaderData as CatalogoRow[] | undefined)?.[0];
     const name = profile?.nombre_publico?.trim() || params.slug;
     const description = profile?.descripcion_publica?.trim()
@@ -73,7 +77,7 @@ export const Route = createFileRoute("/$slug/")({
       meta: [
         { title: `Catálogo de joyería | ${name} · Taller del Joyero` },
         { name: "description", content: description },
-        { name: "robots", content: profile ? "index, follow, max-image-preview:large" : "noindex, follow" },
+        { name: "robots", content: embed ? "noindex, nofollow" : profile ? "index, follow, max-image-preview:large" : "noindex, follow" },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Taller del Joyero" },
         { property: "og:title", content: `Catálogo de joyería | ${name}` },
@@ -185,6 +189,7 @@ const RESERVED_SLUGS = new Set([
 
 function CatalogoPublicoPage() {
   const { slug } = Route.useParams();
+  const { embed } = Route.useSearch();
   const slugNormalizado = slug.trim().toLowerCase();
   const slugReservado = RESERVED_SLUGS.has(slugNormalizado);
   const loaderData = Route.useLoaderData();
@@ -920,6 +925,7 @@ function CatalogoPublicoPage() {
           </div>
         </div>
       ) : null}
+      {!embed ? (
       <header className="relative z-[100] border-b border-white/30 bg-white/82 px-[clamp(10px,2vw,32px)] py-[clamp(7px,.7vw,12px)] shadow-[0_5px_24px_rgba(24,32,28,.06)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-[clamp(8px,1.2vw,20px)]">
           <div className="flex min-w-0 items-center gap-[clamp(7px,1vw,16px)]">
@@ -947,7 +953,10 @@ function CatalogoPublicoPage() {
           </nav> : null}
         </div>
       </header>
+      ) : null}
 
+
+      {!embed ? (
       <div className="relative z-[70] min-h-[clamp(78px,6.2vw,112px)] border-b border-white/40 bg-[#faf9f6]/78 shadow-[0_8px_24px_rgba(24,32,28,.05)] backdrop-blur-xl">
         {cargandoColeccionesPublicas ? (
           <div aria-hidden="true" className="mx-auto flex max-w-[1440px] justify-center gap-5 overflow-hidden px-4 py-3.5 sm:gap-7 sm:px-8">
@@ -1003,6 +1012,8 @@ function CatalogoPublicoPage() {
         </nav>
         ) : null}
       </div>
+
+      ) : null}
 
       <section id="inicio" className="relative z-30 h-[clamp(360px,calc(100svh-230px),620px)] w-full overflow-visible border-b border-[#1f1b1815] bg-[#17251f]">
         {imagenesPortada.length ? (
@@ -1290,6 +1301,7 @@ function CatalogoPublicoPage() {
           {config.direccion_contacto ? <a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(config.direccion_contacto)} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-6 sm:py-8 sm:pl-8"><span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#c8ae77]/55 bg-white/[.04] text-[#d4bc86] transition-colors group-hover:border-[#e0c991] group-hover:bg-white/[.08]"><Pin className="size-[18px] stroke-[1.35]" /></span><span className="min-w-0"><span className="block text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">Visítanos</span><span className="mt-1 block break-words text-sm text-[#203447]">{config.direccion_contacto}</span><span className="mt-1 block text-[10px] font-medium text-[#9b8150]">Ver ubicación ↗</span></span></a> : null}
         </div>
       </section>
+      {!embed ? (
       <footer className="border-t border-[#b89a62]/30 bg-[#f6f4ef] text-[#203447]">
         <div className="mx-auto max-w-7xl px-5 pb-7 pt-10 sm:px-8 sm:pb-8 sm:pt-14">
           <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr] lg:gap-12">
@@ -1336,6 +1348,7 @@ function CatalogoPublicoPage() {
           </div>
         </div>
       </footer>
+      ) : null}
     </main>
   );
 }
