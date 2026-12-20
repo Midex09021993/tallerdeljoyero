@@ -766,10 +766,10 @@ function CatalogoPublicoPage() {
             </div>
             {imagenesPortada.length > 1 ? (
               <>
-                <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual - 1 + imagenesPortada.length) % imagenesPortada.length); setPortadaVisible(true); }, 220); }} aria-label="Fotografía anterior" className="absolute left-4 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/20 text-white opacity-100 shadow-sm backdrop-blur-md transition hover:bg-black/40 sm:opacity-0 sm:group-hover:opacity-100">
+                <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual - 1 + imagenesPortada.length) % imagenesPortada.length); setPortadaVisible(true); }, 220); }} aria-label="Fotografía anterior" className="absolute left-4 top-1/2 z-20 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/20 text-white shadow-sm backdrop-blur-md transition hover:bg-black/40 sm:grid sm:opacity-0 sm:group-hover:opacity-100">
                   <ChevronLeft className="size-5" />
                 </button>
-                <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual + 1) % imagenesPortada.length); setPortadaVisible(true); }, 220); }} aria-label="Fotografía siguiente" className="absolute right-4 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/20 text-white opacity-100 shadow-sm backdrop-blur-md transition hover:bg-black/40 sm:opacity-0 sm:group-hover:opacity-100">
+                <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual + 1) % imagenesPortada.length); setPortadaVisible(true); }, 220); }} aria-label="Fotografía siguiente" className="absolute right-4 top-1/2 z-20 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/20 text-white shadow-sm backdrop-blur-md transition hover:bg-black/40 sm:grid sm:opacity-0 sm:group-hover:opacity-100">
                   <ChevronRight className="size-5" />
                 </button>
               </>
