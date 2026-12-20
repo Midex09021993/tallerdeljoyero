@@ -1136,6 +1136,8 @@ export type Database = {
           created_at: string
           campana_barra: NonNullable<Json>
           color_titulos: string
+          color_categorias: string
+          color_colecciones: string
           descripcion: string | null
           direccion_contacto: string | null
           email_contacto: string | null
@@ -6311,6 +6313,8 @@ export type Database = {
         Args: { _slug: string }
         Returns: {
           color_titulos: string
+          color_categorias: string
+          color_colecciones: string
         }[]
       }
       obtener_contacto_catalogo_publico: {
