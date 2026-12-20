@@ -825,7 +825,7 @@ function CatalogoPublicoPage() {
   }
 
   return (
-    <main className="min-h-screen [scrollbar-gutter:stable] text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
+    <main className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
       {campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
       {(campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
         <div
