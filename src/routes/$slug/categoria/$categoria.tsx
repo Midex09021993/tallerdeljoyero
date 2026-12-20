@@ -109,17 +109,21 @@ function CategoriaPublicaPage() {
   return (
     <main className="min-h-screen text-[#29231d]" style={{ backgroundColor: colorFondo }}>
       <header className="sticky top-0 z-[100] border-b border-[#1f1b1815] bg-white/95 px-3 py-2.5 shadow-[0_3px_14px_rgba(30,25,18,.04)] backdrop-blur sm:px-8 sm:py-3">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
+        <div className="relative mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <button type="button" onClick={() => setMenuAbierto((open) => !open)} aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#234a38] transition-colors hover:bg-[#8a6b36]/10 lg:hidden">
-              {menuAbierto ? <X className="size-6" /> : <Menu className="size-6" />}
+            <button type="button" onClick={() => setMenuAbierto((open) => !open)} aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuAbierto} className="grid size-9 shrink-0 place-items-center rounded-full text-[#234a38] transition-colors hover:bg-[#8a6b36]/10 lg:hidden">
+              {menuAbierto ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
-            <Link to="/$slug" params={{ slug: catalogoSlug }} aria-label={"Inicio de " + config.nombre_publico} className="flex min-w-0 items-center">
-              {config.logo_url && !logoError ? <img src={config.logo_url} alt={config.nombre_publico} onError={() => setLogoError(true)} className="h-9 max-w-[170px] object-contain sm:h-11 sm:max-w-[220px]" /> : <span className="max-w-[170px] truncate font-display text-base font-semibold text-[#234a38] sm:text-xl">{config.nombre_publico}</span>}
+            <Link to="/$slug" params={{ slug: catalogoSlug }} aria-label={"Inicio de " + config.nombre_publico} className="flex min-w-0 items-center gap-2.5">
+              {config.logo_url && !logoError ? <img src={config.logo_url} alt="" onError={() => setLogoError(true)} className="h-8 max-w-[54px] object-contain sm:h-9 sm:max-w-[64px]" /> : null}
+              <span className="max-w-[190px] truncate font-display text-sm font-semibold text-[#234a38] sm:text-base">{config.nombre_publico}</span>
             </Link>
           </div>
-          <Link to="/$slug" params={{ slug: catalogoSlug }} className="hidden text-xs font-semibold text-[#80663c] hover:underline sm:inline-flex">Ver todas las categorías</Link>
-          <Link to="/$slug" params={{ slug: catalogoSlug }} className="inline-flex rounded-full border border-[#e5dfd5] px-3 py-2 text-[10px] font-semibold text-[#234a38] sm:hidden">Todas las categorías</Link>
+          <div className="justify-self-center whitespace-nowrap text-[9px] font-semibold uppercase tracking-[.22em] text-[#8a6b36] sm:text-[10px] sm:tracking-[.28em]">Showroom · Joyería</div>
+          <nav className="hidden items-center justify-self-end gap-5 text-[11px] font-semibold text-[#625b54] sm:flex" aria-label="Navegación del catálogo">
+            <Link to="/$slug" params={{ slug: catalogoSlug }} className="transition-colors hover:text-[#174633]">Inicio</Link>
+            <a href="#categoria-busqueda" className="inline-flex items-center gap-1.5 transition-colors hover:text-[#174633]"><Search className="size-3.5" /> Buscar</a>
+          </nav>
         </div>
         {menuAbierto ? <nav className="absolute inset-x-0 top-full z-[110] max-h-[70vh] overflow-y-auto border-b border-[#1f1b1815] bg-white px-4 pb-4 shadow-[0_14px_28px_rgba(0,0,0,.14)]" aria-label="Menú principal">
           <Link onClick={() => setMenuAbierto(false)} to="/$slug" params={{ slug: catalogoSlug }} className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inicio</Link>
