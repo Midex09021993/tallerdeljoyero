@@ -57,13 +57,14 @@ function CategoriaPublicaPage() {
   const { data: colorTitulosRows = [] } = useQuery({
     queryKey: ["catalogo-color-titulos-publico", catalogoSlug],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("obtener_paleta_catalogo_publico", { _slug: catalogoSlug });
+      const { data, error } = await supabase.rpc("obtener_identidad_visual_catalogo_publico", { _slug: catalogoSlug });
       if (error) throw error;
       return data ?? [];
     },
     staleTime: 60_000,
   });
-  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_categorias ?? "") ? colorTitulosRows[0].color_categorias : "#98713D";
+  const colorFondo = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_fondo ?? "") ? colorTitulosRows[0].color_fondo : "#F3F5F7";
+  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_acento ?? "") ? colorTitulosRows[0].color_acento : "#668A9C";
   const config = rows[0];
   const categorias = Array.from(new Set(rows.map((row) => row.categoria).filter((value): value is string => Boolean(value))));
   const categoriaActual = categorias.find((item) => normalizarSlugCategoria(item) === categoriaSlug);
@@ -87,7 +88,7 @@ function CategoriaPublicaPage() {
     : "Precio a consultar";
 
   return (
-    <main className="min-h-screen bg-white text-[#29231d]">
+    <main className="min-h-screen text-[#29231d]" style={{ backgroundColor: colorFondo }}>
       <header className="sticky top-0 z-[100] border-b border-[#1f1b1815] bg-white/95 px-3 py-2.5 shadow-[0_3px_14px_rgba(30,25,18,.04)] backdrop-blur sm:px-8 sm:py-3">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
