@@ -222,7 +222,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
         <div className="grid min-h-0 gap-5 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
 {canManageCategories ? (
           <div className="grid min-w-0 grid-cols-1 gap-2 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)_auto] md:items-center">
-            <select value={parentId} onChange={(e) => setParentId(e.target.value)} className="h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-gold/40">
+            <select value={parentId} onChange={(e) => { const selectedId = e.target.value; setParentId(selectedId); if (selectedId) setCategoriasExpandidas((actual) => actual.includes(selectedId) ? actual : [...actual, selectedId]); }} className="h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-gold/40">
               <option value="">Categoría principal</option>
               {categorias.filter((item) => !item.parent_id).map((item) => <option key={item.id} value={item.id}>Subcategoría de: {item.nombre}</option>)}
             </select>
@@ -246,7 +246,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
             <p className="text-sm text-muted-foreground">Cargando categorías…</p>
           ) : categorias.length ? (
             <div className="divide-y divide-border rounded-2xl border border-border">
-              {categorias.filter((item) => !item.parent_id).map((item) => {
+              {categorias.filter((item) => !item.parent_id && (!parentId || item.id === parentId)).map((item) => {
                 return (
                   <div key={item.id}>
                     <div className="flex min-w-0 items-center gap-2 p-3 sm:gap-3">
