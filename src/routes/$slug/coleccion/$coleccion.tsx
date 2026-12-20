@@ -24,11 +24,14 @@ type Row = {
 };
 
 export const Route = createFileRoute("/$slug/coleccion/$coleccion")({
-  head: ({ params }) => ({
+  validateSearch: (search: Record<string, unknown>) => ({
+    embed: search.embed === true || search.embed === "true",
+  }),
+  head: ({ params, search }) => ({
     meta: [
       { title: `Colección ${params.coleccion} | ${params.slug} · Taller del Joyero` },
       { name: "description", content: `Descubre las joyas de la colección ${params.coleccion} publicadas por ${params.slug} en su catálogo digital.` },
-      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "robots", content: search.embed === true ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Taller del Joyero" },
     ],
@@ -39,6 +42,7 @@ export const Route = createFileRoute("/$slug/coleccion/$coleccion")({
 
 function ColeccionPublicaPage() {
   const { slug, coleccion } = Route.useParams();
+  const { embed } = Route.useSearch();
   const catalogoSlug = slug.trim().toLowerCase();
   const coleccionSlug = coleccion.trim().toLowerCase();
 
@@ -75,15 +79,15 @@ function ColeccionPublicaPage() {
 
   return (
     <main className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
-      <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-5 py-5 sm:px-8">
+      {!embed ? <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-5 py-5 sm:px-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          <Link to="/$slug" params={{ slug: catalogoSlug }} className="inline-flex items-center gap-2 text-xs font-semibold"><ArrowLeft className="size-4" /> {config.nombre_publico}</Link>
+          <Link to="/$slug" params={{ slug: catalogoSlug }} search={{ embed }} className="inline-flex items-center gap-2 text-xs font-semibold"><ArrowLeft className="size-4" /> {config.nombre_publico}</Link>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void navigator.share?.({ title: config.coleccion_nombre ?? "Colección", url: window.location.href })} className="rounded-full border border-[#1f1b1820] px-3 py-2 text-xs font-semibold"><Share2 className="mr-1.5 inline size-3.5" /> Compartir</button>
             {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noreferrer" className="rounded-full bg-[#1f1b18] px-3.5 py-2 text-xs font-semibold text-white">WhatsApp</a> : null}
           </div>
         </div>
-      </header>
+      </header> : null}
       <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <p className="text-[10px] font-bold uppercase tracking-[.3em] text-[#8a6b36]">Colección</p>
         <h1 className="mt-3 font-display text-5xl" style={{ color: colorColecciones }}>{config.coleccion_nombre}</h1>
@@ -92,7 +96,7 @@ function ColeccionPublicaPage() {
         <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {productos.map((producto) => (
             <article key={producto.producto_id} className="group">
-              <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: undefined }} className="block">
+              <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/coleccion/${coleccionSlug}${embed ? "?embed=true" : ""}`, embed }} className="block">
                 <div className="relative aspect-square overflow-hidden rounded-[22px] bg-white">
                   {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} className="size-full object-contain p-4 transition duration-700 group-hover:scale-[1.025]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center"><Box className="size-10 text-[#8a6b36]" /></div>}
                 </div>
@@ -108,7 +112,7 @@ function ColeccionPublicaPage() {
           ))}
         </div>
       </section>
-      <footer className="mx-auto max-w-7xl px-5 py-10 sm:px-8 text-xs text-[#746b62]"><Sparkles className="size-4 text-[#8a6b36]" /></footer>
+      {!embed ? <footer className="mx-auto max-w-7xl px-5 py-10 sm:px-8 text-xs text-[#746b62]"><Sparkles className="size-4 text-[#8a6b36]" /></footer> : null}
     </main>
   );
 }
