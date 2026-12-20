@@ -835,10 +835,29 @@ function CatalogoPublicoPage() {
             </div>
           </section>
         ) : null}
+        <section aria-labelledby="categorias-publicas-titulo" className="mb-12">
+          <div className="mb-7 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-[.28em] text-[#9a7946]">Explora</p>
+            <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl text-[#173c2d]">Nuestras categorías</h2>
+            <p className="mt-2 text-sm text-[#746b62]">Encuentra tus joyas por tipo y estilo.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {Array.from(new Map(productos.map((producto) => [producto.categoria, producto])).values()).map((producto) => (
+              <Link key={producto.categoria} to="/$slug/categoria/$categoria" params={{ slug: slugNormalizado, categoria: encodeURIComponent(producto.categoria.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) }} className="group overflow-hidden rounded-2xl border border-[#e9e2d8] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_16px_38px_-24px_rgba(45,34,18,.35)]">
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#f7f4ef]">
+                  {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" /> : <div className="grid size-full place-items-center"><Gem className="size-10 text-[#b89a5b]" /></div>}
+                </div>
+                <div className="px-2 py-3 text-center sm:px-3 sm:py-4">
+                  <h3 className="text-sm font-semibold text-[#174633] sm:text-base">{producto.categoria}</h3>
+                  <p className="mt-1 text-[10px] text-[#81786e]">Explorar categoría</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
         <div className="flex flex-col gap-5">
           <div className="text-center">
-            <h2 className="font-display text-4xl">Nuestras categorías</h2>
-            <p className="mt-2 text-sm text-[#746b62]">Encuentra tus joyas por tipo y estilo.</p>
+            <h2 className="font-display text-3xl">Todos los productos</h2>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative">
