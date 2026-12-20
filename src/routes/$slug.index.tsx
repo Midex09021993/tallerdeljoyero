@@ -695,15 +695,11 @@ function CatalogoPublicoPage() {
                     className="grid size-7 place-items-center rounded-full text-white transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                   >
                     {key === "facebook" ? (
-                      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[17px]">
-                        <defs>
-                          <mask id="facebook-transparent-cutout">
-                            <rect width="24" height="24" fill="black" />
-                            <circle cx="12" cy="12" r="12" fill="white" />
-                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" fill="black" />
-                          </mask>
-                        </defs>
-                        <circle cx="12" cy="12" r="12" fill="white" mask="url(#facebook-transparent-cutout)" />
+                      <svg viewBox="0 0 550 550" aria-hidden="true" className="size-[17px]">
+                        <path
+                          fill="white"
+                          d="M238 2 L178 17 L136 37 L93 68 L58 105 L33 143 L9 203 L0 259 L2 311 L9 346 L24 388 L45 426 L68 456 L100 487 L131 509 L168 528 L207 540 L207 361 L151 358 L151 275 L207 272 L207 223 L213 184 L228 149 L253 123 L279 109 L316 101 L367 101 L402 107 L403 184 L361 184 L336 189 L318 203 L311 219 L309 273 L398 275 L382 359 L309 360 L311 547 L371 532 L413 512 L455 482 L491 444 L515 408 L539 350 L549 291 L547 237 L539 199 L515 141 L482 94 L444 58 L408 34 L350 10 L290 0 Z"
+                        />
                       </svg>
                     ) : key === "tiktok" ? (
                       <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[17px]" fill="currentColor">
