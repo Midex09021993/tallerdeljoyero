@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Plus, Tags, Trash2, X } from "lucide-react";
+import { Check, Pencil, Plus, Tags, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Categoria = {
@@ -34,6 +34,8 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
   const [subiendoCategoriaId, setSubiendoCategoriaId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [categoriaPendienteEliminar, setCategoriaPendienteEliminar] = useState<Categoria | null>(null);
+  const [categoriaEditandoId, setCategoriaEditandoId] = useState<string | null>(null);
+  const [nombreEdicion, setNombreEdicion] = useState("");
 
   const cargar = useCallback(async () => {
     if (!participanteId) return;
@@ -125,6 +127,35 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
       onChanged();
     }
     setSubiendoCategoriaId(null);
+  }
+
+  async function guardarNombre(item: Categoria) {
+    if (!canManageCategories) return;
+    const limpio = nombreEdicion.trim();
+    if (!limpio) return setError("Escribe un nombre para la categoría.");
+    if (limpio === item.nombre) {
+      setCategoriaEditandoId(null);
+      setNombreEdicion("");
+      return;
+    }
+    const slugBase = slugify(limpio);
+    const padre = item.parent_id ? categorias.find((categoria) => categoria.id === item.parent_id) : null;
+    const slug = (padre ? `${padre.slug}-${slugBase}` : slugBase).slice(0, 80).replace(/-+$/g, "");
+    setGuardando(true);
+    setError(null);
+    const { error: updateError } = await supabase
+      .from("catalogo_categorias")
+      .update({ nombre: limpio, slug })
+      .eq("id", item.id)
+      .eq("participante_id", participanteId);
+    if (updateError) setError(updateError.code === "23505" ? "Ya existe una categoría o subcategoría con ese nombre en este nivel." : updateError.message);
+    else {
+      setCategoriaEditandoId(null);
+      setNombreEdicion("");
+      await cargar();
+      onChanged();
+    }
+    setGuardando(false);
   }
 
   async function cambiarActivo(item: Categoria) {
@@ -220,8 +251,12 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                     <div className="flex min-w-0 items-center gap-2 p-3 sm:gap-3">
                       <div className="flex min-w-0 flex-1 items-center gap-2 text-left">
                         <Tags className="size-4 shrink-0 text-gold" />
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold">{item.nombre}</span>
+                        <span className="min-w-0 flex-1">
+                          {categoriaEditandoId === item.id ? (
+                            <input autoFocus value={nombreEdicion} onChange={(event) => setNombreEdicion(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void guardarNombre(item); if (event.key === "Escape") setCategoriaEditandoId(null); }} className="h-8 w-full rounded-lg border border-gold/40 bg-background px-2 text-sm" aria-label={`Nuevo nombre de ${item.nombre}`} />
+                          ) : (
+                            <span className="block truncate text-sm font-semibold">{item.nombre}</span>
+                          )}
                           <span className="block text-[10px] text-muted-foreground">/{item.slug} · Categoría principal{item.imagen_portada_url ? " · Portada personalizada" : ""}</span>
                         </span>
                       </div>
@@ -232,13 +267,47 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                       {item.imagen_portada_url ? <button type="button" onClick={() => void quitarImagenPortada(item)} disabled={subiendoCategoriaId !== null} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px]">Automática</button> : null}
                       {canManageCategories ? (
                       <>
+                        {categoriaEditandoId === item.id ? (
+                          <button type="button" onClick={() => void guardarNombre(item)} disabled={guardando} className="shrink-0 rounded-lg border border-gold/40 p-2 text-gold" aria-label="Guardar nombre"><Check className="size-4" /></button>
+                        ) : (
+                          <button type="button" onClick={() => { setCategoriaEditandoId(item.id); setNombreEdicion(item.nombre); }} className="shrink-0 rounded-lg border border-border p-2 text-muted-foreground" aria-label={`Editar ${item.nombre}`}><Pencil className="size-4" /></button>
+                        )}
                         <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setError(null); requestAnimationFrame(() => nombreInputRef.current?.focus()); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
                       <button type="button" onClick={() => void cambiarActivo(item)} className="shrink-0 rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{item.activo ? "Activa" : "Oculta"}</button>
                       <button type="button" onClick={() => setCategoriaPendienteEliminar(item)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-destructive/5 hover:text-destructive" aria-label={`Eliminar ${item.nombre}`}><Trash2 className="size-4" /></button>
                       </>
                       ) : null}
                     </div>
-
+                    {categorias.filter((hija) => hija.parent_id === item.id).length ? (
+                      <div className="border-t border-border/70 bg-surface-muted/25 px-3 py-2 sm:pl-10">
+                        <p className="mb-2 text-[9px] font-bold uppercase tracking-[.16em] text-muted-foreground">Subcategorías</p>
+                        <div className="space-y-1.5">
+                          {categorias.filter((hija) => hija.parent_id === item.id).map((hija) => (
+                            <div key={hija.id} className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-card px-3 py-2">
+                              <span className="min-w-0 flex-1">
+                                {categoriaEditandoId === hija.id ? (
+                                  <input autoFocus value={nombreEdicion} onChange={(event) => setNombreEdicion(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void guardarNombre(hija); if (event.key === "Escape") setCategoriaEditandoId(null); }} className="h-8 w-full rounded-lg border border-gold/40 bg-background px-2 text-sm" aria-label={`Nuevo nombre de ${hija.nombre}`} />
+                                ) : <span className="block truncate text-xs font-semibold">{hija.nombre}</span>}
+                                <span className="block text-[10px] text-muted-foreground">/{hija.slug}</span>
+                              </span>
+                              {canManageCategories ? (
+                                <>
+                                  {categoriaEditandoId === hija.id ? (
+                                    <button type="button" onClick={() => void guardarNombre(hija)} disabled={guardando} className="rounded-lg border border-gold/40 p-2 text-gold" aria-label="Guardar nombre"><Check className="size-4" /></button>
+                                  ) : (
+                                    <button type="button" onClick={() => { setCategoriaEditandoId(hija.id); setNombreEdicion(hija.nombre); }} className="rounded-lg border border-border p-2 text-muted-foreground" aria-label={`Editar ${hija.nombre}`}><Pencil className="size-4" /></button>
+                                  )}
+                                  <button type="button" onClick={() => void cambiarActivo(hija)} className="rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{hija.activo ? "Activa" : "Oculta"}</button>
+                                  <button type="button" onClick={() => setCategoriaPendienteEliminar(hija)} className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/5 hover:text-destructive" aria-label={`Eliminar ${hija.nombre}`}><Trash2 className="size-4" /></button>
+                                </>
+                              ) : <span className="rounded-full bg-surface-muted px-2 py-1 text-[10px]">{hija.activo ? "Activa" : "Oculta"}</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="border-t border-border/70 bg-surface-muted/20 px-4 py-2 text-[10px] text-muted-foreground sm:pl-10">Sin subcategorías todavía.</p>
+                    )}
                   </div>
                 );
               })}
