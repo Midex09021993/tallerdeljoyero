@@ -880,6 +880,7 @@ function CatalogoPublicoPage() {
               ref={carruselCategoriasRef}
               className="snap-x snap-mandatory items-center gap-3 scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 lg:gap-6"
               style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "14%", scrollPaddingInline: "14%", WebkitOverflowScrolling: "touch" }}
+              onScroll={(event) => { const track = event.currentTarget; const center = track.scrollLeft + track.clientWidth / 2; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]")); let nearestIndex = 0; let nearestDistance = Number.POSITIVE_INFINITY; cards.forEach((card, index) => { const distance = Math.abs(card.offsetLeft + card.clientWidth / 2 - center); if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; } }); setIndiceCategoriaActiva(nearestIndex); }}
             >
               {productosPorCategoria.map((producto, index) => (
                 <Link
