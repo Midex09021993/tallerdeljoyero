@@ -17,13 +17,14 @@ type Props = {
   participanteId: string;
   onClose: () => void;
   onChanged: () => void;
+  canManageCategories: boolean;
 };
 
 function slugify(value: string) {
   return value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 }
 
-export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChanged }: Props) {
+export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChanged, canManageCategories }: Props) {
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [nombre, setNombre] = useState("");
   const nombreInputRef = useRef<HTMLInputElement>(null);
@@ -55,6 +56,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
   }, [open, cargar]);
 
   async function crear() {
+    if (!canManageCategories) return;
     const limpio = nombre.trim();
     if (!limpio) return setError("Escribe el nombre de la categoría.");
     setGuardando(true);
@@ -127,6 +129,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
   }
 
   async function cambiarActivo(item: Categoria) {
+    if (!canManageCategories) return;
     const { error: updateError } = await supabase
       .from("catalogo_categorias")
       .update({ activo: !item.activo })
@@ -140,6 +143,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
   }
 
   async function eliminar(item: Categoria) {
+    if (!canManageCategories) return;
     setError(null);
     setGuardando(true);
     if (!item.parent_id) {
@@ -179,12 +183,13 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Catálogo maestro</p>
             <h2 className="mt-1 text-xl font-semibold">Categorías</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Las categorías y subcategorías se comparten con todas las joyerías.</p>
+            <p className="mt-1 text-xs text-muted-foreground">{canManageCategories ? "FADILAB administra el catálogo maestro compartido. Los cambios de estructura se sincronizan con las joyerías." : "Catálogo maestro administrado por FADILAB. Aquí solo puedes personalizar la fotografía de portada de tu joyería."}</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-xl p-2 text-muted-foreground hover:bg-surface-muted" aria-label="Cerrar"><X className="size-5" /></button>
         </div>
 
         <div className="grid min-h-0 gap-5 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+{canManageCategories ? (
           <div className="grid min-w-0 grid-cols-1 gap-2 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)_auto] md:items-center">
             <select value={parentId} onChange={(e) => setParentId(e.target.value)} className="h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-gold/40">
               <option value="">Categoría principal</option>
@@ -202,6 +207,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
               <Plus className="size-4" /> Agregar
             </button>
           </div>
+          ) : null}
 
           {error ? <p className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">{error}</p> : null}
 
@@ -228,9 +234,13 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                         <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={subiendoCategoriaId !== null} onChange={(event) => void cambiarImagenPortada(item, event)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
                       </label>
                       {item.imagen_portada_url ? <button type="button" onClick={() => void quitarImagenPortada(item)} disabled={subiendoCategoriaId !== null} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px]">Automática</button> : null}
-                      <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setError(null); setCategoriasExpandidas((actual) => actual.includes(item.id) ? actual : [...actual, item.id]); requestAnimationFrame(() => nombreInputRef.current?.focus()); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
+                      {canManageCategories ? (
+                      <>
+                        <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setError(null); setCategoriasExpandidas((actual) => actual.includes(item.id) ? actual : [...actual, item.id]); requestAnimationFrame(() => nombreInputRef.current?.focus()); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
                       <button type="button" onClick={() => void cambiarActivo(item)} className="shrink-0 rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{item.activo ? "Activa" : "Oculta"}</button>
                       <button type="button" onClick={() => setCategoriaPendienteEliminar(item)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-destructive/5 hover:text-destructive" aria-label={`Eliminar ${item.nombre}`}><Trash2 className="size-4" /></button>
+                      </>
+                      ) : null}
                     </div>
                     {expandida && (
                       <div className="space-y-1 bg-surface-muted/30 px-3 pb-3 pl-9 sm:pl-12">
@@ -240,8 +250,12 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                               <span className="block truncate text-sm">{child.nombre}</span>
                               <span className="block truncate text-[10px] text-muted-foreground">/{child.slug}</span>
                             </span>
-                            <button type="button" onClick={() => void cambiarActivo(child)} className="shrink-0 rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{child.activo ? "Activa" : "Oculta"}</button>
+                            {canManageCategories ? (
+                            <>
+                              <button type="button" onClick={() => void cambiarActivo(child)} className="shrink-0 rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{child.activo ? "Activa" : "Oculta"}</button>
                             <button type="button" onClick={() => setCategoriaPendienteEliminar(child)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/5 hover:text-destructive" aria-label={`Eliminar ${child.nombre}`}><Trash2 className="size-4" /></button>
+                            </>
+                            ) : null}
                           </div>
                         ))}
                       </div>
@@ -254,7 +268,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
             <p className="rounded-2xl border border-border p-6 text-center text-sm text-muted-foreground">Todavía no hay categorías.</p>
           )}
 
-          {categoriaPendienteEliminar && (
+          {canManageCategories && categoriaPendienteEliminar && (
             <div className="fixed inset-0 z-[80] grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="categoria-eliminar-title">
               <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-2xl">
                 <h3 id="categoria-eliminar-title" className="text-base font-semibold">Eliminar categoría</h3>
@@ -267,7 +281,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
             </div>
           )}
           <p className="text-[11px] text-muted-foreground">
-            Las categorías y subcategorías se sincronizan entre todos los catálogos. Al eliminar una opción, las joyas se conservan y quedan sin esa clasificación.
+            {canManageCategories ? "Las categorías y subcategorías se sincronizan entre todos los catálogos. Al eliminar una opción, las joyas se conservan y quedan sin esa clasificación." : "Las categorías y subcategorías son comunes a todas las joyerías. La fotografía que selecciones se guarda únicamente en tu catálogo."}
           </p>
         </div>
       </div>
