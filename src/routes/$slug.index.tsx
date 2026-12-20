@@ -870,8 +870,8 @@ function CatalogoPublicoPage() {
                   key={producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: producto.categoria.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }}
-                  className="group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[22px] border border-[#e9e2d8] bg-white shadow-[0_12px_34px_-24px_rgba(45,34,18,.28)] transition duration-500 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_22px_42px_-24px_rgba(45,34,18,.35)]"
-                  style={{ flex: "0 0 84%", width: "84%", maxWidth: 390 }}
+                  className="group relative block aspect-square min-w-0 basis-[84%] snap-center overflow-hidden rounded-[22px] border border-[#e9e2d8] bg-white shadow-[0_12px_34px_-24px_rgba(45,34,18,.28)] transition duration-500 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_22px_42px_-24px_rgba(45,34,18,.35)] sm:basis-[62%] lg:basis-[36%]"
+                  style={{ flexShrink: 0, maxWidth: 390 }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
