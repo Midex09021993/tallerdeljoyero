@@ -55,13 +55,13 @@ function ColeccionPublicaPage() {
   const { data: colorTitulosRows = [] } = useQuery({
     queryKey: ["catalogo-color-titulos-publico", catalogoSlug],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("obtener_color_titulos_catalogo_publico", { _slug: catalogoSlug });
+      const { data, error } = await supabase.rpc("obtener_paleta_catalogo_publico", { _slug: catalogoSlug });
       if (error) throw error;
       return data ?? [];
     },
     staleTime: 60_000,
   });
-  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_titulos ?? "") ? colorTitulosRows[0].color_titulos : "#174633";
+  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_titulos ?? "") ? colorTitulosRows[0].color_titulos : "#183B35";
   const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_colecciones ?? "") ? colorTitulosRows[0].color_colecciones : "#76536E";
 
   if (isLoading) return <Estado titulo="Cargando colección…" texto="Estamos preparando el escaparate." />;
