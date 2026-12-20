@@ -11,11 +11,12 @@ const PublicJewelConfigurator = lazy(() => import("@/components/PublicJewelConfi
 export const Route = createFileRoute("/$slug/$producto")({
   validateSearch: (search: Record<string, unknown>) => ({
     returnTo: typeof search.returnTo === "string" ? search.returnTo : undefined,
-    embed: search.embed === true || search.embed === "true",
+    embed: search.embed === true || search.embed === "true" ? true : undefined,
   }),
   head: ({ params, search }) => ({
     meta: [
       { name: "robots", content: search.embed === true ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
+    ], 
     meta: [
       { title: `Joya ${params.producto} | Catálogo ${params.slug} · Taller del Joyero` },
       { name: "description", content: `Consulta detalles, materiales y disponibilidad de esta joya del catálogo digital ${params.slug}.` },
