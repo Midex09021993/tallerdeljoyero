@@ -918,7 +918,7 @@ function CatalogoPublicoPage() {
               width={2400}
               height={1200}
               fetchPriority="high"
-              className={"absolute inset-0 size-full object-contain object-center will-change-transform transition-[opacity,transform] duration-1000 ease-in-out " + (portadaVisible ? "opacity-100" : "opacity-0")}
+              className={"absolute inset-0 size-full object-cover object-center will-change-transform transition-[opacity,transform] duration-1000 ease-in-out " + (portadaVisible ? "opacity-100" : "opacity-0")}
               onError={(event) => { event.currentTarget.style.display = "none"; }}
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
