@@ -61,7 +61,6 @@ function ColeccionPublicaPage() {
     },
     staleTime: 60_000,
   });
-  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_titulos ?? "") ? colorTitulosRows[0].color_titulos : "#183B35";
   const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_colecciones ?? "") ? colorTitulosRows[0].color_colecciones : "#76536E";
 
   if (isLoading) return <Estado titulo="Cargando colección…" texto="Estamos preparando el escaparate." />;
