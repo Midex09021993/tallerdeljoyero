@@ -3,7 +3,7 @@ import { ArrowUpDown, Box, Filter, Menu, Search, SlidersHorizontal, X } from "lu
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
-import { normalizarSlugCategoria } from "@/lib/catalogo-categoria-slug";
+import { normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 
 type Row = {
   slug: string;
@@ -40,6 +40,7 @@ function CategoriaPublicaPage() {
   const catalogoSlug = slug.trim().toLowerCase();
   const categoriaSlug = normalizarSlugCategoria(categoria);
   const [busqueda, setBusqueda] = useState("");
+  const [subcategoriaActiva, setSubcategoriaActiva] = useState("Todas");
   const [orden, setOrden] = useState("recientes");
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -66,19 +67,36 @@ function CategoriaPublicaPage() {
   const colorFondo = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_fondo ?? "") ? colorTitulosRows[0].color_fondo : "#F3F5F7";
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_acento ?? "") ? colorTitulosRows[0].color_acento : "#668A9C";
   const config = rows[0];
-  const categorias = Array.from(new Set(rows.map((row) => row.categoria).filter((value): value is string => Boolean(value))));
+  const categorias = Array.from(new Map(rows.flatMap((row) => {
+    const principal = separarCategoriaProducto(row.categoria).principal;
+    return principal ? [[normalizarSlugCategoria(principal), principal] as const] : [];
+  })).values());
   const categoriaActual = categorias.find((item) => normalizarSlugCategoria(item) === categoriaSlug);
+  const subcategorias = useMemo(() => {
+    const nombres = new Map<string, string>();
+    rows.forEach((row) => {
+      const partes = separarCategoriaProducto(row.categoria);
+      if (normalizarSlugCategoria(partes.principal) !== categoriaSlug || !partes.subcategoria) return;
+      const clave = normalizarSlugCategoria(partes.subcategoria);
+      if (!nombres.has(clave)) nombres.set(clave, partes.subcategoria);
+    });
+    return Array.from(nombres.values()).sort((a, b) => a.localeCompare(b, "es"));
+  }, [rows, categoriaSlug]);
   const productos = useMemo(() => {
     const unique = new Map<string, Row>();
-    rows.filter((row) => row.producto_id && row.categoria && normalizarSlugCategoria(row.categoria) === categoriaSlug)
-      .forEach((row) => { if (row.producto_id && !unique.has(row.producto_id)) unique.set(row.producto_id, row); });
+    rows.filter((row) => {
+      if (!row.producto_id || !row.categoria) return false;
+      const partes = separarCategoriaProducto(row.categoria);
+      return normalizarSlugCategoria(partes.principal) === categoriaSlug
+        && (subcategoriaActiva === "Todas" || normalizarSlugCategoria(partes.subcategoria) === normalizarSlugCategoria(subcategoriaActiva));
+    }).forEach((row) => { if (row.producto_id && !unique.has(row.producto_id)) unique.set(row.producto_id, row); });
     const query = busqueda.trim().toLowerCase();
     const result = Array.from(unique.values()).filter((item) => !query || [item.nombre, item.codigo, item.descripcion_producto].join(" ").toLowerCase().includes(query));
     if (orden === "precio-menor") result.sort((a, b) => (a.precio_desde ?? Number.MAX_SAFE_INTEGER) - (b.precio_desde ?? Number.MAX_SAFE_INTEGER));
     if (orden === "precio-mayor") result.sort((a, b) => (b.precio_desde ?? -1) - (a.precio_desde ?? -1));
     if (orden === "nombre") result.sort((a, b) => (a.nombre ?? "").localeCompare(b.nombre ?? "", "es"));
     return result;
-  }, [rows, categoriaSlug, busqueda, orden]);
+  }, [rows, categoriaSlug, subcategoriaActiva, busqueda, orden]);
 
   if (isLoading) return <Estado texto="Estamos preparando las joyas de esta categoría." />;
   if (error || !config || !categoriaActual) return <Estado texto="Esta categoría no está disponible o todavía no tiene productos publicados." />;
@@ -105,7 +123,7 @@ function CategoriaPublicaPage() {
         {menuAbierto ? <nav className="absolute inset-x-0 top-full z-[110] max-h-[70vh] overflow-y-auto border-b border-[#1f1b1815] bg-white px-4 pb-4 shadow-[0_14px_28px_rgba(0,0,0,.14)]" aria-label="Menú principal">
           <Link onClick={() => setMenuAbierto(false)} to="/$slug" params={{ slug: catalogoSlug }} className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inicio</Link>
           <p className="px-2 pb-2 pt-4 text-[10px] font-bold uppercase tracking-[.16em] text-[#9a7946]">Categorías</p>
-          {categorias.map((item) => <Link key={item} onClick={() => setMenuAbierto(false)} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-2 py-3 text-sm " + (item === categoriaActual ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#30271e] hover:bg-[#f7f4ef]")}>{item}</Link>)}
+          {categorias.map((item) => <Link key={item} onClick={() => setMenuAbierto(false)} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-2 py-3 text-sm " + (normalizarSlugCategoria(item) === categoriaSlug ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#30271e] hover:bg-[#f7f4ef]")}>{item.toLocaleUpperCase("es")}</Link>)}
         </nav> : null}
       </header>
       <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
@@ -114,6 +132,16 @@ function CategoriaPublicaPage() {
         </nav>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="font-display text-3xl sm:text-4xl" style={{ color: colorCategorias }}>{categoriaActual}</h1>
+          {subcategorias.length ? (
+            <nav aria-label={"Subcategorías de " + categoriaActual} className="mt-5 flex flex-wrap gap-2">
+              {["Todas", ...subcategorias].map((item) => (
+                <button key={item} type="button" onClick={() => setSubcategoriaActiva(item)} aria-pressed={subcategoriaActiva === item}
+                  className={"rounded-full border px-4 py-2 text-[10px] font-semibold uppercase tracking-[.12em] transition-colors " + (subcategoriaActiva === item ? "border-[#234a38] bg-[#234a38] text-white shadow-sm" : "border-[#ded8ce] bg-white/75 text-[#746b62] hover:border-[#b99b6b] hover:text-[#234a38]")}>
+                  {item === "Todas" ? "TODAS" : item.toLocaleUpperCase("es")}
+                </button>
+              ))}
+            </nav>
+          ) : null}
           <button type="button" onClick={() => setFiltrosAbiertos((value) => !value)} aria-expanded={filtrosAbiertos} className="inline-flex items-center gap-2 rounded-full border border-[#ded8ce] px-4 py-2 text-xs font-semibold lg:hidden"><Filter className="size-4" /> Filtros</button>
         </div>
         <div className="mt-7 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -126,7 +154,7 @@ function CategoriaPublicaPage() {
               <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Categorías</p>
               <div className="space-y-1">
                 <Link to="/$slug" params={{ slug: catalogoSlug }} className="block rounded-lg px-3 py-2 text-xs text-[#746b62] hover:bg-[#f7f4ef]">Todas</Link>
-                {categorias.map((item) => <Link key={item} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-3 py-2 text-xs transition " + (item === categoriaActual ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef]")}>{item}</Link>)}
+                {categorias.map((item) => <Link key={item} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-3 py-2 text-xs transition " + (normalizarSlugCategoria(item) === categoriaSlug ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef]")}>{item.toLocaleUpperCase("es")}</Link>)}
               </div>
             </div>
             <div>
