@@ -806,7 +806,7 @@ function CatalogoPublicoPage() {
           </div>
         </div>
       ) : null}
-      <header className="relative z-[100] border-b border-[#1f1b1815] bg-white px-3 py-2.5 sm:px-8 sm:py-3">
+      <header className="relative z-[100] border-b border-white/30 bg-white/82 px-3 py-2.5 shadow-[0_5px_24px_rgba(24,32,28,.06)] backdrop-blur-xl sm:px-8 sm:py-3">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
@@ -842,7 +842,7 @@ function CatalogoPublicoPage() {
         </div>
       </header>
 
-      <div ref={coleccionesNavRef} className="relative z-[70] min-h-[112px] border-b border-[#e9e2d8] bg-white">
+      <div ref={coleccionesNavRef} className="relative z-[70] min-h-[112px] border-b border-white/40 bg-[#faf9f6]/78 shadow-[0_8px_24px_rgba(24,32,28,.05)] backdrop-blur-xl">
         {cargandoColeccionesPublicas ? (
           <div aria-hidden="true" className="mx-auto flex max-w-[1440px] justify-center gap-5 overflow-hidden px-4 py-3.5 sm:gap-7 sm:px-8">
             {Array.from({ length: 8 }, (_, index) => <span key={index} className="flex w-[76px] shrink-0 flex-col items-center gap-2 sm:w-[82px]"><span className="size-[76px] rounded-full border-[3px] border-[#e7e0d5] bg-[#f5f1e9] sm:size-[82px]" /><span className="h-3 w-14 rounded bg-[#eee9e1]" /></span>)}
@@ -921,9 +921,9 @@ function CatalogoPublicoPage() {
               className={"absolute inset-0 size-full object-cover object-center will-change-transform transition-[opacity,transform] duration-1000 ease-in-out " + (portadaVisible ? "opacity-100" : "opacity-0")}
               onError={(event) => { event.currentTarget.style.display = "none"; }}
             />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101b18]/65 via-[#101b18]/32 to-[#101b18]/10" />
             <div className="relative z-10 flex h-full w-full items-center px-6 pb-24 pt-8 sm:px-12 sm:pb-28 lg:px-[7vw]">
-              <div className="max-w-2xl text-white drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]">
+              <div className="max-w-2xl rounded-[26px] border border-white/20 bg-[#101b18]/25 px-5 py-5 text-white shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)] sm:px-7 sm:py-6">
                 {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] text-white/85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
                 <h1 className="mt-4 max-w-2xl break-words font-display text-[clamp(2rem,4.1vw,4.5rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
                 {config.descripcion_publica?.trim() ? (
@@ -958,8 +958,8 @@ function CatalogoPublicoPage() {
             </div>
           </div>
         )}
-      <div className="absolute inset-x-0 bottom-4 z-30 mx-auto w-[calc(100%-2rem)] max-w-4xl sm:bottom-6 sm:w-[calc(100%-4rem)]">
-        <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group flex min-h-[58px] items-center gap-3 rounded-full border border-white/80 bg-white/90 p-2 pl-5 shadow-[0_12px_36px_rgba(35,29,20,.16)] backdrop-blur-xl transition-all duration-300 focus-within:border-[#b89a5b]/70 focus-within:bg-white focus-within:shadow-[0_16px_42px_rgba(35,29,20,.2)] sm:min-h-[68px] sm:gap-4 sm:pl-6">
+      <div className="absolute inset-x-0 bottom-[11%] z-30 mx-auto w-[calc(100%-2rem)] max-w-4xl sm:bottom-[9%] sm:w-[calc(100%-4rem)]">
+        <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group flex min-h-[58px] items-center gap-3 rounded-full border border-white/70 bg-white/72 p-2 pl-5 shadow-[inset_0_1px_0_rgba(255,255,255,.8)] shadow-[0_12px_36px_rgba(35,29,20,.16)] backdrop-blur-xl transition-all duration-300 focus-within:border-[#b89a5b]/70 focus-within:bg-white focus-within:shadow-[0_16px_42px_rgba(35,29,20,.2)] sm:min-h-[68px] sm:gap-4 sm:pl-6">
           <Search aria-hidden="true" className="size-[19px] shrink-0 text-[#746d63] sm:size-5" />
           <input
             type="search"
