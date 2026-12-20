@@ -946,7 +946,7 @@ function CatalogoPublicoPage() {
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-700" style={{ opacity: Math.min(0.46, Math.abs(index - indiceCategoriaActiva) * 0.2) }} />
                   </div>
                   <div className="absolute inset-x-0 bottom-0 bg-transparent px-4 py-3 text-center sm:py-4">
-                    <h3 className="text-[22px] font-bold tracking-wide sm:text-2xl" style={{ color: colorTitulos, WebkitTextStroke: "1px #fffdf8", textShadow: "0 1px 3px rgba(24,40,56,.55)" }}>{producto.categoria}</h3>
+                    <h3 className="font-display text-lg font-semibold uppercase tracking-[0.14em] sm:text-xl sm:tracking-[0.16em]" style={{ color: colorTitulos, fontFamily: "var(--font-display-family)", WebkitTextStroke: "0.35px rgba(255,253,248,.9)", textShadow: "0 2px 5px rgba(24,40,56,.42)" }}>{producto.categoria}</h3>
                   </div>
                 </Link>
               ))}
