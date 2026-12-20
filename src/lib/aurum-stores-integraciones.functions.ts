@@ -111,6 +111,25 @@ export const registrarDominioIntegracionAurumStores = createServerFn({ method: "
     if (existingError) throw new Error("No se pudo consultar el dominio registrado.");
     if (existing?.estado === "verificado") return { dominio: existing, dns_name: "_aurum-stores." + dominio, yaVerificado: true as const };
     if (existing?.estado === "pendiente") return { dominio: existing, dns_name: "_aurum-stores." + dominio, yaVerificado: false as const };
+    const tokenBytes = crypto.getRandomValues(new Uint8Array(24));
+    const nuevoToken = Array.from(tokenBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    if (existing?.estado === "revocado") {
+      const { data: reactivado, error: reactivateError } = await supabaseAdmin
+        .from("catalogo_integraciones_dominios")
+        .update({
+          solicitud_id: solicitud.id,
+          estado: "pendiente",
+          token_verificacion: nuevoToken,
+          verificado_at: null,
+          revocado_at: null,
+          creado_por: context.userId,
+        })
+        .eq("id", existing.id)
+        .select("*")
+        .single();
+      if (reactivateError || !reactivado) throw new Error("No se pudo reactivar el dominio para una nueva verificación.");
+      return { dominio: reactivado, dns_name: "_aurum-stores." + dominio, yaVerificado: false as const };
+    }
     const { data: created, error: insertError } = await supabaseAdmin
       .from("catalogo_integraciones_dominios")
       .insert({
@@ -119,6 +138,7 @@ export const registrarDominioIntegracionAurumStores = createServerFn({ method: "
         dominio,
         estado: "pendiente",
         metodo_verificacion: "dns_txt_manual",
+        token_verificacion: nuevoToken,
         creado_por: context.userId,
       })
       .select("*")
