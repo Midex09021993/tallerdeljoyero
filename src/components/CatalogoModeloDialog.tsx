@@ -138,7 +138,7 @@ async function prepararImagenCuadrada(file: File): Promise<File> {
 export function CatalogoModeloDialog({ open, producto, participanteId, categorias, onClose, onSaved, initialImageUrl, initialName, initialProject, initialPdf }: Props) {
   const [monedaConfigurada, setMonedaConfigurada] = useState("PEN");
   const [form, setForm] = useState({
-    codigo: "", nombre: "", slug: "", categoria: CATEGORIAS_PREDETERMINADAS[0] as string, descripcion: "",
+    codigo: "", nombre: "", slug: "", categoria: "", descripcion: "",
     imagen_principal_url: "", galeria: "", video_url: "", aurum_render_url: "",
     precio_desde: "", moneda: "PEN",
     metal_principal: "", peso_gramos: "", piedras: "", medidas: "", talla: "", modalidad_talla: "a_medida", sistema_tallas: "Peruana", tallas_disponibles: "",
@@ -186,7 +186,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
       codigo: producto?.codigo ?? "",
       nombre: producto?.nombre ?? initialName ?? "",
       slug: producto ? slugify(producto.nombre) : "",
-      categoria: producto?.categoria?.split(" / ")[0] ?? CATEGORIAS_PREDETERMINADAS[0],
+      categoria: producto?.categoria?.split(" / ")[0] ?? categorias[0] ?? CATEGORIAS_PREDETERMINADAS[0],
       descripcion: producto?.descripcion ?? "",
       imagen_principal_url: producto?.imagen_principal_url ?? initialImageUrl ?? "",
       galeria: Array.isArray(producto?.galeria) ? producto.galeria.join("\n") : "",
