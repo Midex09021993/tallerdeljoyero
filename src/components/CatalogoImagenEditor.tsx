@@ -7,7 +7,7 @@ type Props = {
   file: File;
   perfil?: Perfil;
   onCancel: () => void;
-  onConfirm: (file: File) => void;
+  onConfirm: (file: File) => void | Promise<void>;
 };
 
 type Guia = "ninguna" | "tercios" | "completa";
@@ -126,7 +126,10 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
   function mover(event: ReactPointerEvent<HTMLCanvasElement>) {
     const drag = dragRef.current;
     if (!drag) return;
-    setOffset({ x: drag.offsetX + event.clientX - drag.x, y: drag.offsetY + event.clientY - drag.y });
+    const rect = event.currentTarget.getBoundingClientRect();
+    const scaleX = event.currentTarget.width / Math.max(1, rect.width);
+    const scaleY = event.currentTarget.height / Math.max(1, rect.height);
+    setOffset({ x: drag.offsetX + (event.clientX - drag.x) * scaleX, y: drag.offsetY + (event.clientY - drag.y) * scaleY });
   }
 
   async function confirmar() {
@@ -162,7 +165,8 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
       ctx.restore();
       const blob = await new Promise<Blob>((resolve, reject) => output.toBlob((value) => value ? resolve(value) : reject(new Error("No se pudo generar el WebP.")), "image/webp", 0.9));
       const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
-      onConfirm(new File([blob], base + "-" + formato.width + "x" + formato.height + ".webp", { type: "image/webp", lastModified: Date.now() }));
+      await onConfirm(new File([blob], base + "-" + formato.width + "x" + formato.height + ".webp", { type: "image/webp", lastModified: Date.now() }));
+      setGuardando(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo preparar la fotografía.");
       setGuardando(false);
