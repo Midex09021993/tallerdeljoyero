@@ -544,9 +544,10 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [textoSuperiorPortada, setTextoSuperiorPortada] = useState("");
   const [campanasBarra, setCampanasBarra] = useState<CampanaBarra[]>([]);
   const [nieveNavidad, setNieveNavidad] = useState(false);
-  const [colorTitulos, setColorTitulos] = useState("#183B35");
-  const [colorCategorias, setColorCategorias] = useState("#98713D");
-  const [colorColecciones, setColorColecciones] = useState("#76536E");
+  const [colorFondo, setColorFondo] = useState("#F3F5F7");
+  const [colorTitulos, setColorTitulos] = useState("#19364D");
+  const [colorCategorias, setColorCategorias] = useState("#668A9C");
+  const [colorColecciones, setColorColecciones] = useState("#668A9C");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [subiendoLogo, setSubiendoLogo] = useState(false);
   const [imagenesPortada, setImagenesPortada] = useState<string[]>([]);
@@ -640,7 +641,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, color_titulos, color_categorias, color_colecciones").eq("participante_id", participanteId).maybeSingle(),
+      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, color_fondo, color_titulos, color_categorias, color_colecciones").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       if (configResult.error) {
@@ -658,9 +659,11 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setFrasePortada(configResult.data?.frase_portada ?? "");
       setTextoSuperiorPortada(configResult.data?.texto_superior_portada ?? "");
       setNieveNavidad(configResult.data?.nieve_navidad === true);
-      setColorTitulos(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_titulos ?? "") ? configResult.data!.color_titulos! : "#183B35");
-      setColorCategorias(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_categorias ?? "") ? configResult.data!.color_categorias! : "#98713D");
-      setColorColecciones(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_colecciones ?? "") ? configResult.data!.color_colecciones! : "#76536E");
+      setColorFondo(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_fondo ?? "") ? configResult.data!.color_fondo! : "#F3F5F7");
+      setColorTitulos(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_titulos ?? "") ? configResult.data!.color_titulos! : "#19364D");
+      const acentoGuardado = /^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_categorias ?? "") ? configResult.data!.color_categorias! : "#668A9C";
+      setColorCategorias(acentoGuardado);
+      setColorColecciones(acentoGuardado);
       const campanasGuardadas = normalizarCampanaBarra(configResult.data?.campana_barra);
       setCampanasBarra(campanasGuardadas.length ? campanasGuardadas : [{ ...CAMPANA_BARRA_INICIAL }]);
       // The showroom may use its own logo, independent from the workshop identity.
@@ -881,9 +884,10 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         texto_superior_portada: "SHOWROOM " + nombre.trim(),
         campana_barra: campanasBarra,
          nieve_navidad: nieveNavidad,
+        color_fondo: colorFondo,
         color_titulos: colorTitulos,
         color_categorias: colorCategorias,
-        color_colecciones: colorColecciones,
+        color_colecciones: colorCategorias,
         whatsapp: whatsapp.trim() || null,
         telefono_contacto: telefonoContacto.trim() || null,
         email_contacto: emailContacto.trim() || null,
@@ -966,68 +970,72 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
             <div>
               <p className="text-sm font-semibold">AURUM Color Studio</p>
-              <p className="mt-1 text-xs font-normal text-muted-foreground">Construye una identidad cromática equilibrada. Personaliza cada elemento o aplica una paleta profesional completa.</p>
+              <p className="mt-1 text-xs font-normal text-muted-foreground">Una identidad visual equilibrada: fondo, títulos y un acento compartido para categorías y colecciones.</p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              <button type="button" onClick={() => { setColorTitulos("#183B35"); setColorCategorias("#98713D"); setColorColecciones("#76536E"); }} className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-gold hover:shadow-sm">
-                <span className="block text-xs font-semibold">Heritage Gold</span>
-                <span className="mt-0.5 block text-[10px] text-muted-foreground">Análoga cálida</span>
-                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#183B35" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#98713D" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#76536E" }} /></span>
+              <button type="button" onClick={() => { setColorFondo("#F3F5F7"); setColorTitulos("#19364D"); setColorCategorias("#668A9C"); setColorColecciones("#668A9C"); }} className="rounded-xl border border-border bg-card p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-sm">
+                <span className="block text-xs font-semibold">Nordic Atelier</span>
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">Azul gris y champagne</span>
+                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#F3F5F7" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#19364D" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#668A9C" }} /></span>
               </button>
-              <button type="button" onClick={() => { setColorTitulos("#182838"); setColorCategorias("#B99A62"); setColorColecciones("#668A9C"); }} className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-gold hover:shadow-sm">
-                <span className="block text-xs font-semibold">Midnight Luxury</span>
-                <span className="mt-0.5 block text-[10px] text-muted-foreground">Complementaria</span>
-                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#182838" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#B99A62" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#668A9C" }} /></span>
+              <button type="button" onClick={() => { setColorFondo("#E9EEF2"); setColorTitulos("#182838"); setColorCategorias("#98713D"); setColorColecciones("#98713D"); }} className="rounded-xl border border-border bg-card p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-sm">
+                <span className="block text-xs font-semibold">Midnight Gallery</span>
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">Contraste profundo</span>
+                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#E9EEF2" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#182838" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#98713D" }} /></span>
               </button>
-              <button type="button" onClick={() => { setColorTitulos("#542B35"); setColorCategorias("#B88B75"); setColorColecciones("#687C68"); }} className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-gold hover:shadow-sm">
-                <span className="block text-xs font-semibold">Rose Atelier</span>
-                <span className="mt-0.5 block text-[10px] text-muted-foreground">Triádica suave</span>
-                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#542B35" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#B88B75" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#687C68" }} /></span>
+              <button type="button" onClick={() => { setColorFondo("#F6F4EF"); setColorTitulos("#29251F"); setColorCategorias("#8A6B36"); setColorColecciones("#8A6B36"); }} className="rounded-xl border border-border bg-card p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-sm">
+                <span className="block text-xs font-semibold">Warm Porcelain</span>
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">Marfil contemporáneo</span>
+                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#F6F4EF" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#29251F" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#8A6B36" }} /></span>
               </button>
-              <button type="button" onClick={() => { setColorTitulos("#263B55"); setColorCategorias("#668A9C"); setColorColecciones("#98713D"); }} className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-gold hover:shadow-sm">
-                <span className="block text-xs font-semibold">Ocean Platinum</span>
-                <span className="mt-0.5 block text-[10px] text-muted-foreground">Análoga fría</span>
-                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#263B55" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#668A9C" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#98713D" }} /></span>
+              <button type="button" onClick={() => { setColorFondo("#F5F0EE"); setColorTitulos("#542B35"); setColorCategorias("#B88B75"); setColorColecciones("#B88B75"); }} className="rounded-xl border border-border bg-card p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-sm">
+                <span className="block text-xs font-semibold">Rose Champagne</span>
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">Cálido y delicado</span>
+                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#F5F0EE" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#542B35" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#B88B75" }} /></span>
               </button>
-              <button type="button" onClick={() => { setColorTitulos("#29251F"); setColorCategorias("#8A6B36"); setColorColecciones("#526B62"); }} className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-gold hover:shadow-sm">
-                <span className="block text-xs font-semibold">Ivory Minimal</span>
-                <span className="mt-0.5 block text-[10px] text-muted-foreground">Neutra + acento</span>
-                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#29251F" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#8A6B36" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#526B62" }} /></span>
+              <button type="button" onClick={() => { setColorFondo("#F0F3F0"); setColorTitulos("#183B35"); setColorCategorias("#668A9C"); setColorColecciones("#668A9C"); }} className="rounded-xl border border-border bg-card p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-sm">
+                <span className="block text-xs font-semibold">Forest Platinum</span>
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">Verde joyero moderno</span>
+                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#F0F3F0" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#183B35" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#668A9C" }} /></span>
               </button>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              <label className="grid gap-2 rounded-xl border border-border bg-card p-3">
+              <label className="grid min-w-0 gap-2 rounded-xl border border-border bg-card p-3">
+                <span className="text-xs font-semibold">Fondo del showroom</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <input type="color" aria-label="Color Fondo del showroom" value={colorFondo} onChange={event => setColorFondo(event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1" />
+                  <input aria-label="Hexadecimal Fondo del showroom" value={colorFondo} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorFondo(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorFondo)) setColorFondo("#F3F5F7"); }} maxLength={7} className="h-10 min-w-0 w-full rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
+                </span>
+              </label>
+              <label className="grid min-w-0 gap-2 rounded-xl border border-border bg-card p-3">
                 <span className="text-xs font-semibold">Títulos principales</span>
-                <span className="text-[10px] text-muted-foreground">Encabezados del showroom</span>
-                <span className="flex items-center gap-2">
-                  <input type="color" aria-label="Color Títulos principales" value={colorTitulos} onChange={event => setColorTitulos(event.target.value.toUpperCase())} className="h-10 w-12 cursor-pointer rounded-lg border border-border bg-background p-1" />
-                  <input aria-label="Hexadecimal Títulos principales" value={colorTitulos} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorTitulos(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorTitulos)) setColorTitulos("#183B35"); }} maxLength={7} className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
+                <span className="flex min-w-0 items-center gap-2">
+                  <input type="color" aria-label="Color Títulos principales" value={colorTitulos} onChange={event => setColorTitulos(event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1" />
+                  <input aria-label="Hexadecimal Títulos principales" value={colorTitulos} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorTitulos(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorTitulos)) setColorTitulos("#19364D"); }} maxLength={7} className="h-10 min-w-0 w-full rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
                 </span>
               </label>
-              <label className="grid gap-2 rounded-xl border border-border bg-card p-3">
-                <span className="text-xs font-semibold">Categorías</span>
-                <span className="text-[10px] text-muted-foreground">Nombres de categorías</span>
-                <span className="flex items-center gap-2">
-                  <input type="color" aria-label="Color Categorías" value={colorCategorias} onChange={event => setColorCategorias(event.target.value.toUpperCase())} className="h-10 w-12 cursor-pointer rounded-lg border border-border bg-background p-1" />
-                  <input aria-label="Hexadecimal Categorías" value={colorCategorias} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorCategorias(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorCategorias)) setColorCategorias("#98713D"); }} maxLength={7} className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
-                </span>
-              </label>
-              <label className="grid gap-2 rounded-xl border border-border bg-card p-3">
-                <span className="text-xs font-semibold">Colecciones</span>
-                <span className="text-[10px] text-muted-foreground">Nombres de colecciones</span>
-                <span className="flex items-center gap-2">
-                  <input type="color" aria-label="Color Colecciones" value={colorColecciones} onChange={event => setColorColecciones(event.target.value.toUpperCase())} className="h-10 w-12 cursor-pointer rounded-lg border border-border bg-background p-1" />
-                  <input aria-label="Hexadecimal Colecciones" value={colorColecciones} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorColecciones(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorColecciones)) setColorColecciones("#76536E"); }} maxLength={7} className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
+              <label className="grid min-w-0 gap-2 rounded-xl border border-border bg-card p-3">
+                <span className="text-xs font-semibold">Acento · categorías y colecciones</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <input type="color" aria-label="Color Acento · categorías y colecciones" value={colorCategorias} onChange={event => setColorCategorias(event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1" />
+                  <input aria-label="Hexadecimal Acento · categorías y colecciones" value={colorCategorias} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorCategorias(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorCategorias)) setColorCategorias("#668A9C"); }} maxLength={7} className="h-10 min-w-0 w-full rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
                 </span>
               </label>
             </div>
-            <div className="rounded-xl border border-border bg-background p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Vista previa en vivo</p>
-              <p className="mt-3 font-display text-2xl" style={{ color: colorTitulos }}>Nuestras categorías</p>
-              <p className="mt-1 font-display text-xl" style={{ color: colorColecciones }}>Nuestras colecciones</p>
-              <p className="mt-2 text-sm font-semibold" style={{ color: colorCategorias }}>Anillos · Esmeraldas · Pulseras</p>
-              <p className="mt-2 text-[10px] text-muted-foreground">Los colores se aplicarán a las portadas, categorías y colecciones públicas.</p>
+            <div className="overflow-hidden rounded-xl border border-border" style={{ backgroundColor: colorFondo }}>
+              <div className="p-4 sm:p-5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: colorCategorias }}>VISTA PREVIA EN VIVO</p>
+                <p className="mt-3 font-display text-2xl" style={{ color: colorTitulos }}>Nuestras categorías</p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <div className="rounded-xl bg-white/85 p-2 text-center shadow-sm"><div className="mx-auto mb-2 aspect-square w-full rounded-lg bg-[#e6e9eb]"/><span className="text-[10px] font-semibold" style={{ color: colorCategorias }}>ANILLOS</span></div>
+                  <div className="rounded-xl bg-white/85 p-2 text-center shadow-sm"><div className="mx-auto mb-2 aspect-square w-full rounded-lg bg-[#e6e9eb]"/><span className="text-[10px] font-semibold" style={{ color: colorCategorias }}>COLLARES</span></div>
+                  <div className="rounded-xl bg-white/85 p-2 text-center shadow-sm"><div className="mx-auto mb-2 aspect-square w-full rounded-lg bg-[#e6e9eb]"/><span className="text-[10px] font-semibold" style={{ color: colorCategorias }}>PULSERAS</span></div>
+                </div>
+                <p className="mt-4 font-display text-xl" style={{ color: colorTitulos }}>Nuestras colecciones</p>
+                <p className="mt-1 text-xs" style={{ color: colorCategorias }}>Ediciones especiales · Piezas únicas</p>
+              </div>
             </div>
+            <p className="text-[10px] text-muted-foreground">Las categorías y colecciones comparten el color de acento para mantener una identidad coherente. Puedes cambiar los tres colores por separado.</p>
           </section>
           <details className="group rounded-2xl border border-border bg-card shadow-card transition-colors hover:border-gold/50 sm:col-span-2">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
