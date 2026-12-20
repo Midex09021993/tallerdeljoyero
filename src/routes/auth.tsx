@@ -20,7 +20,6 @@ function destinoSiguiente(): string | null {
   return destino === "/" ? null : destino;
 }
 
-const ContactoComercial = lazy(() => import("@/components/ContactoComercial").then((module) => ({ default: module.ContactoComercial })));
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
