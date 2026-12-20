@@ -9,7 +9,7 @@ import { nombreCategoriaPublica, normalizarSlugCategoria, separarCategoriaProduc
 
 export const Route = createFileRoute("/$slug/")({
   validateSearch: (search: Record<string, unknown>) => ({
-    embed: search.embed === true || search.embed === "true" ? true : undefined,
+    ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
   loader: async ({ params }) => {
     const slug = params.slug.trim().toLowerCase();
@@ -42,8 +42,7 @@ export const Route = createFileRoute("/$slug/")({
       direccion_contacto: typeof contact["direccion_contacto"] === "string" ? contact["direccion_contacto"] as string : null,
     }));
   },
-  head: ({ params, loaderData, search }) => {
-    const embed = search.embed === true;
+  head: ({ params, loaderData }) => {
     const profile = (loaderData as CatalogoRow[] | undefined)?.[0];
     const name = profile?.nombre_publico?.trim() || params.slug;
     const description = profile?.descripcion_publica?.trim()
@@ -77,7 +76,7 @@ export const Route = createFileRoute("/$slug/")({
       meta: [
         { title: `Catálogo de joyería | ${name} · Taller del Joyero` },
         { name: "description", content: description },
-        { name: "robots", content: embed ? "noindex, nofollow" : profile ? "index, follow, max-image-preview:large" : "noindex, follow" },
+        { name: "robots", content: profile ? "index, follow, max-image-preview:large" : "noindex, follow" },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Taller del Joyero" },
         { property: "og:title", content: `Catálogo de joyería | ${name}` },
