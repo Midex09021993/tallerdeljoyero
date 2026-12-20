@@ -57,6 +57,16 @@ function CategoriaPublicaPage() {
     staleTime: 60_000,
   });
 
+  const { data: colorTitulosRows = [] } = useQuery({
+    queryKey: ["catalogo-color-titulos-publico", catalogoSlug],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("obtener_color_titulos_catalogo_publico", { _slug: catalogoSlug });
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60_000,
+  });
+  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_titulos ?? "") ? colorTitulosRows[0].color_titulos : "#174633";
   const config = rows[0];
   const categorias = Array.from(new Set(rows.map((row) => row.categoria).filter((value): value is string => Boolean(value))));
   const categoriaActual = categorias.find((item) => normalizar(item) === categoriaSlug);
@@ -105,7 +115,7 @@ function CategoriaPublicaPage() {
           <Link to="/$slug" params={{ slug: catalogoSlug }} className="hover:text-[#174633]">Inicio</Link><span className="mx-2">/</span><span className="text-[#29231d]">{categoriaActual}</span>
         </nav>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="font-display text-3xl text-[#173c2d] sm:text-4xl">{categoriaActual}</h1>
+          <h1 className="font-display text-3xl sm:text-4xl" style={{ color: colorTitulos }}>{categoriaActual}</h1>
           <button type="button" onClick={() => setFiltrosAbiertos((value) => !value)} aria-expanded={filtrosAbiertos} className="inline-flex items-center gap-2 rounded-full border border-[#ded8ce] px-4 py-2 text-xs font-semibold lg:hidden"><Filter className="size-4" /> Filtros</button>
         </div>
         <div className="mt-7 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
