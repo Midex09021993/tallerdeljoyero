@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpDown, Box, Filter, Menu, Search, SlidersHorizontal, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
@@ -41,6 +41,7 @@ function CategoriaPublicaPage() {
   const categoriaSlug = normalizarSlugCategoria(categoria);
   const [busqueda, setBusqueda] = useState("");
   const [subcategoriaActiva, setSubcategoriaActiva] = useState("Todas");
+  useEffect(() => { setSubcategoriaActiva("Todas"); }, [categoriaSlug]);
   const [orden, setOrden] = useState("recientes");
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
