@@ -26,13 +26,13 @@ type Row = {
 
 export const Route = createFileRoute("/$slug/categoria/$categoria")({
   validateSearch: (search: Record<string, unknown>) => ({
-    embed: search.embed === true || search.embed === "true" ? true : undefined,
+    ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
-  head: ({ params, search }) => ({
+  head: ({ params }) => ({
     meta: [
       { title: `${params.categoria === "todas-las-joyas" ? "Todas las joyas" : params.categoria.replace(/-/g, " ")} | Catálogo de joyería` },
       { name: "description", content: `Explora ${params.categoria === "todas-las-joyas" ? "todas las joyas" : "joyas y modelos de " + params.categoria.replace(/-/g, " ")} en el catálogo digital.` },
-      { name: "robots", content: search.embed === true ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
     ],
   }),
   component: CategoriaPublicaPage,
