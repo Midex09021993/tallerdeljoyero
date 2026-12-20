@@ -46,6 +46,7 @@ function CategoriaPublicaPage() {
   const [orden, setOrden] = useState("recientes");
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [logoError, setLogoError] = useState(false);
   const { data: rows = [], isLoading, error } = useQuery({
     queryKey: ["portal-publico-productos", catalogoSlug],
     queryFn: async () => {
@@ -96,9 +97,8 @@ function CategoriaPublicaPage() {
             <button type="button" onClick={() => setMenuAbierto((open) => !open)} aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#234a38] transition-colors hover:bg-[#8a6b36]/10 lg:hidden">
               {menuAbierto ? <X className="size-6" /> : <Menu className="size-6" />}
             </button>
-            <Link to="/$slug" params={{ slug: catalogoSlug }} aria-label={"Inicio de " + config.nombre_publico + " · AURUM LAB"} className="flex min-w-0 flex-col justify-center leading-none">
-              <span className="max-w-[min(48vw,220px)] truncate font-display text-[18px] italic tracking-tight text-[#a88745] sm:text-[27px]">{config.nombre_publico}</span>
-              <span className="mt-1.5 text-[8px] font-semibold uppercase tracking-[.24em] text-[#687887] sm:mt-2 sm:text-[9px] sm:tracking-[.3em]">AURUM LAB</span>
+            <Link to="/$slug" params={{ slug: catalogoSlug }} aria-label={"Inicio de " + config.nombre_publico} className="flex min-w-0 items-center">
+              {config.logo_url && !logoError ? <img src={config.logo_url} alt={config.nombre_publico} onError={() => setLogoError(true)} className="h-9 max-w-[170px] object-contain sm:h-11 sm:max-w-[220px]" /> : <span className="max-w-[170px] truncate font-display text-base font-semibold text-[#234a38] sm:text-xl">{config.nombre_publico}</span>}
             </Link>
           </div>
           <Link to="/$slug" params={{ slug: catalogoSlug }} className="hidden text-xs font-semibold text-[#80663c] hover:underline sm:inline-flex">Ver todas las categorías</Link>
