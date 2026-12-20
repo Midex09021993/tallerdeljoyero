@@ -8,6 +8,7 @@ import { CatalogoColeccionesDialog } from "@/components/CatalogoColeccionesDialo
 import { CatalogoModeloDialog, type CatalogoProductoEditor, type ProyectoNubeInicial } from "@/components/CatalogoModeloDialog";
 import { CatalogoImagenEditor } from "@/components/CatalogoImagenEditor";
 import { AurumStoresSolicitudIntegracionDialog } from "@/components/AurumStoresSolicitudIntegracionDialog";
+import { AurumStoresMisSolicitudes } from "@/components/AurumStoresMisSolicitudes";
 import { useSesion } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -414,6 +415,8 @@ function CatalogoPage() {
         <Kpi label="Colecciones" value={new Set(todosLosProductos.map((p) => p.coleccion)).size.toString()} icon={Sparkles} />
         <Kpi label="Destacados" value={todosLosProductos.filter((p) => p.destacado).length.toString()} icon={Sparkles} />
       </div>
+
+      <AurumStoresMisSolicitudes participanteId={sesion?.participante?.id ?? ""} />
 
       <section className="mt-6 overflow-hidden rounded-[26px] border border-gold/15 bg-card shadow-card">
         <div className="border-b border-border p-5 sm:p-6">
