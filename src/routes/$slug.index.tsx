@@ -11,9 +11,10 @@ export const Route = createFileRoute("/$slug/")({
   loader: async ({ params }) => {
     const slug = params.slug.trim().toLowerCase();
     if (RESERVED_SLUGS.has(slug)) return [];
-    const [catalogResult, contactResult] = await Promise.all([
+    const [catalogResult, contactResult, portadaResult] = await Promise.all([
       supabase.rpc("obtener_catalogo_publico", { _slug: slug }),
       supabase.rpc("obtener_contacto_catalogo_publico", { _slug: slug }),
+      supabase.rpc("obtener_configuracion_portada_publica", { _slug: slug }),
     ]);
     if (catalogResult.error) {
       console.error("[Catálogo público] No se pudo obtener el perfil para SEO:", catalogResult.error);
@@ -22,8 +23,17 @@ export const Route = createFileRoute("/$slug/")({
     const rows = (catalogResult.data ?? []) as CatalogoRow[];
     const contactRaw = Array.isArray(contactResult.data) ? contactResult.data[0] : contactResult.data;
     const contact = contactRaw && typeof contactRaw === "object" ? contactRaw as Record<string, unknown> : {};
+    const portadaRaw = Array.isArray(portadaResult.data) ? portadaResult.data[0] : portadaResult.data;
+    const portada = !portadaResult.error && portadaRaw && typeof portadaRaw === "object"
+      ? portadaRaw as Record<string, unknown>
+      : {};
     return rows.map((row) => ({
       ...row,
+      frase_portada: typeof portada["frase_portada"] === "string" ? portada["frase_portada"] : null,
+      imagenes_portada: portada["imagenes_portada"] ?? null,
+      intervalo_portada_segundos: typeof portada["intervalo_portada_segundos"] === "number"
+        ? portada["intervalo_portada_segundos"]
+        : null,
       telefono_contacto: typeof contact["telefono_contacto"] === "string" ? contact["telefono_contacto"] as string : null,
       email_contacto: typeof contact["email_contacto"] === "string" ? contact["email_contacto"] as string : null,
       direccion_contacto: typeof contact["direccion_contacto"] === "string" ? contact["direccion_contacto"] as string : null,
