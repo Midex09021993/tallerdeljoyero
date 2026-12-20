@@ -1028,6 +1028,7 @@ export type Database = {
           activo: boolean
           created_at: string
           id: string
+          imagen_portada_url: string | null
           nombre: string
           orden: number
           parent_id: string | null
@@ -1040,6 +1041,7 @@ export type Database = {
           activo?: boolean
           created_at?: string
           id?: string
+          imagen_portada_url?: string | null
           nombre: string
           orden?: number
           parent_id?: string | null
@@ -1051,6 +1053,7 @@ export type Database = {
           activo?: boolean
           created_at?: string
           id?: string
+          imagen_portada_url?: string | null
           nombre?: string
           orden?: number
           parent_id?: string | null
