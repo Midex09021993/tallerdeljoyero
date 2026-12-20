@@ -302,7 +302,7 @@ function CatalogoPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("catalogo_categorias")
-        .select("id, nombre, slug, orden, activo")
+        .select("id, nombre, slug, orden, activo, parent_id")
         .eq("participante_id", sesion!.participante!.id)
         .eq("activo", true)
         .order("orden", { ascending: true })
@@ -313,7 +313,7 @@ function CatalogoPage() {
     staleTime: 30_000,
   });
   const categoriasDisponibles = useMemo(() => {
-    const principales = categoriasRows.filter((item) => item.activo);
+    const principales = categoriasRows.filter((item) => item.activo && item.parent_id === null);
     return principales.map((item) => item["nombre"]);
   }, [categoriasRows]);
 
