@@ -674,22 +674,15 @@ function CatalogoPublicoPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
-            {config.logo_url && !logoError ? (
-              <img
-                draggable={false}
-                onContextMenu={(event) => event.preventDefault()}
-                onDragStart={(event) => event.preventDefault()}
-                src={config.logo_url}
-                alt={config.nombre_publico}
-                width={220}
-                height={48}
-                className="hidden h-12 w-[220px] shrink-0 object-contain object-left sm:block"
-                onError={() => setLogoError(true)}
-              />
-            ) : (
-              <p className="hidden max-w-[220px] truncate font-display text-2xl italic tracking-tight sm:block" aria-label={config.nombre_publico}>{config.nombre_publico}</p>
-            )}
-            <p className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[.16em] text-[#8a6b36] sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
+            <div className="flex min-w-0 max-w-[min(48vw,220px)] shrink flex-col justify-center leading-none sm:max-w-[220px]" aria-label={config.nombre_publico + " · AURUM LAB"}>
+              <span className="truncate font-display text-[18px] italic tracking-tight text-[#a88745] sm:text-[27px]">
+                {config.nombre_publico}
+              </span>
+              <span className="mt-1.5 text-[8px] font-semibold uppercase tracking-[.24em] text-[#687887] sm:mt-2 sm:text-[9px] sm:tracking-[.3em]">
+                AURUM LAB
+              </span>
+            </div>
+            <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[.16em] text-[#8a6b36] sm:block sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button type="button" onClick={compartirCatalogo} className="inline-flex size-10 items-center justify-center gap-1.5 rounded-full border border-[#1f1b1820] px-2.5 text-xs font-semibold transition-colors hover:border-[#8a6b36]/40 hover:bg-[#8a6b36]/5 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2" aria-label="Compartir catálogo"><Share2 className="size-4" /><span className="hidden sm:inline">Compartir</span></button>
