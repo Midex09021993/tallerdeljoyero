@@ -1272,18 +1272,49 @@ function CatalogoPublicoPage() {
         </a>
       ) : null}
 
-      {config.telefono_contacto || config.email_contacto || config.direccion_contacto ? (
-        <section id="contacto" aria-label="Contacto" className="border-t border-[#1f1b1810] bg-white/35">
-          <div className="mx-auto grid max-w-7xl gap-5 px-5 py-8 sm:grid-cols-3 sm:px-8">
-            {config.telefono_contacto ? <a href={"tel:" + config.telefono_contacto.replace(/[^+\d]/g, "")} className="group flex items-start gap-3 rounded-2xl border border-[#b99b6b]/20 bg-white/60 p-4 transition hover:border-[#b99b6b]/50 hover:shadow-[0_8px_24px_rgba(48,39,30,0.05)]"><span className="grid size-10 shrink-0 place-items-center rounded-full border border-[#b99b6b]/35 bg-[#f8f2e7] text-[#80663c]"><MessageCircle className="size-4" /></span><span className="min-w-0"><span className="block text-[9px] font-bold uppercase tracking-[.2em] text-[#8a6b36]">Teléfono</span><span className="mt-1 block break-words text-sm text-[#30271e]">{config.telefono_contacto}</span></span></a> : null}
-            {config.email_contacto ? <a href={"mailto:" + config.email_contacto} className="group flex items-start gap-3 rounded-2xl border border-[#b99b6b]/20 bg-white/60 p-4 transition hover:border-[#b99b6b]/50 hover:shadow-[0_8px_24px_rgba(48,39,30,0.05)]"><span className="grid size-10 shrink-0 place-items-center rounded-full border border-[#b99b6b]/35 bg-[#f8f2e7] text-[#80663c]"><Share2 className="size-4" /></span><span className="min-w-0"><span className="block text-[9px] font-bold uppercase tracking-[.2em] text-[#8a6b36]">Correo electrónico</span><span className="mt-1 block break-words text-sm text-[#30271e]">{config.email_contacto}</span></span></a> : null}
-            {config.direccion_contacto ? <a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(config.direccion_contacto)} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3 rounded-2xl border border-[#b99b6b]/20 bg-white/60 p-4 transition hover:border-[#b99b6b]/50 hover:shadow-[0_8px_24px_rgba(48,39,30,0.05)]"><span className="grid size-10 shrink-0 place-items-center rounded-full border border-[#b99b6b]/35 bg-[#f8f2e7] text-[#80663c]"><Pin className="size-4" /></span><span className="min-w-0"><span className="block text-[9px] font-bold uppercase tracking-[.2em] text-[#8a6b36]">Visítanos</span><span className="mt-1 block break-words text-sm text-[#30271e]">{config.direccion_contacto}</span><span className="mt-1 block text-[10px] font-semibold text-[#8a6b36]">Ver ubicación ↗</span></span></a> : null}
+      <section id="contacto" aria-label="Contacto" className="border-t border-[#b89a62]/25 bg-[#f8f6f1]">
+        <div className="mx-auto grid max-w-7xl gap-0 px-5 sm:grid-cols-3 sm:px-8">
+          {config.telefono_contacto ? <a href={"tel:" + config.telefono_contacto.replace(/[^+\\d]/g, "")} className="group flex items-center gap-4 border-b border-[#b89a62]/20 py-6 sm:border-b-0 sm:border-r sm:py-8 sm:pr-8"><span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#b89a62]/40 text-[#967b4b] transition-colors group-hover:bg-[#eee8dc]"><MessageCircle className="size-[18px] stroke-[1.35]" /></span><span className="min-w-0"><span className="block text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">Hablemos</span><span className="mt-1 block break-words font-display text-lg text-[#203447]">{config.telefono_contacto}</span></span></a> : null}
+          {config.email_contacto ? <a href={"mailto:" + config.email_contacto} className="group flex items-center gap-4 border-b border-[#b89a62]/20 py-6 sm:border-b-0 sm:border-r sm:px-8 sm:py-8"><span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#b89a62]/40 text-[#967b4b] transition-colors group-hover:bg-[#eee8dc]"><Share2 className="size-[18px] stroke-[1.35]" /></span><span className="min-w-0"><span className="block text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">Escríbenos</span><span className="mt-1 block break-words text-sm text-[#203447]">{config.email_contacto}</span></span></a> : null}
+          {config.direccion_contacto ? <a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(config.direccion_contacto)} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-6 sm:py-8 sm:pl-8"><span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#b89a62]/40 text-[#967b4b] transition-colors group-hover:bg-[#eee8dc]"><Pin className="size-[18px] stroke-[1.35]" /></span><span className="min-w-0"><span className="block text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">Visítanos</span><span className="mt-1 block break-words text-sm text-[#203447]">{config.direccion_contacto}</span><span className="mt-1 block text-[10px] font-medium text-[#967b4b]">Ver ubicación ↗</span></span></a> : null}
+        </div>
+      </section>
+      <footer className="border-t border-[#b89a62]/20 bg-[#f3f1eb] text-[#203447]">
+        <div className="mx-auto max-w-7xl px-5 pb-7 pt-10 sm:px-8 sm:pb-8 sm:pt-14">
+          <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.2fr] lg:gap-12">
+            <div>
+              <p className="font-display text-2xl tracking-wide text-[#203447]">{config.nombre_publico}</p>
+              <p className="mt-3 max-w-xs text-xs leading-6 text-[#77736d]">Joyas para celebrar tu historia. Descubre piezas creadas para acompañarte siempre.</p>
+              <p className="mt-5 text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">El arte de elegir algo único</p>
+            </div>
+            <nav aria-label="Explorar categorías">
+              <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Explorar</h2>
+              <ul className="space-y-2.5">
+                {productosPorCategoria.slice(0, 6).map((producto) => <li key={normalizarSlugCategoria(producto.categoria)}><Link to="/$slug/categoria/$categoria" params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">{nombreCategoriaPublica(producto.categoria)}</Link></li>)}
+                <li><Link to="/$slug/categoria/$categoria" params={{ slug: slugNormalizado, categoria: "todas-las-joyas" }} className="text-xs font-medium text-[#203447] transition-colors hover:text-[#9b8150]">Todas las joyas</Link></li>
+              </ul>
+            </nav>
+            <nav aria-label="Atención al cliente">
+              <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Atención</h2>
+              <ul className="space-y-2.5">
+                <li><a href="#preguntas-frecuentes" className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Preguntas frecuentes</a></li>
+                {config.telefono_contacto ? <li><a href={"tel:" + config.telefono_contacto.replace(/[^+\\d]/g, "")} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Contacto telefónico</a></li> : null}
+                {config.email_contacto ? <li><a href={"mailto:" + config.email_contacto} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Correo electrónico</a></li> : null}
+                {whatsappHref ? <li><a href={whatsappHref} target="_blank" rel="noreferrer" className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Atención por WhatsApp ↗</a></li> : null}
+              </ul>
+            </nav>
+            <div>
+              <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Conecta con nosotros</h2>
+              <p className="max-w-xs text-xs leading-6 text-[#77736d]">Síguenos y descubre novedades, inspiración y nuevas piezas del showroom.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {Object.entries(redesSocialesPublicas).filter(([, url]) => typeof url === "string" && /^https?:\\/\\//i.test(url.trim())).map(([red, url]) => <a key={red} href={url as string} target="_blank" rel="noopener noreferrer" aria-label={red} className="grid size-9 place-items-center rounded-full border border-[#b89a62]/35 text-[10px] font-semibold uppercase text-[#806b47] transition-colors hover:border-[#9b8150] hover:bg-[#ebe6db]">{red.slice(0, 2)}</a>)}
+              </div>
+            </div>
           </div>
-        </section>
-      ) : null}
-      <footer className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-        <div className="flex flex-col gap-3 border-t border-[#1f1b1815] pt-6 text-xs text-[#746b62] sm:flex-row sm:items-center sm:justify-between">
-          <span>© {config.nombre_publico} · Catálogo digital</span>
+          <div className="mt-10 flex flex-col gap-3 border-t border-[#b89a62]/25 pt-5 text-[10px] text-[#77736d] sm:flex-row sm:items-center sm:justify-between">
+            <span>© {new Date().getFullYear()} {config.nombre_publico}. Todos los derechos reservados.</span>
+            <span className="uppercase tracking-[.16em] text-[#9b8150]">Catálogo digital · Showroom</span>
+          </div>
         </div>
       </footer>
     </main>
