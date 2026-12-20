@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, Crop, ExternalLink, Grid2X2, Image as ImageIcon, LayoutList, MoreHorizontal, Pencil, Plus, Search, Share2, Sparkles, Settings, Tags, X } from "lucide-react";
+import { BookOpen, Crop, ExternalLink, Grid2X2, Image as ImageIcon, LayoutList, MoreHorizontal, Pencil, Plus, Search, Sparkles, Settings, Tags, X } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { CatalogoCategoriasDialog } from "@/components/CatalogoCategoriasDialog";
 import { CatalogoColeccionesDialog } from "@/components/CatalogoColeccionesDialog";
