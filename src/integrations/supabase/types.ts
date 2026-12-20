@@ -6294,6 +6294,12 @@ export type Database = {
           intervalo_portada_segundos: number
         }[]
       }
+      obtener_color_titulos_catalogo_publico: {
+        Args: { _slug: string }
+        Returns: {
+          color_titulos: string
+        }[]
+      }
       obtener_contacto_catalogo_publico: {
         Args: { _slug: string }
         Returns: Json
