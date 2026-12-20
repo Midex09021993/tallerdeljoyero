@@ -676,10 +676,10 @@ function CatalogoPublicoPage() {
           <div className="relative mx-auto flex min-h-9 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
             <nav className="relative z-10 flex shrink-0 items-center gap-2" aria-label="Redes sociales">
               {([
+                ["facebook", "Facebook", Facebook],
                 ["instagram", "Instagram", Instagram],
                 ["tiktok", "TikTok", Music2],
                 ["youtube", "YouTube", Youtube],
-                ["facebook", "Facebook", Facebook],
                 ["pinterest", "Pinterest", Pin],
               ] as const).map(([key, label, Icon]) => {
                 const href = redesSocialesPublicas[key]?.trim();
@@ -692,9 +692,11 @@ function CatalogoPublicoPage() {
                     rel="noopener noreferrer"
                     aria-label={label}
                     title={label}
-                    className="grid size-7 place-items-center rounded-full text-white/95 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                    className={key === "facebook"
+                      ? "grid size-7 place-items-center rounded-full bg-white text-[#087d66] transition-colors hover:bg-white/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                      : "grid size-7 place-items-center rounded-full text-white/95 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"}
                   >
-                    <Icon className="size-[15px]" />
+                    <Icon className={key === "facebook" ? "size-[15px] fill-current stroke-[1.5]" : "size-[17px] stroke-[2]"} />
                   </a>
                 );
               })}
