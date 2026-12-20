@@ -48,21 +48,68 @@ async function getServerEntry(): Promise<ServerEntry> {
 
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-function applyFrameProtection(response: Response, pathname: string): Response {
+async function applyFrameProtection(response: Response, requestUrl: URL): Promise<Response> {
   const headers = new Headers(response.headers);
+  const pathname = requestUrl.pathname;
 
-  // Public shared viewers may be embedded by partner jewelry websites.
-  // Keep the allowlist narrow: only the dedicated public viewer is embeddable
-  // on joyerodigital.com; authenticated and application routes stay same-origin.
-  if (/^\/aurum-render-public\/?$/.test(pathname)) {
+  // The dedicated public AURUM RENDER viewer keeps its existing, narrow policy.
+  if (/^\\/aurum-render-public\\/?$/.test(pathname)) {
     headers.delete("X-Frame-Options");
     headers.set(
       "Content-Security-Policy",
       "frame-ancestors 'self' https://joyerodigital.com https://www.joyerodigital.com",
     );
-  } else if (/^\/v\/[^/]+\/?$/.test(pathname)) {
+  } else if (/^\\/v\\/[^/]+\\/?$/.test(pathname)) {
     // Existing public shared jewel links remain embeddable as before.
     headers.delete("X-Frame-Options");
+  } else if (requestUrl.searchParams.get("embed") === "true") {
+    // Fail closed: without an active, verified domain record, SAMEORIGIN remains.
+    const slug = pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+    let allowedOrigins: string[] = [];
+
+    if (slug) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: catalogo, error: catalogoError } = await supabaseAdmin
+          .from("catalogo_configuracion")
+          .select("participante_id")
+          .eq("slug", slug)
+          .eq("visible", true)
+          .maybeSingle();
+
+        if (catalogoError) throw catalogoError;
+        if (catalogo?.participante_id) {
+          const { data: dominios, error: dominiosError } = await supabaseAdmin
+            .from("catalogo_integraciones_dominios")
+            .select("dominio")
+            .eq("participante_id", catalogo.participante_id)
+            .eq("estado", "verificado");
+
+          if (dominiosError) throw dominiosError;
+          allowedOrigins = (dominios ?? [])
+            .map((item) => typeof item.dominio === "string" ? item.dominio.trim().toLowerCase() : "")
+            .filter((domain) => /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])$/.test(domain)
+              && !domain.includes("..")
+              && !/^[0-9.]+$/.test(domain))
+            .map((domain) => `https://${domain}`);
+        }
+      } catch (error) {
+        // Missing migration, missing server credentials or query failure must
+        // never open framing. The public catalog continues to work normally.
+        console.warn("[AURUM STORES] External embedding authorization unavailable; keeping same-origin protection.", error);
+      }
+    }
+
+    if (allowedOrigins.length > 0) {
+      const existing = headers.get("Content-Security-Policy") ?? "";
+      const directives = existing.split(";").map((part) => part.trim())
+        .filter((part) => part && !/^frame-ancestors\\b/i.test(part));
+      directives.push(`frame-ancestors 'self' ${Array.from(new Set(allowedOrigins)).join(" ")}`);
+      headers.set("Content-Security-Policy", directives.join("; "));
+      headers.delete("X-Frame-Options");
+    } else {
+      headers.set("X-Frame-Options", "SAMEORIGIN");
+    }
   } else {
     headers.set("X-Frame-Options", "SAMEORIGIN");
   }
@@ -113,7 +160,7 @@ export default {
     if (cacheKey && edgeCache) {
       try {
         const cached = await edgeCache.match(cacheKey);
-        if (cached) return applyFrameProtection(addCacheStatus(cached, "HIT"), pathname);
+        if (cached) return applyFrameProtection(addCacheStatus(cached, "HIT"), new URL(request.url));
       } catch (error) {
         console.warn("[AURUM edge cache] Cache read failed; rendering normally.", error);
       }
@@ -123,7 +170,7 @@ export default {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
-      const protectedResponse = applyFrameProtection(normalized, pathname);
+      const protectedResponse = await applyFrameProtection(normalized, new URL(request.url));
 
       if (cacheKey && edgeCache && protectedResponse.status === 200 &&
         (protectedResponse.headers.get("content-type") ?? "").includes("text/html") &&
@@ -156,7 +203,7 @@ export default {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
       });
-      return applyFrameProtection(response, pathname);
+      return applyFrameProtection(response, new URL(request.url));
     }
   },
 };
