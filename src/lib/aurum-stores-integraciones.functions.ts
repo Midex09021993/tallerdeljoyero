@@ -2,6 +2,55 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parseDnsTxtRecords } from "@/lib/dns-txt";
 
+
+export const listarMisSolicitudesIntegracionAurumStores = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Solicitud no válida.");
+    const value = input as Record<string, unknown>;
+    if (Object.keys(value).some((key) => key !== "participante_id") ||
+      typeof value["participante_id"] !== "string" || !/^[0-9a-f-]{36}$/i.test(value["participante_id"])) {
+      throw new Error("Identificador de taller no válido.");
+    }
+    return { participanteId: value["participante_id"] };
+  })
+  .handler(async ({ context, data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: participante, error: participanteError } = await supabaseAdmin
+      .from("ecosistema_participantes")
+      .select("id")
+      .eq("id", data.participanteId)
+      .eq("estado", "activo")
+      .maybeSingle();
+    if (participanteError || !participante) throw new Error("No se encontró el taller activo.");
+
+    const [{ data: cuenta, error: cuentaError }, { data: perfil, error: perfilError }] = await Promise.all([
+      supabaseAdmin.from("participante_cuentas").select("participante_id")
+        .eq("user_id", context.userId).eq("participante_id", data.participanteId).eq("estado", "activo").maybeSingle(),
+      supabaseAdmin.from("profiles").select("participante_id")
+        .eq("id", context.userId).maybeSingle(),
+    ]);
+    if (cuentaError || perfilError) throw new Error("No se pudo validar la pertenencia al taller.");
+    if (!cuenta && perfil?.participante_id !== data.participanteId) {
+      throw new Error("No tienes acceso a las solicitudes de este taller.");
+    }
+
+    const { data: solicitudes, error } = await supabaseAdmin
+      .from("catalogo_solicitudes_integracion")
+      .select("id, dominio, url_destino, plataforma, estado, pago_estado, created_at, updated_at")
+      .eq("participante_id", data.participanteId)
+      .eq("solicitado_por", context.userId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) {
+      if (error.code === "42P01" || error.code === "PGRST205") {
+        throw new Error("El seguimiento estará disponible cuando se aplique la migración SQL de integraciones.");
+      }
+      throw new Error("No se pudieron cargar tus solicitudes de integración.");
+    }
+    return { solicitudes: solicitudes ?? [] };
+  });
+
 const OWNER_UID = "5d80fd40-b059-42e9-ad57-28ac5cf9899e";
 const ESTADOS = ["recibida", "en_revision", "pendiente_pago", "en_instalacion", "en_pruebas", "entregada", "rechazada", "cancelada"] as const;
 const PAGOS = ["pendiente", "confirmado", "reembolsado", "no_aplica"] as const;
