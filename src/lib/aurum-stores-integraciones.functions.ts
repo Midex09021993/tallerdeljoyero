@@ -188,12 +188,16 @@ export const verificarDominioIntegracionAurumStores = createServerFn({ method: "
     if (!records.includes(record.token_verificacion)) {
       throw new Error(`No encontramos el TXT esperado en ${dnsName}. Revisa el nombre y el valor, espera la propagación DNS y vuelve a intentar.`);
     }
-    const { error: updateError } = await supabaseAdmin
+    const { data: updated, error: updateError } = await supabaseAdmin
       .from("catalogo_integraciones_dominios")
       .update({ estado: "verificado", verificado_at: new Date().toISOString(), revocado_at: null })
       .eq("id", record.id)
-      .eq("estado", "pendiente");
-    if (updateError) throw new Error("El TXT existe, pero no se pudo activar el dominio.");
+      .eq("estado", "pendiente")
+      .select("id")
+      .maybeSingle();
+    if (updateError || !updated) {
+      throw new Error("El TXT existe, pero el dominio cambió de estado durante la verificación. Actualiza el panel e inténtalo nuevamente si corresponde.");
+    }
     return { verificado: true as const, dominio: record.dominio };
   });
 
