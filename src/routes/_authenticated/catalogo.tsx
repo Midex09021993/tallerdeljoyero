@@ -1004,7 +1004,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
             </summary>
             <div className="grid gap-4 border-t border-border bg-surface-muted/50 p-4 sm:p-5">
-              <label className={`inline-flex w-fit items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${subiendoCarrusel ? "cursor-wait border-gold bg-accent text-accent-foreground" : "cursor-pointer border-border hover:border-gold hover:bg-accent/50"}`}>
+              <label onPointerDown={capturarScrollFormulario} className={`inline-flex w-fit items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${subiendoCarrusel ? "cursor-wait border-gold bg-accent text-accent-foreground" : "cursor-pointer border-border hover:border-gold hover:bg-accent/50"}`}>
                 {subiendoCarrusel ? <span className="size-4 animate-spin rounded-full border-2 border-gold/30 border-t-gold-deep" aria-hidden="true" /> : <ImageIcon className="size-4" />} {subiendoCarrusel ? "Subiendo archivos…" : "Añadir imágenes o videos"}
                 <input type="file" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime" multiple disabled={subiendoCarrusel || enlacesCarrusel.length >= 10} onFocus={capturarScrollFormulario} onChange={subirImagenesCarrusel} className="sr-only" />
               </label>
@@ -1114,7 +1114,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 {logoUrl ? <span className="text-[11px] font-normal text-muted-foreground">Logo del catálogo público.</span> : null}
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                <label className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-border px-4 py-2.5 text-xs font-semibold hover:border-gold/50">
+                <label onPointerDown={capturarScrollFormulario} className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-border px-4 py-2.5 text-xs font-semibold hover:border-gold/50">
                   {subiendoLogo ? "Subiendo…" : logoUrl ? "Cambiar logo" : "Subir logo personalizado"}
                   <input type="file" accept="image/*" disabled={subiendoLogo || guardando} onFocus={capturarScrollFormulario} onChange={subirLogoShowroom} className="sr-only" />
                 </label>
