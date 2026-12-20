@@ -885,13 +885,13 @@ function CatalogoPublicoPage() {
                   key={producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: producto.categoria.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }}
-                  className="group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#e7d9bd] bg-white shadow-[0_18px_42px_-22px_rgba(45,34,18,.38)] transition duration-500 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_24px_48px_-22px_rgba(45,34,18,.42)]"
-                  style={{ flex: "0 0 72%", width: "72%", maxWidth: 390, marginLeft: index === 0 ? 0 : "-18%", zIndex: index === indiceCategoriaActiva ? 4 : 1, transform: index === indiceCategoriaActiva ? "scale(1)" : "scale(.9)", boxShadow: index === indiceCategoriaActiva ? "0 22px 48px -20px rgba(45,34,18,.42)" : "0 12px 30px -20px rgba(45,34,18,.32)" }}
+                  className="group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#eeeae3] bg-white transition-[transform,border-color] duration-500 hover:border-[#dcd6cc]"
+                  style={{ flex: "0 0 72%", width: "72%", maxWidth: 390, marginLeft: index === 0 ? 0 : "-18%", zIndex: index === indiceCategoriaActiva ? 4 : 1, transform: index === indiceCategoriaActiva ? "scale(1)" : "scale(.94)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 bg-white/95 px-4 py-3 text-center backdrop-blur-sm sm:py-4">
+                  <div className="absolute inset-x-0 bottom-0 bg-white px-4 py-3 text-center sm:py-4">
                     <h3 className="text-base font-semibold sm:text-lg" style={{ color: colorTitulos }}>{producto.categoria}</h3>
                   </div>
                 </Link>
@@ -903,7 +903,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Categoría anterior"
                   onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.max(0, indiceCategoriaActiva - 1) + "\"]"); if (track && card) { track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.clientWidth) / 2, behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.max(0, index - 1)); } }}
-                  className={`absolute left-1 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#d9c8a5] bg-[#f8f3e9]/95 text-[#98763e] shadow-[0_5px_18px_rgba(45,34,18,.18)] backdrop-blur-sm transition-all duration-200 hover:bg-white sm:left-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
+                  className={`absolute left-1 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#e8e4dc] bg-white text-[#777064] transition-all duration-200 hover:bg-white sm:left-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
                 >
                   <ChevronLeft className="size-5" />
                 </button>
@@ -911,7 +911,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Siguiente categoría"
                   onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.min(productosPorCategoria.length - 1, indiceCategoriaActiva + 1) + "\"]"); if (track && card) { track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.clientWidth) / 2, behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.min(productosPorCategoria.length - 1, index + 1)); } }}
-                  className={`absolute right-1 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#d9c8a5] bg-[#f8f3e9]/95 text-[#98763e] shadow-[0_5px_18px_rgba(45,34,18,.18)] backdrop-blur-sm transition-all duration-200 hover:bg-white sm:right-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
+                  className={`absolute right-1 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#e8e4dc] bg-white text-[#777064] transition-all duration-200 hover:bg-white sm:right-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
                 >
                   <ChevronRight className="size-5" />
                 </button>
