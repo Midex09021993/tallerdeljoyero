@@ -63,7 +63,6 @@ function CategoriaPublicaPage() {
     },
     staleTime: 60_000,
   });
-  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_titulos ?? "") ? colorTitulosRows[0].color_titulos : "#183B35";
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_categorias ?? "") ? colorTitulosRows[0].color_categorias : "#98713D";
   const config = rows[0];
   const categorias = Array.from(new Set(rows.map((row) => row.categoria).filter((value): value is string => Boolean(value))));
