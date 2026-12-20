@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { parseDnsTxtRecords } from "@/lib/dns-txt";
 
 const OWNER_UID = "5d80fd40-b059-42e9-ad57-28ac5cf9899e";
 const ESTADOS = ["recibida", "en_revision", "pendiente_pago", "en_instalacion", "en_pruebas", "entregada", "rechazada", "cancelada"] as const;
@@ -179,12 +180,7 @@ export const verificarDominioIntegracionAurumStores = createServerFn({ method: "
     });
     if (!response.ok) throw new Error("El servicio DNS no está disponible. Inténtalo nuevamente.");
     const answer: unknown = await response.json();
-    if (!answer || typeof answer !== "object" || !Array.isArray((answer as { Answer?: unknown }).Answer)) {
-      throw new Error("La respuesta DNS no tiene un formato válido.");
-    }
-    const records = ((answer as { Answer: Array<{ type?: number; data?: string }> }).Answer ?? [])
-      .filter((item) => item.type === 16 && typeof item.data === "string")
-      .map((item) => (item.data ?? "").replace(/^"|"$/g, "").replace(/\\"/g, '"'));
+    const records = parseDnsTxtRecords(answer);
     if (!records.includes(record.token_verificacion)) {
       throw new Error(`No encontramos el TXT esperado en ${dnsName}. Revisa el nombre y el valor, espera la propagación DNS y vuelve a intentar.`);
     }
