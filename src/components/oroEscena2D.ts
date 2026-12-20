@@ -366,7 +366,7 @@ export function anillo(ctx: Ctx, x: number, y: number, esc: number, giro: number
     caras.push({ p: q, z: rot(ax * Math.cos(bm), (yAlto + yBajo) / 2, az * Math.sin(bm))[2] + 0.02, c: tono(nn, 1, 0.04) });
   }
   const nTop = rot(0, 1, 0);
-  let placaCentro: Pt = proy(rot(0, yAlto, 0));
+  const placaCentro: Pt = proy(rot(0, yAlto, 0));
   const topPts: Pt[] = [];
   for (let i = 0; i < M; i++) topPts.push(proy(rot(ax * Math.cos((i / M) * TAU), yAlto, az * Math.sin((i / M) * TAU))));
   const hundPts: Pt[] = [];
