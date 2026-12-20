@@ -279,7 +279,7 @@ export function CatalogoProductoPublicoPage() {
             </a> : null}
             <div className="mt-3 flex flex-wrap gap-2 px-1 pb-1 pt-1">
               {item.aurum_render_url ? <a href={item.aurum_render_url} target="_blank" rel="noreferrer" className="rounded-full border border-[#1f1b1820] px-3 py-2 text-[10px] font-semibold">AURUM Render</a> : null}
-              {item.video_url ? <a href={item.video_url} target="_blank" rel="noreferrer" className="rounded-full border border-[#1f1b1820] px-3 py-2 text-[10px] font-semibold">Ver video</a> : null}
+              {item.video_url ? <div className="mt-4 w-full rounded-2xl border border-[#1f1b1818] bg-white/80 p-3"><p className="mb-2 text-[9px] font-bold uppercase tracking-[.2em] text-[#8a6b36]">Video de la pieza</p><video controls playsInline preload="metadata" className="max-h-[520px] w-full rounded-xl bg-[#171717] object-contain"><source src={item.video_url} />Tu navegador no puede reproducir este video. Prueba con MP4 H.264 o WebM.</video></div> : null}
               {item.mostrar_ficha_tecnica && item.ficha_tecnica_url ? <a href={item.ficha_tecnica_url} target="_blank" rel="noreferrer" className="rounded-full border border-[#1f1b1820] px-3 py-2 text-[10px] font-semibold">Ficha técnica</a> : null}
             </div>
           </div>
