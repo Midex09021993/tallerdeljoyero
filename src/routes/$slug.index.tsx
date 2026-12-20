@@ -906,22 +906,14 @@ function CatalogoPublicoPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-[clamp(8px,1.2vw,20px)]">
           <div className="flex min-w-0 items-center gap-[clamp(7px,1vw,16px)]">
             <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
-            {config.logo_url && !logoError ? (
-              <img
-                draggable={false}
-                onContextMenu={(event) => event.preventDefault()}
-                onDragStart={(event) => event.preventDefault()}
-                src={config.logo_url}
-                alt=""
-                width={56}
-                height={52}
-                className="h-[clamp(34px,3.1vw,52px)] w-[clamp(38px,3.4vw,56px)] shrink-0 object-contain object-center"
-                onError={() => setLogoError(true)}
-              />
-            ) : null}
-            <p className="min-w-0 max-w-[min(52vw,340px)] truncate text-[clamp(17px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 600 }} aria-label={config.nombre_publico}>
-              {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
-            </p>
+            <div className="absolute left-1/2 flex w-[min(58vw,340px)] -translate-x-1/2 items-center justify-center gap-2 sm:static sm:w-auto sm:translate-x-0 sm:justify-start sm:gap-[clamp(7px,1vw,16px)]">
+              {config.logo_url && !logoError ? (
+                <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={config.logo_url} alt="" width={56} height={52} className="h-[clamp(32px,3.1vw,52px)] w-[clamp(36px,3.4vw,56px)] shrink-0 object-contain object-center" onError={() => setLogoError(true)} />
+              ) : null}
+              <p className="min-w-0 max-w-full truncate text-[clamp(15px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 600 }} aria-label={config.nombre_publico}>
+                {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\\s-])(\\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
+              </p>
+            </div>
             <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-baseline gap-[.32em] whitespace-nowrap text-[clamp(12px,.86vw,16px)] font-extrabold uppercase tracking-[.22em] sm:flex"><span className="font-black text-[#263746]">Showroom</span><span className="font-extrabold text-[#a88a50]">Digital</span></p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -1148,7 +1140,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Categoría anterior"
                   onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.max(0, indiceCategoriaActiva - 1) + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.max(0, index - 1)); } }}
-                  className="pointer-events-none absolute left-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-90 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white opacity-0 shadow-lg transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] group-hover/categorias:pointer-events-auto group-hover/categorias:scale-100 group-hover/categorias:opacity-100 group-focus-within/categorias:pointer-events-auto group-focus-within/categorias:scale-100 group-focus-within/categorias:opacity-100 sm:left-2 md:left-[calc(50%-250px)] sm:size-10"
+                  className="pointer-events-auto absolute left-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-100 place-items-center rounded-full border border-[#b89a5b]/90 bg-[#b89a5b]/95 text-white opacity-100 shadow-[0_5px_18px_rgba(35,29,20,.2)] transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] sm:pointer-events-none sm:scale-90 sm:opacity-0 sm:group-hover/categorias:pointer-events-auto sm:group-hover/categorias:scale-100 sm:group-hover/categorias:opacity-100 sm:group-focus-within/categorias:pointer-events-auto sm:group-focus-within/categorias:scale-100 sm:group-focus-within/categorias:opacity-100 sm:left-2 md:left-[calc(50%-250px)] sm:size-10"
                 >
                   <ChevronLeft className="size-5" />
                 </button>
@@ -1156,7 +1148,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Siguiente categoría"
                   onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.min(productosPorCategoria.length - 1, indiceCategoriaActiva + 1) + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.min(productosPorCategoria.length - 1, index + 1)); } }}
-                  className="pointer-events-none absolute right-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-90 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white opacity-0 shadow-lg transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] group-hover/categorias:pointer-events-auto group-hover/categorias:scale-100 group-hover/categorias:opacity-100 group-focus-within/categorias:pointer-events-auto group-focus-within/categorias:scale-100 group-focus-within/categorias:opacity-100 sm:right-2 md:right-[calc(50%-250px)] sm:size-10"
+                  className="pointer-events-auto absolute right-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-100 place-items-center rounded-full border border-[#b89a5b]/90 bg-[#b89a5b]/95 text-white opacity-100 shadow-[0_5px_18px_rgba(35,29,20,.2)] transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] sm:pointer-events-none sm:scale-90 sm:opacity-0 sm:group-hover/categorias:pointer-events-auto sm:group-hover/categorias:scale-100 sm:group-hover/categorias:opacity-100 sm:group-focus-within/categorias:pointer-events-auto sm:group-focus-within/categorias:scale-100 sm:group-focus-within/categorias:opacity-100 sm:right-2 md:right-[calc(50%-250px)] sm:size-10"
                 >
                   <ChevronRight className="size-5" />
                 </button>
