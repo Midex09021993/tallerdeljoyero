@@ -550,6 +550,22 @@ function CatalogoPublicoPage() {
     );
   }, [busqueda, categoria, productos]);
 
+  const sugerenciasBusqueda = useMemo(() => {
+    const q = busqueda.trim().toLocaleLowerCase("es-PE");
+    if (q.length < 2) return [];
+    return productos.filter((producto) =>
+      [producto.nombre, producto.codigo, producto.categoria, producto.descripcion, producto.metalPrincipal ?? "", producto.piedras ?? ""]
+        .join(" ")
+        .toLocaleLowerCase("es-PE")
+        .includes(q),
+    ).slice(0, 5);
+  }, [busqueda, productos]);
+
+  const ejecutarBusqueda = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    document.getElementById("productos-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const destacado = productos.find((producto) => producto.destacado) ?? productos[0] ?? null;
   const imagenesPortada = useMemo(() => Array.isArray(portadaPublica?.imagenes_portada)
     ? portadaPublica.imagenes_portada.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 10)
@@ -914,6 +930,55 @@ function CatalogoPublicoPage() {
           </div>
         )}
       </section>
+
+      <div className="relative z-30 mx-auto -mt-9 mb-2 w-[calc(100%-2rem)] max-w-4xl sm:-mt-11 sm:w-[calc(100%-4rem)]">
+        <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group flex min-h-[58px] items-center gap-3 rounded-full border border-white/80 bg-white/90 p-2 pl-5 shadow-[0_12px_36px_rgba(35,29,20,.16)] backdrop-blur-xl transition-all duration-300 focus-within:border-[#b89a5b]/70 focus-within:bg-white focus-within:shadow-[0_16px_42px_rgba(35,29,20,.2)] sm:min-h-[68px] sm:gap-4 sm:pl-6">
+          <Search aria-hidden="true" className="size-[19px] shrink-0 text-[#746d63] sm:size-5" />
+          <input
+            type="search"
+            value={busqueda}
+            onChange={(event) => setBusqueda(event.target.value)}
+            placeholder="Busca una joya, categoría o referencia…"
+            aria-label="Buscar productos del catálogo"
+            aria-controls="productos-catalogo"
+            autoComplete="off"
+            className="h-11 min-w-0 flex-1 bg-transparent text-[13px] text-[#29251f] outline-none placeholder:text-[#817a70] sm:text-[15px]"
+          />
+          <button type="submit" aria-label="Ver resultados de búsqueda" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#064e43] text-white shadow-[0_3px_10px_rgba(6,78,67,.2)] transition-all duration-300 hover:scale-[1.04] hover:bg-[#087d66] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b89a5b] focus-visible:ring-offset-2 sm:size-[52px]">
+            <ArrowRight className="size-5" />
+          </button>
+        </form>
+        {busqueda.trim().length >= 2 ? (
+          <div className="absolute inset-x-3 top-[calc(100%+8px)] z-40 overflow-hidden rounded-[20px] border border-[#e9e2d8] bg-white/-[.98] p-2 shadow-[0_18px_45px_rgba(35,29,20,.18)] backdrop-blur-xl sm:inset-x-5">
+            {sugerenciasBusqueda.length ? (
+              <>
+                <p className="px-3 pb-1 pt-2 text-[9px] font-bold uppercase tracking-[.16em] text-[#8a6b36]">Coincidencias</p>
+                {sugerenciasBusqueda.map((producto) => (
+                  <Link
+                    key={producto.id}
+                    to="/$slug/$producto"
+                    params={{ slug: slugNormalizado, producto: producto.slug }}
+                    onClick={() => setBusqueda(producto.nombre)}
+                    className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#f7f4ef] focus-visible:bg-[#f7f4ef] focus-visible:outline-none"
+                  >
+                    <span className="size-11 shrink-0 overflow-hidden rounded-lg bg-[#f7f4ef]">
+                      {producto.imagen ? <img src={producto.imagen} alt="" loading="lazy" className="size-full object-contain p-1" /> : <Gem className="m-3 size-5 text-[#a48750]" />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[12px] font-semibold text-[#29251f]">{producto.nombre}</span>
+                      <span className="mt-0.5 block truncate text-[10px] text-[#81796f]">{producto.categoria} · Ref. {producto.codigo}</span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-[#8a6b36]" />
+                  </Link>
+                ))}
+                <button type="submit" form="buscador-catalogo-portada" className="hidden" aria-hidden="true" />
+              </>
+            ) : (
+              <p className="px-3 py-4 text-center text-xs text-[#81796f]">No encontramos coincidencias. Prueba con otro término.</p>
+            )}
+          </div>
+        ) : null}
+      </div>
 
       <section id="coleccion" className="mx-auto max-w-[1600px] px-5 py-10 sm:px-8">
         <CatalogoColeccionesPublicas colecciones={colecciones} slug={slugNormalizado} colorTitulos={colorTitulos} />
