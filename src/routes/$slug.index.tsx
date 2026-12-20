@@ -918,7 +918,7 @@ function CatalogoPublicoPage() {
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-700" style={{ opacity: Math.min(0.46, Math.abs(index - indiceCategoriaActiva) * 0.2) }} />
                   </div>
                   <div className="absolute inset-x-0 bottom-0 bg-transparent px-4 py-3 text-center sm:py-4">
-                    <h3 className="text-base font-semibold sm:text-lg" style={{ color: colorTitulos }}>{producto.categoria}</h3>
+                    <h3 className="text-lg font-semibold tracking-wide sm:text-xl" style={{ color: colorTitulos }}>{producto.categoria}</h3>
                   </div>
                 </Link>
               ))}
