@@ -5934,6 +5934,15 @@ export type Database = {
           carpetas_propias: number
         }[]
       }
+      aurum_resumen_almacenamiento_catalogo_owner: {
+        Args: { p_participante_id: string }
+        Returns: {
+          archivos_catalogo: number
+          bytes_catalogo: number
+          archivos_glb: number
+          bytes_glb: number
+        }[]
+      }
       aurum_revertir_comision_afiliado: {
         Args: { _motivo: string; _pago_id: string }
         Returns: undefined
