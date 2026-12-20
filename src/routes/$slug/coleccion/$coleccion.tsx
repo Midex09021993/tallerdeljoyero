@@ -55,13 +55,14 @@ function ColeccionPublicaPage() {
   const { data: colorTitulosRows = [] } = useQuery({
     queryKey: ["catalogo-color-titulos-publico", catalogoSlug],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("obtener_paleta_catalogo_publico", { _slug: catalogoSlug });
+      const { data, error } = await supabase.rpc("obtener_identidad_visual_catalogo_publico", { _slug: catalogoSlug });
       if (error) throw error;
       return data ?? [];
     },
     staleTime: 60_000,
   });
-  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_colecciones ?? "") ? colorTitulosRows[0].color_colecciones : "#76536E";
+  const colorFondo = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_fondo ?? "") ? colorTitulosRows[0].color_fondo : "#F3F5F7";
+  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_acento ?? "") ? colorTitulosRows[0].color_acento : "#668A9C";
 
   if (isLoading) return <Estado titulo="Cargando colección…" texto="Estamos preparando el escaparate." />;
   if (error || !rows.length) return <Estado titulo="Colección no disponible" texto="La colección no existe, está oculta o todavía no tiene modelos publicados." />;
@@ -72,7 +73,7 @@ function ColeccionPublicaPage() {
   const whatsappHref = config.whatsapp ? `https://wa.me/${config.whatsapp.replace(/\D/g, "")}` : null;
 
   return (
-    <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
+    <main className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
       <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-5 py-5 sm:px-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <Link to="/$slug" params={{ slug: catalogoSlug }} className="inline-flex items-center gap-2 text-xs font-semibold"><ArrowLeft className="size-4" /> {config.nombre_publico}</Link>
