@@ -464,7 +464,6 @@ function CatalogoPublicoPage() {
     };
     track.addEventListener("scrollend", centerActiveCard);
     const frame = window.requestAnimationFrame(() => {
-    const frame = window.requestAnimationFrame(() => {
       const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
       const initialCard = cards[1];
       if (!initialCard) return;
