@@ -210,7 +210,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
             <div className="fixed inset-0 z-[80] grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="categoria-eliminar-title">
               <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 shadow-2xl">
                 <h3 id="categoria-eliminar-title" className="text-base font-semibold">Eliminar categoría</h3>
-                <p className="mt-2 text-sm text-muted-foreground">¿Eliminar la categoría “{categoriaPendienteEliminar.nombre}”? Esta acción no se puede deshacer.</p>
+                <p className="mt-2 text-sm text-muted-foreground">¿Eliminar “{categoriaPendienteEliminar.nombre}”? Las joyas se conservarán y quedarán sin categoría o subcategoría.</p>
                 <div className="mt-5 flex justify-end gap-2">
                   <button type="button" onClick={() => setCategoriaPendienteEliminar(null)} className="rounded-xl border border-border px-4 py-2 text-sm font-semibold">Cancelar</button>
                   <button type="button" onClick={() => { const item = categoriaPendienteEliminar; setCategoriaPendienteEliminar(null); void eliminar(item); }} className="rounded-xl bg-destructive px-4 py-2 text-sm font-semibold text-white">Eliminar</button>
