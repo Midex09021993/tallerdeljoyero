@@ -192,26 +192,36 @@ function CatalogoPublicoPage() {
   const [indiceCategoriaActiva, setIndiceCategoriaActiva] = useState(0);
   const [portadaVisible, setPortadaVisible] = useState(true);
   const [logoError, setLogoError] = useState(false);
+  const cabeceraRef = useRef<HTMLElement>(null);
   const coleccionesNavRef = useRef<HTMLDivElement>(null);
   const [altoPortada, setAltoPortada] = useState<number | null>(null);
   useEffect(() => {
     const contenedor = coleccionesNavRef.current;
     if (!contenedor) return;
+    let frame = 0;
     const medir = () => {
-      const limiteSuperior = contenedor.getBoundingClientRect().bottom;
-      const altoViewport = window.visualViewport?.height ?? window.innerHeight;
-      const altoDisponible = Math.max(280, Math.round(altoViewport - limiteSuperior));
-      setAltoPortada(altoDisponible);
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const limiteSuperior = contenedor.getBoundingClientRect().bottom;
+        const altoViewport = window.visualViewport?.height ?? window.innerHeight;
+        const altoDisponible = Math.max(280, Math.round(altoViewport - limiteSuperior));
+        setAltoPortada(actual => actual === altoDisponible ? actual : altoDisponible);
+      });
     };
     medir();
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(medir) : null;
+    if (cabeceraRef.current) observer?.observe(cabeceraRef.current);
     observer?.observe(contenedor);
     window.addEventListener("resize", medir, { passive: true });
     window.visualViewport?.addEventListener("resize", medir);
+    window.addEventListener("load", medir, { once: true });
+    void document.fonts?.ready.then(medir);
     return () => {
+      if (frame) window.cancelAnimationFrame(frame);
       observer?.disconnect();
       window.removeEventListener("resize", medir);
       window.visualViewport?.removeEventListener("resize", medir);
+      window.removeEventListener("load", medir);
     };
   }, []);
 
@@ -844,7 +854,7 @@ function CatalogoPublicoPage() {
           </div>
         </div>
       ) : null}
-      <header className="relative z-[100] border-b border-white/30 bg-white/82 px-[clamp(10px,2vw,32px)] py-[clamp(7px,.7vw,12px)] shadow-[0_5px_24px_rgba(24,32,28,.06)] backdrop-blur-xl">
+      <header ref={cabeceraRef} className="relative z-[100] border-b border-white/30 bg-white/82 px-[clamp(10px,2vw,32px)] py-[clamp(7px,.7vw,12px)] shadow-[0_5px_24px_rgba(24,32,28,.06)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-[clamp(8px,1.2vw,20px)]">
           <div className="flex min-w-0 items-center gap-[clamp(7px,1vw,16px)]">
             <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
@@ -936,7 +946,7 @@ function CatalogoPublicoPage() {
         ) : null}
       </div>
 
-      <section id="inicio" style={{ height: altoPortada ? `${altoPortada}px` : "calc(100svh - 228px)" }} className="relative w-full max-w-none overflow-hidden border-b border-[#1f1b1815]">
+      <section id="inicio" style={{ height: altoPortada !== null ? `${altoPortada}px` : "calc(100svh - 228px)", visibility: altoPortada === null ? "hidden" : "visible" }} className="relative w-full max-w-none overflow-hidden border-b border-[#1f1b1815]">
         {imagenesPortada.length ? (
           <div className="group relative h-full min-h-0 w-full overflow-hidden bg-[#17251f]">
             <img
