@@ -7,6 +7,7 @@ import { supabasePublic as supabase } from "@/integrations/supabase/client";
 type Row = {
   slug: string;
   nombre_publico: string;
+  logo_url: string | null;
   whatsapp: string | null;
   producto_id: string | null;
   producto_slug: string | null;
