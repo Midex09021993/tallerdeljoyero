@@ -1023,7 +1023,7 @@ function CatalogoPublicoPage() {
                 {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] text-white/85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
                 <h1 className="mx-auto mt-[clamp(8px,1vw,16px)] max-w-2xl break-words text-center font-display text-[clamp(1.65rem,3.35vw,4rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
                 {config.descripcion_publica?.trim() ? (
-                  <p className="mt-[clamp(10px,1.25vw,20px)] max-w-xl font-sans text-[clamp(.72rem,.82vw,1rem)] leading-[1.65] text-white/90">{config.descripcion_publica}</p>
+                  <p className="mt-[clamp(10px,1.25vw,20px)] max-w-xl font-sans text-[clamp(.72rem,.82vw,1rem)] italic leading-[1.65] text-white/90">{config.descripcion_publica}</p>
                 ) : (
                   <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-white/90 sm:text-base">
                     Explora los modelos publicados por {config.nombre_publico} y solicita una propuesta personalizada directamente con el taller.
