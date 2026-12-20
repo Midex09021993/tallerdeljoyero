@@ -320,7 +320,41 @@ function CatalogoPublicoPage() {
     refetchOnWindowFocus: true,
     retry: 1,
   });
-  const enlacesCarruselPublicos = useMemo(() => enlacesCarruselData ?? [], [enlacesCarruselData]);
+  // El RPC dedicado puede tardar o fallar en el primer render. El loader del catálogo
+  // ya trae enlaces_carrusel; usarlo como respaldo evita que desaparezca la sección.
+  const enlacesCarruselPublicos = useMemo(() => {
+    const normalizar = (items: unknown) => {
+      if (!Array.isArray(items)) return [];
+      return items.flatMap((value): {
+        imagen_url: string;
+        url_imagen_externa: string;
+        enlace_url: string;
+        texto: string;
+        nueva_pestana: boolean;
+        tipo_media: "imagen" | "video";
+      }[] => {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+        const item = value as Record<string, unknown>;
+        const imagenUrl = typeof item["imagen_url"] === "string" ? item["imagen_url"].trim() : "";
+        const urlExterna = typeof item["url_imagen_externa"] === "string" ? item["url_imagen_externa"].trim() : "";
+        if (!/^https?:\\/\\//i.test(imagenUrl) && !/^https?:\\/\\//i.test(urlExterna)) return [];
+        const urlMedia = imagenUrl || urlExterna;
+        const tipoMedia = item["tipo_media"] === "video" || /\\.(mp4|webm|ogg|mov)(\\?|#|$)/i.test(urlMedia)
+          ? "video" as const
+          : "imagen" as const;
+        return [{
+          imagen_url: imagenUrl || urlExterna,
+          url_imagen_externa: urlExterna,
+          enlace_url: typeof item["enlace_url"] === "string" ? item["enlace_url"] : "",
+          texto: typeof item["texto"] === "string" ? item["texto"] : "",
+          nueva_pestana: item["nueva_pestana"] !== false,
+          tipo_media: tipoMedia,
+        }];
+      }).slice(0, 10);
+    };
+    const enlacesDelLoader = normalizar(rows[0]?.enlaces_carrusel);
+    return enlacesCarruselData?.length ? enlacesCarruselData : enlacesDelLoader;
+  }, [enlacesCarruselData, rows]);
 
   const { data: redesSocialesPublicas = { instagram: null, tiktok: null, youtube: null, facebook: null, pinterest: null } } = useQuery({
     queryKey: ["catalogo-redes-sociales-publicas", slugNormalizado],
