@@ -994,7 +994,7 @@ function CatalogoPublicoPage() {
         ) : null}
       </div>
 
-      <section id="inicio" className="relative h-[clamp(360px,calc(100svh-230px),620px)] w-full overflow-hidden border-b border-[#1f1b1815] bg-[#17251f]">
+      <section id="inicio" className="relative z-30 h-[clamp(360px,calc(100svh-230px),620px)] w-full overflow-visible border-b border-[#1f1b1815] bg-[#17251f]">
         {imagenesPortada.length ? (
           <div className="group relative h-full min-h-0 w-full overflow-hidden bg-[#17251f]">
             <img
@@ -1054,8 +1054,8 @@ function CatalogoPublicoPage() {
             </div>
           </div>
         )}
-      <div className="absolute inset-x-0 bottom-[clamp(18px,5vh,58px)] z-30 mx-auto w-[min(58vw,900px)] max-w-[calc(100%-28px)]">
-        <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group flex min-h-[clamp(46px,3.55vw,68px)] items-center gap-[clamp(8px,1vw,16px)] rounded-full border border-white/70 bg-white/72 p-[clamp(5px,.55vw,9px)] pl-[clamp(14px,1.4vw,26px)] shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_12px_36px_rgba(35,29,20,.16)] backdrop-blur-xl transition-all duration-300 focus-within:border-[#b89a5b]/70 focus-within:bg-white focus-within:shadow-[0_16px_42px_rgba(35,29,20,.2)]">
+      <div className="absolute inset-x-0 bottom-[clamp(18px,5vh,58px)] z-[60] mx-auto w-[min(52vw,760px)] max-w-[calc(100%-32px)]">
+        <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group flex min-h-[54px] items-center gap-3 rounded-full border border-white/80 bg-[#fffefa]/90 p-1.5 pl-5 shadow-[0_10px_34px_rgba(20,29,27,.18),inset_0_1px_0_rgba(255,255,255,.95)] backdrop-blur-2xl transition-all duration-300 focus-within:border-[#c5a96c] focus-within:bg-white focus-within:shadow-[0_14px_40px_rgba(20,29,27,.22)]">
           <Search aria-hidden="true" className="size-[19px] shrink-0 text-[#746d63] sm:size-5" />
           <input
             type="search"
@@ -1067,12 +1067,12 @@ function CatalogoPublicoPage() {
             autoComplete="off"
             className="h-[clamp(34px,2.3vw,44px)] min-w-0 flex-1 bg-transparent text-[clamp(11px,.8vw,15px)] text-[#29251f] outline-none placeholder:text-[#817a70]"
           />
-          <button type="submit" aria-label="Ver resultados de búsqueda" className="grid size-[clamp(36px,2.8vw,52px)] shrink-0 place-items-center rounded-full bg-[#064e43] text-white shadow-[0_3px_10px_rgba(6,78,67,.2)] transition-all duration-300 hover:scale-[1.04] hover:bg-[#087d66] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b89a5b] focus-visible:ring-offset-2">
+          <button type="submit" aria-label="Ver resultados de búsqueda" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#173f39] text-white shadow-[0_3px_10px_rgba(6,78,67,.18)] transition-all duration-300 hover:scale-[1.04] hover:bg-[#0d5b4e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b89a5b] focus-visible:ring-offset-2">
             <ArrowRight className="size-5" />
           </button>
         </form>
         {busqueda.trim().length >= 2 ? (
-          <div className="absolute inset-x-3 top-[calc(100%+8px)] z-40 overflow-hidden rounded-[20px] border border-[#e9e2d8] bg-white/95 p-2 shadow-[0_18px_45px_rgba(35,29,20,.18)] backdrop-blur-xl sm:inset-x-5">
+          <div className="absolute inset-x-2 top-[calc(100%+10px)] z-[70] max-h-[min(340px,48vh)] overflow-y-auto rounded-[20px] border border-[#d9cba9]/70 bg-[#fffefa]/[.98] p-2 shadow-[0_20px_55px_rgba(24,35,32,.2)] backdrop-blur-2xl sm:inset-x-4">
             {sugerenciasBusqueda.length ? (
               <>
                 <p className="px-3 pb-1 pt-2 text-[9px] font-bold uppercase tracking-[.16em] text-[#8a6b36]">Coincidencias</p>
