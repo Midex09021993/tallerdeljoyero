@@ -861,8 +861,8 @@ function CatalogoPublicoPage() {
           >
             <div
               ref={carruselCategoriasRef}
-              className="flex snap-x snap-mandatory items-center gap-4 overflow-x-auto scroll-smooth px-[8%] pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 sm:px-[12%] lg:gap-6 lg:px-[18%]"
-              style={{ scrollPaddingInline: "8%" }}
+              className="snap-x snap-mandatory items-center gap-4 scroll-smooth pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 lg:gap-6"
+              style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "8%", scrollPaddingInline: "8%", WebkitOverflowScrolling: "touch" }}
             >
               {Array.from(new Map(productos.map((producto) => [producto.categoria, producto])).values()).map((producto) => (
                 <Link
@@ -870,7 +870,8 @@ function CatalogoPublicoPage() {
                   key={producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: producto.categoria.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }}
-                  className="group relative block aspect-square w-[84%] max-w-[390px] shrink-0 snap-center overflow-hidden rounded-[22px] border border-[#e9e2d8] bg-white shadow-[0_12px_34px_-24px_rgba(45,34,18,.28)] transition duration-500 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_22px_42px_-24px_rgba(45,34,18,.35)] sm:w-[62%] lg:w-[36%]"
+                  className="group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[22px] border border-[#e9e2d8] bg-white shadow-[0_12px_34px_-24px_rgba(45,34,18,.28)] transition duration-500 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_22px_42px_-24px_rgba(45,34,18,.35)]"
+                  style={{ flex: "0 0 84%", width: "84%", maxWidth: 390 }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
