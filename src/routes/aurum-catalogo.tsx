@@ -6,7 +6,7 @@ const faqs = [
   { q: "¿Puedo compartir mi catálogo por WhatsApp?", a: "Sí. El catálogo público permite compartir el enlace y recibir consultas de clientes por los canales de contacto configurados." },
   { q: "¿En qué planes está incluido el catálogo?", a: "El catálogo público está incluido en los planes Taller y Profesional." },
   { q: "¿Puedo integrar el catálogo en mi página actual?", a: "Sí. La integración en tu web está incluida con los planes Taller (US$9/mes) y Profesional (US$24/mes). La configuración inicial cuesta US$35, en un solo pago. La habilitación se realizará progresivamente cuando la implementación técnica esté disponible." },
-  { q: "¿Puedo usar mi propio dominio?", a: "Sí. La modalidad con dominio propio será exclusiva del plan Profesional. El dominio lo contratas y lo pagas directamente al proveedor, según su precio de renovación anual. No tendrá una mensualidad adicional de AURUM LAB. La configuración inicial tiene un único pago de S/120." },
+  { q: "¿Puedo usar mi propio dominio?", a: "Sí. La modalidad con dominio propio será exclusiva del plan Profesional. El dominio lo contratas y lo pagas directamente al proveedor, según su precio de renovación anual. No tendrá una mensualidad adicional de AURUM LAB. La configuración inicial cuesta US$35, en un solo pago." },
   { q: "¿El catálogo permite cobrar online?", a: "La disponibilidad de un catálogo público no implica que los pagos online estén habilitados. Consulta las funciones vigentes antes de ofrecer medios de pago." },
 ];
 
