@@ -46,10 +46,10 @@ begin
   insert into public.catalogo_categorias
     (participante_id, nombre, slug, parent_id, orden, activo)
   select
-    parent.participante_id,
+    categoria_padre.participante_id,
     child.nombre,
-    left(parent.slug || '-' || public.catalogo_normalizar_slug(child.nombre), 80),
-    parent.id,
+    left(categoria_padre.slug || '-' || public.catalogo_normalizar_slug(child.nombre), 80),
+    categoria_padre.id,
     child.orden,
     true
   from (
@@ -100,10 +100,10 @@ begin
       ('otros', 'Accesorios', 30),
       ('otros', 'Diseños especiales', 40)
   ) as child(slug_padre, nombre, orden)
-  join public.catalogo_categorias parent
-    on parent.participante_id = new.participante_id
-   and parent.slug = child.slug_padre
-   and parent.parent_id is null
+  join public.catalogo_categorias categoria_padre
+    on categoria_padre.participante_id = new.participante_id
+   and categoria_padre.slug = child.slug_padre
+   and categoria_padre.parent_id is null
   on conflict (participante_id, slug) do update
     set nombre = excluded.nombre,
         parent_id = excluded.parent_id,
@@ -161,10 +161,10 @@ on conflict (participante_id, slug) do update
 insert into public.catalogo_categorias
   (participante_id, nombre, slug, parent_id, orden, activo)
 select
-  parent.participante_id,
+  categoria_padre.participante_id,
   child.nombre,
-  left(parent.slug || '-' || public.catalogo_normalizar_slug(child.nombre), 80),
-  parent.id,
+  left(categoria_padre.slug || '-' || public.catalogo_normalizar_slug(child.nombre), 80),
+  categoria_padre.id,
   child.orden,
   true
 from (
@@ -215,9 +215,9 @@ from (
     ('otros', 'Accesorios', 30),
     ('otros', 'Diseños especiales', 40)
 ) as child(slug_padre, nombre, orden)
-join public.catalogo_categorias parent
-  on parent.slug = child.slug_padre
- and parent.parent_id is null
+join public.catalogo_categorias categoria_padre
+  on categoria_padre.slug = child.slug_padre
+ and categoria_padre.parent_id is null
 on conflict (participante_id, slug) do update
   set nombre = excluded.nombre,
       parent_id = excluded.parent_id,
