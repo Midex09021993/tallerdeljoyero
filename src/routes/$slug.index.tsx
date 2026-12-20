@@ -362,6 +362,8 @@ function CatalogoPublicoPage() {
   });
   const colorTitulosRow = colorTitulosRows[0];
   const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#174633" : "#174633";
+  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_categorias ?? "") ? colorTitulosRow?.color_categorias ?? "#98713D" : "#98713D";
+  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_colecciones ?? "") ? colorTitulosRow?.color_colecciones ?? "#76536E" : "#76536E";
   const config = rows[0] ?? null;
   // La portada se consulta de forma independiente para que no dependa de que
   // existan productos publicados ni de que el RPC del catálogo devuelva filas.
@@ -1010,7 +1012,7 @@ function CatalogoPublicoPage() {
       </section>
 
       <section id="coleccion" className="mx-auto max-w-[1600px] px-5 py-10 sm:px-8">
-        <CatalogoColeccionesPublicas colecciones={colecciones} slug={slugNormalizado} colorTitulos={colorTitulos} />
+        <CatalogoColeccionesPublicas colecciones={colecciones} slug={slugNormalizado} colorTitulos={colorTitulos} colorColecciones={colorColecciones} />
         <section aria-labelledby="categorias-publicas-titulo" className="mb-12">
           <div className="mb-7 text-center">
             <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl" style={{ color: colorTitulos }}>Nuestras categorías</h2>
@@ -1039,7 +1041,7 @@ function CatalogoPublicoPage() {
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-700" style={{ opacity: Math.min(0.46, Math.abs(index - indiceCategoriaActiva) * 0.2) }} />
                   </div>
                   <div className="absolute inset-x-0 bottom-0 bg-transparent px-4 py-3 text-center sm:py-4">
-                    <h3 className="font-display text-lg font-semibold uppercase tracking-[0.14em] sm:text-xl sm:tracking-[0.16em]" style={{ color: colorTitulos, fontFamily: "var(--font-display-family)", WebkitTextStroke: "0.35px rgba(255,253,248,.9)", textShadow: "0 2px 5px rgba(24,40,56,.42)" }}>{producto.categoria}</h3>
+                    <h3 className="font-display text-lg font-semibold uppercase tracking-[0.14em] sm:text-xl sm:tracking-[0.16em]" style={{ color: colorCategorias, fontFamily: "var(--font-display-family)", WebkitTextStroke: "0.35px rgba(255,253,248,.9)", textShadow: "0 2px 5px rgba(24,40,56,.42)" }}>{producto.categoria}</h3>
                   </div>
                 </Link>
               ))}
