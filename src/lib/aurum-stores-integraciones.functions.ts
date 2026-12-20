@@ -74,3 +74,105 @@ export const actualizarIntegracionAurumStores = createServerFn({ method: "POST" 
     if (error) throw new Error("No se pudo guardar la solicitud de integración.");
     return { actualizado: true as const };
   });
+
+
+export const registrarDominioIntegracionAurumStores = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Solicitud no válida.");
+    const value = input as Record<string, unknown>;
+    if (Object.keys(value).some((key) => key !== "solicitud_id") ||
+      typeof value["solicitud_id"] !== "string" || !/^[0-9a-f-]{36}$/i.test(value["solicitud_id"])) {
+      throw new Error("Identificador de solicitud no válido.");
+    }
+    return { solicitudId: value["solicitud_id"] };
+  })
+  .handler(async ({ context, data }) => {
+    requireOwner(context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: solicitud, error } = await supabaseAdmin
+      .from("catalogo_solicitudes_integracion")
+      .select("id, participante_id, dominio, pago_estado, estado")
+      .eq("id", data.solicitudId)
+      .maybeSingle();
+    if (error || !solicitud) throw new Error("No se encontró la solicitud.");
+    if (solicitud.pago_estado !== "confirmado") throw new Error("Confirma el pago único de US$35 antes de registrar el dominio.");
+    if (["rechazada", "cancelada"].includes(solicitud.estado)) throw new Error("La solicitud está cerrada y no admite dominios.");
+    const dominio = solicitud.dominio.trim().toLowerCase();
+    if (dominio.length > 253 || !/^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(dominio)) {
+      throw new Error("El dominio de la solicitud no tiene un formato válido.");
+    }
+    const { data: existing, error: existingError } = await supabaseAdmin
+      .from("catalogo_integraciones_dominios")
+      .select("*")
+      .eq("participante_id", solicitud.participante_id)
+      .eq("dominio", dominio)
+      .maybeSingle();
+    if (existingError) throw new Error("No se pudo consultar el dominio registrado.");
+    if (existing?.estado === "verificado") return { dominio: existing, dns_name: "_aurum-stores." + dominio, yaVerificado: true as const };
+    if (existing?.estado === "pendiente") return { dominio: existing, dns_name: "_aurum-stores." + dominio, yaVerificado: false as const };
+    const { data: created, error: insertError } = await supabaseAdmin
+      .from("catalogo_integraciones_dominios")
+      .insert({
+        participante_id: solicitud.participante_id,
+        solicitud_id: solicitud.id,
+        dominio,
+        estado: "pendiente",
+        metodo_verificacion: "dns_txt_manual",
+        creado_por: context.userId,
+      })
+      .select("*")
+      .single();
+    if (insertError || !created) throw new Error("No se pudo registrar el dominio para verificación DNS.");
+    return { dominio: created, dns_name: "_aurum-stores." + dominio, yaVerificado: false as const };
+  });
+
+export const verificarDominioIntegracionAurumStores = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Solicitud no válida.");
+    const value = input as Record<string, unknown>;
+    if (Object.keys(value).some((key) => key !== "id") ||
+      typeof value["id"] !== "string" || !/^[0-9a-f-]{36}$/i.test(value["id"])) {
+      throw new Error("Identificador de dominio no válido.");
+    }
+    return { id: value["id"] };
+  })
+  .handler(async ({ context, data }) => {
+    requireOwner(context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: record, error } = await supabaseAdmin
+      .from("catalogo_integraciones_dominios")
+      .select("id, dominio, token_verificacion, estado")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error || !record) throw new Error("No se encontró el dominio.");
+    if (record.estado === "verificado") return { verificado: true as const, dominio: record.dominio };
+    if (record.estado !== "pendiente") throw new Error("Sólo se pueden verificar dominios pendientes.");
+    const dnsName = "_aurum-stores." + record.dominio;
+    const endpoint = new URL("https://cloudflare-dns.com/dns-query");
+    endpoint.searchParams.set("name", dnsName);
+    endpoint.searchParams.set("type", "TXT");
+    const response = await fetch(endpoint, {
+      headers: { accept: "application/dns-json", "cache-control": "no-cache" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error("El servicio DNS no está disponible. Inténtalo nuevamente.");
+    const answer: unknown = await response.json();
+    if (!answer || typeof answer !== "object" || !Array.isArray((answer as { Answer?: unknown }).Answer)) {
+      throw new Error("La respuesta DNS no tiene un formato válido.");
+    }
+    const records = ((answer as { Answer: Array<{ type?: number; data?: string }> }).Answer ?? [])
+      .filter((item) => item.type === 16 && typeof item.data === "string")
+      .map((item) => (item.data ?? "").replace(/^"|"$/g, "").replace(/\\"/g, '"'));
+    if (!records.includes(record.token_verificacion)) {
+      throw new Error(`No encontramos el TXT esperado en ${dnsName}. Revisa el nombre y el valor, espera la propagación DNS y vuelve a intentar.`);
+    }
+    const { error: updateError } = await supabaseAdmin
+      .from("catalogo_integraciones_dominios")
+      .update({ estado: "verificado", verificado_at: new Date().toISOString(), revocado_at: null })
+      .eq("id", record.id)
+      .eq("estado", "pendiente");
+    if (updateError) throw new Error("El TXT existe, pero no se pudo activar el dominio.");
+    return { verificado: true as const, dominio: record.dominio };
+  });
