@@ -875,7 +875,7 @@ function CatalogoPublicoPage() {
             <div
               ref={carruselCategoriasRef}
               className="snap-x snap-mandatory items-center gap-3 scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 lg:gap-6"
-              style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "9%", scrollPaddingInline: "9%", WebkitOverflowScrolling: "touch" }}
+              style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "5%", scrollPaddingInline: "5%", WebkitOverflowScrolling: "touch" }}
               onScroll={(event) => { const track = event.currentTarget; const center = track.scrollLeft + track.clientWidth / 2; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]")); let nearestIndex = 0; let nearestDistance = Number.POSITIVE_INFINITY; cards.forEach((card, index) => { const distance = Math.abs(card.offsetLeft + card.clientWidth / 2 - center); if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; } }); setIndiceCategoriaActiva(nearestIndex); }}
             >
               {productosPorCategoria.map((producto, index) => (
@@ -886,10 +886,10 @@ function CatalogoPublicoPage() {
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: producto.categoria.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }}
                   className="group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#eeeae3] bg-white transition-[transform,border-color] duration-500 hover:border-[#dcd6cc]"
-                  style={{ flex: "0 0 82%", width: "82%", maxWidth: 430, marginLeft: index === 0 ? 0 : "-54%", zIndex: index === indiceCategoriaActiva ? 4 : 1, transform: index === indiceCategoriaActiva ? "scale(1.02)" : "scale(.88)" }}
+                  style={{ flex: "0 0 90%", width: "90%", maxWidth: 460, marginLeft: index === 0 ? 0 : "-66%", zIndex: index === indiceCategoriaActiva ? 4 : 1, transform: index === indiceCategoriaActiva ? "scale(1.04)" : "scale(.86)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
-                    {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-[transform,opacity] duration-700 group-hover:scale-[1.025]" style={{ opacity: index === indiceCategoriaActiva ? 1 : 0.72 }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
+                    {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-[transform,opacity] duration-700 group-hover:scale-[1.025]" style={{ opacity: index === indiceCategoriaActiva ? 1 : 0.48 }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
                   </div>
                   <div className="absolute inset-x-0 bottom-0 bg-white px-4 py-3 text-center sm:py-4">
                     <h3 className="text-base font-semibold sm:text-lg" style={{ color: colorTitulos }}>{producto.categoria}</h3>
@@ -903,7 +903,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Categoría anterior"
                   onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.max(0, indiceCategoriaActiva - 1) + "\"]"); if (track && card) { track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.clientWidth) / 2, behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.max(0, index - 1)); } }}
-                  className={`absolute left-1 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#e8e4dc] bg-white text-[#777064] transition-all duration-200 hover:bg-white sm:left-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
+                  className={`absolute left-1 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white transition-all duration-200 hover:bg-white sm:left-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
                 >
                   <ChevronLeft className="size-5" />
                 </button>
@@ -911,7 +911,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Siguiente categoría"
                   onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.min(productosPorCategoria.length - 1, indiceCategoriaActiva + 1) + "\"]"); if (track && card) { track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.clientWidth) / 2, behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.min(productosPorCategoria.length - 1, index + 1)); } }}
-                  className={`absolute right-1 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#e8e4dc] bg-white text-[#777064] transition-all duration-200 hover:bg-white sm:right-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
+                  className={`absolute right-1 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white transition-all duration-200 hover:bg-white sm:right-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
                 >
                   <ChevronRight className="size-5" />
                 </button>
