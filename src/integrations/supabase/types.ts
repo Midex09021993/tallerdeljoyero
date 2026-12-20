@@ -1167,6 +1167,8 @@ export type Database = {
           created_at?: string
           campana_barra?: NonNullable<Json>
           color_titulos?: string
+          color_categorias?: string
+          color_colecciones?: string
           descripcion?: string | null
           direccion_contacto?: string | null
           email_contacto?: string | null
