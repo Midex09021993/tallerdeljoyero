@@ -10,12 +10,12 @@ const PublicJewelConfigurator = lazy(() => import("@/components/PublicJewelConfi
 
 export const Route = createFileRoute("/$slug/$producto")({
   validateSearch: (search: Record<string, unknown>) => ({
-    returnTo: typeof search.returnTo === "string" ? search.returnTo : undefined,
-    embed: search.embed === true || search.embed === "true" ? true : undefined,
+    ...(typeof search["returnTo"] === "string" ? { returnTo: search["returnTo"] } : {}),
+    ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
-  head: ({ params, search }) => ({
+  head: ({ params }) => ({
     meta: [
-      { name: "robots", content: search.embed === true ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       { title: `Joya ${params.producto} | Catálogo ${params.slug} · Taller del Joyero` },
       { name: "description", content: `Consulta detalles, materiales y disponibilidad de esta joya del catálogo digital ${params.slug}.` },
       { property: "og:type", content: "product" },
