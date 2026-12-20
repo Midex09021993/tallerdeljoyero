@@ -61,8 +61,9 @@ function ColeccionPublicaPage() {
     },
     staleTime: 60_000,
   });
-  const colorFondo = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_fondo ?? "") ? colorTitulosRows[0].color_fondo : "#F3F5F7";
-  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_acento ?? "") ? colorTitulosRows[0].color_acento : "#668A9C";
+  const identidadVisual = colorTitulosRows[0];
+  const colorFondo = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo ?? "") ? identidadVisual?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
+  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_acento ?? "") ? identidadVisual?.color_acento ?? "#668A9C" : "#668A9C";
 
   if (isLoading) return <Estado titulo="Cargando colección…" texto="Estamos preparando el escaparate." />;
   if (error || !rows.length) return <Estado titulo="Colección no disponible" texto="La colección no existe, está oculta o todavía no tiene modelos publicados." />;
@@ -91,7 +92,7 @@ function ColeccionPublicaPage() {
         <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {productos.map((producto) => (
             <article key={producto.producto_id} className="group">
-              <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} className="block">
+              <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: undefined }} className="block">
                 <div className="relative aspect-square overflow-hidden rounded-[22px] bg-white">
                   {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} className="size-full object-contain p-4 transition duration-700 group-hover:scale-[1.025]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center"><Box className="size-10 text-[#8a6b36]" /></div>}
                 </div>
