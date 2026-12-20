@@ -23,7 +23,7 @@ create table if not exists public.catalogo_solicitudes_integracion (
   constraint catalogo_solicitudes_integracion_dominio_chk check (
     length(dominio) between 4 and 253
     and dominio = lower(btrim(dominio))
-    and dominio ~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?
+    and dominio ~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?
     and position('..' in dominio) = 0
     and position('.' in dominio) > 1
     and dominio !~ '^[0-9.]+$'
@@ -260,7 +260,7 @@ create table if not exists public.catalogo_integraciones_dominios (
   constraint catalogo_integraciones_dominios_dominio_chk check (
     length(dominio) between 4 and 253
     and dominio = lower(btrim(dominio))
-    and dominio ~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?
+    and dominio ~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?
     and position('..' in dominio) = 0
     and position('.' in dominio) > 1
     and dominio !~ '^[0-9.]+$'
