@@ -15,10 +15,7 @@ security definer
 set search_path = ''
 as $$
   select jsonb_build_object(
-    'instagram', coalesce(
-      nullif(btrim(c.redes_sociales ->> 'instagram'), ''),
-      nullif(btrim(c.instagram_url), '')
-    ),
+    'instagram', nullif(btrim(c.redes_sociales ->> 'instagram'), ''),
     'tiktok', nullif(btrim(c.redes_sociales ->> 'tiktok'), ''),
     'youtube', nullif(btrim(c.redes_sociales ->> 'youtube'), ''),
     'facebook', nullif(btrim(c.redes_sociales ->> 'facebook'), ''),
