@@ -740,7 +740,7 @@ function CatalogoPublicoPage() {
                 onError={() => setLogoError(true)}
               />
             ) : null}
-            <p className="min-w-0 max-w-[min(52vw,340px)] truncate text-[21px] font-semibold leading-[1.05] tracking-[.015em] text-[#29251f] sm:text-[25px]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }} aria-label={config.nombre_publico}>
+            <p className="min-w-0 max-w-[min(52vw,340px)] truncate text-[20px] font-semibold leading-[1.08] tracking-[.045em] text-[#29251f] sm:text-[24px]" style={{ fontFamily: '"Bodoni Moda", "Times New Roman", serif' }} aria-label={config.nombre_publico}>
               {config.nombre_publico}
             </p>
             <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[.16em] text-[#4b443b] sm:block sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
