@@ -177,7 +177,7 @@ function CategoriaPublicaPage() {
                     {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" /> : <div className="grid size-full place-items-center"><Box className="size-9 text-[#b89a5b]" /></div>}
                   </div>
                   <h2 className="mt-3 line-clamp-2 text-sm font-medium text-[#29231d]">{producto.nombre}</h2>
-                  <p className="mt-1 text-[11px] text-[#81786e]">{producto.descripcion_producto || producto.categoria}</p>
+                  <p className="mt-1 text-[11px] text-[#81786e]">{[separarCategoriaProducto(producto.categoria).principal, separarCategoriaProducto(producto.categoria).subcategoria].filter(Boolean).join(" / ")}</p>
                 </Link>
                 <p className="mt-2 text-sm font-semibold text-[#174633]">{formatPrice(producto)}</p>
               </article>)}
