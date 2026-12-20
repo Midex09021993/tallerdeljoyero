@@ -6,7 +6,7 @@ const faqs = [
   { q: "¿Puedo compartir mi catálogo por WhatsApp?", a: "Sí. El catálogo público permite compartir el enlace y recibir consultas de clientes por los canales de contacto configurados." },
   { q: "¿En qué planes está incluido el catálogo?", a: "El catálogo público está disponible en los planes Emprendedor, Taller y Profesional." },
   { q: "¿Puedo integrar el catálogo en mi página actual?", a: "Sí. La integración en tu web está incluida con los planes Taller (US$9/mes) y Profesional (US$24/mes). La configuración inicial cuesta US$35, en un solo pago. La habilitación se realizará progresivamente cuando la implementación técnica esté disponible." },
-  { q: "¿Puedo usar mi propio dominio?", a: "Sí. La modalidad con dominio propio será exclusiva del plan Profesional. El dominio lo contratas y lo pagas directamente al proveedor, según su precio de renovación anual. No tendrá una mensualidad adicional de AURUM LAB. La configuración inicial cuesta US$35, en un solo pago." },
+  { q: "¿Puedo usar mi propio dominio?", a: "Sí. La modalidad con dominio propio será exclusiva del plan Profesional. Puedes contratar el dominio directamente con tu proveedor o solicitar que AURUM LAB gestione su compra por ti. El costo anual del dominio se informará antes de contratarlo y no tendrá una mensualidad adicional de AURUM LAB. La configuración inicial cuesta US$35, en un solo pago." },
   { q: "¿El catálogo permite cobrar online?", a: "La disponibilidad de un catálogo público no implica que los pagos online estén habilitados. Consulta las funciones vigentes antes de ofrecer medios de pago." },
 ];
 
@@ -154,7 +154,7 @@ function AurumStoresPage() {
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu dominio</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Tu catálogo funcionará con un dominio propio, como www.tujoyeria.com, conectado a la gestión de AURUM LAB. Esta modalidad será exclusiva del plan Profesional. Tú eliges y pagas el dominio directamente a tu proveedor, según su tarifa anual. La configuración inicial cuesta US$35, en un solo pago; no hay una mensualidad adicional por el dominio.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Tu catálogo funcionará con un dominio propio, como www.tujoyeria.com, conectado a la gestión de AURUM LAB. Esta modalidad será exclusiva del plan Profesional. Puedes contratar el dominio directamente con tu proveedor o solicitar que AURUM LAB gestione su compra por ti. En ambos casos, el dominio se paga según su tarifa anual vigente; te informaremos el costo antes de contratarlo. La configuración inicial cuesta US$35, en un solo pago; no hay una mensualidad adicional por el dominio.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Exclusivo para el plan Profesional.</li>
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Dominio contratado y renovado por ti, con pago anual al proveedor.</li>
