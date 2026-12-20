@@ -544,6 +544,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [textoSuperiorPortada, setTextoSuperiorPortada] = useState("");
   const [campanasBarra, setCampanasBarra] = useState<CampanaBarra[]>([]);
   const [nieveNavidad, setNieveNavidad] = useState(false);
+  const [colorTitulos, setColorTitulos] = useState("#174633");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [subiendoLogo, setSubiendoLogo] = useState(false);
   const [imagenesPortada, setImagenesPortada] = useState<string[]>([]);
@@ -582,7 +583,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel").eq("participante_id", participanteId).maybeSingle(),
+      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, color_titulos").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       setWhatsapp(configResult.data?.whatsapp ?? "");
@@ -596,6 +597,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setFrasePortada(configResult.data?.frase_portada ?? "");
       setTextoSuperiorPortada(configResult.data?.texto_superior_portada ?? "");
       setNieveNavidad(configResult.data?.nieve_navidad === true);
+      setColorTitulos(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_titulos ?? "") ? configResult.data!.color_titulos! : "#174633");
       const campanasGuardadas = normalizarCampanaBarra(configResult.data?.campana_barra);
       setCampanasBarra(campanasGuardadas.length ? campanasGuardadas : [{ ...CAMPANA_BARRA_INICIAL }]);
       // The showroom may use its own logo, independent from the workshop identity.
@@ -807,6 +809,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         texto_superior_portada: "SHOWROOM " + nombre.trim(),
         campana_barra: campanasBarra,
          nieve_navidad: nieveNavidad,
+        color_titulos: colorTitulos,
         whatsapp: whatsapp.trim() || null,
         telefono_contacto: telefonoContacto.trim() || null,
         email_contacto: emailContacto.trim() || null,
@@ -859,6 +862,23 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Nombre público<input required value={nombre} onChange={e => { const nuevoNombre = e.target.value; setNombre(nuevoNombre); if (!slug.trim() || slug === normalizarSlugCatalogo(nombre)) setSlug(normalizarSlugCatalogo(nuevoNombre)); }} className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">URL pública<input value={slug} onChange={e => setSlug(normalizarSlugCatalogo(e.target.value))} placeholder="siberiana" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">WhatsApp<input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="51987654321" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
+          <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
+            <div>
+              <p className="text-sm font-semibold">Apariencia del showroom</p>
+              <p className="mt-1 text-xs font-normal text-muted-foreground">Elige un color único para los títulos y nombres de categorías y colecciones en todas las pantallas públicas.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <input type="color" aria-label="Color global de títulos" value={colorTitulos} onChange={event => setColorTitulos(event.target.value.toUpperCase())} className="h-12 w-16 cursor-pointer rounded-xl border border-border bg-background p-1" />
+              <input aria-label="Código hexadecimal del color de títulos" value={colorTitulos} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorTitulos(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorTitulos)) setColorTitulos("#174633"); }} maxLength={7} className="h-11 w-32 rounded-xl border border-input bg-card px-3 font-mono text-sm uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
+              <span className="text-xs text-muted-foreground">Color aplicado a todo el showroom</span>
+            </div>
+            <div className="rounded-xl border border-border bg-background p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Vista previa</p>
+              <p className="mt-3 font-display text-2xl" style={{ color: colorTitulos }}>Nuestras categorías</p>
+              <p className="mt-1 font-display text-xl" style={{ color: colorTitulos }}>Nuestras colecciones</p>
+              <p className="mt-2 text-sm font-semibold" style={{ color: colorTitulos }}>Anillos · Esmeraldas · Pulseras</p>
+            </div>
+          </section>
           <details className="group rounded-2xl border border-border bg-card shadow-card transition-colors hover:border-gold/50 sm:col-span-2">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
               <span><span className="block text-sm font-semibold">Datos de contacto</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Teléfono, correo y dirección que aparecerán en el catálogo público.</span></span>
