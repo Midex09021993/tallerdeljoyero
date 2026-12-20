@@ -295,6 +295,13 @@ function CatalogoPage() {
     return principales.map((item) => item["nombre"]);
   }, [categoriasRows]);
 
+  useEffect(() => {
+    if (!editorAbierto || !sesion?.participante?.id) return;
+    void queryClient.invalidateQueries({
+      queryKey: ["catalogo-categorias", sesion.participante.id],
+    });
+  }, [editorAbierto, sesion?.participante?.id, queryClient]);
+
   const { data: productoRows = [], isLoading: productosLoading, error: productosError } = useQuery({
     queryKey: ["catalogo-productos", sesion?.participante?.id],
     enabled: Boolean(sesion?.participante?.id),
