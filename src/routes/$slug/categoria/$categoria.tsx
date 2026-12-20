@@ -48,7 +48,7 @@ function CategoriaPublicaPage() {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [logoError, setLogoError] = useState(false);
   const { data: rows = [], isLoading, error } = useQuery({
-    queryKey: ["portal-publico-productos-categoria", catalogoSlug],
+    queryKey: ["portal-publico-productos", catalogoSlug],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("obtener_catalogo_publico", { _slug: catalogoSlug });
       if (error) throw error;
