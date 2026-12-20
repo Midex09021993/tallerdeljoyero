@@ -1103,6 +1103,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          campana_barra?: NonNullable<Json>
           descripcion?: string | null
           id?: string
           imagen_url?: string | null
