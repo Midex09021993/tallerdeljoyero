@@ -829,7 +829,12 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo guardar la configuración.");
+      const detalle = e && typeof e === "object" ? e as { message?: unknown; code?: unknown; details?: unknown; hint?: unknown } : null;
+      const mensaje = typeof detalle?.message === "string" ? detalle.message : e instanceof Error ? e.message : "No se pudo guardar la configuración.";
+      const codigo = typeof detalle?.code === "string" ? " Código: " + detalle.code + "." : "";
+      const contexto = typeof detalle?.details === "string" && detalle.details ? " " + detalle.details : "";
+      const sugerencia = typeof detalle?.hint === "string" && detalle.hint ? " " + detalle.hint : "";
+      setError(mensaje + codigo + contexto + sugerencia);
     } finally {
       setGuardando(false);
     }
@@ -1021,7 +1026,11 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           </div>
           <label className="flex items-center gap-3 rounded-xl border border-border p-4 sm:col-span-2"><input type="checkbox" checked={visible} onChange={e => setVisible(e.target.checked)} /><span><b className="block text-xs">Publicar catálogo</b><span className="text-[11px] text-muted-foreground">Hace visible el enlace público.</span></span></label>
           {error ? <p className="sm:col-span-2 text-xs text-destructive">{error}</p> : null}
-          <div className="sticky bottom-0 flex justify-end gap-2 border-t border-border bg-background/95 py-4 backdrop-blur sm:col-span-2"><button type="button" onClick={onClose} className="rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground transition hover:bg-surface-muted">Cancelar</button><button type="submit" disabled={guardando} className="rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-white shadow-raised transition hover:brightness-105 disabled:opacity-60">{guardando ? "Guardando…" : "Guardar configuración"}</button></div>
+          <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background/95 py-3 backdrop-blur sm:col-span-2">
+            {error ? <p role="alert" aria-live="polite" className="mr-auto min-w-0 flex-1 basis-full rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-destructive">{error}</p> : null}
+            <button type="button" onClick={onClose} className="rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground transition hover:bg-surface-muted">Cancelar</button>
+            <button type="submit" disabled={guardando} className="rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-white shadow-raised transition hover:brightness-105 disabled:opacity-60">{guardando ? "Guardando…" : "Guardar configuración"}</button>
+          </div>
         </form>
       </div>
     </div>
