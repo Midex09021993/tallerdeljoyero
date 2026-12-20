@@ -27,8 +27,8 @@ type Row = {
 export const Route = createFileRoute("/$slug/categoria/$categoria")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.categoria.replace(/-/g, " ")} | Catálogo de joyería` },
-      { name: "description", content: `Explora joyas y modelos de ${params.categoria.replace(/-/g, " ")} en el catálogo digital.` },
+      { title: `${params.categoria === "todas-las-joyas" ? "Todas las joyas" : params.categoria.replace(/-/g, " ")} | Catálogo de joyería` },
+      { name: "description", content: `Explora ${params.categoria === "todas-las-joyas" ? "todas las joyas" : "joyas y modelos de " + params.categoria.replace(/-/g, " ")} en el catálogo digital.` },
       { name: "robots", content: "index, follow, max-image-preview:large" },
     ],
   }),
@@ -39,6 +39,7 @@ function CategoriaPublicaPage() {
   const { slug, categoria } = Route.useParams();
   const catalogoSlug = slug.trim().toLowerCase();
   const categoriaSlug = normalizarSlugCategoria(categoria);
+  const mostrarTodasLasJoyas = categoriaSlug === "todas-las-joyas";
   const [busqueda, setBusqueda] = useState("");
   const [subcategoriaActiva, setSubcategoriaActiva] = useState("Todas");
   useEffect(() => { setSubcategoriaActiva("Todas"); }, [categoriaSlug]);
@@ -72,21 +73,23 @@ function CategoriaPublicaPage() {
     const principal = separarCategoriaProducto(row.categoria).principal;
     return principal ? [[normalizarSlugCategoria(principal), principal] as const] : [];
   })).values());
-  const categoriaActual = categorias.find((item) => normalizarSlugCategoria(item) === categoriaSlug);
+  const categoriaActual = mostrarTodasLasJoyas ? "Todas las joyas" : categorias.find((item) => normalizarSlugCategoria(item) === categoriaSlug);
   const subcategorias = useMemo(() => {
     const nombres = new Map<string, string>();
     rows.forEach((row) => {
       const partes = separarCategoriaProducto(row.categoria);
-      if (normalizarSlugCategoria(partes.principal) !== categoriaSlug || !partes.subcategoria) return;
+      if (mostrarTodasLasJoyas || normalizarSlugCategoria(partes.principal) !== categoriaSlug || !partes.subcategoria) return;
       const clave = normalizarSlugCategoria(partes.subcategoria);
       if (!nombres.has(clave)) nombres.set(clave, partes.subcategoria);
     });
     return Array.from(nombres.values()).sort((a, b) => a.localeCompare(b, "es"));
-  }, [rows, categoriaSlug]);
+  }, [rows, categoriaSlug, mostrarTodasLasJoyas]);
   const productos = useMemo(() => {
     const unique = new Map<string, Row>();
     rows.filter((row) => {
-      if (!row.producto_id || !row.categoria) return false;
+      if (!row.producto_id) return false;
+      if (mostrarTodasLasJoyas) return true;
+      if (!row.categoria) return false;
       const partes = separarCategoriaProducto(row.categoria);
       return normalizarSlugCategoria(partes.principal) === categoriaSlug
         && (subcategoriaActiva === "Todas" || normalizarSlugCategoria(partes.subcategoria) === normalizarSlugCategoria(subcategoriaActiva));
@@ -97,10 +100,10 @@ function CategoriaPublicaPage() {
     if (orden === "precio-mayor") result.sort((a, b) => (b.precio_desde ?? -1) - (a.precio_desde ?? -1));
     if (orden === "nombre") result.sort((a, b) => (a.nombre ?? "").localeCompare(b.nombre ?? "", "es"));
     return result;
-  }, [rows, categoriaSlug, subcategoriaActiva, busqueda, orden]);
+  }, [rows, categoriaSlug, mostrarTodasLasJoyas, subcategoriaActiva, busqueda, orden]);
 
   if (isLoading) return <Estado texto="Estamos preparando las joyas de esta categoría." />;
-  if (error || !config || !categoriaActual) return <Estado texto="Esta categoría no está disponible o todavía no tiene productos publicados." />;
+  if (error || !config || (!categoriaActual && !mostrarTodasLasJoyas)) return <Estado texto="Esta categoría no está disponible o todavía no tiene productos publicados." />;
 
   const formatPrice = (row: Row) => row.mostrar_precio && row.precio_desde != null
     ? new Intl.NumberFormat("es-PE", { style: "currency", currency: row.moneda ?? "PEN", maximumFractionDigits: 0 }).format(row.precio_desde)
@@ -158,7 +161,7 @@ function CategoriaPublicaPage() {
             <div>
               <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Categorías</p>
               <div className="space-y-1">
-                <Link to="/$slug" params={{ slug: catalogoSlug }} className="block rounded-lg px-3 py-2 text-xs font-semibold text-[#746b62] transition hover:bg-[#f7f4ef] hover:text-[#174633]">TODAS LAS JOYAS</Link>
+                <Link to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: "todas-las-joyas" }} className={"block rounded-lg px-3 py-2 text-xs font-semibold transition " + (mostrarTodasLasJoyas ? "bg-[#edf3ed] text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef] hover:text-[#174633]")}>TODAS LAS JOYAS</Link>
                 {categorias.map((item) => <div key={item}><Link to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-3 py-2 text-xs transition " + (normalizarSlugCategoria(item) === categoriaSlug ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef]")}>{item.toLocaleUpperCase("es")}</Link>{normalizarSlugCategoria(item) === categoriaSlug && subcategorias.length ? <div className="mb-2 ml-3 mt-1 space-y-1 border-l border-[#d9d1c4] pl-3" aria-label={"Subcategorías de " + item}><button type="button" onClick={() => setSubcategoriaActiva("Todas")} aria-pressed={subcategoriaActiva === "Todas"} className={"block w-full rounded-md px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[.08em] " + (subcategoriaActiva === "Todas" ? "bg-[#f1eee8] text-[#234a38]" : "text-[#81786e] hover:bg-[#f7f4ef]")}>Todas</button>{subcategorias.map((sub) => <button key={sub} type="button" onClick={() => setSubcategoriaActiva(sub)} aria-pressed={normalizarSlugCategoria(subcategoriaActiva) === normalizarSlugCategoria(sub)} className={"block w-full rounded-md px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[.08em] " + (normalizarSlugCategoria(subcategoriaActiva) === normalizarSlugCategoria(sub) ? "bg-[#edf3ed] text-[#174633]" : "text-[#81786e] hover:bg-[#f7f4ef]")}>{sub.toLocaleUpperCase("es")}</button>)}</div> : null}</div>)}
               </div>
             </div>
