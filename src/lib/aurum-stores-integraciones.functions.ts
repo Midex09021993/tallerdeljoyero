@@ -59,7 +59,7 @@ export const actualizarIntegracionAurumStores = createServerFn({ method: "POST" 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: actual, error: lecturaError } = await supabaseAdmin
       .from("catalogo_solicitudes_integracion")
-      .select("pago_estado")
+      .select("pago_estado, estado")
       .eq("id", data.id)
       .maybeSingle();
     if (lecturaError || !actual) throw new Error("No se encontró la solicitud de integración.");
