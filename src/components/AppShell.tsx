@@ -410,9 +410,11 @@ export function AppShell({
       {!ocultarNavegacion ? (
         <aside aria-hidden={modoAulaExpandida} className={`sticky top-0 hidden h-screen max-h-screen shrink-0 flex-col overflow-hidden border-r border-white/10 bg-[#182838] text-[#F5F1E8] shadow-[10px_0_30px_-22px_rgba(18,32,46,.42)] transition-[width,opacity,transform] duration-300 ease-in-out lg:flex ${modoAulaExpandida ? "pointer-events-none w-0 -translate-x-4 border-r-0 opacity-0 xl:w-0" : "w-64 xl:w-72"}`}>
           <div className="border-b border-white/10 bg-gradient-to-br from-[#293B4A] to-[#182838] px-6 py-7 xl:px-7">
-            <p className="font-display text-2xl italic text-[#C5A36B]">Aurum Lab</p>
-            <p className="mt-1 truncate text-[10px] uppercase tracking-[0.2em] text-[#B8C2CC]">
-              {sesion?.participante?.nombre ?? sesion?.sede?.nombre ?? ""}
+            <p className="truncate font-display text-2xl italic text-[#C5A36B]" title={tallerVisible || "AURUM LAB"}>
+              {tallerVisible || "AURUM LAB"}
+            </p>
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#B8C2CC]">
+              AURUM LAB
             </p>
           </div>
 
