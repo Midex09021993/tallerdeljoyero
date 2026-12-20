@@ -202,10 +202,6 @@ function CatalogoPublicoPage() {
   const [indiceCategoriaActiva, setIndiceCategoriaActiva] = useState(0);
   const [portadaVisible, setPortadaVisible] = useState(true);
   const [logoError, setLogoError] = useState(false);
-  const cabeceraRef = useRef<HTMLElement>(null);
-  const coleccionesNavRef = useRef<HTMLDivElement>(null);
-
-
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem("carrito-joyas-" + slugNormalizado);
@@ -906,7 +902,7 @@ function CatalogoPublicoPage() {
           </div>
         </div>
       ) : null}
-      <header ref={cabeceraRef} className="relative z-[100] border-b border-white/30 bg-white/82 px-[clamp(10px,2vw,32px)] py-[clamp(7px,.7vw,12px)] shadow-[0_5px_24px_rgba(24,32,28,.06)] backdrop-blur-xl">
+      <header className="relative z-[100] border-b border-white/30 bg-white/82 px-[clamp(10px,2vw,32px)] py-[clamp(7px,.7vw,12px)] shadow-[0_5px_24px_rgba(24,32,28,.06)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-[clamp(8px,1.2vw,20px)]">
           <div className="flex min-w-0 items-center gap-[clamp(7px,1vw,16px)]">
             <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
@@ -942,7 +938,7 @@ function CatalogoPublicoPage() {
         </div>
       </header>
 
-      <div ref={coleccionesNavRef} className="relative z-[70] min-h-[clamp(78px,6.2vw,112px)] border-b border-white/40 bg-[#faf9f6]/78 shadow-[0_8px_24px_rgba(24,32,28,.05)] backdrop-blur-xl">
+      <div className="relative z-[70] min-h-[clamp(78px,6.2vw,112px)] border-b border-white/40 bg-[#faf9f6]/78 shadow-[0_8px_24px_rgba(24,32,28,.05)] backdrop-blur-xl">
         {cargandoColeccionesPublicas ? (
           <div aria-hidden="true" className="mx-auto flex max-w-[1440px] justify-center gap-5 overflow-hidden px-4 py-3.5 sm:gap-7 sm:px-8">
             {Array.from({ length: 8 }, (_, index) => <span key={index} className="flex w-[76px] shrink-0 flex-col items-center gap-2 sm:w-[82px]"><span className="size-[76px] rounded-full border-[3px] border-[#e7e0d5] bg-[#f5f1e9] sm:size-[82px]" /><span className="h-3 w-14 rounded bg-[#eee9e1]" /></span>)}
