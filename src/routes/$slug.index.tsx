@@ -1012,7 +1012,7 @@ function CatalogoPublicoPage() {
       </section>
 
       <section id="coleccion" className="mx-auto max-w-[1600px] px-5 py-10 sm:px-8">
-        <CatalogoColeccionesPublicas colecciones={colecciones} slug={slugNormalizado} colorTitulos={colorTitulos} colorColecciones={colorColecciones} />
+        <CatalogoColeccionesPublicas colecciones={colecciones} slug={slugNormalizado} colorColecciones={colorColecciones} />
         <section aria-labelledby="categorias-publicas-titulo" className="mb-12">
           <div className="mb-7 text-center">
             <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl" style={{ color: colorTitulos }}>Nuestras categorías</h2>
