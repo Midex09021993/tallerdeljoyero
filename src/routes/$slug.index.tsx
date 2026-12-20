@@ -354,16 +354,17 @@ function CatalogoPublicoPage() {
     queryKey: ["catalogo-color-titulos-publico", slugNormalizado],
     enabled: !slugReservado,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("obtener_paleta_catalogo_publico", { _slug: slugNormalizado });
+      const { data, error } = await supabase.rpc("obtener_identidad_visual_catalogo_publico", { _slug: slugNormalizado });
       if (error) throw error;
       return data ?? [];
     },
     staleTime: 60_000,
   });
   const colorTitulosRow = colorTitulosRows[0];
-  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#183B35" : "#183B35";
-  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_categorias ?? "") ? colorTitulosRow?.color_categorias ?? "#98713D" : "#98713D";
-  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_colecciones ?? "") ? colorTitulosRow?.color_colecciones ?? "#76536E" : "#76536E";
+  const colorFondo = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_fondo ?? "") ? colorTitulosRow?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
+  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#19364D" : "#19364D";
+  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_acento ?? "") ? colorTitulosRow?.color_acento ?? "#668A9C" : "#668A9C";
+  const colorColecciones = colorCategorias;
   const config = rows[0] ?? null;
   // La portada se consulta de forma independiente para que no dependa de que
   // existan productos publicados ni de que el RPC del catálogo devuelva filas.
@@ -732,7 +733,7 @@ function CatalogoPublicoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
+    <main className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
       {campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
       {(campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
         <div
