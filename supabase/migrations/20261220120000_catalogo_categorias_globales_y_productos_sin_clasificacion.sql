@@ -80,14 +80,26 @@ begin
 end;
 $$;
 
-drop trigger if exists catalogo_categorias_principal_global_trg
+drop trigger if exists catalogo_categorias_principal_global_insert_trg
+  on public.catalogo_categorias;
+drop trigger if exists catalogo_categorias_principal_global_update_trg
+  on public.catalogo_categorias;
+drop trigger if exists catalogo_categorias_principal_global_delete_trg
   on public.catalogo_categorias;
 
-create trigger catalogo_categorias_principal_global_trg
-after insert or update of nombre, slug, orden, activo or delete
-on public.catalogo_categorias
-for each row
-when (coalesce(new.parent_id, old.parent_id) is null)
+create trigger catalogo_categorias_principal_global_insert_trg
+after insert on public.catalogo_categorias
+for each row when (new.parent_id is null)
+execute function public.catalogo_replicar_categoria_principal_global();
+
+create trigger catalogo_categorias_principal_global_update_trg
+after update of nombre, slug, orden, activo on public.catalogo_categorias
+for each row when (new.parent_id is null)
+execute function public.catalogo_replicar_categoria_principal_global();
+
+create trigger catalogo_categorias_principal_global_delete_trg
+after delete on public.catalogo_categorias
+for each row when (old.parent_id is null)
 execute function public.catalogo_replicar_categoria_principal_global();
 
 
@@ -118,10 +130,6 @@ begin
        and c.parent_id is null;
 
     if v_slug_padre is not null then
-      update public.catalogo_productos producto
-         set categoria = v_nombre_padre
-       where producto.categoria = v_nombre_padre || ' / ' || old.nombre;
-
       update public.catalogo_productos producto
          set categoria = raiz.nombre
         from public.catalogo_categorias raiz
