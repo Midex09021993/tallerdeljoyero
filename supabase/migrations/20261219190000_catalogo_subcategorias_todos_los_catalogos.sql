@@ -52,8 +52,7 @@ begin
     parent.id,
     child.orden,
     true
-  from public.catalogo_categorias parent
-  cross join (
+  from (
     values
       ('anillos', 'Compromiso', 10),
       ('anillos', 'Matrimonio / Alianzas', 20),
@@ -168,8 +167,7 @@ select
   parent.id,
   child.orden,
   true
-from public.catalogo_categorias parent
-cross join (
+from (
   values
     ('anillos', 'Compromiso', 10),
     ('anillos', 'Matrimonio / Alianzas', 20),
