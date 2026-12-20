@@ -62,6 +62,7 @@ import { AurumTransferHistorialOwner } from "@/components/AurumTransferHistorial
 import { AnaliticaAurumLab } from "@/components/AnaliticaAurumLab";
 import { ConfiguracionMensajesCumpleanos } from "@/components/ConfiguracionMensajesCumpleanos";
 import { GestionComunicadosGlobales } from "@/components/CentroComunicacionesGlobales";
+import { AurumStoresIntegracionesOwner } from "@/components/AurumStoresIntegracionesOwner";
 
 export const Route = createFileRoute("/_authenticated/gestion")({
   head: () => ({
@@ -108,7 +109,8 @@ type Modulo =
   | "aurumTransfer"
   | "analitica"
   | "mensajes"
-  | "comunicados";
+  | "comunicados"
+  | "integraciones";
 
 function esEntregado(p: Pedido) {
   return p.estado === "Entregado";
@@ -169,6 +171,7 @@ function GestionPage() {
     { id: "calculadoras", label: "Calculadoras", descripcion: "Herramientas y configuraciones públicas" },
     { id: "aurumRender", label: "AURUM Render", descripcion: "Configuración del servicio de render" },
     { id: "especialidades", label: "Especialidades", descripcion: "Catálogo global de especialidades" },
+    { id: "integraciones", label: "AURUM STORES", descripcion: "Solicitudes, pagos e instalación en webs externas" },
   ];
 
   const moduloActivo = [...modulosSede, ...(esDueno ? modulosPlataforma : [])].find(
@@ -327,6 +330,7 @@ function GestionPage() {
         {modulo === "aurumTransfer" && esDueno ? <AurumTransferHistorialOwner /> : null}
         {modulo === "comunicados" && esDueno ? <GestionComunicadosGlobales /> : null}
         {modulo === "analitica" && esDueno ? <AnaliticaAurumLab /> : null}
+        {modulo === "integraciones" && esDueno ? <AurumStoresIntegracionesOwner /> : null}
         {modulo === "mensajes" && puedeGestionSede ? (
           <ConfiguracionMensajesCumpleanos
             participanteId={esDueno ? null : (sesion?.participante?.id ?? null)}
