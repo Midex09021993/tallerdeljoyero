@@ -297,7 +297,8 @@ function CatalogoPublicoPage() {
     },
     staleTime: 60_000,
   });
-  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_titulos ?? "") ? colorTitulosRows[0].color_titulos : "#174633";
+  const colorTitulosRow = colorTitulosRows[0];
+  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#174633" : "#174633";
   const config = rows[0] ?? null;
   // La portada se consulta de forma independiente para que no dependa de que
   // existan productos publicados ni de que el RPC del catálogo devuelva filas.
@@ -331,21 +332,21 @@ function CatalogoPublicoPage() {
       }
       const resultado = Array.isArray(data) ? data[0] : data;
       const payload = resultado && typeof resultado === "object" ? resultado as Record<string, unknown> : {};
-      const raw = Array.isArray(payload.campanas) ? payload.campanas : [];
+      const raw = Array.isArray(payload["campanas"]) ? payload["campanas"] : [];
       return {
         campanas: raw.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item)),
-        nieveNavidad: payload.nieveNavidad === true || payload.nieve_navidad === true,
+        nieveNavidad: payload["nieveNavidad"] === true || payload["nieve_navidad"] === true,
       };
     },
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
   const campanasVigentes = (campanaBarra?.campanas ?? []).filter((campana) => {
-    const inicio = typeof campana.inicio === "string" && campana.inicio.trim() ? new Date(campana.inicio).getTime() : Number.NEGATIVE_INFINITY;
-    const fin = typeof campana.fin === "string" && campana.fin.trim() ? new Date(campana.fin).getTime() : Number.POSITIVE_INFINITY;
+    const inicio = typeof campana["inicio"] === "string" && campana["inicio"].trim() ? new Date(campana["inicio"]).getTime() : Number.NEGATIVE_INFINITY;
+    const fin = typeof campana["fin"] === "string" && campana["fin"].trim() ? new Date(campana["fin"]).getTime() : Number.POSITIVE_INFINITY;
     const fechasValidas = (inicio === Number.NEGATIVE_INFINITY || Number.isFinite(inicio))
       && (fin === Number.POSITIVE_INFINITY || Number.isFinite(fin)) && inicio <= fin;
-    return campana.activa === true && fechasValidas && Date.now() >= inicio && Date.now() <= fin;
+    return campana["activa"] === true && fechasValidas && Date.now() >= inicio && Date.now() <= fin;
   });
   const [indiceCampanaVisible, setIndiceCampanaVisible] = useState(0);
   useEffect(() => {
