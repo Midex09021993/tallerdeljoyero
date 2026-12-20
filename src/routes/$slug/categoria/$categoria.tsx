@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUpDown, Box, Filter, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowUpDown, Box, Filter, Menu, Search, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
@@ -43,7 +43,7 @@ function CategoriaPublicaPage() {
   const categoriaSlug = categoria.trim().toLowerCase();
   const [busqueda, setBusqueda] = useState("");
   const [orden, setOrden] = useState("recientes");
-  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);\n  const [menuAbierto, setMenuAbierto] = useState(false);\n  const [logoError, setLogoError] = useState(false);
   const { data: rows = [], isLoading, error } = useQuery({
     queryKey: ["portal-publico-productos-categoria", catalogoSlug],
     queryFn: async () => {
@@ -78,11 +78,24 @@ function CategoriaPublicaPage() {
 
   return (
     <main className="min-h-screen bg-white text-[#29231d]">
-      <header className="border-b border-[#e9e4dc] bg-white px-5 py-4 sm:px-8">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
-          <Link to="/$slug" params={{ slug: catalogoSlug }} className="inline-flex items-center gap-2 text-xs font-semibold text-[#234a38]"><ArrowLeft className="size-4" /> {config.nombre_publico}</Link>
-          <Link to="/$slug" params={{ slug: catalogoSlug }} className="text-xs font-semibold text-[#80663c] hover:underline">Ver todas las categorías</Link>
+      <header className="sticky top-0 z-[100] border-b border-[#1f1b1815] bg-white/95 px-3 py-2.5 shadow-[0_3px_14px_rgba(30,25,18,.04)] backdrop-blur sm:px-8 sm:py-3">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <button type="button" onClick={() => setMenuAbierto((open) => !open)} aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#234a38] transition-colors hover:bg-[#8a6b36]/10">
+              {menuAbierto ? <X className="size-6" /> : <Menu className="size-6" />}
+            </button>
+            <Link to="/$slug" params={{ slug: catalogoSlug }} aria-label={"Inicio de " + config.nombre_publico} className="flex min-w-0 items-center">
+              {config.logo_url && !logoError ? <img src={config.logo_url} alt={config.nombre_publico} onError={() => setLogoError(true)} className="h-9 max-w-[170px] object-contain sm:h-11 sm:max-w-[220px]" /> : <span className="max-w-[170px] truncate font-display text-base font-semibold text-[#234a38] sm:text-xl">{config.nombre_publico}</span>}
+            </Link>
+          </div>
+          <Link to="/$slug" params={{ slug: catalogoSlug }} className="hidden text-xs font-semibold text-[#80663c] hover:underline sm:inline-flex">Ver todas las categorías</Link>
+          <Link to="/$slug" params={{ slug: catalogoSlug }} className="inline-flex rounded-full border border-[#e5dfd5] px-3 py-2 text-[10px] font-semibold text-[#234a38] sm:hidden">Todas las categorías</Link>
         </div>
+        {menuAbierto ? <nav className="absolute inset-x-0 top-full z-[110] max-h-[70vh] overflow-y-auto border-b border-[#1f1b1815] bg-white px-4 pb-4 shadow-[0_14px_28px_rgba(0,0,0,.14)]" aria-label="Menú principal">
+          <Link onClick={() => setMenuAbierto(false)} to="/$slug" params={{ slug: catalogoSlug }} className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inicio</Link>
+          <p className="px-2 pb-2 pt-4 text-[10px] font-bold uppercase tracking-[.16em] text-[#9a7946]">Categorías</p>
+          {categorias.map((item) => <Link key={item} onClick={() => setMenuAbierto(false)} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizar(item) }} className={"block rounded-lg px-2 py-3 text-sm " + (item === categoriaActual ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#30271e] hover:bg-[#f7f4ef]")}>{item}</Link>)}
+        </nav> : null}
       </header>
       <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
         <nav className="mb-5 text-xs text-[#81786e]" aria-label="Ruta de navegación">
