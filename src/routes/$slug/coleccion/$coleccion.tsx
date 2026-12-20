@@ -96,7 +96,7 @@ function ColeccionPublicaPage() {
         <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {productos.map((producto) => (
             <article key={producto.producto_id} className="group">
-              <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/coleccion/${coleccionSlug}${embed ? "?embed=true" : ""}`, embed }} className="block">
+              <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/coleccion/${coleccionSlug}`, embed }} className="block">
                 <div className="relative aspect-square overflow-hidden rounded-[22px] bg-white">
                   {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} className="size-full object-contain p-4 transition duration-700 group-hover:scale-[1.025]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center"><Box className="size-10 text-[#8a6b36]" /></div>}
                 </div>
