@@ -672,8 +672,10 @@ function CatalogoPublicoPage() {
     const actualizarIndice = (posicion: number) => {
       const items = cards();
       if (!items.length) return;
+      const trackLeft = track.getBoundingClientRect().left;
       const index = items.reduce((best, card, current) => {
-        const distance = Math.abs(card.offsetLeft - posicion);
+        const cardScrollPosition = card.getBoundingClientRect().left - trackLeft + track.scrollLeft;
+        const distance = Math.abs(cardScrollPosition - posicion);
         return distance < best.distance ? { index: current, distance } : best;
       }, { index: 0, distance: Number.POSITIVE_INFINITY }).index;
       setIndiceCarrusel(index);
