@@ -110,7 +110,7 @@ async function applyFrameProtection(response: Response, requestUrl: URL): Promis
     } else {
       const existing = headers.get("Content-Security-Policy") ?? "";
       const directives = existing.split(";").map((part) => part.trim())
-        .filter((part) => part && !/^frame-ancestors\\b/i.test(part));
+        .filter((part) => part && !/^frame-ancestors\b/i.test(part));
       directives.push("frame-ancestors 'self'");
       headers.set("Content-Security-Policy", directives.join("; "));
       headers.set("X-Frame-Options", "SAMEORIGIN");
