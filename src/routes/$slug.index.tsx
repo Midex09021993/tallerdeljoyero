@@ -1072,75 +1072,7 @@ function CatalogoPublicoPage() {
             ) : null}
           </div>
         </section>
-        <div id="productos-catalogo" className="flex scroll-mt-24 flex-col gap-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-3xl">Todos los productos</h2>
-            <button type="button" onClick={() => setFiltrosCatalogoAbiertos((open) => !open)} aria-expanded={filtrosCatalogoAbiertos} aria-controls="filtros-catalogo-publico" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#ded8ce] bg-white px-4 py-2 text-xs font-semibold text-[#29231d] transition-colors hover:border-[#b89a5b]">
-              <Filter className="size-4" /> Filtros
-            </button>
-          </div>
-          <div id="filtros-catalogo-publico" className={(filtrosCatalogoAbiertos ? "flex " : "hidden ") + "flex-col gap-2 sm:flex-row"}>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8b8178]" />
-              <input value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar modelo…" className="h-10 w-full rounded-full border border-[#1f1b1820] bg-white pl-9 pr-4 text-sm outline-none sm:w-64" />
-            </div>
-            <select value={categoria} onChange={(event) => setCategoria(event.target.value)} aria-label="Filtrar por categoría" className="h-10 rounded-full border border-[#1f1b1820] bg-white px-4 text-xs font-semibold">
-              {categorias.map((item) => <option key={item}>{item}</option>)}
-            </select>
-          </div>
-        </div>
 
-        {productosFiltrados.length ? (
-          <div className="mt-8 grid max-w-[1380px] gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-3">
-            {productosFiltrados.map((producto) => (
-              <article key={producto.id} className="group min-w-0">
-                <Link
-                  to="/$slug/$producto"
-                  params={{ slug: slugNormalizado, producto: producto.slug }}
-                  aria-label={`Ver joya: ${producto.nombre}`}
-                  className="relative block aspect-square overflow-hidden rounded-[24px] bg-white ring-1 ring-[#1f1b18]/[0.06] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_45px_-28px_rgba(31,27,24,.38)]"
-                >
-                  {producto.imagen ? (
-                    <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={producto.imagen} alt={producto.nombre} width={600} height={600} loading="lazy" className="size-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03] sm:p-4" onError={(event) => { event.currentTarget.style.display = "none"; }} />
-                  ) : (
-                    <div className="grid size-full place-items-center"><Box className="size-10 text-[#b19a70]" /></div>
-                  )}
-                  {producto.destacado ? <span className="absolute left-3 top-3 rounded-full border border-[#8a6b36]/20 bg-[#fbf8f2]/95 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[.16em] text-[#806331]">Selección</span> : null}
-                  <span className="absolute inset-x-3 bottom-3 flex items-center justify-between rounded-full bg-[#1f1b18]/90 px-4 py-3 text-[11px] font-semibold text-white backdrop-blur transition-colors duration-300 hover:bg-[#8a6b36]">
-                    <span>Descubrir la joya</span><ArrowRight className="size-3.5" />
-                  </span>
-                </Link>
-                <div className="px-0.5 pt-4">
-                  <p className="text-[9px] font-semibold uppercase tracking-[.18em] text-[#8a6b36]">{producto.categoria}</p>
-                  <Link to="/$slug/$producto" params={{ slug: slugNormalizado, producto: producto.slug }} className="mt-1.5 block text-[17px] font-medium leading-snug tracking-[-.02em] text-[#29231d] transition-colors hover:text-[#8a6b36]">{producto.nombre}</Link>
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#1f1b18]/[.09] pt-3">
-                    {producto.mostrarPrecio ? <span className="text-sm font-semibold tracking-tight">{formatPrice(producto.precioDesde, producto.moneda)}</span> : <span className="text-xs text-[#746b62]">Precio a consultar</span>}
-                    <div className="flex shrink-0 items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => agregarAlCarrito(producto)}
-                        aria-label={`Añadir ${producto.nombre} al carrito`}
-                        title={producto.mostrarPrecio ? "Añadir al carrito" : "Consultar en carrito"}
-                        className="inline-flex size-9 items-center justify-center rounded-full border border-[#1f1b1820] bg-white text-[#1f1b18] transition-colors hover:border-[#8a6b36] hover:text-[#8a6b36]"
-                      >
-                        <ShoppingBag className="size-4" />
-                      </button>
-                      <Link to="/$slug/$producto" params={{ slug: slugNormalizado, producto: producto.slug }} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#1f1b18] px-3.5 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#8a6b36]">
-                        Ver joya <ArrowRight className="size-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                  <p className="mt-2 text-[10px] text-[#8b8178]">Ref. {producto.codigo}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-8 rounded-2xl border border-[#1f1b1820] bg-white/60 p-10 text-center">
-            <p className="font-semibold">No encontramos modelos con esos criterios.</p>
-            <p className="mt-1 text-sm text-[#746b62]">Prueba otra búsqueda o categoría.</p>
-          </div>
-        )}
       </section>
 
       {enlacesCarruselPublicos.length ? (
