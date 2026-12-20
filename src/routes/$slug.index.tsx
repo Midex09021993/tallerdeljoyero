@@ -839,7 +839,6 @@ function CatalogoPublicoPage() {
           <div className="mb-7 text-center">
             <p className="text-[10px] font-bold uppercase tracking-[.28em] text-[#9a7946]">Explora</p>
             <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl text-[#173c2d]">Nuestras categorías</h2>
-            <p className="mt-2 text-sm text-[#746b62]">Encuentra tus joyas por tipo y estilo.</p>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {Array.from(new Map(productos.map((producto) => [producto.categoria, producto])).values()).map((producto) => (
