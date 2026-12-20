@@ -1,0 +1,141 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowUpDown, Box, Filter, Search, SlidersHorizontal, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabasePublic as supabase } from "@/integrations/supabase/client";
+
+type Row = {
+  slug: string;
+  nombre_publico: string;
+  whatsapp: string | null;
+  producto_id: string | null;
+  producto_slug: string | null;
+  codigo: string | null;
+  nombre: string | null;
+  categoria: string | null;
+  descripcion_producto: string | null;
+  imagen_principal_url: string | null;
+  precio_desde: number | null;
+  moneda: string | null;
+  mostrar_precio: boolean;
+  destacado: boolean | null;
+  created_at?: string | null;
+};
+
+function normalizar(value: string) {
+  return value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export const Route = createFileRoute("/$slug/categoria/$categoria")({
+  head: ({ params }) => ({
+    meta: [
+      { title: `${params.categoria.replace(/-/g, " ")} | Catálogo de joyería` },
+      { name: "description", content: `Explora joyas y modelos de ${params.categoria.replace(/-/g, " ")} en el catálogo digital.` },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+    ],
+  }),
+  component: CategoriaPublicaPage,
+});
+
+function CategoriaPublicaPage() {
+  const { slug, categoria } = Route.useParams();
+  const catalogoSlug = slug.trim().toLowerCase();
+  const categoriaSlug = categoria.trim().toLowerCase();
+  const [busqueda, setBusqueda] = useState("");
+  const [orden, setOrden] = useState("recientes");
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+  const { data: rows = [], isLoading, error } = useQuery({
+    queryKey: ["portal-publico-productos-categoria", catalogoSlug],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("obtener_catalogo_publico", { _slug: catalogoSlug });
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+    staleTime: 60_000,
+  });
+
+  const config = rows[0];
+  const categorias = Array.from(new Set(rows.map((row) => row.categoria).filter((value): value is string => Boolean(value))));
+  const categoriaActual = categorias.find((item) => normalizar(item) === categoriaSlug);
+  const productos = useMemo(() => {
+    const unique = new Map<string, Row>();
+    rows.filter((row) => row.producto_id && row.categoria && normalizar(row.categoria) === categoriaSlug)
+      .forEach((row) => { if (row.producto_id && !unique.has(row.producto_id)) unique.set(row.producto_id, row); });
+    const query = busqueda.trim().toLowerCase();
+    const result = Array.from(unique.values()).filter((item) => !query || [item.nombre, item.codigo, item.descripcion_producto].join(" ").toLowerCase().includes(query));
+    if (orden === "precio-menor") result.sort((a, b) => (a.precio_desde ?? Number.MAX_SAFE_INTEGER) - (b.precio_desde ?? Number.MAX_SAFE_INTEGER));
+    if (orden === "precio-mayor") result.sort((a, b) => (b.precio_desde ?? -1) - (a.precio_desde ?? -1));
+    if (orden === "nombre") result.sort((a, b) => (a.nombre ?? "").localeCompare(b.nombre ?? "", "es"));
+    return result;
+  }, [rows, categoriaSlug, busqueda, orden]);
+
+  if (isLoading) return <Estado texto="Estamos preparando las joyas de esta categoría." />;
+  if (error || !config || !categoriaActual) return <Estado texto="Esta categoría no está disponible o todavía no tiene productos publicados." />;
+
+  const formatPrice = (row: Row) => row.mostrar_precio && row.precio_desde != null
+    ? new Intl.NumberFormat("es-PE", { style: "currency", currency: row.moneda ?? "PEN", maximumFractionDigits: 0 }).format(row.precio_desde)
+    : "Precio a consultar";
+
+  return (
+    <main className="min-h-screen bg-white text-[#29231d]">
+      <header className="border-b border-[#e9e4dc] bg-white px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
+          <Link to="/$slug" params={{ slug: catalogoSlug }} className="inline-flex items-center gap-2 text-xs font-semibold text-[#234a38]"><ArrowLeft className="size-4" /> {config.nombre_publico}</Link>
+          <Link to="/$slug" params={{ slug: catalogoSlug }} className="text-xs font-semibold text-[#80663c] hover:underline">Ver todas las categorías</Link>
+        </div>
+      </header>
+      <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
+        <nav className="mb-5 text-xs text-[#81786e]" aria-label="Ruta de navegación">
+          <Link to="/$slug" params={{ slug: catalogoSlug }} className="hover:text-[#174633]">Inicio</Link><span className="mx-2">/</span><span className="text-[#29231d]">{categoriaActual}</span>
+        </nav>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h1 className="font-display text-3xl text-[#173c2d] sm:text-4xl">{categoriaActual}</h1>
+          <button type="button" onClick={() => setFiltrosAbiertos((value) => !value)} aria-expanded={filtrosAbiertos} className="inline-flex items-center gap-2 rounded-full border border-[#ded8ce] px-4 py-2 text-xs font-semibold lg:hidden"><Filter className="size-4" /> Filtros</button>
+        </div>
+        <div className="mt-7 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <aside className={(filtrosAbiertos ? "block " : "hidden ") + "space-y-7 lg:block"}>
+            <div>
+              <label htmlFor="categoria-busqueda" className="mb-2 block text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Buscar</label>
+              <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8b8178]" /><input id="categoria-busqueda" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar productos…" className="h-10 w-full rounded-lg border border-[#ded8ce] bg-white pl-9 pr-3 text-xs outline-none focus:border-[#9b8050]" /></div>
+            </div>
+            <div>
+              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Categorías</p>
+              <div className="space-y-1">
+                <Link to="/$slug" params={{ slug: catalogoSlug }} className="block rounded-lg px-3 py-2 text-xs text-[#746b62] hover:bg-[#f7f4ef]">Todas</Link>
+                {categorias.map((item) => <Link key={item} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizar(item) }} className={"block rounded-lg px-3 py-2 text-xs transition " + (item === categoriaActual ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef]")}>{item}</Link>)}
+              </div>
+            </div>
+            <div>
+              <label htmlFor="categoria-orden-mobile" className="mb-2 block text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Ordenar por</label>
+              <select id="categoria-orden-mobile" value={orden} onChange={(event) => setOrden(event.target.value)} className="h-10 w-full rounded-lg border border-[#ded8ce] bg-white px-3 text-xs">
+                <option value="recientes">Más recientes</option><option value="precio-menor">Precio: menor a mayor</option><option value="precio-mayor">Precio: mayor a menor</option><option value="nombre">Nombre</option>
+              </select>
+            </div>
+          </aside>
+          <section aria-label={"Productos de " + categoriaActual}>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-[#81786e]">{productos.length} {productos.length === 1 ? "producto" : "productos"}</p>
+              <label className="hidden items-center gap-2 text-xs text-[#746b62] sm:flex"><ArrowUpDown className="size-3.5" /><select value={orden} onChange={(event) => setOrden(event.target.value)} className="h-9 rounded-lg border border-[#ded8ce] bg-white px-3 text-xs text-[#29231d]"><option value="recientes">Más recientes</option><option value="precio-menor">Precio: menor a mayor</option><option value="precio-mayor">Precio: mayor a menor</option><option value="nombre">Nombre</option></select></label>
+            </div>
+            {productos.length ? <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+              {productos.map((producto) => <article key={producto.producto_id} className="group min-w-0">
+                <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} className="block">
+                  <div className="relative aspect-square overflow-hidden rounded-md bg-[#f7f4ef]">
+                    {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" /> : <div className="grid size-full place-items-center"><Box className="size-9 text-[#b89a5b]" /></div>}
+                  </div>
+                  <h2 className="mt-3 line-clamp-2 text-sm font-medium text-[#29231d]">{producto.nombre}</h2>
+                  <p className="mt-1 text-[11px] text-[#81786e]">{producto.descripcion_producto || producto.categoria}</p>
+                </Link>
+                <p className="mt-2 text-sm font-semibold text-[#174633]">{formatPrice(producto)}</p>
+              </article>)}
+            </div> : <div className="rounded-2xl border border-[#e9e4dc] p-10 text-center text-sm text-[#746b62]">No encontramos productos con esos criterios.</div>}
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Estado({ texto }: { texto: string }) {
+  return <main className="grid min-h-screen place-items-center bg-white px-6 text-center"><div className="max-w-md"><SlidersHorizontal className="mx-auto size-8 text-[#9b8050]" /><p className="mt-4 text-sm text-[#746b62]">{texto}</p><Link to="/auth" className="mt-5 inline-flex rounded-full bg-[#173c2d] px-5 py-3 text-xs font-semibold text-white">Acceso al ERP</Link></div></main>;
+}
