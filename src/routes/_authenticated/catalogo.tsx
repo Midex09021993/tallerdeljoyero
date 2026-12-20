@@ -7,6 +7,7 @@ import { CatalogoCategoriasDialog } from "@/components/CatalogoCategoriasDialog"
 import { CatalogoColeccionesDialog } from "@/components/CatalogoColeccionesDialog";
 import { CatalogoModeloDialog, type CatalogoProductoEditor, type ProyectoNubeInicial } from "@/components/CatalogoModeloDialog";
 import { CatalogoImagenEditor } from "@/components/CatalogoImagenEditor";
+import { AurumStoresSolicitudIntegracionDialog } from "@/components/AurumStoresSolicitudIntegracionDialog";
 import { useSesion } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -144,6 +145,7 @@ function CatalogoPage() {
   const queryClient = useQueryClient();
   const [editorAbierto, setEditorAbierto] = useState(false);
   const [configAbierta, setConfigAbierta] = useState(false);
+  const [solicitudIntegracionAbierta, setSolicitudIntegracionAbierta] = useState(false);
   const [categoriasAbierta, setCategoriasAbierta] = useState(false);
   const [coleccionesAbierta, setColeccionesAbierta] = useState(false);
   const [modeloEditando, setModeloEditando] = useState<CatalogoProductoEditor | null>(null);
@@ -387,6 +389,9 @@ function CatalogoPage() {
               <button type="button" onClick={() => setConfigAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold hover:border-gold/40">
                 <Settings className="size-4" /> Configurar catálogo público
               </button>
+              <button type="button" onClick={() => setSolicitudIntegracionAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-gold/30 bg-gold/5 px-3.5 py-2.5 text-xs font-semibold hover:border-gold/60 hover:bg-gold/10">
+                <ExternalLink className="size-4" /> Integrar en mi web
+              </button>
               <button type="button" onClick={() => setCategoriasAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold hover:border-gold/40">
                 <Tags className="size-4" /> Categorías
               </button>
@@ -487,6 +492,7 @@ function CatalogoPage() {
 
       {imagenAEncuadrar ? <CatalogoImagenEditor file={imagenAEncuadrar.file} onCancel={() => { if (!encuadreGuardando) setImagenAEncuadrar(null); }} onConfirm={(file) => void guardarEncuadreExistente(file)} /> : null}
       <CatalogoModeloDialog open={editorAbierto} producto={modeloEditando} participanteId={sesion?.participante?.id ?? ""} categorias={categoriasDisponibles} initialImageUrl={imagenDesdeMiNube?.imagen_principal_url ?? null} initialName={imagenDesdeMiNube?.nombre ?? null} initialProject={proyectoDesdeMiNube ?? null} initialPdf={pdfDesdeMiNube ?? null} onClose={() => { sessionStorage.removeItem("mi-nube-catalogo-pendiente"); setEditorAbierto(false); setImagenDesdeMiNube(null); setProyectoDesdeMiNube(null); setPdfDesdeMiNube(null); }} onSaved={() => { sessionStorage.removeItem("mi-nube-catalogo-pendiente"); setImagenDesdeMiNube(null); setProyectoDesdeMiNube(null); setPdfDesdeMiNube(null); if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion.participante.id] }); }} />
+      <AurumStoresSolicitudIntegracionDialog open={solicitudIntegracionAbierta} participanteId={sesion?.participante?.id ?? ""} onClose={() => setSolicitudIntegracionAbierta(false)} />
       <CatalogoConfiguracionDialog open={configAbierta} participanteId={sesion?.participante?.id ?? ""} initial={catalogoConfig} onClose={() => setConfigAbierta(false)} onSaved={() => { if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-config-publico", sesion.participante.id] }); }} />
       <CatalogoCategoriasDialog open={categoriasAbierta && puedeGestionar} participanteId={sesion?.participante?.id ?? ""} canManageCategories={Boolean(puedeGestionar && sesion?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab")} onClose={() => setCategoriasAbierta(false)} onChanged={() => { if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-categorias", sesion.participante.id] }); }} />
       <CatalogoColeccionesDialog open={coleccionesAbierta} participanteId={sesion?.participante?.id ?? ""} productos={productoRows.map((p) => ({ id: p.id, nombre: p.nombre, codigo: p.codigo }))} onClose={() => setColeccionesAbierta(false)} onChanged={() => { if (sesion?.participante?.id) { void queryClient.invalidateQueries({ queryKey: ["catalogo-producto-colecciones", sesion.participante.id] }); void queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion.participante.id] }); } }} />
