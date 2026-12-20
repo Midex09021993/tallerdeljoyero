@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Box, Filter, ChevronLeft, ChevronRight, Gem, HeartHandshake, MessageCircle, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
+import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, HeartHandshake, MessageCircle, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
@@ -227,27 +227,15 @@ function CatalogoPublicoPage() {
     enabled: !slugReservado,
     initialData: loaderData,
     queryFn: async () => {
-      const [catalogoResult, portadaResult, textoSuperiorResult, redesResult, contactoResult, carruselResult, coleccionesPortadasResult] = await Promise.all([
+      const [catalogoResult, textoSuperiorResult, redesResult, contactoResult, carruselResult] = await Promise.all([
         supabase.rpc("obtener_catalogo_publico", { _slug: slugNormalizado }),
-        supabase.rpc("obtener_configuracion_portada_publica", { _slug: slugNormalizado }),
         supabase.rpc("obtener_texto_superior_portada_publica", { _slug: slugNormalizado }),
         supabase.rpc("obtener_redes_sociales_catalogo_publico", { _slug: slugNormalizado }),
         supabase.rpc("obtener_contacto_catalogo_publico", { _slug: slugNormalizado }),
         supabase.rpc("obtener_carrusel_enlaces_catalogo_publico", { _slug: slugNormalizado }),
-        (supabase as any).rpc("obtener_portadas_colecciones_publicas", { _slug: slugNormalizado }),
       ]);
       if (catalogoResult.error) throw catalogoResult.error;
       const productosCatalogo = (catalogoResult.data ?? []) as CatalogoRow[];
-      const portadasPorColeccion = new Map<string, string>();
-      for (const portadaColeccion of (coleccionesPortadasResult.error ? [] : (coleccionesPortadasResult.data ?? [])) as { coleccion_slug?: string; coleccion_nombre?: string; imagen_portada_url?: string | null }[]) {
-        if (portadaColeccion.coleccion_slug) portadasPorColeccion.set(portadaColeccion.coleccion_slug, portadaColeccion.imagen_portada_url ?? "");
-      }
-      // Si la migración de portada aún no se ha aplicado, el catálogo existente sigue funcionando.
-      const portada = portadaResult.error ? undefined : ((portadaResult.data ?? [])[0] as {
-        frase_portada: string | null;
-        imagenes_portada: unknown;
-        intervalo_portada_segundos: number | null;
-      } | undefined);
       const textoSuperiorCandidate = textoSuperiorResult.error ? null : textoSuperiorResult.data;
       const textoSuperiorRow = Array.isArray(textoSuperiorCandidate) ? textoSuperiorCandidate[0] : textoSuperiorCandidate;
       const textoSuperiorPortada = textoSuperiorRow && typeof textoSuperiorRow === "object" && typeof (textoSuperiorRow as Record<string, unknown>)['texto_superior_portada'] === "string"
@@ -282,11 +270,7 @@ function CatalogoPublicoPage() {
       }
       return productosCatalogo.map((row) => ({
         ...row,
-        coleccion_imagen_portada_url: row.coleccion_slug ? (portadasPorColeccion.get(row.coleccion_slug) || null) : null,
-        frase_portada: portada?.frase_portada ?? null,
         texto_superior_portada: textoSuperiorPortada,
-        imagenes_portada: portada?.imagenes_portada ?? [],
-        intervalo_portada_segundos: portada?.intervalo_portada_segundos ?? 5,
         redes_sociales: redes,
         enlaces_carrusel: carrusel as CatalogoRow["enlaces_carrusel"],
         telefono_contacto: typeof contacto['telefono_contacto'] === "string" ? contacto['telefono_contacto'] : null,
@@ -799,7 +783,7 @@ function CatalogoPublicoPage() {
             <div className="relative z-10 flex min-h-[clamp(440px,48vw,720px)] w-full items-center px-6 py-16 sm:px-12 lg:px-[7vw]">
               <div className="max-w-2xl text-white drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]">
                 {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] text-white/85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
-                <h1 className="mt-4 max-w-2xl break-words font-display text-4xl leading-[1.04] tracking-tight sm:text-5xl lg:text-7xl">{config.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
+                <h1 className="mt-4 max-w-2xl break-words font-display text-4xl leading-[1.04] tracking-tight sm:text-5xl lg:text-7xl">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
                 {config.descripcion_publica?.trim() ? (
                   <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-white/90 sm:text-base">{config.descripcion_publica}</p>
                 ) : (
