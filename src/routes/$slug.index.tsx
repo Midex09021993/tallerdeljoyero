@@ -545,7 +545,7 @@ function CatalogoPublicoPage() {
     const unique = new Map<string, Producto>();
     for (const producto of productos) if (!unique.has(producto.id)) unique.set(producto.id, producto);
     return Array.from(unique.values()).filter((producto) =>
-      (!q || [producto.nombre, producto.codigo, producto.categoria, producto.descripcion].join(" ").toLowerCase().includes(q))
+      (!q || [producto.nombre, producto.codigo, producto.categoria, producto.descripcion, producto.metalPrincipal ?? "", producto.piedras ?? ""].join(" ").toLowerCase().includes(q))
       && (categoria === "Todos" || producto.categoria === categoria),
     );
   }, [busqueda, categoria, productos]);
@@ -561,7 +561,7 @@ function CatalogoPublicoPage() {
     ).slice(0, 5);
   }, [busqueda, productos]);
 
-  const ejecutarBusqueda = (event: React.FormEvent<HTMLFormElement>) => {
+  const ejecutarBusqueda = (event: { preventDefault: () => void }) => {
     event.preventDefault();
     document.getElementById("productos-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
