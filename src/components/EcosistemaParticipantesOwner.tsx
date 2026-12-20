@@ -69,6 +69,33 @@ export function EcosistemaParticipantesOwner(){
   })),
  });
  const consumoMiNubePorParticipante = useMemo(() => new Map(talleresConCatalogo.map((p, index) => [p.id, consumoMiNubeQueries[index]])), [talleresConCatalogo, consumoMiNubeQueries]);
+
+ type ConsumoCatalogoBytes = { archivos_catalogo: number; bytes_catalogo: number; archivos_glb: number; bytes_glb: number };
+ const consumoCatalogoBytesQueries = useQueries({
+  queries: talleresConCatalogo.map(p => ({
+   queryKey: ["owner-catalogo-almacenamiento", p.id],
+   queryFn: async (): Promise<ConsumoCatalogoBytes> => {
+    const { data, error } = await supabase.rpc("aurum_resumen_almacenamiento_catalogo_owner", { p_participante_id: p.id });
+    if (error) throw error;
+    const fila = Array.isArray(data) ? data[0] : data;
+    if (!fila || !Number.isFinite(Number(fila.bytes_catalogo)) || !Number.isInteger(Number(fila.archivos_catalogo)) ||
+        !Number.isFinite(Number(fila.bytes_glb)) || !Number.isInteger(Number(fila.archivos_glb)) ||
+        Number(fila.bytes_catalogo) < 0 || Number(fila.archivos_catalogo) < 0 ||
+        Number(fila.bytes_glb) < 0 || Number(fila.archivos_glb) < 0) {
+      throw new Error("La medición del almacenamiento del catálogo no está disponible. Aplica la migración SQL.");
+    }
+    return {
+      archivos_catalogo: Number(fila.archivos_catalogo),
+      bytes_catalogo: Number(fila.bytes_catalogo),
+      archivos_glb: Number(fila.archivos_glb),
+      bytes_glb: Number(fila.bytes_glb),
+    };
+   },
+   staleTime: 60_000,
+  })),
+ });
+ const consumoCatalogoBytesPorParticipante = useMemo(() => new Map(talleresConCatalogo.map((p, index) => [p.id, consumoCatalogoBytesQueries[index]])), [talleresConCatalogo, consumoCatalogoBytesQueries]);
+
  const formatoEspacioMiNube = (bytes: number) => bytes < 1024 * 1024
   ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
   : bytes < 1024 * 1024 * 1024
@@ -173,6 +200,12 @@ export function EcosistemaParticipantesOwner(){
    <Button size="sm" variant="outline" className="border-[#c5a24a]/50 bg-white/70 text-[#806325] hover:bg-[#f3ead6]" onClick={()=>setMejorasAbiertas(p.id)}><Sparkles className="mr-1.5 size-3.5"/> Explorar mejoras <ArrowUpRight className="ml-1 size-3"/></Button>
   </div>
  </div>
+ <section className="mt-3 rounded-lg border border-[#d6c79e] bg-[#fffdf8] p-3">
+  <div className="flex items-center justify-between gap-2 text-xs"><span className="font-semibold text-[#25231f]">Almacenamiento del catálogo</span><span className="font-bold tabular-nums text-[#25231f]">{consumoCatalogoBytesPorParticipante.get(p.id)?.isLoading ? "Calculando…" : consumoCatalogoBytesPorParticipante.get(p.id)?.isError ? "No disponible" : formatoEspacioMiNube(consumoCatalogoBytesPorParticipante.get(p.id)?.data?.bytes_catalogo ?? 0)}</span></div>
+  <p className="mt-1 text-[10px] text-muted-foreground">Fotografías, galerías, portadas y archivos vinculados desde la nube.</p>
+  <div className="mt-2 flex items-center justify-between gap-2 text-[10px]"><span className="text-muted-foreground">Archivos contabilizados</span><span className="font-semibold tabular-nums">{consumoCatalogoBytesPorParticipante.get(p.id)?.isLoading ? "…" : consumoCatalogoBytesPorParticipante.get(p.id)?.isError ? "—" : consumoCatalogoBytesPorParticipante.get(p.id)?.data?.archivos_catalogo ?? 0}</span></div>
+  <div className="mt-1 flex items-center justify-between gap-2 text-[10px]"><span className="text-muted-foreground">Modelos GLB</span><span className="font-semibold tabular-nums">{consumoCatalogoBytesPorParticipante.get(p.id)?.isLoading ? "…" : consumoCatalogoBytesPorParticipante.get(p.id)?.isError ? "—" : `${consumoCatalogoBytesPorParticipante.get(p.id)?.data?.archivos_glb ?? 0} · ${formatoEspacioMiNube(consumoCatalogoBytesPorParticipante.get(p.id)?.data?.bytes_glb ?? 0)}`}</span></div>
+ </section>
 </div></div></div><div className="rounded-xl border border-border bg-surface-muted/40 p-3"><label className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Administrar plan comercial<select aria-label={`Plan comercial de ${p.nombre}`} value={obtenerPlanComercial(p.metadata?.["plan_comercial"])?.id ?? "emprendedor"} onChange={e=>void asignarPlan(p,e.target.value as PlanComercialId)} className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground"><option value="emprendedor">Emprendedor · Gratis</option><option value="taller">Taller · S/ 29 al mes</option><option value="profesional">Profesional · S/ 79 al mes</option><option value="empresarial">Empresarial · Precio por definir</option></select></label><p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">{obtenerPlanComercial(p.metadata?.["plan_comercial"])?.enfoque ?? "Se asignará Emprendedor si todavía no hay un plan registrado."}</p><div className="mt-3 rounded-lg border border-border bg-background p-3">
  <div className="flex items-center justify-between gap-3 text-xs">
   <span className="font-medium">Productos del catálogo</span>
