@@ -1168,7 +1168,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           file={archivosPortadaPendientes[0]}
           perfil="portada"
           onCancel={() => setArchivosPortadaPendientes([])}
-          onConfirm={(file) => void confirmarImagenPortada(file)}
+          onConfirm={(file) => confirmarImagenPortada(file)}
         />
       ) : null}
     </div>
