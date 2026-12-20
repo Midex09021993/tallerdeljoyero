@@ -354,14 +354,14 @@ function CatalogoPublicoPage() {
     queryKey: ["catalogo-color-titulos-publico", slugNormalizado],
     enabled: !slugReservado,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("obtener_color_titulos_catalogo_publico", { _slug: slugNormalizado });
+      const { data, error } = await supabase.rpc("obtener_paleta_catalogo_publico", { _slug: slugNormalizado });
       if (error) throw error;
       return data ?? [];
     },
     staleTime: 60_000,
   });
   const colorTitulosRow = colorTitulosRows[0];
-  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#174633" : "#174633";
+  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#183B35" : "#183B35";
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_categorias ?? "") ? colorTitulosRow?.color_categorias ?? "#98713D" : "#98713D";
   const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_colecciones ?? "") ? colorTitulosRow?.color_colecciones ?? "#76536E" : "#76536E";
   const config = rows[0] ?? null;
