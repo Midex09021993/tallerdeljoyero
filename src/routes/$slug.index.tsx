@@ -1284,7 +1284,7 @@ function CatalogoPublicoPage() {
         <div className="mx-auto max-w-7xl px-5 pb-7 pt-10 sm:px-8 sm:pb-8 sm:pt-14">
           <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.2fr] lg:gap-12">
             <div>
-              <p className="font-display text-2xl tracking-wide text-[#203447]">{config.nombre_publico}</p>
+              {config.logo_url && !logoError ? <img src={config.logo_url} alt={config.nombre_publico} width={240} height={120} loading="lazy" decoding="async" className="mb-4 h-auto max-h-28 w-auto max-w-[min(100%,240px)] object-contain object-left" onError={() => setLogoError(true)} /> : <p className="font-display text-3xl tracking-wide text-[#203447]">{config.nombre_publico}</p>}
               <p className="mt-3 max-w-xs text-xs leading-6 text-[#77736d]">Joyas para celebrar tu historia. Descubre piezas creadas para acompañarte siempre.</p>
               <p className="mt-5 text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">El arte de elegir algo único</p>
             </div>
