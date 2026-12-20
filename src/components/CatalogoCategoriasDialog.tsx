@@ -166,11 +166,15 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
 
   async function eliminar(item: Categoria) {
     setError(null);
-    const { count, error: countError } = await supabase
+    const nombreCategoriaProducto = item.parent_id
+      ? `${categorias.find((parent) => parent.id === item.parent_id)?.nombre ?? ""} / ${item.nombre}`
+      : item.nombre;
+    const consultaProductos = supabase
       .from("catalogo_productos")
-      .select("id", { count: "exact", head: true })
-      .eq("participante_id", participanteId)
-      .eq("categoria", item.parent_id ? `${categorias.find((parent) => parent.id === item.parent_id)?.nombre ?? ""} / ${item.nombre}` : item.nombre);
+      .select("id", { count: "exact", head: true });
+    const { count, error: countError } = item.parent_id
+      ? await consultaProductos.eq("categoria", nombreCategoriaProducto)
+      : await consultaProductos.eq("participante_id", participanteId).eq("categoria", nombreCategoriaProducto);
     if (countError) {
       setError(countError.message);
       return;
@@ -200,7 +204,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Catálogo maestro</p>
             <h2 className="mt-1 text-xl font-semibold">Categorías</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Controla las opciones disponibles al crear una ficha.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Las subcategorías que añadas se comparten con todas las joyerías.</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-xl p-2 text-muted-foreground hover:bg-surface-muted" aria-label="Cerrar"><X className="size-5" /></button>
         </div>
@@ -283,7 +287,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
             </div>
           )}
           <p className="text-[11px] text-muted-foreground">
-            Las categorías principales pueden tener subcategorías. Ocultar una categoría no borra los modelos existentes; cada subcategoría usa la ruta de su categoría principal.
+            Las categorías principales son propias de cada joyería. Las subcategorías se comparten automáticamente con todos los catálogos; ocultar una opción no modifica las fichas ya creadas.
           </p>
         </div>
       </div>
