@@ -658,9 +658,9 @@ function CatalogoPublicoPage() {
           aria-label={campanaActiva ? "Campaña promocional y redes sociales" : "Redes sociales"}
           style={campanaActiva && campanaBarraActiva ? {
             backgroundImage: 'linear-gradient(90deg, ' +
-              (typeof campanaBarraActiva.colorInicio === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorInicio) ? campanaBarraActiva.colorInicio : "#087d66") +
+              (typeof campanaBarraActiva["colorInicio"] === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva["colorInicio"]) ? campanaBarraActiva["colorInicio"] : "#087d66") +
               " 0%, " +
-              (typeof campanaBarraActiva.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorFin) ? campanaBarraActiva.colorFin : "#064e49") +
+              (typeof campanaBarraActiva["colorFin"] === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva["colorFin"]) ? campanaBarraActiva["colorFin"] : "#064e49") +
               " 100%)",
           } : { backgroundImage: "linear-gradient(90deg, #087d66 0%, #0b8063 100%)" }}
         >
@@ -691,18 +691,18 @@ function CatalogoPublicoPage() {
               })}
             </nav>
             {campanaActiva ? (() => {
-              const mensaje = typeof campanaBarraActiva?.mensaje === "string" ? campanaBarraActiva.mensaje : "";
-              const enlace = typeof campanaBarraActiva?.enlace === "string" && /^https:\/\//i.test(campanaBarraActiva.enlace) ? campanaBarraActiva.enlace : "";
+              const mensaje = typeof campanaBarraActiva?.["mensaje"] === "string" ? campanaBarraActiva["mensaje"] : "";
+              const enlace = typeof campanaBarraActiva?.["enlace"] === "string" && /^https:\/\//i.test(campanaBarraActiva["enlace"]) ? campanaBarraActiva["enlace"] : "";
               const contenido = (
                 <span className="relative z-10 flex min-h-9 items-center justify-center overflow-hidden px-3 text-center text-[9px] font-bold uppercase tracking-[.1em] text-white sm:text-xs sm:tracking-[.12em]">
-                  {campanaBarraActiva?.animacion !== false
-                    ? <span key={String(campanaBarraActiva?.id ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span>
+                  {campanaBarraActiva?.["animacion"] !== false
+                    ? <span key={String(campanaBarraActiva?.["id"] ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span>
                     : mensaje}
                 </span>
               );
               return (
                 <div className="flex min-w-0 flex-1 items-center justify-center sm:absolute sm:inset-y-0 sm:left-1/2 sm:w-[min(62%,620px)] sm:-translate-x-1/2">
-                  {campanaBarraActiva?.animacion !== false ? (
+                  {campanaBarraActiva?.["animacion"] !== false ? (
                     <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}8%{transform:translate3d(0,120%,0);opacity:0}14%{transform:translate3d(0,0,0);opacity:1}34%{transform:translate3d(0,0,0);opacity:1}40%{transform:translate3d(0,-120%,0);opacity:0}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 30000ms cubic-bezier(.22,1,.36,1) 2000ms both}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
                     </style>
                   ) : null}
