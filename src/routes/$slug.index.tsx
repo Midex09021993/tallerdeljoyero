@@ -808,7 +808,7 @@ function CatalogoPublicoPage() {
           <div className="relative mx-auto grid max-w-7xl gap-7 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-8 lg:py-24">
             <div>
               {config.texto_superior_portada?.trim() ? <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#8a6b36] sm:text-[10px] sm:tracking-[.3em]">{config.texto_superior_portada}</p> : null}
-              <h1 className="mt-3 max-w-xl break-words font-display text-4xl leading-[1.08] tracking-tight sm:mt-4 sm:text-5xl">{config.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
+              <h1 className="mt-3 max-w-xl break-words font-display text-4xl leading-[1.08] tracking-tight sm:mt-4 sm:text-5xl">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
               <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-[#625b54] sm:text-base">{config.descripcion_publica?.trim() || "Explora los modelos publicados por " + config.nombre_publico + " y solicita una propuesta personalizada directamente con el taller."}</p>
             </div>
             <div className="group relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-[26px] border border-white/70 bg-[radial-gradient(ellipse_at_50%_42%,#ffffff_0%,#fffdfa_54%,#eee7dc_100%)] shadow-[0_24px_70px_-30px_rgba(39,30,19,0.35)] sm:rounded-[32px]">
