@@ -551,6 +551,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [subiendoLogo, setSubiendoLogo] = useState(false);
   const [imagenesPortada, setImagenesPortada] = useState<string[]>([]);
+  const [archivosPortadaPendientes, setArchivosPortadaPendientes] = useState<File[]>([]);
   const [indicePortadaArrastrada, setIndicePortadaArrastrada] = useState<number | null>(null);
   const [indicePortadaDestino, setIndicePortadaDestino] = useState<number | null>(null);
   const [intervaloPortada, setIntervaloPortada] = useState(5);
@@ -676,35 +677,39 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
 
   if (!open) return null;
 
-  async function subirImagenesPortada(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.currentTarget as HTMLInputElement;
+  function subirImagenesPortada(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
     const files = Array.from(input.files ?? []) as File[];
     input.value = "";
-    // Evita que el foco del input oculto haga saltar el scroll al terminar el selector.
     input.blur();
     if (!files.length) return;
     if (imagenesPortada.length + files.length > 10) {
       setError("Puedes tener como máximo 10 imágenes de portada. Quita alguna antes de subir más.");
       return;
     }
+    const archivoInvalido = files.find(file => !file.type.startsWith("image/") || file.type === "image/svg+xml" || file.type === "image/gif" || file.size > 8 * 1024 * 1024);
+    if (archivoInvalido) {
+      setError("Utiliza fotografías JPG, PNG, WebP o AVIF de hasta 8 MB cada una.");
+      return;
+    }
+    setError(null);
+    setArchivosPortadaPendientes(files);
+  }
+
+  async function confirmarImagenPortada(file: File) {
     setSubiendoImagenes(true);
     setError(null);
     try {
-      const nuevas: string[] = [];
-      for (const file of files) {
-        if (!file.type.startsWith("image/")) throw new Error("Solo puedes subir archivos de imagen.");
-        if (file.size > 8 * 1024 * 1024) throw new Error("Cada imagen original debe pesar como máximo 8 MB.");
-        const imagenWebP = await convertirPortadaAWebP(file);
-        const destino = participanteId + "/portadas/" + crypto.randomUUID() + ".webp";
-        const { error: uploadError } = await supabase.storage.from("catalogo-joyas").upload(destino, imagenWebP, { upsert: false, contentType: "image/webp" });
-        if (uploadError) throw uploadError;
-        const { data } = supabase.storage.from("catalogo-joyas").getPublicUrl(destino);
-        if (!data?.publicUrl) throw new Error("No se pudo obtener la URL pública de una imagen.");
-        nuevas.push(data.publicUrl);
-      }
-      setImagenesPortada(actual => [...actual, ...nuevas].slice(0, 10));
+      const destino = participanteId + "/portadas/" + crypto.randomUUID() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("catalogo-joyas").upload(destino, file, { upsert: false, contentType: "image/webp" });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("catalogo-joyas").getPublicUrl(destino);
+      if (!data?.publicUrl) throw new Error("No se pudo obtener la URL pública de la imagen.");
+      setImagenesPortada(actual => [...actual, data.publicUrl].slice(0, 10));
+      setArchivosPortadaPendientes(actual => actual.slice(1));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudieron subir las imágenes.");
+      setError(e instanceof Error ? e.message : "No se pudo subir la imagen de portada.");
+      setArchivosPortadaPendientes([]);
     } finally {
       setSubiendoImagenes(false);
     }
@@ -930,7 +935,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
             <div><p className="text-sm font-semibold">Imágenes de portada</p><p className="mt-1 text-xs font-normal text-muted-foreground">Sube hasta 10 fotografías. Se alternarán automáticamente en la portada pública.</p></div>
             <label onPointerDownCapture={capturarScrollFormulario} className="relative inline-flex w-fit cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-border px-3 py-2.5 text-xs font-semibold transition duration-200 hover:border-gold/60 hover:bg-card active:scale-[.98]">
               <ImageIcon className="size-4" /> {subiendoImagenes ? "Subiendo imágenes…" : "Añadir imágenes"}
-              <input type="file" accept="image/*" multiple disabled={subiendoImagenes || imagenesPortada.length >= 10} onFocus={capturarScrollFormulario} onClick={capturarScrollFormulario} onChange={subirImagenesPortada} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
+              <input type="file" accept="image/*" multiple disabled={subiendoImagenes || archivosPortadaPendientes.length > 0 || imagenesPortada.length >= 10} onFocus={capturarScrollFormulario} onClick={capturarScrollFormulario} onChange={subirImagenesPortada} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
             </label>
             {imagenesPortada.length ? <>
               <p className="text-[11px] text-muted-foreground">Arrastra las fotografías para cambiar el orden. También puedes usar las flechas.</p>
@@ -1182,6 +1187,14 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           </div>
         </form>
       </div>
+      {archivosPortadaPendientes[0] ? (
+        <CatalogoImagenEditor
+          file={archivosPortadaPendientes[0]}
+          perfil="portada"
+          onCancel={() => setArchivosPortadaPendientes([])}
+          onConfirm={(file) => void confirmarImagenPortada(file)}
+        />
+      ) : null}
     </div>
   );
 }
