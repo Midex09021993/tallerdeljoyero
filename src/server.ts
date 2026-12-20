@@ -53,13 +53,13 @@ async function applyFrameProtection(response: Response, requestUrl: URL): Promis
   const pathname = requestUrl.pathname;
 
   // The dedicated public AURUM RENDER viewer keeps its existing, narrow policy.
-  if (/^\\/aurum-render-public\\/?$/.test(pathname)) {
+  if (/^\/aurum-render-public\/?$/.test(pathname)) {
     headers.delete("X-Frame-Options");
     headers.set(
       "Content-Security-Policy",
       "frame-ancestors 'self' https://joyerodigital.com https://www.joyerodigital.com",
     );
-  } else if (/^\\/v\\/[^/]+\\/?$/.test(pathname)) {
+  } else if (/^\/v\/[^/]+\/?$/.test(pathname)) {
     // Existing public shared jewel links remain embeddable as before.
     headers.delete("X-Frame-Options");
   } else if (requestUrl.searchParams.get("embed") === "true") {
@@ -103,7 +103,7 @@ async function applyFrameProtection(response: Response, requestUrl: URL): Promis
     if (allowedOrigins.length > 0) {
       const existing = headers.get("Content-Security-Policy") ?? "";
       const directives = existing.split(";").map((part) => part.trim())
-        .filter((part) => part && !/^frame-ancestors\\b/i.test(part));
+        .filter((part) => part && !/^frame-ancestors\b/i.test(part));
       directives.push(`frame-ancestors 'self' ${Array.from(new Set(allowedOrigins)).join(" ")}`);
       headers.set("Content-Security-Policy", directives.join("; "));
       headers.delete("X-Frame-Options");
