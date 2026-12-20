@@ -94,7 +94,7 @@ function CategoriaPublicaPage() {
       <header className="sticky top-0 z-[100] border-b border-[#1f1b1815] bg-white/95 px-3 py-2.5 shadow-[0_3px_14px_rgba(30,25,18,.04)] backdrop-blur sm:px-8 sm:py-3">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <button type="button" onClick={() => setMenuAbierto((open) => !open)} aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#234a38] transition-colors hover:bg-[#8a6b36]/10">
+            <button type="button" onClick={() => setMenuAbierto((open) => !open)} aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#234a38] transition-colors hover:bg-[#8a6b36]/10 lg:hidden">
               {menuAbierto ? <X className="size-6" /> : <Menu className="size-6" />}
             </button>
             <Link to="/$slug" params={{ slug: catalogoSlug }} aria-label={"Inicio de " + config.nombre_publico} className="flex min-w-0 items-center">
