@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, Crop, ExternalLink, Grid2X2, Image as ImageIcon, LayoutList, MoreHorizontal, Pencil, Plus, Search, Sparkles, Settings, Tags, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, GripVertical, Grid2X2, Image as ImageIcon, LayoutList, MoreHorizontal, Pencil, Plus, Search, Sparkles, Settings, Tags, X } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { CatalogoCategoriasDialog } from "@/components/CatalogoCategoriasDialog";
 import { CatalogoColeccionesDialog } from "@/components/CatalogoColeccionesDialog";
@@ -548,6 +548,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [subiendoLogo, setSubiendoLogo] = useState(false);
   const [imagenesPortada, setImagenesPortada] = useState<string[]>([]);
+  const [indicePortadaArrastrada, setIndicePortadaArrastrada] = useState<number | null>(null);
+  const [indicePortadaDestino, setIndicePortadaDestino] = useState<number | null>(null);
   const [intervaloPortada, setIntervaloPortada] = useState(5);
   const [enlacesCarrusel, setEnlacesCarrusel] = useState<EnlaceCarrusel[]>([]);
   const [subiendoCarrusel, setSubiendoCarrusel] = useState(false);
@@ -652,6 +654,17 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     } finally {
       setSubiendoImagenes(false);
     }
+  }
+
+  function moverImagenPortada(origen: number, destino: number) {
+    if (origen === destino || origen < 0 || destino < 0 || origen >= imagenesPortada.length || destino >= imagenesPortada.length) return;
+    setImagenesPortada(actual => {
+      const siguiente = [...actual];
+      const [imagen] = siguiente.splice(origen, 1);
+      if (!imagen) return actual;
+      siguiente.splice(destino, 0, imagen);
+      return siguiente;
+    });
   }
 
   function agregarImagenPorUrl() {
@@ -855,13 +868,32 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <ImageIcon className="size-4" /> {subiendoImagenes ? "Subiendo imágenes…" : "Añadir imágenes"}
               <input type="file" accept="image/*" multiple disabled={subiendoImagenes || imagenesPortada.length >= 10} onChange={subirImagenesPortada} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
             </label>
-            {imagenesPortada.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {imagenesPortada.map((url: string, index: number) => <div key={url} className="relative overflow-hidden rounded-xl border border-border">
-                <img src={url} alt={"Imagen de portada " + (index + 1)} className="aspect-square w-full object-cover" />
-                <button type="button" onClick={() => setImagenesPortada(actual => actual.filter((_, i) => i !== index))} className="absolute right-1 top-1 rounded-full bg-background/90 p-1.5" aria-label={"Quitar imagen " + (index + 1)}><X className="size-3.5" /></button>
-                <span className="block px-2 py-1 text-[10px] text-muted-foreground">Imagen {index + 1}</span>
-              </div>)}
-            </div> : <p className="text-xs font-normal text-muted-foreground">Todavía no has añadido imágenes; se mostrará la joya destacada como hasta ahora.</p>}
+            {imagenesPortada.length ? <>
+              <p className="text-[11px] text-muted-foreground">Arrastra las fotografías para cambiar el orden. También puedes usar las flechas.</p>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                {imagenesPortada.map((url: string, index: number) => <div
+                  key={url}
+                  draggable
+                  onDragStart={event => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(index)); setIndicePortadaArrastrada(index); }}
+                  onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; setIndicePortadaDestino(index); }}
+                  onDragLeave={() => setIndicePortadaDestino(actual => actual === index ? null : actual)}
+                  onDrop={event => { event.preventDefault(); const origen = Number(event.dataTransfer.getData("text/plain")); if (Number.isInteger(origen)) moverImagenPortada(origen, index); setIndicePortadaArrastrada(null); setIndicePortadaDestino(null); }}
+                  onDragEnd={() => { setIndicePortadaArrastrada(null); setIndicePortadaDestino(null); }}
+                  className={"group relative overflow-hidden rounded-xl border bg-card transition-all " + (indicePortadaDestino === index && indicePortadaArrastrada !== index ? "border-gold ring-2 ring-gold/30" : "border-border") + (indicePortadaArrastrada === index ? " scale-[.97] opacity-45" : "")}
+                >
+                  <img src={url} alt={"Imagen de portada " + (index + 1)} className="aspect-square w-full object-cover" />
+                  <span className="absolute left-1 top-1 grid size-7 cursor-grab place-items-center rounded-full border border-white/70 bg-background/90 text-foreground shadow-sm active:cursor-grabbing" title="Arrastrar para cambiar de posición"><GripVertical className="size-4" /></span>
+                  <button type="button" onClick={() => setImagenesPortada(actual => actual.filter((_, i) => i !== index))} className="absolute right-1 top-1 rounded-full border border-white/70 bg-background/90 p-1.5 text-foreground shadow-sm" aria-label={"Quitar imagen " + (index + 1)}><X className="size-3.5" /></button>
+                  <div className="flex items-center justify-between gap-1 px-2 py-1.5">
+                    <span className="text-[10px] font-medium text-muted-foreground">Imagen {index + 1}</span>
+                    <span className="flex items-center gap-1">
+                      <button type="button" disabled={index === 0} onClick={() => moverImagenPortada(index, index - 1)} aria-label={"Mover imagen " + (index + 1) + " hacia arriba"} className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-30"><ArrowUp className="size-3.5" /></button>
+                      <button type="button" disabled={index === imagenesPortada.length - 1} onClick={() => moverImagenPortada(index, index + 1)} aria-label={"Mover imagen " + (index + 1) + " hacia abajo"} className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-30"><ArrowDown className="size-3.5" /></button>
+                    </span>
+                  </div>
+                </div>)}
+              </div>
+            </> : <p className="text-xs font-normal text-muted-foreground">Todavía no has añadido imágenes; se mostrará la joya destacada como hasta ahora.</p>}
             <label className="grid max-w-xs gap-1.5 text-xs font-semibold">Tiempo visible por imagen
               <select value={intervaloPortada} onChange={e => setIntervaloPortada(Number(e.target.value))} className="h-10 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15">
                 {[2,3,4,5,6,8,10,12,15,20,30].map(seconds => <option key={seconds} value={seconds}>{seconds} segundos</option>)}
