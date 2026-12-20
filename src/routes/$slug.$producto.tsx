@@ -11,12 +11,14 @@ const PublicJewelConfigurator = lazy(() => import("@/components/PublicJewelConfi
 export const Route = createFileRoute("/$slug/$producto")({
   validateSearch: (search: Record<string, unknown>) => ({
     returnTo: typeof search.returnTo === "string" ? search.returnTo : undefined,
+    embed: search.embed === true || search.embed === "true",
   }),
-  head: ({ params }) => ({
+  head: ({ params, search }) => ({
+    meta: [
+      { name: "robots", content: search.embed === true ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
     meta: [
       { title: `Joya ${params.producto} | Catálogo ${params.slug} · Taller del Joyero` },
       { name: "description", content: `Consulta detalles, materiales y disponibilidad de esta joya del catálogo digital ${params.slug}.` },
-      { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:type", content: "product" },
       { property: "og:site_name", content: "Taller del Joyero" },
       { property: "og:title", content: `Joya ${params.producto} | ${params.slug}` },
@@ -79,7 +81,7 @@ type CatalogoRow = {
 
 export function CatalogoProductoPublicoPage() {
   const { slug, producto: productoSlug } = Route.useParams();
-  const { returnTo } = Route.useSearch();
+  const { returnTo, embed } = Route.useSearch();
   const { data: rows = [], isLoading, error, refetch } = useQuery({
     queryKey: ["portal-publico-productos", slug.trim().toLowerCase()],
     queryFn: async () => {
@@ -203,11 +205,14 @@ export function CatalogoProductoPublicoPage() {
     ? new Intl.NumberFormat("es-PE", { style: "currency", currency: item.moneda || "PEN", maximumFractionDigits: 2 }).format(item.precio_desde)
     : "Precio a consultar";
   const categoriaRegreso = separarCategoriaProducto(item.categoria).principal;
-  const destinoCatalogo = returnTo?.startsWith(`/${slug}/categoria/`)
+  const destinoCatalogoBase = returnTo?.startsWith(`/${slug}/categoria/`)
     ? returnTo
     : categoriaRegreso
       ? `/${slug}/categoria/${normalizarSlugCategoria(categoriaRegreso)}`
       : `/${slug}`;
+  const destinoCatalogo = embed
+    ? destinoCatalogoBase + (destinoCatalogoBase.includes("?") ? "&" : "?") + "embed=true"
+    : destinoCatalogoBase;
 
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
