@@ -66,8 +66,9 @@ function CategoriaPublicaPage() {
     },
     staleTime: 60_000,
   });
-  const colorFondo = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_fondo ?? "") ? colorTitulosRows[0].color_fondo : "#F3F5F7";
-  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_acento ?? "") ? colorTitulosRows[0].color_acento : "#668A9C";
+  const identidadVisual = colorTitulosRows[0];
+  const colorFondo = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo ?? "") ? identidadVisual?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
+  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_acento ?? "") ? identidadVisual?.color_acento ?? "#668A9C" : "#668A9C";
   const config = rows[0];
   const categorias = Array.from(new Map(rows.flatMap((row) => {
     const principal = separarCategoriaProducto(row.categoria).principal;
