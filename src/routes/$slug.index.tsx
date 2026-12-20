@@ -302,6 +302,17 @@ function CatalogoPublicoPage() {
     queryClient.setQueryData(["portal-publico-productos", slugNormalizado], rows);
   }, [queryClient, rows, slugNormalizado, isLoading, error]);
 
+  const { data: colorTitulosRows = [] } = useQuery({
+    queryKey: ["catalogo-color-titulos-publico", slugNormalizado],
+    enabled: !slugReservado,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("obtener_color_titulos_catalogo_publico", { _slug: slugNormalizado });
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60_000,
+  });
+  const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_titulos ?? "") ? colorTitulosRows[0].color_titulos : "#174633";
   const config = rows[0] ?? null;
   // La portada se consulta de forma independiente para que no dependa de que
   // existan productos publicados ni de que el RPC del catálogo devuelva filas.
@@ -780,7 +791,7 @@ function CatalogoPublicoPage() {
         {colecciones.length ? (
           <section aria-labelledby="colecciones-publicas-titulo" className="mb-12">
             <div className="mb-6 flex justify-center text-center">
-              <h2 id="colecciones-publicas-titulo" className="font-display text-3xl sm:text-4xl">Nuestras colecciones</h2>
+              <h2 id="colecciones-publicas-titulo" className="font-display text-3xl sm:text-4xl" style={{ color: colorTitulos }}>Nuestras colecciones</h2>
             </div>
             <div
               className="group/colecciones relative mx-auto w-full max-w-[1320px]"
@@ -803,7 +814,7 @@ function CatalogoPublicoPage() {
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/65 via-transparent to-transparent opacity-75 transition-opacity duration-500 group-hover:opacity-90 motion-reduce:transition-none" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
-                        <span className="min-w-0 text-left text-base font-semibold tracking-wide drop-shadow-sm">{collectionName}</span>
+                        <span className="min-w-0 text-left text-base font-semibold tracking-wide drop-shadow-sm" style={{ color: colorTitulos }}>{collectionName}</span>
                         <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/35 bg-white/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[.16em] opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none">
                           Ver ahora <ArrowRight className="size-3.5" />
                         </span>
@@ -838,7 +849,7 @@ function CatalogoPublicoPage() {
         ) : null}
         <section aria-labelledby="categorias-publicas-titulo" className="mb-12">
           <div className="mb-7 text-center">
-            <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl text-[#173c2d]">Nuestras categorías</h2>
+            <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl" style={{ color: colorTitulos }}>Nuestras categorías</h2>
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6">
             {Array.from(new Map(productos.map((producto) => [producto.categoria, producto])).values()).map((producto) => (
@@ -847,7 +858,7 @@ function CatalogoPublicoPage() {
                   {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
                 </div>
                 <div className="absolute inset-x-0 bottom-0 bg-white/95 px-4 py-3 text-center backdrop-blur-sm sm:py-4">
-                  <h3 className="text-base font-semibold text-[#174633] sm:text-lg">{producto.categoria}</h3>
+                  <h3 className="text-base font-semibold sm:text-lg" style={{ color: colorTitulos }}>{producto.categoria}</h3>
                 </div>
               </Link>
             ))}
