@@ -92,7 +92,7 @@ create table if not exists public.catalogo_integraciones_dominios (
     check (estado in ('pendiente','verificado','revocado')),
   metodo_verificacion text not null default 'dns_txt_manual'
     check (metodo_verificacion in ('dns_txt_manual')),
-  token_verificacion text not null default encode(gen_random_bytes(24), 'hex'),
+  token_verificacion text not null,
   verificado_at timestamptz,
   revocado_at timestamptz,
   creado_por uuid references auth.users(id) on delete set null,
