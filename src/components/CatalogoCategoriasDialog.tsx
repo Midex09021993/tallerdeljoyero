@@ -37,74 +37,6 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
     if (!participanteId) return;
     setCargando(true);
     setError(null);
-    // Match the Fadilab master catalog for every workshop. Older catalogs may
-    // predate the standard-category seed and contain only custom categories.
-    // Upsert is idempotent and never overwrites an existing category's status/order.
-    const categoriasBase = [
-      { participante_id: participanteId, nombre: "Anillos", slug: "anillos", orden: 10 },
-      { participante_id: participanteId, nombre: "Aretes", slug: "aretes", orden: 20 },
-      { participante_id: participanteId, nombre: "Collares", slug: "collares", orden: 30 },
-      { participante_id: participanteId, nombre: "Pulseras", slug: "pulseras", orden: 40 },
-      { participante_id: participanteId, nombre: "Dijes", slug: "dijes", orden: 50 },
-      { participante_id: participanteId, nombre: "Broches", slug: "broches", orden: 60 },
-      { participante_id: participanteId, nombre: "Sets / Conjuntos", slug: "sets-conjuntos", orden: 80 },
-      { participante_id: participanteId, nombre: "Otros", slug: "otros", orden: 90 },
-    ];
-    const { error: seedError } = await supabase
-      .from("catalogo_categorias")
-      .upsert(categoriasBase, { onConflict: "participante_id,slug", ignoreDuplicates: true });
-    if (seedError) {
-      setError(seedError.message);
-      setCargando(false);
-      return;
-    }
-    const { data: roots, error: rootsError } = await supabase
-      .from("catalogo_categorias")
-      .select("id, nombre, slug, orden, activo, parent_id")
-      .eq("participante_id", participanteId)
-      .is("parent_id", null)
-      .order("orden", { ascending: true });
-    if (rootsError) {
-      setError(rootsError.message);
-      setCargando(false);
-      return;
-    }
-
-    // Seed recommended jewelry subcategories under each matching parent.
-    // Stable parent-prefixed slugs make this safe to run every time the dialog opens.
-    const rootBySlug = new Map<string, Categoria>((roots ?? []).map((item) => [item.slug, item as Categoria]));
-    const propuestas: Record<string, string[]> = {
-      anillos: ["Compromiso", "Matrimonio / Alianzas", "Solitarios", "Con piedras", "Sellos", "Diseño / Moda", "Eternidad"],
-      aretes: ["Studs / Topos", "Argollas", "Colgantes", "Trepadores", "Con piedras", "Perlas"],
-      collares: ["Cadenas", "Con dije", "Gargantillas", "Colgantes", "Perlas", "Statement"],
-      pulseras: ["Esclavas", "Cadena", "Tenis", "Charm / Dijes", "Brazaletes", "Con piedras"],
-      dijes: ["Nombres", "Iniciales", "Religiosos", "Corazones", "Infantiles", "Medallas", "Personalizados"],
-      broches: ["Florales", "Animales", "Geométricos", "Vintage", "Con piedras"],
-      "sets-conjuntos": ["Collar y aretes", "Anillo y aretes", "Juego completo", "Novia"],
-      otros: ["Gemelos", "Alfileres", "Accesorios", "Diseños especiales"],
-    };
-    const subcategoriasBase = Object.entries(propuestas).flatMap(([slugPadre, nombres]) => {
-      const padre = rootBySlug.get(slugPadre);
-      return padre ? nombres.map((nombreSub, index) => ({
-        participante_id: participanteId,
-        nombre: nombreSub,
-        slug: `${slugPadre}-${slugify(nombreSub)}`,
-        parent_id: padre.id,
-        orden: (index + 1) * 10,
-        activo: true,
-      })) : [];
-    });
-    if (subcategoriasBase.length) {
-      const { error: subSeedError } = await supabase
-        .from("catalogo_categorias")
-        .upsert(subcategoriasBase, { onConflict: "participante_id,slug", ignoreDuplicates: true });
-      if (subSeedError) {
-        setError(subSeedError.message);
-        setCargando(false);
-        return;
-      }
-    }
-
     const { data, error: queryError } = await supabase
       .from("catalogo_categorias")
       .select("id, nombre, slug, orden, activo, parent_id")
@@ -166,22 +98,21 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
 
   async function eliminar(item: Categoria) {
     setError(null);
-    const nombreCategoriaProducto = item.parent_id
-      ? `${categorias.find((parent) => parent.id === item.parent_id)?.nombre ?? ""} / ${item.nombre}`
-      : item.nombre;
-    const consultaProductos = supabase
-      .from("catalogo_productos")
-      .select("id", { count: "exact", head: true });
-    const { count, error: countError } = item.parent_id
-      ? await consultaProductos.eq("categoria", nombreCategoriaProducto)
-      : await consultaProductos.eq("participante_id", participanteId).eq("categoria", nombreCategoriaProducto);
-    if (countError) {
-      setError(countError.message);
-      return;
-    }
-    if ((count ?? 0) > 0) {
-      setError(`No puedes eliminar "${item.nombre}" porque tiene ${count} modelo(s) asociado(s). Ocúltala para conservar el historial.`);
-      return;
+    setGuardando(true);
+    if (!item.parent_id) {
+      const hijas = categorias.filter((categoria) => categoria.parent_id === item.id);
+      if (hijas.length) {
+        const { error: hijasError } = await supabase
+          .from("catalogo_categorias")
+          .delete()
+          .eq("participante_id", participanteId)
+          .in("id", hijas.map((hija) => hija.id));
+        if (hijasError) {
+          setError(hijasError.message);
+          setGuardando(false);
+          return;
+        }
+      }
     }
     const { error: deleteError } = await supabase
       .from("catalogo_categorias")
@@ -193,6 +124,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
       await cargar();
       onChanged();
     }
+    setGuardando(false);
   }
 
   if (!open) return null;
@@ -204,7 +136,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Catálogo maestro</p>
             <h2 className="mt-1 text-xl font-semibold">Categorías</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Las subcategorías que añadas se comparten con todas las joyerías.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Las categorías y subcategorías se comparten con todas las joyerías.</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-xl p-2 text-muted-foreground hover:bg-surface-muted" aria-label="Cerrar"><X className="size-5" /></button>
         </div>
@@ -287,7 +219,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
             </div>
           )}
           <p className="text-[11px] text-muted-foreground">
-            Las categorías principales son propias de cada joyería. Las subcategorías se comparten automáticamente con todos los catálogos; ocultar una opción no modifica las fichas ya creadas.
+            Las categorías y subcategorías se sincronizan entre todos los catálogos. Al eliminar una opción, las joyas se conservan y quedan sin esa clasificación.
           </p>
         </div>
       </div>
