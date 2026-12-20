@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { ChevronDown, ChevronRight, Plus, Tags, Trash2, X } from "lucide-react";
+import { Plus, Tags, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Categoria = {
@@ -34,7 +34,6 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
   const [subiendoCategoriaId, setSubiendoCategoriaId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [categoriaPendienteEliminar, setCategoriaPendienteEliminar] = useState<Categoria | null>(null);
-  const [categoriasExpandidas, setCategoriasExpandidas] = useState<string[]>([]);
 
   const cargar = useCallback(async () => {
     if (!participanteId) return;
@@ -216,19 +215,16 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
           ) : categorias.length ? (
             <div className="divide-y divide-border rounded-2xl border border-border">
               {categorias.filter((item) => !item.parent_id).map((item) => {
-                const hijas = categorias.filter((child) => child.parent_id === item.id);
-                const expandida = categoriasExpandidas.includes(item.id);
                 return (
                   <div key={item.id}>
                     <div className="flex min-w-0 items-center gap-2 p-3 sm:gap-3">
-                      <button type="button" onClick={() => setCategoriasExpandidas((actual) => actual.includes(item.id) ? actual.filter((id) => id !== item.id) : [...actual, item.id])} className="flex min-w-0 flex-1 items-center gap-2 text-left" aria-expanded={expandida}>
-                        {expandida ? <ChevronDown className="size-4 shrink-0 text-muted-foreground" /> : <ChevronRight className="size-4 shrink-0 text-muted-foreground" />}
+                      <div className="flex min-w-0 flex-1 items-center gap-2 text-left">
                         <Tags className="size-4 shrink-0 text-gold" />
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold">{item.nombre}</span>
-                          <span className="block text-[10px] text-muted-foreground">/{item.slug} · Principal · {hijas.length} subcategorías{item.imagen_portada_url ? " · Portada personalizada" : ""}</span>
+                          <span className="block text-[10px] text-muted-foreground">/{item.slug} · Categoría principal{item.imagen_portada_url ? " · Portada personalizada" : ""}</span>
                         </span>
-                      </button>
+                      </div>
                       <label className="relative shrink-0 cursor-pointer rounded-lg border border-gold/35 px-2 py-1.5 text-[10px] font-semibold text-gold hover:bg-gold/5">
                         {subiendoCategoriaId === item.id ? "Subiendo…" : item.imagen_portada_url ? "Cambiar foto" : "Foto portada"}
                         <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={subiendoCategoriaId !== null} onChange={(event) => void cambiarImagenPortada(item, event)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
@@ -236,30 +232,13 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                       {item.imagen_portada_url ? <button type="button" onClick={() => void quitarImagenPortada(item)} disabled={subiendoCategoriaId !== null} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px]">Automática</button> : null}
                       {canManageCategories ? (
                       <>
-                        <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setError(null); setCategoriasExpandidas((actual) => actual.includes(item.id) ? actual : [...actual, item.id]); requestAnimationFrame(() => nombreInputRef.current?.focus()); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
+                        <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setError(null); requestAnimationFrame(() => nombreInputRef.current?.focus()); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
                       <button type="button" onClick={() => void cambiarActivo(item)} className="shrink-0 rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{item.activo ? "Activa" : "Oculta"}</button>
                       <button type="button" onClick={() => setCategoriaPendienteEliminar(item)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-destructive/5 hover:text-destructive" aria-label={`Eliminar ${item.nombre}`}><Trash2 className="size-4" /></button>
                       </>
                       ) : null}
                     </div>
-                    {expandida && (
-                      <div className="space-y-1 bg-surface-muted/30 px-3 pb-3 pl-9 sm:pl-12">
-                        {hijas.map((child) => (
-                          <div key={child.id} className="flex min-w-0 items-center gap-2 rounded-xl border border-border/70 bg-background px-3 py-2">
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm">{child.nombre}</span>
-                              <span className="block truncate text-[10px] text-muted-foreground">/{child.slug}</span>
-                            </span>
-                            {canManageCategories ? (
-                            <>
-                              <button type="button" onClick={() => void cambiarActivo(child)} className="shrink-0 rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{child.activo ? "Activa" : "Oculta"}</button>
-                            <button type="button" onClick={() => setCategoriaPendienteEliminar(child)} className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/5 hover:text-destructive" aria-label={`Eliminar ${child.nombre}`}><Trash2 className="size-4" /></button>
-                            </>
-                            ) : null}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+
                   </div>
                 );
               })}
