@@ -4,6 +4,7 @@ import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, HeartHandshake
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
+import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColeccionesPublicas";
 
 export const Route = createFileRoute("/$slug/")({
   loader: async ({ params }) => {
@@ -185,8 +186,6 @@ function CatalogoPublicoPage() {
   const [carritoCargadoPara, setCarritoCargadoPara] = useState("");
   const [indicePortada, setIndicePortada] = useState(0);
   const [indiceCarrusel, setIndiceCarrusel] = useState(0);
-  const [controlesColeccionesVisibles, setControlesColeccionesVisibles] = useState(false);
-  const carruselColeccionesRef = useRef<HTMLDivElement>(null);
   const carruselCategoriasRef = useRef<HTMLDivElement>(null);
   const carruselEnlacesRef = useRef<HTMLDivElement>(null);
   const [indiceCategoriaActiva, setIndiceCategoriaActiva] = useState(0);
@@ -819,61 +818,7 @@ function CatalogoPublicoPage() {
       </section>
 
       <section id="coleccion" className="mx-auto max-w-[1600px] px-5 py-10 sm:px-8">
-        {colecciones.length ? (
-          <section aria-labelledby="colecciones-publicas-titulo" className="mb-12">
-            <div className="mb-6 flex justify-center text-center">
-              <h2 id="colecciones-publicas-titulo" className="font-display text-3xl sm:text-4xl" style={{ color: colorTitulos }}>Nuestras colecciones</h2>
-            </div>
-            <div
-              className="group/colecciones relative mx-auto w-full max-w-[1320px]"
-              onMouseEnter={() => setControlesColeccionesVisibles(true)}
-              onMouseLeave={() => setControlesColeccionesVisibles(false)}
-              onTouchStart={() => setControlesColeccionesVisibles(true)}
-            >
-              <div
-                ref={carruselColeccionesRef}
-                className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              >
-              {colecciones.map(([collectionSlug, collectionName, collectionImage]) => {
-                return (
-                  <Link data-collection-card key={collectionSlug} to="/$slug/coleccion/$coleccion" params={{ slug: slugNormalizado, coleccion: collectionSlug }} className="group min-w-0 w-[84%] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#e9e2d8] bg-white transition-colors duration-300 hover:border-[#d3bd91] sm:w-[48%] lg:w-[32%] 2xl:w-[24%]">
-                    <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
-                      {collectionImage ? (
-                        <img src={collectionImage} alt={collectionName} width={800} height={1000} loading="lazy" className="size-full object-cover p-0 transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none motion-reduce:transition-none" onError={(event) => { event.currentTarget.style.display = "none"; }} />
-                      ) : (
-                        <div className="grid size-full place-items-center"><Gem className="size-10 text-[#b89a5b]" /></div>
-                      )}
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
-                        <span className="block text-left text-lg font-semibold tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,.9)] sm:text-xl">{collectionName}</span>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-              </div>
-              {colecciones.length > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Colección anterior"
-                    onClick={() => carruselColeccionesRef.current?.scrollBy({ left: -(carruselColeccionesRef.current.querySelector<HTMLElement>("[data-collection-card]")?.getBoundingClientRect().width ?? 280) - 16, behavior: "smooth" })}
-                    className={`pointer-events-none absolute left-2 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#b89a5b]/60 bg-[#fffdf8]/95 text-[#80632f] shadow-md backdrop-blur-md transition-all duration-200 hover:border-[#a88745] hover:bg-[#b89a5b] hover:text-white group-hover/colecciones:pointer-events-auto group-hover/colecciones:scale-100 group-hover/colecciones:opacity-100 group-focus-within/colecciones:pointer-events-auto group-focus-within/colecciones:scale-100 group-focus-within/colecciones:opacity-100 ${controlesColeccionesVisibles ? "pointer-events-auto scale-100 opacity-100" : "scale-90 opacity-0"}`}
-                  >
-                    <ChevronLeft className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Siguiente colección"
-                    onClick={() => carruselColeccionesRef.current?.scrollBy({ left: (carruselColeccionesRef.current.querySelector<HTMLElement>("[data-collection-card]")?.getBoundingClientRect().width ?? 280) + 16, behavior: "smooth" })}
-                    className={`pointer-events-none absolute right-2 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#b89a5b]/60 bg-[#fffdf8]/95 text-[#80632f] shadow-md backdrop-blur-md transition-all duration-200 hover:border-[#a88745] hover:bg-[#b89a5b] hover:text-white group-hover/colecciones:pointer-events-auto group-hover/colecciones:scale-100 group-hover/colecciones:opacity-100 group-focus-within/colecciones:pointer-events-auto group-focus-within/colecciones:scale-100 group-focus-within/colecciones:opacity-100 ${controlesColeccionesVisibles ? "pointer-events-auto scale-100 opacity-100" : "scale-90 opacity-0"}`}
-                  >
-                    <ChevronRight className="size-4" />
-                  </button>
-                </>
-              ) : null}
-            </div>
-          </section>
-        ) : null}
+        <CatalogoColeccionesPublicas colecciones={colecciones} slug={slugNormalizado} colorTitulos={colorTitulos} />
         <section aria-labelledby="categorias-publicas-titulo" className="mb-12">
           <div className="mb-7 text-center">
             <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl" style={{ color: colorTitulos }}>Nuestras categorías</h2>
