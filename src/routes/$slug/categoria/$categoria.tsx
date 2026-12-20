@@ -138,7 +138,7 @@ function CategoriaPublicaPage() {
         <nav className="mb-5 text-xs text-[#81786e]" aria-label="Ruta de navegación">
           <Link to="/$slug" params={{ slug: catalogoSlug }} className="hover:text-[#174633]">Inicio</Link><span className="mx-2">/</span><span className="text-[#29231d]">{categoriaActual}</span>
         </nav>
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex min-h-[54px] flex-wrap items-end justify-between gap-4">
           <h1 className="font-display text-3xl sm:text-4xl" style={{ color: colorCategorias }}>{categoriaActual}</h1>
           {subcategorias.length ? (
             <nav aria-label={"Subcategorías de " + categoriaActual} className="mt-5 flex flex-wrap gap-2">
