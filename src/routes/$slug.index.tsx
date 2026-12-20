@@ -362,7 +362,7 @@ function CatalogoPublicoPage() {
     if (campanasVigentes.length < 2) return;
     const intervalo = window.setInterval(() => {
       setIndiceCampanaVisible((indice) => (indice + 1) % campanasVigentes.length);
-    }, 10000);
+    }, 12000);
     return () => window.clearInterval(intervalo);
   }, [campanasVigentes.length, slugNormalizado]);
   const campanaBarraActiva = campanasVigentes.length
@@ -721,7 +721,7 @@ function CatalogoPublicoPage() {
               const enlace = typeof campanaBarraActiva?.["enlace"] === "string" && /^https:\/\//i.test(campanaBarraActiva["enlace"]) ? campanaBarraActiva["enlace"] : "";
               const contenido = (
                 <span className="relative z-10 flex min-h-9 items-center justify-center overflow-hidden px-3 text-center text-[9px] font-bold uppercase tracking-[.1em] text-white sm:text-xs sm:tracking-[.12em]">
-                  {campanasVigentes.length > 1 && campanaBarraActiva?.["animacion"] !== false
+                  {campanaBarraActiva?.["animacion"] !== false
                     ? <span key={String(campanaBarraActiva?.["id"] ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span>
                     : mensaje}
                 </span>
@@ -729,7 +729,7 @@ function CatalogoPublicoPage() {
               return (
                 <div className="flex min-w-0 flex-1 items-center justify-center sm:absolute sm:inset-y-0 sm:left-1/2 sm:w-[min(62%,620px)] sm:-translate-x-1/2">
                   {campanaBarraActiva?.["animacion"] !== false ? (
-                    <style>{'@keyframes catalogo-campana-secuencia{0%,8%{transform:translate3d(0,120%,0);opacity:0}18%{transform:translate3d(0,0,0);opacity:1}68%{transform:translate3d(0,0,0);opacity:1}78%,100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 7000ms cubic-bezier(.22,1,.36,1) 200ms 1 forwards}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
+                    <style>{'@keyframes catalogo-campana-secuencia{0%,8%{transform:translate3d(0,120%,0);opacity:0}18%{transform:translate3d(0,0,0);opacity:1}68%{transform:translate3d(0,0,0);opacity:1}78%,100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 7000ms cubic-bezier(.22,1,.36,1) 2500ms 1 forwards}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
                     </style>
                   ) : null}
                   {enlace ? <a className="w-full" href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
