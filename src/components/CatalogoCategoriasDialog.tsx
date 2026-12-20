@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Check, Pencil, Plus, Tags, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Pencil, Plus, Tags, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Categoria = {
@@ -36,6 +36,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
   const [categoriaPendienteEliminar, setCategoriaPendienteEliminar] = useState<Categoria | null>(null);
   const [categoriaEditandoId, setCategoriaEditandoId] = useState<string | null>(null);
   const [nombreEdicion, setNombreEdicion] = useState("");
+  const [categoriasExpandidas, setCategoriasExpandidas] = useState<string[]>([]);
 
   const cargar = useCallback(async () => {
     if (!participanteId) return;
@@ -249,6 +250,11 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                 return (
                   <div key={item.id}>
                     <div className="flex min-w-0 items-center gap-2 p-3 sm:gap-3">
+                      {canManageCategories ? (
+                        <button type="button" onClick={() => setCategoriasExpandidas((actual) => actual.includes(item.id) ? actual.filter((id) => id !== item.id) : [...actual, item.id])} className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-surface-muted" aria-label={categoriasExpandidas.includes(item.id) ? "Contraer subcategorías de " + item.nombre : "Expandir subcategorías de " + item.nombre} aria-expanded={categoriasExpandidas.includes(item.id)}>
+                          {categoriasExpandidas.includes(item.id) ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+                        </button>
+                      ) : null}
                       <div className="flex min-w-0 flex-1 items-center gap-2 text-left">
                         <Tags className="size-4 shrink-0 text-gold" />
                         <span className="min-w-0 flex-1">
@@ -257,7 +263,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                           ) : (
                             <span className="block truncate text-sm font-semibold">{item.nombre}</span>
                           )}
-                          <span className="block text-[10px] text-muted-foreground">/{item.slug} · Categoría principal{item.imagen_portada_url ? " · Portada personalizada" : ""}</span>
+                          <span className="block text-[10px] text-muted-foreground">/{item.slug} · Principal · {categorias.filter((hija) => hija.parent_id === item.id).length} subcategorías{item.imagen_portada_url ? " · Portada personalizada" : ""}</span>
                         </span>
                       </div>
                       <label className="relative shrink-0 cursor-pointer rounded-lg border border-gold/35 px-2 py-1.5 text-[10px] font-semibold text-gold hover:bg-gold/5">
@@ -272,13 +278,13 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                         ) : (
                           <button type="button" onClick={() => { setCategoriaEditandoId(item.id); setNombreEdicion(item.nombre); }} className="shrink-0 rounded-lg border border-border p-2 text-muted-foreground" aria-label={`Editar ${item.nombre}`}><Pencil className="size-4" /></button>
                         )}
-                        <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setError(null); requestAnimationFrame(() => nombreInputRef.current?.focus()); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
+                        <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setError(null); setCategoriasExpandidas((actual) => actual.includes(item.id) ? actual : [...actual, item.id]); requestAnimationFrame(() => nombreInputRef.current?.focus()); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
                       <button type="button" onClick={() => void cambiarActivo(item)} className="shrink-0 rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{item.activo ? "Activa" : "Oculta"}</button>
                       <button type="button" onClick={() => setCategoriaPendienteEliminar(item)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-destructive/5 hover:text-destructive" aria-label={`Eliminar ${item.nombre}`}><Trash2 className="size-4" /></button>
                       </>
                       ) : null}
                     </div>
-                    {categorias.filter((hija) => hija.parent_id === item.id).length ? (
+                    {canManageCategories && categoriasExpandidas.includes(item.id) && categorias.filter((hija) => hija.parent_id === item.id).length ? (
                       <div className="border-t border-border/70 bg-surface-muted/25 px-3 py-2 sm:pl-10">
                         <p className="mb-2 text-[9px] font-bold uppercase tracking-[.16em] text-muted-foreground">Subcategorías</p>
                         <div className="space-y-1.5">
@@ -305,9 +311,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                           ))}
                         </div>
                       </div>
-                    ) : (
-                      <p className="border-t border-border/70 bg-surface-muted/20 px-4 py-2 text-[10px] text-muted-foreground sm:pl-10">Sin subcategorías todavía.</p>
-                    )}
+                    ) : null}
                   </div>
                 );
               })}
