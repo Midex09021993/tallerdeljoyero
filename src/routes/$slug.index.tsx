@@ -893,7 +893,7 @@ function CatalogoPublicoPage() {
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-[transform,opacity] duration-700 group-hover:scale-[1.025]" style={{ opacity: index === indiceCategoriaActiva ? 1 : 0.48 }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 bg-white px-4 py-3 text-center sm:py-4">
+                  <div className="absolute inset-x-0 bottom-0 bg-transparent px-4 py-3 text-center sm:py-4">
                     <h3 className="text-base font-semibold sm:text-lg" style={{ color: colorTitulos }}>{producto.categoria}</h3>
                   </div>
                 </Link>
