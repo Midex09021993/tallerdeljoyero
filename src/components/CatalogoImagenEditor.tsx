@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Check, RotateCcw, RotateCw, X } from "lucide-react";
 
-type Perfil = "producto" | "coleccion" | "estado" | "portada";
+type Perfil = "producto" | "coleccion" | "categoria" | "estado" | "portada";
 
 type Props = {
   file: File;
@@ -12,12 +12,15 @@ type Props = {
 
 type Guia = "ninguna" | "tercios" | "completa";
 
-const PERFILES: Record<Perfil, { label: string; width: number; height: number; help: string }> = {
-  producto: { label: "Producto · 1:1", width: 1200, height: 1200, help: "Cuadrado para fotografías de productos." },
-  coleccion: { label: "Colección · 4:5", width: 1200, height: 1500, help: "Vertical para tarjetas de colecciones; el círculo marca la zona segura de la miniatura." },
-  estado: { label: "Estado · 9:16", width: 1080, height: 1920, help: "Vertical para historias y estados." },
-  portada: { label: "Portada · 16:9", width: 1920, height: 1080, help: "Horizontal para la portada panorámica del showroom." },
+const PERFILES: Record<Perfil, { label: string; width: number; height: number; help: string; guiaCircular?: boolean }> = {
+  producto: { label: "Producto · 1:1", width: 1200, height: 1200, help: "Formato cuadrado. La fotografía llena el cuadro sin deformarse." },
+  coleccion: { label: "Colección · 4:5", width: 1200, height: 1500, help: "Formato vertical para las tarjetas; el círculo indica la zona segura de miniaturas.", guiaCircular: true },
+  categoria: { label: "Categoría · 1:1", width: 1200, height: 1200, help: "Formato cuadrado con zona circular segura para el icono de categoría.", guiaCircular: true },
+  estado: { label: "Estado · 9:16", width: 1080, height: 1920, help: "Formato vertical para historias y estados." },
+  portada: { label: "Portada · 16:9", width: 1920, height: 1080, help: "Formato panorámico para la portada del showroom; mantén el contenido importante dentro de la zona central." },
 };
+
+const PREVIEW_WIDTH = 600;
 
 export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto", onCancel, onConfirm }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -34,18 +37,16 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
 
   useEffect(() => {
     let activo = true;
+    setError(null);
     void createImageBitmap(file, { imageOrientation: "from-image" }).then((bitmap) => {
-      if (!activo) {
-        bitmap.close();
-        return;
-      }
+      if (!activo) { bitmap.close(); return; }
       bitmapRef.current?.close();
       bitmapRef.current = bitmap;
       setDimensiones({ width: bitmap.width, height: bitmap.height });
       setZoom(1);
       setRotacion(0);
       setOffset({ x: 0, y: 0 });
-    }).catch(() => setError("No se pudo abrir esta fotografía. Prueba con JPG, PNG o WebP."));
+    }).catch(() => { if (activo) setError("No se pudo abrir esta fotografía. Prueba con JPG, PNG o WebP."); });
     return () => {
       activo = false;
       bitmapRef.current?.close();
@@ -62,12 +63,14 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
     const width = canvas.width;
     const height = canvas.height;
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#f7f6f2";
     ctx.fillRect(0, 0, width, height);
+
     const quarterTurn = Math.abs(rotacion % 180) === 90;
     const visualWidth = quarterTurn ? dimensiones.height : dimensiones.width;
     const visualHeight = quarterTurn ? dimensiones.width : dimensiones.height;
-    const scale = Math.min((width - 80) / visualWidth, (height - 80) / visualHeight) * zoom;
+    // Cover: el lienzo siempre queda completamente cubierto, sin bandas vacías.
+    const scale = Math.max(width / visualWidth, height / visualHeight) * zoom;
     ctx.save();
     ctx.translate(width / 2 + offset.x, height / 2 + offset.y);
     ctx.rotate((rotacion * Math.PI) / 180);
@@ -79,9 +82,9 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
 
     if (guia !== "ninguna") {
       ctx.save();
-      ctx.strokeStyle = "rgba(110, 85, 42, 0.62)";
-      ctx.lineWidth = 1;
-      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(255,255,255,.88)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
       const divisions = guia === "tercios" ? [1 / 3, 2 / 3] : Array.from({ length: 9 }, (_, i) => (i + 1) / 10);
       divisions.forEach((position) => {
         const pointX = position * width;
@@ -90,19 +93,32 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
         ctx.beginPath(); ctx.moveTo(0, pointY); ctx.lineTo(width, pointY); ctx.stroke();
       });
       ctx.setLineDash([]);
-      ctx.strokeStyle = "rgba(110, 85, 42, 0.28)";
-      ctx.strokeRect(40, 40, width - 80, height - 80);
+      ctx.strokeStyle = "rgba(28,40,48,.55)";
+      ctx.strokeRect(12, 12, width - 24, height - 24);
       ctx.restore();
     }
-    if (perfil === "coleccion") {
+
+    if (PERFILES[perfil].guiaCircular) {
       ctx.save();
-      ctx.strokeStyle = "rgba(11,128,99,.9)";
+      ctx.strokeStyle = "rgba(5,125,98,.95)";
       ctx.lineWidth = 2;
-      ctx.setLineDash([7, 6]);
+      ctx.setLineDash([8, 7]);
       const diameter = Math.min(width * .72, height * .58);
       ctx.beginPath();
       ctx.arc(width / 2, height / 2, diameter / 2, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
+    }
+    if (perfil === "portada") {
+      ctx.save();
+      const safeWidth = width * .72;
+      const safeHeight = height * .72;
+      ctx.fillStyle = "rgba(12,25,35,.10)";
+      ctx.fillRect(0, 0, (width - safeWidth) / 2, height);
+      ctx.fillRect((width + safeWidth) / 2, 0, (width - safeWidth) / 2, height);
+      ctx.strokeStyle = "rgba(255,255,255,.92)";
+      ctx.setLineDash([7, 6]);
+      ctx.strokeRect((width - safeWidth) / 2, (height - safeHeight) / 2, safeWidth, safeHeight);
       ctx.restore();
     }
   }, [dimensiones, zoom, rotacion, offset, guia, perfil]);
@@ -110,37 +126,39 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
   function mover(event: ReactPointerEvent<HTMLCanvasElement>) {
     const drag = dragRef.current;
     if (!drag) return;
-    setOffset({
-      x: drag.offsetX + event.clientX - drag.x,
-      y: drag.offsetY + event.clientY - drag.y,
-    });
+    setOffset({ x: drag.offsetX + event.clientX - drag.x, y: drag.offsetY + event.clientY - drag.y });
   }
 
   async function confirmar() {
     const canvas = canvasRef.current;
-    if (!canvas || !bitmapRef.current || !dimensiones) return;
+    const bitmap = bitmapRef.current;
+    if (!canvas || !bitmap || !dimensiones) return;
     setGuardando(true);
     setError(null);
     try {
-      const output = document.createElement("canvas");
       const formato = PERFILES[perfil];
+      const output = document.createElement("canvas");
       output.width = formato.width;
       output.height = formato.height;
       const ctx = output.getContext("2d");
       if (!ctx) throw new Error("No se pudo preparar la imagen final.");
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#f7f6f2";
       ctx.fillRect(0, 0, formato.width, formato.height);
       const quarterTurn = Math.abs(rotacion % 180) === 90;
       const visualWidth = quarterTurn ? dimensiones.height : dimensiones.width;
       const visualHeight = quarterTurn ? dimensiones.width : dimensiones.height;
-      const scale = Math.min((formato.width - 144) / visualWidth, (formato.height - 144) / visualHeight) * zoom;
+      const scale = Math.max(formato.width / visualWidth, formato.height / visualHeight) * zoom;
+      // Aplicar exactamente la misma transformación que en la previsualización.
       ctx.save();
-      ctx.translate(formato.width / 2 + offset.x * (formato.width / 600), formato.height / 2 + offset.y * (formato.height / 600));
+      ctx.translate(
+        formato.width / 2 + offset.x * (formato.width / canvas.width),
+        formato.height / 2 + offset.y * (formato.height / canvas.height),
+      );
       ctx.rotate((rotacion * Math.PI) / 180);
       ctx.scale(scale, scale);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(bitmapRef.current, -dimensiones.width / 2, -dimensiones.height / 2);
+      ctx.drawImage(bitmap, -dimensiones.width / 2, -dimensiones.height / 2);
       ctx.restore();
       const blob = await new Promise<Blob>((resolve, reject) => output.toBlob((value) => value ? resolve(value) : reject(new Error("No se pudo generar el WebP.")), "image/webp", 0.9));
       const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
@@ -151,40 +169,41 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
     }
   }
 
+  const formatoActual = PERFILES[perfil];
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="catalogo-editor-title">
-      <div className="max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-background shadow-2xl">
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <div><h2 id="catalogo-editor-title" className="text-base font-semibold">Encuadrar fotografía</h2><p className="mt-1 text-xs text-muted-foreground">Arrastra la joya para posicionarla dentro del cuadro.</p></div>
+      <div className="max-h-[95dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-border bg-background shadow-2xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/95 px-5 py-4 backdrop-blur">
+          <div><h2 id="catalogo-editor-title" className="text-base font-semibold">AURUM Image Studio</h2><p className="mt-1 text-xs text-muted-foreground">Encuadra la fotografía para su destino. Arrastra para posicionar.</p></div>
           <button type="button" onClick={onCancel} disabled={guardando} className="rounded-lg p-2 text-muted-foreground hover:bg-surface-muted" aria-label="Cerrar editor"><X className="size-5" /></button>
         </div>
-        <div className="grid gap-4 p-5">
+        <div className="grid gap-4 p-4 sm:p-5">
           <section className="grid gap-2">
             <span className="text-xs font-semibold">Formato de destino</span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {(Object.entries(PERFILES) as [Perfil, typeof PERFILES[Perfil]][]).map(([key, item]) => (
-                <button key={key} type="button" onClick={() => { setPerfil(key); setZoom(1); setOffset({ x: 0, y: 0 }); }} aria-pressed={perfil === key} className={"rounded-xl border px-3 py-2 text-xs font-semibold transition " + (perfil === key ? "border-gold bg-gold/10 text-foreground" : "border-border hover:bg-surface-muted")}>{item.label}</button>
+                <button key={key} type="button" onClick={() => { setPerfil(key); setZoom(1); setOffset({ x: 0, y: 0 }); }} aria-pressed={perfil === key} className={"rounded-xl border px-3 py-2.5 text-xs font-semibold transition " + (perfil === key ? "border-gold bg-gold/10 text-foreground" : "border-border hover:bg-surface-muted")}>{item.label}</button>
               ))}
             </div>
-            <p className="text-[11px] text-muted-foreground">{PERFILES[perfil].help}</p>
+            <p className="text-[11px] text-muted-foreground">{formatoActual.help} · {formatoActual.width} × {formatoActual.height} px</p>
           </section>
-          <div className="mx-auto w-full max-w-[520px]">
+          <div className="mx-auto w-full max-w-[620px]">
             <canvas
               ref={canvasRef}
-              width={600}
-              height={Math.round(600 * PERFILES[perfil].height / PERFILES[perfil].width)}
-              className="block w-full touch-none cursor-grab rounded-xl border border-border bg-white active:cursor-grabbing"
-              style={{ aspectRatio: PERFILES[perfil].width + " / " + PERFILES[perfil].height }}
+              width={PREVIEW_WIDTH}
+              height={Math.round(PREVIEW_WIDTH * formatoActual.height / formatoActual.width)}
+              className="block w-full touch-none cursor-grab rounded-xl border border-border bg-surface-muted shadow-inner active:cursor-grabbing"
+              style={{ aspectRatio: formatoActual.width + " / " + formatoActual.height }}
               onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); dragRef.current = { x: event.clientX, y: event.clientY, offsetX: offset.x, offsetY: offset.y }; }}
               onPointerMove={mover}
               onPointerUp={() => { dragRef.current = null; }}
               onPointerCancel={() => { dragRef.current = null; }}
-              aria-label={"Lienzo para encuadrar la fotografía en formato " + PERFILES[perfil].label}
+              aria-label={"Lienzo para encuadrar la fotografía en formato " + formatoActual.label}
             />
-            <p className="mt-2 text-center text-[11px] text-muted-foreground">{PERFILES[perfil].label} · Fondo blanco · {PERFILES[perfil].width} × {PERFILES[perfil].height} px</p>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">Vista previa del recorte final · Las guías no se exportan</p>
           </div>
           <section className="grid gap-3 rounded-xl border border-border p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold">Guías de composición</span><span className="text-[10px] text-muted-foreground">No se exportan</span></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold">Guías de composición</span><span className="text-[10px] text-muted-foreground">Solo referencia visual</span></div>
             <div className="grid grid-cols-3 gap-2">
               {([{ value: "ninguna", label: "Sin guías" }, { value: "tercios", label: "Tercios" }, { value: "completa", label: "Completa" }] as const).map((item) => (
                 <button key={item.value} type="button" onClick={() => setGuia(item.value)} aria-pressed={guia === item.value} className={`rounded-full border px-3 py-2 text-xs font-medium transition ${guia === item.value ? "border-gold bg-gold/10 text-foreground" : "border-border hover:bg-surface-muted"}`}>{item.label}</button>
@@ -192,16 +211,16 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
             </div>
           </section>
           <section className="grid gap-3 rounded-xl border border-border p-3">
-            <div className="flex items-center justify-between"><label htmlFor="catalogo-editor-zoom" className="text-xs font-semibold">Tamaño de la joya</label><span className="text-xs tabular-nums text-muted-foreground">{Math.round(zoom * 100)}%</span></div>
-            <input id="catalogo-editor-zoom" type="range" min="0.5" max="2.5" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full accent-amber-600" />
+            <div className="flex items-center justify-between"><label htmlFor="catalogo-editor-zoom" className="text-xs font-semibold">Ampliación</label><span className="text-xs tabular-nums text-muted-foreground">{Math.round(zoom * 100)}%</span></div>
+            <input id="catalogo-editor-zoom" type="range" min="1" max="3" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full accent-amber-600" />
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => setRotacion((value) => (value + 270) % 360)} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-surface-muted"><RotateCcw className="size-4" /> Girar izquierda</button>
               <button type="button" onClick={() => setRotacion((value) => (value + 90) % 360)} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-surface-muted"><RotateCw className="size-4" /> Girar derecha</button>
               <button type="button" onClick={() => { setZoom(1); setRotacion(0); setOffset({ x: 0, y: 0 }); }} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-surface-muted"><RotateCcw className="size-4" /> Restablecer</button>
             </div>
           </section>
-          {error ? <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">{error}</p> : null}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          {error ? <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">{error}</p> : null}
+          <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-border bg-background/95 pt-3 backdrop-blur sm:flex-row sm:justify-end">
             <button type="button" onClick={onCancel} disabled={guardando} className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold">Cancelar</button>
             <button type="button" onClick={() => void confirmar()} disabled={!dimensiones || guardando} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-semibold text-gold-foreground disabled:opacity-50"><Check className="size-4" />{guardando ? "Preparando WebP…" : "Usar esta fotografía"}</button>
           </div>
