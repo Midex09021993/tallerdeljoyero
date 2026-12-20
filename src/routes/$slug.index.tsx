@@ -199,7 +199,8 @@ function CatalogoPublicoPage() {
     if (!contenedor) return;
     const medir = () => {
       const limiteSuperior = contenedor.getBoundingClientRect().bottom;
-      const altoDisponible = Math.max(320, Math.round(window.innerHeight - limiteSuperior));
+      const altoViewport = window.visualViewport?.height ?? window.innerHeight;
+      const altoDisponible = Math.max(280, Math.round(altoViewport - limiteSuperior));
       setAltoPortada(altoDisponible);
     };
     medir();
@@ -806,9 +807,9 @@ function CatalogoPublicoPage() {
           </div>
         </div>
       ) : null}
-      <header className="relative z-[100] border-b border-white/30 bg-white/82 px-3 py-2.5 shadow-[0_5px_24px_rgba(24,32,28,.06)] backdrop-blur-xl sm:px-8 sm:py-3">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
+      <header className="relative z-[100] border-b border-white/30 bg-white/82 px-[clamp(10px,2vw,32px)] py-[clamp(7px,.7vw,12px)] shadow-[0_5px_24px_rgba(24,32,28,.06)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-[clamp(8px,1.2vw,20px)]">
+          <div className="flex min-w-0 items-center gap-[clamp(7px,1vw,16px)]">
             <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
             {config.logo_url && !logoError ? (
               <img
@@ -819,14 +820,14 @@ function CatalogoPublicoPage() {
                 alt=""
                 width={56}
                 height={52}
-                className="h-11 w-12 shrink-0 object-contain object-center sm:h-12 sm:w-14"
+                className="h-[clamp(34px,3.1vw,52px)] w-[clamp(38px,3.4vw,56px)] shrink-0 object-contain object-center"
                 onError={() => setLogoError(true)}
               />
             ) : null}
-            <p className="min-w-0 max-w-[min(52vw,340px)] truncate text-[21px] font-normal leading-[1.1] tracking-[.018em] text-[#29251f] sm:text-[25px]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 600 }} aria-label={config.nombre_publico}>
+            <p className="min-w-0 max-w-[min(52vw,340px)] truncate text-[clamp(17px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 600 }} aria-label={config.nombre_publico}>
               {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
             </p>
-            <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[.18em] text-[#332f29] sm:block sm:text-[13px] sm:tracking-[.25em]">Showroom digital</p>
+            <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(10px,.7vw,13px)] font-extrabold uppercase tracking-[.2em] text-[#332f29] sm:block">Showroom digital</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button type="button" onClick={compartirCatalogo} className="inline-flex size-10 items-center justify-center gap-1.5 rounded-full border border-[#1f1b1820] px-2.5 text-xs font-semibold transition-colors hover:border-[#8a6b36]/40 hover:bg-[#8a6b36]/5 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2" aria-label="Compartir catálogo"><Share2 className="size-4" /><span className="hidden sm:inline">Compartir</span></button>
@@ -842,16 +843,16 @@ function CatalogoPublicoPage() {
         </div>
       </header>
 
-      <div ref={coleccionesNavRef} className="relative z-[70] min-h-[112px] border-b border-white/40 bg-[#faf9f6]/78 shadow-[0_8px_24px_rgba(24,32,28,.05)] backdrop-blur-xl">
+      <div ref={coleccionesNavRef} className="relative z-[70] min-h-[clamp(78px,6.2vw,112px)] border-b border-white/40 bg-[#faf9f6]/78 shadow-[0_8px_24px_rgba(24,32,28,.05)] backdrop-blur-xl">
         {cargandoColeccionesPublicas ? (
           <div aria-hidden="true" className="mx-auto flex max-w-[1440px] justify-center gap-5 overflow-hidden px-4 py-3.5 sm:gap-7 sm:px-8">
             {Array.from({ length: 8 }, (_, index) => <span key={index} className="flex w-[76px] shrink-0 flex-col items-center gap-2 sm:w-[82px]"><span className="size-[76px] rounded-full border-[3px] border-[#e7e0d5] bg-[#f5f1e9] sm:size-[82px]" /><span className="h-3 w-14 rounded bg-[#eee9e1]" /></span>)}
           </div>
         ) : colecciones.length ? (
         <nav aria-label="Explorar colecciones">
-          <div className="mx-auto flex max-w-[1440px] items-start justify-center gap-5 overflow-x-auto px-4 py-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-7 sm:px-8">
-            <Link to="/$slug" params={{ slug: slugNormalizado }} aria-label={"Inicio de " + config.nombre_publico} className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center sm:hidden">
-              <span className="grid size-[76px] place-items-center overflow-hidden rounded-full border-[3px] border-[#0b8063] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)]">
+          <div className="mx-auto flex max-w-[1440px] items-start justify-center gap-[clamp(12px,1.45vw,28px)] overflow-x-auto px-[clamp(12px,2vw,32px)] py-[clamp(7px,.75vw,14px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <Link to="/$slug" params={{ slug: slugNormalizado }} aria-label={"Inicio de " + config.nombre_publico} className="group flex w-[clamp(54px,4.3vw,82px)] shrink-0 flex-col items-center gap-1.5 text-center sm:hidden">
+              <span className="grid size-[clamp(54px,4.3vw,82px)] place-items-center overflow-hidden rounded-full border-[3px] border-[#0b8063] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)]">
                 <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#f5f1e9]">
                   {config.logo_url && !logoError ? <img src={config.logo_url} alt="" width={76} height={76} loading="eager" decoding="async" className="size-full object-contain p-1" /> : <span className="px-1 text-[9px] font-bold uppercase text-[#806331]">{config.nombre_publico}</span>}
                 </span>
@@ -867,9 +868,9 @@ function CatalogoPublicoPage() {
                   to="/$slug/coleccion/$coleccion"
                   params={{ slug: slugNormalizado, coleccion: collectionSlug }}
                   aria-label={"Explorar colección " + collectionName}
-                  className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center sm:w-[82px]"
+                  className="group flex w-[clamp(54px,4.3vw,82px)] shrink-0 flex-col items-center gap-1.5 text-center"
                 >
-                  <span className={"grid size-[76px] place-items-center rounded-full border-[3px] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)] transition duration-300 group-hover:scale-[1.045] sm:size-[82px] " + colorAro}>
+                  <span className={"grid size-[clamp(54px,4.3vw,82px)] place-items-center rounded-full border-[clamp(2px,.16vw,3px)] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)] transition duration-300 group-hover:scale-[1.045] " + colorAro}>
                     <span className="grid size-full overflow-hidden rounded-full bg-[#f5f1e9]">
                       {collectionImage ? (
                         <img
@@ -887,7 +888,7 @@ function CatalogoPublicoPage() {
                       )}
                     </span>
                   </span>
-                  <span className="line-clamp-2 w-full text-[10px] font-semibold uppercase leading-[1.25] tracking-[.055em] text-[#292724] transition-colors group-hover:text-[#087d66] sm:text-[11px]">
+                  <span className="line-clamp-2 w-full text-[clamp(8px,.58vw,11px)] font-semibold uppercase leading-[1.25] tracking-[.055em] text-[#292724] transition-colors group-hover:text-[#087d66]">
                     {collectionName}
                   </span>
                 </Link>
@@ -922,12 +923,12 @@ function CatalogoPublicoPage() {
               onError={(event) => { event.currentTarget.style.display = "none"; }}
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101b18]/65 via-[#101b18]/32 to-[#101b18]/10" />
-            <div className="relative z-10 flex h-full w-full items-center px-6 pb-24 pt-8 sm:px-12 sm:pb-28 lg:px-[7vw]">
-              <div className="max-w-2xl rounded-[26px] border border-white/20 bg-[#101b18]/25 px-5 py-5 text-white shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)] sm:px-7 sm:py-6">
+            <div className="relative z-10 flex h-full w-full items-center px-[clamp(14px,4.5vw,86px)] pb-[clamp(72px,10vh,116px)] pt-[clamp(12px,2vw,32px)]">
+              <div className="w-[clamp(300px,42vw,680px)] max-w-[min(88vw,680px)] rounded-[clamp(16px,1.4vw,26px)] border border-white/20 bg-[#101b18]/25 px-[clamp(15px,1.8vw,30px)] py-[clamp(13px,1.5vw,26px)] text-white shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]">
                 {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] text-white/85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
-                <h1 className="mt-4 max-w-2xl break-words font-display text-[clamp(2rem,4.1vw,4.5rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
+                <h1 className="mt-[clamp(8px,1vw,16px)] max-w-2xl break-words font-display text-[clamp(1.65rem,3.35vw,4rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
                 {config.descripcion_publica?.trim() ? (
-                  <p className="mt-5 max-w-xl font-sans text-[clamp(.78rem,1vw,1rem)] leading-[1.75] text-white/90">{config.descripcion_publica}</p>
+                  <p className="mt-[clamp(10px,1.25vw,20px)] max-w-xl font-sans text-[clamp(.72rem,.82vw,1rem)] leading-[1.65] text-white/90">{config.descripcion_publica}</p>
                 ) : (
                   <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-white/90 sm:text-base">
                     Explora los modelos publicados por {config.nombre_publico} y solicita una propuesta personalizada directamente con el taller.
@@ -958,8 +959,8 @@ function CatalogoPublicoPage() {
             </div>
           </div>
         )}
-      <div className="absolute inset-x-0 bottom-[11%] z-30 mx-auto w-[calc(100%-2rem)] max-w-4xl sm:bottom-[9%] sm:w-[calc(100%-4rem)]">
-        <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group flex min-h-[58px] items-center gap-3 rounded-full border border-white/70 bg-white/72 p-2 pl-5 shadow-[inset_0_1px_0_rgba(255,255,255,.8)] shadow-[0_12px_36px_rgba(35,29,20,.16)] backdrop-blur-xl transition-all duration-300 focus-within:border-[#b89a5b]/70 focus-within:bg-white focus-within:shadow-[0_16px_42px_rgba(35,29,20,.2)] sm:min-h-[68px] sm:gap-4 sm:pl-6">
+      <div className="absolute inset-x-0 bottom-[clamp(18px,5vh,58px)] z-30 mx-auto w-[min(58vw,900px)] max-w-[calc(100%-28px)]">
+        <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group flex min-h-[clamp(46px,3.55vw,68px)] items-center gap-[clamp(8px,1vw,16px)] rounded-full border border-white/70 bg-white/72 p-[clamp(5px,.55vw,9px)] pl-[clamp(14px,1.4vw,26px)] shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_12px_36px_rgba(35,29,20,.16)] backdrop-blur-xl transition-all duration-300 focus-within:border-[#b89a5b]/70 focus-within:bg-white focus-within:shadow-[0_16px_42px_rgba(35,29,20,.2)]">
           <Search aria-hidden="true" className="size-[19px] shrink-0 text-[#746d63] sm:size-5" />
           <input
             type="search"
@@ -969,9 +970,9 @@ function CatalogoPublicoPage() {
             aria-label="Buscar productos del catálogo"
             aria-controls="productos-catalogo"
             autoComplete="off"
-            className="h-11 min-w-0 flex-1 bg-transparent text-[13px] text-[#29251f] outline-none placeholder:text-[#817a70] sm:text-[15px]"
+            className="h-[clamp(34px,2.3vw,44px)] min-w-0 flex-1 bg-transparent text-[clamp(11px,.8vw,15px)] text-[#29251f] outline-none placeholder:text-[#817a70]"
           />
-          <button type="submit" aria-label="Ver resultados de búsqueda" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#064e43] text-white shadow-[0_3px_10px_rgba(6,78,67,.2)] transition-all duration-300 hover:scale-[1.04] hover:bg-[#087d66] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b89a5b] focus-visible:ring-offset-2 sm:size-[52px]">
+          <button type="submit" aria-label="Ver resultados de búsqueda" className="grid size-[clamp(36px,2.8vw,52px)] shrink-0 place-items-center rounded-full bg-[#064e43] text-white shadow-[0_3px_10px_rgba(6,78,67,.2)] transition-all duration-300 hover:scale-[1.04] hover:bg-[#087d66] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b89a5b] focus-visible:ring-offset-2">
             <ArrowRight className="size-5" />
           </button>
         </form>
