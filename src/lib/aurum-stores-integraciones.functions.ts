@@ -57,6 +57,17 @@ export const actualizarIntegracionAurumStores = createServerFn({ method: "POST" 
   .handler(async ({ context, data }) => {
     requireOwner(context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: actual, error: lecturaError } = await supabaseAdmin
+      .from("catalogo_solicitudes_integracion")
+      .select("pago_estado")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (lecturaError || !actual) throw new Error("No se encontró la solicitud de integración.");
+    const pagoFinal = data.patch.pago_estado ?? actual.pago_estado;
+    const estadoFinal = data.patch.estado;
+    if (["en_instalacion", "en_pruebas", "entregada"].includes(estadoFinal ?? "") && pagoFinal !== "confirmado") {
+      throw new Error("Confirma el pago único de US$35 antes de iniciar o entregar la instalación.");
+    }
     const { error } = await supabaseAdmin.from("catalogo_solicitudes_integracion")
       .update({ ...data.patch, revisado_por: context.userId })
       .eq("id", data.id);
