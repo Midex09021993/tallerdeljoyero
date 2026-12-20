@@ -1021,7 +1021,7 @@ function CatalogoPublicoPage() {
             <div className="relative z-10 flex h-full w-full items-center px-[clamp(14px,4.5vw,86px)] pb-[clamp(72px,10vh,116px)] pt-[clamp(12px,2vw,32px)]">
               <div className="w-[clamp(300px,42vw,680px)] max-w-[min(88vw,680px)] rounded-[clamp(16px,1.4vw,26px)] border border-white/20 bg-[#101b18]/25 px-[clamp(15px,1.8vw,30px)] py-[clamp(13px,1.5vw,26px)] text-white shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]">
                 {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] text-white/85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
-                <h1 className="mt-[clamp(8px,1vw,16px)] max-w-2xl break-words font-display text-[clamp(1.65rem,3.35vw,4rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
+                <h1 className="mx-auto mt-[clamp(8px,1vw,16px)] max-w-2xl break-words text-center font-display text-[clamp(1.65rem,3.35vw,4rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
                 {config.descripcion_publica?.trim() ? (
                   <p className="mt-[clamp(10px,1.25vw,20px)] max-w-xl font-sans text-[clamp(.72rem,.82vw,1rem)] leading-[1.65] text-white/90">{config.descripcion_publica}</p>
                 ) : (
