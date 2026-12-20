@@ -337,9 +337,9 @@ function CatalogoPublicoPage() {
         const item = value as Record<string, unknown>;
         const imagenUrl = typeof item["imagen_url"] === "string" ? item["imagen_url"].trim() : "";
         const urlExterna = typeof item["url_imagen_externa"] === "string" ? item["url_imagen_externa"].trim() : "";
-        if (!/^https?:\\/\\//i.test(imagenUrl) && !/^https?:\\/\\//i.test(urlExterna)) return [];
+        if (!/^https?:\/\//i.test(imagenUrl) && !/^https?:\/\//i.test(urlExterna)) return [];
         const urlMedia = imagenUrl || urlExterna;
-        const tipoMedia = item["tipo_media"] === "video" || /\\.(mp4|webm|ogg|mov)(\\?|#|$)/i.test(urlMedia)
+        const tipoMedia = item["tipo_media"] === "video" || /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(urlMedia)
           ? "video" as const
           : "imagen" as const;
         return [{
