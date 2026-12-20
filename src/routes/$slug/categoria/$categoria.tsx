@@ -25,11 +25,14 @@ type Row = {
 };
 
 export const Route = createFileRoute("/$slug/categoria/$categoria")({
-  head: ({ params }) => ({
+  validateSearch: (search: Record<string, unknown>) => ({
+    embed: search.embed === true || search.embed === "true",
+  }),
+  head: ({ params, search }) => ({
     meta: [
       { title: `${params.categoria === "todas-las-joyas" ? "Todas las joyas" : params.categoria.replace(/-/g, " ")} | Catálogo de joyería` },
       { name: "description", content: `Explora ${params.categoria === "todas-las-joyas" ? "todas las joyas" : "joyas y modelos de " + params.categoria.replace(/-/g, " ")} en el catálogo digital.` },
-      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "robots", content: search.embed === true ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
     ],
   }),
   component: CategoriaPublicaPage,
@@ -37,6 +40,7 @@ export const Route = createFileRoute("/$slug/categoria/$categoria")({
 
 function CategoriaPublicaPage() {
   const { slug, categoria } = Route.useParams();
+  const { embed } = Route.useSearch();
   const catalogoSlug = slug.trim().toLowerCase();
   const categoriaSlug = normalizarSlugCategoria(categoria);
   const mostrarTodasLasJoyas = categoriaSlug === "todas-las-joyas";
@@ -112,13 +116,13 @@ function CategoriaPublicaPage() {
 
   return (
     <main className="min-h-screen text-[#29231d]" style={{ backgroundColor: colorFondo }}>
-      <header className="sticky top-0 z-[100] border-b border-[#1f1b1815] bg-white/95 px-3 py-2.5 shadow-[0_3px_14px_rgba(30,25,18,.04)] backdrop-blur sm:px-8 sm:py-3">
+      {!embed ? <header className="sticky top-0 z-[100] border-b border-[#1f1b1815] bg-white/95 px-3 py-2.5 shadow-[0_3px_14px_rgba(30,25,18,.04)] backdrop-blur sm:px-8 sm:py-3">
         <div className="relative mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <button type="button" onClick={() => setMenuAbierto((open) => !open)} aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuAbierto} className="grid size-9 shrink-0 place-items-center rounded-full text-[#234a38] transition-colors hover:bg-[#8a6b36]/10 lg:hidden">
               {menuAbierto ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
-            <Link to="/$slug" params={{ slug: catalogoSlug }} aria-label={"Inicio de " + config.nombre_publico} className="flex min-w-0 items-center gap-2.5">
+            <Link to="/$slug" params={{ slug: catalogoSlug }} search={{ embed }} aria-label={"Inicio de " + config.nombre_publico} className="flex min-w-0 items-center gap-2.5">
               {config.logo_url && !logoError ? <img src={config.logo_url} alt="" onError={() => setLogoError(true)} className="h-8 max-w-[54px] object-contain sm:h-9 sm:max-w-[64px]" /> : null}
               <span className="max-w-[190px] truncate font-display text-sm font-semibold text-[#234a38] sm:text-base">{config.nombre_publico}</span>
             </Link>
@@ -132,12 +136,12 @@ function CategoriaPublicaPage() {
         {menuAbierto ? <nav className="absolute inset-x-0 top-full z-[110] max-h-[70vh] overflow-y-auto border-b border-[#1f1b1815] bg-white px-4 pb-4 shadow-[0_14px_28px_rgba(0,0,0,.14)]" aria-label="Menú principal">
           <Link onClick={() => setMenuAbierto(false)} to="/$slug" params={{ slug: catalogoSlug }} className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inicio</Link>
           <p className="px-2 pb-2 pt-4 text-[10px] font-bold uppercase tracking-[.16em] text-[#9a7946]">Categorías</p>
-          {categorias.map((item) => <Link key={item} onClick={() => setMenuAbierto(false)} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-2 py-3 text-sm " + (normalizarSlugCategoria(item) === categoriaSlug ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#30271e] hover:bg-[#f7f4ef]")}>{item.toLocaleUpperCase("es")}</Link>)}
+          {categorias.map((item) => <Link key={item} onClick={() => setMenuAbierto(false)} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} search={{ embed }} className={"block rounded-lg px-2 py-3 text-sm " + (normalizarSlugCategoria(item) === categoriaSlug ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#30271e] hover:bg-[#f7f4ef]")}>{item.toLocaleUpperCase("es")}</Link>)}
         </nav> : null}
-      </header>
+      </header> : null}
       <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
         <nav className="mb-5 text-xs text-[#81786e]" aria-label="Ruta de navegación">
-          <Link to="/$slug" params={{ slug: catalogoSlug }} className="hover:text-[#174633]">Inicio</Link><span className="mx-2">/</span><span className="text-[#29231d]">{categoriaActual}</span>
+          <Link to="/$slug" params={{ slug: catalogoSlug }} search={{ embed }} className="hover:text-[#174633]">Inicio</Link><span className="mx-2">/</span><span className="text-[#29231d]">{categoriaActual}</span>
         </nav>
         <div className="flex min-h-[54px] flex-wrap items-end justify-between gap-4">
           <h1 className="font-display text-3xl sm:text-4xl" style={{ color: colorCategorias }}>{categoriaActual}</h1>
@@ -162,7 +166,7 @@ function CategoriaPublicaPage() {
             <div>
               <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Categorías</p>
               <div className="space-y-1">
-                <Link to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: "todas-las-joyas" }} resetScroll={true} className={"block rounded-lg px-3 py-2 text-xs font-semibold transition " + (mostrarTodasLasJoyas ? "bg-[#edf3ed] text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef] hover:text-[#174633]")}>TODAS LAS JOYAS</Link>
+                <Link to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: "todas-las-joyas" }} search={{ embed }} resetScroll={true} className={"block rounded-lg px-3 py-2 text-xs font-semibold transition " + (mostrarTodasLasJoyas ? "bg-[#edf3ed] text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef] hover:text-[#174633]")}>TODAS LAS JOYAS</Link>
                 {categorias.map((item) => <div key={item}><Link to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-3 py-2 text-xs transition " + (normalizarSlugCategoria(item) === categoriaSlug ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef]")}>{item.toLocaleUpperCase("es")}</Link>{normalizarSlugCategoria(item) === categoriaSlug && subcategorias.length ? <div className="mb-2 ml-3 mt-1 space-y-1 border-l border-[#d9d1c4] pl-3" aria-label={"Subcategorías de " + item}><button type="button" onClick={() => setSubcategoriaActiva("Todas")} aria-pressed={subcategoriaActiva === "Todas"} className={"block w-full rounded-md px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[.08em] " + (subcategoriaActiva === "Todas" ? "bg-[#f1eee8] text-[#234a38]" : "text-[#81786e] hover:bg-[#f7f4ef]")}>Todas</button>{subcategorias.map((sub) => <button key={sub} type="button" onClick={() => setSubcategoriaActiva(sub)} aria-pressed={normalizarSlugCategoria(subcategoriaActiva) === normalizarSlugCategoria(sub)} className={"block w-full rounded-md px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[.08em] " + (normalizarSlugCategoria(subcategoriaActiva) === normalizarSlugCategoria(sub) ? "bg-[#edf3ed] text-[#174633]" : "text-[#81786e] hover:bg-[#f7f4ef]")}>{sub.toLocaleUpperCase("es")}</button>)}</div> : null}</div>)}
               </div>
             </div>
@@ -180,7 +184,7 @@ function CategoriaPublicaPage() {
             </div>
             {productos.length ? <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
               {productos.map((producto) => <article key={producto.producto_id} className="group min-w-0">
-                <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/categoria/${categoriaSlug}` }} className="block">
+                <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/categoria/${categoriaSlug}${embed ? "?embed=true" : ""}`, embed }} className="block">
                   <div className="relative aspect-square overflow-hidden rounded-md bg-[#f7f4ef]">
                     {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" /> : <div className="grid size-full place-items-center"><Box className="size-9 text-[#b89a5b]" /></div>}
                   </div>
