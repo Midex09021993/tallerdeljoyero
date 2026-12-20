@@ -697,7 +697,7 @@ function CatalogoPublicoPage() {
                       : "grid size-7 place-items-center rounded-full text-white transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"}
                   >
                     {key === "facebook" ? (
-                      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[19px]">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[17px]">
                         <defs>
                           <mask id="facebook-transparent-cutout">
                             <rect width="24" height="24" fill="black" />
