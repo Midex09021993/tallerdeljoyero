@@ -16,8 +16,6 @@ export const Route = createFileRoute("/$slug/$producto")({
   head: ({ params, search }) => ({
     meta: [
       { name: "robots", content: search.embed === true ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
-    ], 
-    meta: [
       { title: `Joya ${params.producto} | Catálogo ${params.slug} · Taller del Joyero` },
       { name: "description", content: `Consulta detalles, materiales y disponibilidad de esta joya del catálogo digital ${params.slug}.` },
       { property: "og:type", content: "product" },
