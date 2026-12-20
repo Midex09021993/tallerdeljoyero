@@ -1135,6 +1135,7 @@ export type Database = {
         Row: {
           created_at: string
           campana_barra: NonNullable<Json>
+          color_fondo: string
           color_titulos: string
           color_categorias: string
           color_colecciones: string
@@ -1166,6 +1167,7 @@ export type Database = {
         Insert: {
           created_at?: string
           campana_barra?: NonNullable<Json>
+          color_fondo?: string
           color_titulos?: string
           color_categorias?: string
           color_colecciones?: string
@@ -1194,6 +1196,7 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          color_fondo?: string
           color_titulos?: string
           color_categorias?: string
           color_colecciones?: string
@@ -6326,6 +6329,14 @@ export type Database = {
           color_titulos: string
           color_categorias: string
           color_colecciones: string
+        }[]
+      }
+      obtener_identidad_visual_catalogo_publico: {
+        Args: { _slug: string }
+        Returns: {
+          color_fondo: string
+          color_titulos: string
+          color_acento: string
         }[]
       }
       obtener_contacto_catalogo_publico: {
