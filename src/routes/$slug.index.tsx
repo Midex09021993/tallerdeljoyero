@@ -444,8 +444,6 @@ function CatalogoPublicoPage() {
       const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
       const initialCard = cards[1];
       if (!initialCard) return;
-      const trackRect = track.getBoundingClientRect();
-      const cardRect = initialCard.getBoundingClientRect();
       initialCard.scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" });
       setIndiceCategoriaActiva(1);
     });
@@ -905,7 +903,7 @@ function CatalogoPublicoPage() {
                 <button
                   type="button"
                   aria-label="Categoría anterior"
-                  onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.max(0, indiceCategoriaActiva - 1) + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); setIndiceCategoriaActiva((index) => Math.max(0, index - 1)); } }}
+                  onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.max(0, indiceCategoriaActiva - 1) + "\"]"); if (track && card) { card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); setIndiceCategoriaActiva((index) => Math.max(0, index - 1)); } }}
                   className={`absolute left-1 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white transition-all duration-200 hover:bg-white sm:left-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
                 >
                   <ChevronLeft className="size-5" />
@@ -913,7 +911,7 @@ function CatalogoPublicoPage() {
                 <button
                   type="button"
                   aria-label="Siguiente categoría"
-                  onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.min(productosPorCategoria.length - 1, indiceCategoriaActiva + 1) + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); setIndiceCategoriaActiva((index) => Math.min(productosPorCategoria.length - 1, index + 1)); } }}
+                  onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.min(productosPorCategoria.length - 1, indiceCategoriaActiva + 1) + "\"]"); if (track && card) { card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); setIndiceCategoriaActiva((index) => Math.min(productosPorCategoria.length - 1, index + 1)); } }}
                   className={`absolute right-1 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white transition-all duration-200 hover:bg-white sm:right-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
                 >
                   <ChevronRight className="size-5" />
