@@ -226,11 +226,10 @@ function CatalogoPublicoPage() {
     enabled: !slugReservado,
     initialData: loaderData,
     queryFn: async () => {
-      const [catalogoResult, textoSuperiorResult, contactoResult, carruselResult] = await Promise.all([
+      const [catalogoResult, textoSuperiorResult, contactoResult] = await Promise.all([
         supabase.rpc("obtener_catalogo_publico", { _slug: slugNormalizado }),
         supabase.rpc("obtener_texto_superior_portada_publica", { _slug: slugNormalizado }),
         supabase.rpc("obtener_contacto_catalogo_publico", { _slug: slugNormalizado }),
-        supabase.rpc("obtener_carrusel_enlaces_catalogo_publico", { _slug: slugNormalizado }),
       ]);
       if (catalogoResult.error) throw catalogoResult.error;
       const productosCatalogo = (catalogoResult.data ?? []) as CatalogoRow[];
@@ -239,24 +238,12 @@ function CatalogoPublicoPage() {
       const textoSuperiorPortada = textoSuperiorRow && typeof textoSuperiorRow === "object" && typeof (textoSuperiorRow as Record<string, unknown>)['texto_superior_portada'] === "string"
         ? ((textoSuperiorRow as Record<string, unknown>)['texto_superior_portada'] as string)
         : null;
-      const rawCarrusel = carruselResult.error ? null : carruselResult.data;
-      const carruselCandidate = Array.isArray(rawCarrusel) ? rawCarrusel[0] : rawCarrusel;
-      const carruselData = carruselCandidate && typeof carruselCandidate === "object" ? carruselCandidate as Record<string, unknown> : {};
-      const carrusel = Array.isArray(carruselData['enlaces_carrusel']) ? carruselData['enlaces_carrusel'].filter((slide: unknown) => {
-        if (!slide || typeof slide !== "object") return false;
-        const item = slide as Record<string, unknown>;
-        const urlExterna = item['url_imagen_externa'];
-        const urlImagen = item['imagen_url'];
-        return (typeof urlExterna === "string" && /^https?:\/\//i.test(urlExterna))
-          || (typeof urlImagen === "string" && /^https?:\/\//i.test(urlImagen));
-      }).slice(0, 10) : [];
       const rawContacto = contactoResult.error ? null : contactoResult.data;
       const contactoCandidate = Array.isArray(rawContacto) ? rawContacto[0] : rawContacto;
       const contacto = contactoCandidate && typeof contactoCandidate === "object" ? contactoCandidate as Record<string, unknown> : {};
       return productosCatalogo.map((row) => ({
         ...row,
         texto_superior_portada: textoSuperiorPortada,
-        enlaces_carrusel: carrusel as CatalogoRow["enlaces_carrusel"],
         telefono_contacto: typeof contacto['telefono_contacto'] === "string" ? contacto['telefono_contacto'] : null,
         email_contacto: typeof contacto['email_contacto'] === "string" ? contacto['email_contacto'] : null,
         direccion_contacto: typeof contacto['direccion_contacto'] === "string" ? contacto['direccion_contacto'] : null,
@@ -266,6 +253,50 @@ function CatalogoPublicoPage() {
     staleTime: 60_000,
     retry: 1,
   });
+
+  const { data: enlacesCarruselData } = useQuery({
+    queryKey: ["catalogo-enlaces-carrusel-publicos", slugNormalizado],
+    enabled: !slugReservado,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("obtener_carrusel_enlaces_catalogo_publico", { _slug: slugNormalizado });
+      if (error) {
+        console.error("[Catálogo público] No se pudo cargar el carrusel:", error);
+        throw error;
+      }
+      const raw = data?.[0]?.enlaces_carrusel;
+      if (!Array.isArray(raw)) return [];
+      return raw.flatMap((value): {
+        imagen_url: string;
+        url_imagen_externa: string;
+        enlace_url: string;
+        texto: string;
+        nueva_pestana: boolean;
+        tipo_media: "imagen" | "video";
+      }[] => {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+        const item = value as Record<string, unknown>;
+        const imagenUrl = typeof item["imagen_url"] === "string" ? item["imagen_url"].trim() : "";
+        const urlExterna = typeof item["url_imagen_externa"] === "string" ? item["url_imagen_externa"].trim() : "";
+        if (!/^https?:\/\//i.test(imagenUrl) && !/^https?:\/\//i.test(urlExterna)) return [];
+        const urlMedia = urlExterna || imagenUrl;
+        const tipoMedia = item["tipo_media"] === "video" || /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(urlMedia)
+          ? "video" as const
+          : "imagen" as const;
+        return [{
+          imagen_url: imagenUrl || urlExterna,
+          url_imagen_externa: urlExterna,
+          enlace_url: typeof item["enlace_url"] === "string" ? item["enlace_url"] : "",
+          texto: typeof item["texto"] === "string" ? item["texto"] : "",
+          nueva_pestana: item["nueva_pestana"] !== false,
+          tipo_media: tipoMedia,
+        }];
+      }).slice(0, 10);
+    },
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+  const enlacesCarruselPublicos = useMemo(() => enlacesCarruselData ?? [], [enlacesCarruselData]);
 
   const { data: redesSocialesPublicas = { instagram: null, tiktok: null, youtube: null, facebook: null, pinterest: null } } = useQuery({
     queryKey: ["catalogo-redes-sociales-publicas", slugNormalizado],
@@ -524,7 +555,7 @@ function CatalogoPublicoPage() {
     : [], [portadaPublica?.imagenes_portada]);
   useEffect(() => {
     const track = carruselEnlacesRef.current;
-    if (!config?.enlaces_carrusel || config.enlaces_carrusel.length <= 1 || !track) return;
+    if (enlacesCarruselPublicos.length <= 1 || !track) return;
 
     let pausaSolicitada = false;
     let direccion: 1 | -1 = 1;
@@ -595,7 +626,7 @@ function CatalogoPublicoPage() {
       track.removeEventListener("touchstart", pausar);
       track.removeEventListener("touchend", reanudar);
     };
-  }, [config?.enlaces_carrusel]);
+  }, [enlacesCarruselPublicos]);
 
   useEffect(() => {
     setIndicePortada(0);
@@ -765,7 +796,7 @@ function CatalogoPublicoPage() {
           </div>
           {menuMovilAbierto ? <nav className="absolute inset-x-0 top-full z-[110] border-b border-[#1f1b1815] bg-white px-4 pb-3 shadow-[0_14px_28px_rgba(0,0,0,.14)] sm:hidden" aria-label="Menú principal">
             <a onClick={() => setMenuMovilAbierto(false)} href="#coleccion" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Colección</a>
-            {config.enlaces_carrusel?.length ? <a onClick={() => setMenuMovilAbierto(false)} href="#enlaces-carrusel" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inspiración</a> : null}
+            {enlacesCarruselPublicos.length ? <a onClick={() => setMenuMovilAbierto(false)} href="#enlaces-carrusel" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inspiración</a> : null}
             <a onClick={() => setMenuMovilAbierto(false)} href="#preguntas-frecuentes" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Preguntas frecuentes</a>
             <a onClick={() => setMenuMovilAbierto(false)} href="#contacto" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Contacto</a>
             <a href="/auth" className="mt-2 block rounded-xl border border-[#8a6b36]/30 px-3 py-3 text-sm font-semibold text-[#5c201f] transition-colors hover:bg-[#8a6b36]/10">Salir</a>
@@ -1012,15 +1043,15 @@ function CatalogoPublicoPage() {
         )}
       </section>
 
-      {config.enlaces_carrusel?.length ? (
+      {enlacesCarruselPublicos.length ? (
         <section id="enlaces-carrusel" aria-label="Descubre más" className="border-y border-[#1f1b1810] bg-white/45">
           <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-8 sm:py-10">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div><p className="text-[9px] font-bold uppercase tracking-[.24em] text-[#8a6b36]">Descubre más</p><h2 className="mt-1 font-display text-2xl text-[#30271e]">Un mundo por explorar</h2></div>
-              {config.enlaces_carrusel.length > 1 ? <div className="flex gap-2"><button type="button" onClick={() => { setIndiceCarrusel(i => (i - 1 + config.enlaces_carrusel!.length) % config.enlaces_carrusel!.length); carruselEnlacesRef.current?.scrollBy({ left: -(carruselEnlacesRef.current.querySelector<HTMLElement>("[data-carousel-card]")?.getBoundingClientRect().width ?? carruselEnlacesRef.current.clientWidth / 4) - 16, behavior: "smooth" }); }} aria-label="Imagen anterior" className="grid size-9 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white shadow-sm transition-colors hover:border-[#a88745] hover:bg-[#a88745]"><ChevronLeft className="size-4" /></button><button type="button" onClick={() => { setIndiceCarrusel(i => (i + 1) % config.enlaces_carrusel!.length); carruselEnlacesRef.current?.scrollBy({ left: (carruselEnlacesRef.current.querySelector<HTMLElement>("[data-carousel-card]")?.getBoundingClientRect().width ?? carruselEnlacesRef.current.clientWidth / 4) + 16, behavior: "smooth" }); }} aria-label="Imagen siguiente" className="grid size-9 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white shadow-sm transition-colors hover:border-[#a88745] hover:bg-[#a88745]"><ChevronRight className="size-4" /></button></div> : null}
+              {enlacesCarruselPublicos.length > 1 ? <div className="flex gap-2"><button type="button" onClick={() => { setIndiceCarrusel(i => (i - 1 + enlacesCarruselPublicos.length) % enlacesCarruselPublicos.length); carruselEnlacesRef.current?.scrollBy({ left: -(carruselEnlacesRef.current.querySelector<HTMLElement>("[data-carousel-card]")?.getBoundingClientRect().width ?? carruselEnlacesRef.current.clientWidth / 4) - 16, behavior: "smooth" }); }} aria-label="Imagen anterior" className="grid size-9 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white shadow-sm transition-colors hover:border-[#a88745] hover:bg-[#a88745]"><ChevronLeft className="size-4" /></button><button type="button" onClick={() => { setIndiceCarrusel(i => (i + 1) % enlacesCarruselPublicos.length); carruselEnlacesRef.current?.scrollBy({ left: (carruselEnlacesRef.current.querySelector<HTMLElement>("[data-carousel-card]")?.getBoundingClientRect().width ?? carruselEnlacesRef.current.clientWidth / 4) + 16, behavior: "smooth" }); }} aria-label="Imagen siguiente" className="grid size-9 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white shadow-sm transition-colors hover:border-[#a88745] hover:bg-[#a88745]"><ChevronRight className="size-4" /></button></div> : null}
             </div>
             <div ref={carruselEnlacesRef} className="mx-auto flex w-full items-stretch gap-4 overflow-x-auto scroll-smooth pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {config.enlaces_carrusel.map((slide, index) => {
+              {enlacesCarruselPublicos.map((slide, index) => {
                 const imageUrl = slide.url_imagen_externa?.trim() || slide.imagen_url;
                 const instagramMatch = imageUrl.match(/^https?:\/\/(?:www\.)?instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/i);
                 const instagramEmbedUrl = instagramMatch ? 'https://www.instagram.com/' + instagramMatch[1] + '/' + instagramMatch[2] + '/embed/?autoplay=1&muted=1' : null;
@@ -1030,7 +1061,7 @@ function CatalogoPublicoPage() {
                 return slide.enlace_url?.trim() ? <a data-carousel-card key={imageUrl} href={slide.enlace_url} target={slide.nueva_pestana === false ? undefined : "_blank"} rel={slide.nueva_pestana === false ? undefined : "noopener noreferrer"} className={className}>{content}</a> : <div data-carousel-card key={imageUrl} className={className}>{content}</div>;
               })}
             </div>
-            {config.enlaces_carrusel.length > 1 ? <div className="mt-4 flex justify-center gap-1.5">{config.enlaces_carrusel.map((slide, index) => <button key={slide.imagen_url} type="button" onClick={() => { setIndiceCarrusel(index); const track = carruselEnlacesRef.current; if (track) track.scrollTo({ left: index * (track.clientWidth * 0.5 + 20), behavior: "smooth" }); }} aria-label={"Ir a la imagen " + (index + 1)} className={"h-1.5 rounded-full transition-all " + (index === indiceCarrusel ? "w-6 bg-[#8a6b36]" : "w-1.5 bg-[#b99b6b]/45")} />)}</div> : null}
+            {enlacesCarruselPublicos.length > 1 ? <div className="mt-4 flex justify-center gap-1.5">{enlacesCarruselPublicos.map((slide, index) => <button key={slide.imagen_url} type="button" onClick={() => { setIndiceCarrusel(index); const track = carruselEnlacesRef.current; if (track) track.scrollTo({ left: index * (track.clientWidth * 0.5 + 20), behavior: "smooth" }); }} aria-label={"Ir a la imagen " + (index + 1)} className={"h-1.5 rounded-full transition-all " + (index === indiceCarrusel ? "w-6 bg-[#8a6b36]" : "w-1.5 bg-[#b99b6b]/45")} />)}</div> : null}
           </div>
         </section>
       ) : null}
