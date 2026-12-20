@@ -439,6 +439,31 @@ function CatalogoPublicoPage() {
   useEffect(() => {
     const track = carruselCategoriasRef.current;
     if (!track || productosPorCategoria.length < 2) return;
+    const centerActiveCard = () => {
+      const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
+      const trackRect = track.getBoundingClientRect();
+      const center = trackRect.left + track.clientWidth / 2;
+      let nearestIndex = 0;
+      let nearestDistance = Number.POSITIVE_INFINITY;
+      cards.forEach((card, index) => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
+        }
+      });
+      const activeCard = cards[nearestIndex];
+      if (!activeCard) return;
+      setIndiceCategoriaActiva(nearestIndex);
+      const rect = activeCard.getBoundingClientRect();
+      const correction = rect.left + rect.width / 2 - center;
+      if (Math.abs(correction) > 1) {
+        track.scrollTo({ left: track.scrollLeft + correction, behavior: "instant" });
+      }
+    };
+    track.addEventListener("scrollend", centerActiveCard);
+    const frame = window.requestAnimationFrame(() => {
     const frame = window.requestAnimationFrame(() => {
       const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
       const initialCard = cards[1];
@@ -448,7 +473,10 @@ function CatalogoPublicoPage() {
       track.scrollLeft += cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2);
       setIndiceCategoriaActiva(1);
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      track.removeEventListener("scrollend", centerActiveCard);
+    };
   }, [productosPorCategoria, slugNormalizado]);
   const { data: portadasColeccionesPublicas = [], isLoading: cargandoColeccionesPublicas } = useQuery({
     queryKey: ["catalogo-colecciones-publicas", slugNormalizado],
