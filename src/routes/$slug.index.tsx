@@ -642,67 +642,90 @@ function CatalogoPublicoPage() {
     : [], [portadaPublica?.imagenes_portada]);
   useEffect(() => {
     const track = carruselEnlacesRef.current;
-    if (enlacesCarruselPublicos.length <= 1 || !track) return;
+    if (!track || enlacesCarruselPublicos.length < 2) return;
 
-    let pausaSolicitada = false;
-    let direccion: 1 | -1 = 1;
+    let timer = 0;
     let frame = 0;
     let inicioAnimacion = 0;
     let inicioScroll = track.scrollLeft;
     let destinoScroll = track.scrollLeft;
-    let timer = 0;
+    let pausado = false;
+    let direccion: 1 | -1 = 1;
 
-    const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cards = () => Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]"));
+    const pasoTarjeta = () => {
+      const items = cards();
+      if (items.length > 1) {
+        const paso = items[1].offsetLeft - items[0].offsetLeft;
+        if (paso > 0) return paso;
+      }
+      return items[0]?.getBoundingClientRect().width ?? track.clientWidth / 4;
+    };
     const animar = (timestamp: number) => {
       if (!inicioAnimacion) inicioAnimacion = timestamp;
-      const progreso = Math.min((timestamp - inicioAnimacion) / 1100, 1);
-      const suavizado = progreso < 0.5
-        ? 4 * progreso * progreso * progreso
-        : 1 - Math.pow(-2 * progreso + 2, 3) / 2;
+      const progreso = Math.min((timestamp - inicioAnimacion) / 1200, 1);
+      const suavizado = 0.5 - Math.cos(Math.PI * progreso) / 2;
       track.scrollLeft = inicioScroll + (destinoScroll - inicioScroll) * suavizado;
       if (progreso < 1) frame = window.requestAnimationFrame(animar);
       else frame = 0;
     };
-
+    const actualizarIndice = (posicion: number) => {
+      const items = cards();
+      if (!items.length) return;
+      const index = items.reduce((best, card, current) => {
+        const distance = Math.abs(card.offsetLeft - posicion);
+        return distance < best.distance ? { index: current, distance } : best;
+      }, { index: 0, distance: Number.POSITIVE_INFINITY }).index;
+      setIndiceCarrusel(index);
+    };
     const avanzar = () => {
-      if (pausaSolicitada || document.hidden || track.matches(":hover") || track.contains(document.activeElement)) return;
-      const firstCard = track.querySelector<HTMLElement>("[data-carousel-card]");
-      const step = firstCard ? firstCard.getBoundingClientRect().width + 16 : track.clientWidth / 4;
+      if (pausado || document.hidden || track.matches(":hover") || track.contains(document.activeElement)) return;
+      const paso = pasoTarjeta();
       const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-      let siguiente = track.scrollLeft + step * direccion;
-      if (siguiente >= maxScroll - 8) {
+      if (paso <= 0 || maxScroll <= 1) return;
+
+      // Avanza exactamente una tarjeta: con cuatro visibles, la quinta entra suavemente.
+      let siguiente = track.scrollLeft + paso * direccion;
+      if (siguiente >= maxScroll - 2) {
         direccion = -1;
-        siguiente = Math.max(0, track.scrollLeft - step);
-      } else if (siguiente <= 8) {
+        siguiente = maxScroll;
+      } else if (siguiente <= 2 && direccion === -1) {
         direccion = 1;
-        siguiente = Math.min(maxScroll, track.scrollLeft + step);
+        siguiente = 0;
       }
       inicioScroll = track.scrollLeft;
-      destinoScroll = siguiente;
+      destinoScroll = Math.max(0, Math.min(maxScroll, siguiente));
       inicioAnimacion = 0;
-      if (reducirMovimiento) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         track.scrollLeft = destinoScroll;
+        frame = 0;
       } else {
         if (frame) window.cancelAnimationFrame(frame);
         frame = window.requestAnimationFrame(animar);
       }
-      const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]"));
-      const closest = cards.reduce((best, card, index) => {
-        const distance = Math.abs(card.offsetLeft - destinoScroll);
-        return distance < best.distance ? { index, distance } : best;
-      }, { index: 0, distance: Number.POSITIVE_INFINITY });
-      setIndiceCarrusel(closest.index);
+      actualizarIndice(destinoScroll);
+    };
+    const pausar = () => {
+      pausado = true;
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      inicioAnimacion = 0;
+    };
+    const reanudar = () => { pausado = false; };
+    const alCambiarVisibilidad = () => {
+      if (document.hidden) pausar();
+      else reanudar();
     };
 
-    const pausar = () => { pausaSolicitada = true; if (frame) window.cancelAnimationFrame(frame); frame = 0; };
-    const reanudar = () => { pausaSolicitada = false; };
     track.addEventListener("pointerenter", pausar);
     track.addEventListener("pointerleave", reanudar);
     track.addEventListener("focusin", pausar);
     track.addEventListener("focusout", reanudar);
     track.addEventListener("touchstart", pausar, { passive: true });
     track.addEventListener("touchend", reanudar, { passive: true });
+    document.addEventListener("visibilitychange", alCambiarVisibilidad);
     timer = window.setInterval(avanzar, 6500);
+
     return () => {
       window.clearInterval(timer);
       if (frame) window.cancelAnimationFrame(frame);
@@ -712,9 +735,9 @@ function CatalogoPublicoPage() {
       track.removeEventListener("focusout", reanudar);
       track.removeEventListener("touchstart", pausar);
       track.removeEventListener("touchend", reanudar);
+      document.removeEventListener("visibilitychange", alCambiarVisibilidad);
     };
   }, [enlacesCarruselPublicos]);
-
   useEffect(() => {
     setIndicePortada(0);
     if (imagenesPortada.length < 2) return;
