@@ -25,13 +25,13 @@ type Row = {
 
 export const Route = createFileRoute("/$slug/coleccion/$coleccion")({
   validateSearch: (search: Record<string, unknown>) => ({
-    embed: search.embed === true || search.embed === "true" ? true : undefined,
+    ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
-  head: ({ params, search }) => ({
+  head: ({ params }) => ({
     meta: [
       { title: `Colección ${params.coleccion} | ${params.slug} · Taller del Joyero` },
       { name: "description", content: `Descubre las joyas de la colección ${params.coleccion} publicadas por ${params.slug} en su catálogo digital.` },
-      { name: "robots", content: search.embed === true ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Taller del Joyero" },
     ],
