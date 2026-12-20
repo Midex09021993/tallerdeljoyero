@@ -910,7 +910,7 @@ function CatalogoPublicoPage() {
                   key={producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: producto.categoria.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }}
-                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#eeeae3] bg-white transition-[transform,border-color] duration-500 hover:border-[#dcd6cc] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${index === 0 ? "ml-0" : "-ml-[66%] md:-ml-[32%]"}`}
+                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#eeeae3] bg-white transition-[transform,border-color] duration-500 hover:border-[#dcd6cc] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${index === 0 ? "ml-0" : "-ml-[66%] md:-ml-[54%]"}`}
                   style={{ zIndex: index === indiceCategoriaActiva ? 100 : 50 - Math.abs(index - indiceCategoriaActiva), transform: index === indiceCategoriaActiva ? "scale(1.04)" : `scale(${Math.max(0.64, 0.86 - (Math.abs(index - indiceCategoriaActiva) - 1) * 0.09)})` }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
@@ -929,7 +929,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Categoría anterior"
                   onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.max(0, indiceCategoriaActiva - 1) + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.max(0, index - 1)); } }}
-                  className="pointer-events-none absolute left-1 top-1/2 z-10 grid size-10 -translate-y-1/2 scale-90 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white opacity-0 transition-all duration-200 hover:bg-white group-hover/categorias:pointer-events-auto group-hover/categorias:scale-100 group-hover/categorias:opacity-100 group-focus-within/categorias:pointer-events-auto group-focus-within/categorias:scale-100 group-focus-within/categorias:opacity-100 sm:left-2 sm:size-10"
+                  className="pointer-events-none absolute left-1 top-1/2 z-10 grid size-10 -translate-y-1/2 scale-90 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white opacity-0 transition-all duration-200 hover:bg-white group-hover/categorias:pointer-events-auto group-hover/categorias:scale-100 group-hover/categorias:opacity-100 group-focus-within/categorias:pointer-events-auto group-focus-within/categorias:scale-100 group-focus-within/categorias:opacity-100 sm:left-2 md:left-[calc(50%-250px)] sm:size-10"
                 >
                   <ChevronLeft className="size-5" />
                 </button>
@@ -937,7 +937,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Siguiente categoría"
                   onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.min(productosPorCategoria.length - 1, indiceCategoriaActiva + 1) + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.min(productosPorCategoria.length - 1, index + 1)); } }}
-                  className="pointer-events-none absolute right-1 top-1/2 z-10 grid size-10 -translate-y-1/2 scale-90 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white opacity-0 transition-all duration-200 hover:bg-white group-hover/categorias:pointer-events-auto group-hover/categorias:scale-100 group-hover/categorias:opacity-100 group-focus-within/categorias:pointer-events-auto group-focus-within/categorias:scale-100 group-focus-within/categorias:opacity-100 sm:right-2 sm:size-10"
+                  className="pointer-events-none absolute right-1 top-1/2 z-10 grid size-10 -translate-y-1/2 scale-90 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white opacity-0 transition-all duration-200 hover:bg-white group-hover/categorias:pointer-events-auto group-hover/categorias:scale-100 group-hover/categorias:opacity-100 group-focus-within/categorias:pointer-events-auto group-focus-within/categorias:scale-100 group-focus-within/categorias:opacity-100 sm:right-2 md:right-[calc(50%-250px)] sm:size-10"
                 >
                   <ChevronRight className="size-5" />
                 </button>
