@@ -30,7 +30,7 @@ function Sidebar({ active }: { active: Page }) {
       { name: "Casting", icon: Warehouse, id: "none" },
     ] },
   ];
-  return <aside className="hidden w-[17%] shrink-0 flex-col bg-[#192d3d] text-white sm:flex">
+  return <aside className="hidden w-[17%] min-w-[68px] shrink-0 flex-col bg-[#192d3d] text-white sm:flex">
     <div className="border-b border-white/10 px-3 py-3"><div className="font-serif text-[17px] italic leading-none text-[#d3ae70]">Aurum Lab</div></div>
     <div className="flex-1 space-y-3 overflow-hidden px-2 py-3">{groups.map(group=><div key={group.label}><p className="mb-1.5 px-2 text-[7px] font-bold tracking-[.16em] text-slate-400">{group.label}</p><div className="space-y-0.5">{group.items.map(item=>{const I=item.icon;const selected=item.id===active;return <div key={item.name} className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[8px] ${selected?"border border-[#c5a36b]/50 bg-white/10 font-semibold text-[#e8d4ad]":"text-slate-300"}`}><I className="size-2.5 shrink-0"/>{item.name}</div>})}</div></div>)}</div>
     <div className="border-t border-white/10 px-3 py-3"><div className="text-[7px] font-semibold">AURUM LAB</div><div className="mt-1 text-[6px] text-slate-400">Espacio de trabajo</div></div>
@@ -196,16 +196,16 @@ export function AurumProductShowcase() {
     return () => window.clearInterval(timer);
   }, [visible]);
 
-  return <section ref={rootRef} className="relative mx-auto w-full max-w-[820px]" aria-label="Vista previa de las interfaces de AURUM LAB">
+  return <section ref={rootRef} className="relative mx-auto w-full max-w-[820px] min-w-0" aria-label="Vista previa de las interfaces de AURUM LAB">
     <style>{`
       @keyframes aurum-mini-page { 0% { opacity:0; transform:translate3d(26px,5px,0) } 100% { opacity:1; transform:translate3d(0,0,0) } }
       .aurum-mini-page { animation:aurum-mini-page .68s cubic-bezier(.2,.72,.2,1) both; }
       @media (prefers-reduced-motion: reduce) { .aurum-mini-page { animation:none!important } }
     `}</style>
     <div className="pointer-events-none absolute inset-x-8 top-8 bottom-0 rounded-[28px] bg-gradient-to-br from-[#f6e8c4]/55 via-[#f5f7fa] to-[#e3eaf2] blur-2xl"/>
-    <div className="relative overflow-hidden rounded-[20px] border border-slate-200 bg-[#f7f5f0] shadow-[0_24px_70px_rgba(25,39,54,.16)]">
+    <div className="relative overflow-hidden rounded-[clamp(14px,1.5vw,20px)] border border-slate-200 bg-[#f7f5f0] shadow-[0_24px_70px_rgba(25,39,54,.16)]">
       <div className="flex h-7 items-center justify-between border-b border-slate-200/80 bg-white px-3"><div className="flex gap-1"><span className="size-2 rounded-full bg-[#ff6b63]"/><span className="size-2 rounded-full bg-[#ffce45]"/><span className="size-2 rounded-full bg-[#4ac58b]"/></div><span className="rounded-full bg-slate-100 px-9 py-1 text-[6px] tracking-wide text-slate-400">AURUM LAB · VISTA DEL PRODUCTO</span><span className="w-5"/></div>
-      <div className="flex h-[390px] sm:h-[450px]">
+      <div className="flex h-[clamp(270px,29.5vw,450px)]">
         <Sidebar active={current.id}/>
         <main key={current.id} className={(animarCambio ? "aurum-mini-page " : "") + "min-w-0 flex-1 overflow-hidden bg-[#f7f5f0] p-2.5 sm:p-3.5"}>
           <PageContent page={current.id}/>
