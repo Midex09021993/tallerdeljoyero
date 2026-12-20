@@ -1281,7 +1281,7 @@ function CatalogoPublicoPage() {
       </section>
       <footer className="border-t border-[#b89a62]/20 bg-[#f3f1eb] text-[#203447]">
         <div className="mx-auto max-w-7xl px-5 pb-7 pt-10 sm:px-8 sm:pb-8 sm:pt-14">
-          <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.2fr] lg:gap-12">
+          <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr] lg:gap-12">
             <div className="flex flex-col items-center text-center">
               {config.logo_url && !logoError ? <img src={config.logo_url} alt={config.nombre_publico} width={240} height={120} loading="lazy" decoding="async" className="mx-auto mb-4 h-auto max-h-28 w-auto max-w-[min(100%,240px)] object-contain object-center" onError={() => setLogoError(true)} /> : <p className="font-display text-3xl tracking-wide text-[#203447]">{config.nombre_publico}</p>}
               <p className="mt-3 max-w-xs text-xs leading-6 text-[#77736d]">Joyas para celebrar tu historia. Descubre piezas creadas para acompañarte siempre.</p>
@@ -1303,17 +1303,25 @@ function CatalogoPublicoPage() {
                 {whatsappHref ? <li><a href={whatsappHref} target="_blank" rel="noreferrer" className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Atención por WhatsApp ↗</a></li> : null}
               </ul>
             </nav>
-            <div>
-              <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Conecta con nosotros</h2>
-              <p className="max-w-xs text-xs leading-6 text-[#77736d]">Síguenos y descubre novedades, inspiración y nuevas piezas del showroom.</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {Object.entries(redesSocialesPublicas).filter(([, url]) => typeof url === "string" && /^https?:\/\//i.test(url.trim())).map(([red, url]) => <a key={red} href={url as string} target="_blank" rel="noopener noreferrer" aria-label={red} className="grid size-9 place-items-center rounded-full border border-[#b89a62]/35 text-[10px] font-semibold uppercase text-[#806b47] transition-colors hover:border-[#9b8150] hover:bg-[#ebe6db]">{red.slice(0, 2)}</a>)}
-              </div>
-            </div>
           </div>
-          <div className="mt-10 flex flex-col gap-3 border-t border-[#b89a62]/25 pt-5 text-[10px] text-[#77736d] sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-5 border-t border-[#b89a62]/25 pt-5 text-[10px] text-[#77736d] sm:flex-row sm:items-center sm:justify-between">
             <span>© {new Date().getFullYear()} {config.nombre_publico}. Todos los derechos reservados.</span>
-            <span className="uppercase tracking-[.16em] text-[#9b8150]">Catálogo digital · Showroom</span>
+            <div className="flex flex-col items-start gap-3 sm:items-end">
+              <nav className="flex items-center gap-2" aria-label="Redes sociales">
+                {([
+                  ["facebook", "Facebook", Facebook],
+                  ["instagram", "Instagram", Instagram],
+                  ["tiktok", "TikTok", Music2],
+                  ["youtube", "YouTube", Youtube],
+                  ["pinterest", "Pinterest", Pin],
+                ] as const).map(([key, label, Icon]) => {
+                  const href = redesSocialesPublicas[key]?.trim();
+                  if (!href || !/^https?:\/\//i.test(href)) return null;
+                  return <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="grid size-9 place-items-center rounded-full border border-[#b89a62]/30 bg-[#fffefa]/70 text-[#263746] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9b8050]/70 hover:bg-white hover:text-[#9b8050]"><Icon className="size-[17px] stroke-[1.5]" /></a>;
+                })}
+              </nav>
+              <span className="uppercase tracking-[.16em] text-[#9b8150]">Catálogo digital · Showroom</span>
+            </div>
           </div>
         </div>
       </footer>
