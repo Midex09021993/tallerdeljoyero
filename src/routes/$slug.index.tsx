@@ -1205,24 +1205,41 @@ function CatalogoPublicoPage() {
         </div>
       </section>
 
-      <section className="border-y border-[#1f1b1815] bg-[#fbf9f5]">
-        <div className="mx-auto grid max-w-7xl gap-5 px-5 py-10 sm:grid-cols-3 sm:gap-8 sm:px-8 sm:py-14">
-          <article className="group rounded-2xl border border-[#8a6b36]/10 bg-white/70 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#8a6b36]/25 hover:shadow-[0_16px_36px_-24px_rgba(60,43,19,.35)] sm:border-transparent sm:bg-transparent sm:p-4">
-            <div className="mb-5 grid size-11 place-items-center rounded-full border border-[#b89a62]/35 bg-[#f3ecdf] text-[#987640]"><Gem className="size-5 stroke-[1.5]" /></div>
-            <h2 className="font-display text-xl tracking-tight text-[#29231d]">Diseño con identidad</h2>
-            <p className="mt-2 max-w-sm text-sm leading-6 text-[#766d63]">Piezas que reflejan tu estilo, creadas para acompañar momentos únicos.</p>
+      <section aria-label="Detalles de nuestra experiencia" className="relative overflow-hidden border-y border-[#b89a62]/20 bg-[#fbfaf7]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#b89a62]/45 to-transparent" />
+        <div className="mx-auto grid max-w-7xl grid-cols-1 px-5 py-9 sm:grid-cols-3 sm:px-8 sm:py-11">
+          <article className="group flex items-center gap-5 border-b border-[#b89a62]/20 py-6 first:pt-0 sm:border-b-0 sm:border-r sm:px-7 sm:py-3 sm:first:pl-0 sm:last:border-r-0 sm:last:pr-0">
+            <div className="grid size-14 shrink-0 place-items-center rounded-full border border-[#b89a62]/35 text-[#9b8150] transition-colors duration-300 group-hover:border-[#9b8150]/70 group-hover:bg-[#b89a62]/[0.06]">
+              <Gem className="size-7 stroke-[1.15]" />
+            </div>
+            <div className="min-w-0">
+              <p className="mb-1 text-[9px] font-medium uppercase tracking-[.22em] text-[#9b8150]">Diseño y esencia</p>
+              <h2 className="font-display text-[clamp(1.2rem,1.6vw,1.55rem)] leading-tight tracking-[.01em] text-[#203447]">Diseño con identidad</h2>
+              <p className="mt-1.5 max-w-xs text-[12px] leading-[1.7] text-[#77736d]">Piezas que reflejan tu estilo, creadas para acompañar momentos únicos.</p>
+            </div>
           </article>
-          <article className="group rounded-2xl border border-[#8a6b36]/10 bg-white/70 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#8a6b36]/25 hover:shadow-[0_16px_36px_-24px_rgba(60,43,19,.35)] sm:border-transparent sm:bg-transparent sm:p-4">
-            <div className="mb-5 grid size-11 place-items-center rounded-full border border-[#b89a62]/35 bg-[#f3ecdf] text-[#987640]"><Sparkles className="size-5 stroke-[1.5]" /></div>
-            <h2 className="font-display text-xl tracking-tight text-[#29231d]">La belleza está en los detalles</h2>
-            <p className="mt-2 max-w-sm text-sm leading-6 text-[#766d63]">Cada acabado, cada piedra y cada forma cuentan una historia.</p>
+          <article className="group flex items-center gap-5 border-b border-[#b89a62]/20 py-6 sm:border-b-0 sm:border-r sm:px-7 sm:py-3 sm:last:border-r-0">
+            <div className="grid size-14 shrink-0 place-items-center rounded-full border border-[#b89a62]/35 text-[#9b8150] transition-colors duration-300 group-hover:border-[#9b8150]/70 group-hover:bg-[#b89a62]/[0.06]">
+              <Sparkles className="size-7 stroke-[1.15]" />
+            </div>
+            <div className="min-w-0">
+              <p className="mb-1 text-[9px] font-medium uppercase tracking-[.22em] text-[#9b8150]">Excelencia artesanal</p>
+              <h2 className="font-display text-[clamp(1.2rem,1.6vw,1.55rem)] leading-tight tracking-[.01em] text-[#203447]">La belleza está en los detalles</h2>
+              <p className="mt-1.5 max-w-xs text-[12px] leading-[1.7] text-[#77736d]">Cada acabado, cada piedra y cada forma cuentan una historia.</p>
+            </div>
           </article>
-          <article className="group rounded-2xl border border-[#8a6b36]/10 bg-white/70 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#8a6b36]/25 hover:shadow-[0_16px_36px_-24px_rgba(60,43,19,.35)] sm:border-transparent sm:bg-transparent sm:p-4">
-            <div className="mb-5 grid size-11 place-items-center rounded-full border border-[#b89a62]/35 bg-[#f3ecdf] text-[#987640]"><HeartHandshake className="size-5 stroke-[1.5]" /></div>
-            <h2 className="font-display text-xl tracking-tight text-[#29231d]">Una experiencia personal</h2>
-            <p className="mt-2 max-w-sm text-sm leading-6 text-[#766d63]">Conversa directamente con el taller y encuentra la joya ideal para ti.</p>
+          <article className="group flex items-center gap-5 py-6 last:pb-0 sm:px-7 sm:py-3 sm:last:pr-0">
+            <div className="grid size-14 shrink-0 place-items-center rounded-full border border-[#b89a62]/35 text-[#9b8150] transition-colors duration-300 group-hover:border-[#9b8150]/70 group-hover:bg-[#b89a62]/[0.06]">
+              <HeartHandshake className="size-7 stroke-[1.15]" />
+            </div>
+            <div className="min-w-0">
+              <p className="mb-1 text-[9px] font-medium uppercase tracking-[.22em] text-[#9b8150]">Atención cercana</p>
+              <h2 className="font-display text-[clamp(1.2rem,1.6vw,1.55rem)] leading-tight tracking-[.01em] text-[#203447]">Una experiencia personal</h2>
+              <p className="mt-1.5 max-w-xs text-[12px] leading-[1.7] text-[#77736d]">Conversa directamente con el taller y encuentra la joya ideal para ti.</p>
+            </div>
           </article>
         </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#b89a62]/35 to-transparent" />
       </section>
 
       {carritoAbierto ? (
