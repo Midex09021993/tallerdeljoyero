@@ -450,17 +450,17 @@ export function AurumParamsManager() {
             {tab === "price" ? (
               <div className="space-y-3">
                 <label className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-center gap-3 text-xs text-[#ddd]">
-                  <ParameterHint label="Tipo de resina :" description={PARAMETER_HELP.resinType} />
+                  <ParameterHint label="Tipo de resina :" description={PARAMETER_HELP["resinType"] ?? "Clasificación de la resina."} />
                   <select value={resinType} onChange={(event) => setResinType(event.target.value)} className="h-8 min-w-0 rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]">
                     <option value="normal">normal</option><option value="castable">Castable / calcinable</option><option value="water-washable">Lavable con agua</option><option value="tough">Tough / resistente</option><option value="flexible">Flexible</option><option value="other">Otra</option>
                   </select>
                 </label>
                 <label className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-center gap-3 text-xs text-[#ddd]">
-                  <ParameterHint label="Densidad de la resina :" description={PARAMETER_HELP.resinDensity} />
+                  <ParameterHint label="Densidad de la resina :" description={PARAMETER_HELP["resinDensity"] ?? "Densidad indicada por el fabricante."} />
                   <span className="relative"><input type="number" min="0" step="0.001" value={resinDensity} onChange={(event) => setResinDensity(Math.max(0, Number(event.target.value)))} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-14 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">g/ml</span></span>
                 </label>
                 <div className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-center gap-3 text-xs text-[#ddd]">
-                  <ParameterHint label="Costo de la resina :" description={PARAMETER_HELP.resinCost} />
+                  <ParameterHint label="Costo de la resina :" description={PARAMETER_HELP["resinCost"] ?? "Costo de la resina por unidad."} />
                   <div className="grid min-w-0 grid-cols-[minmax(75px,1fr)_minmax(130px,1.7fr)_18px_minmax(55px,.7fr)] items-center gap-2">
                     <input type="number" min="0" step="0.001" value={resinCost} onChange={(event) => setResinCost(Math.max(0, Number(event.target.value)))} className="h-8 min-w-0 rounded-sm border border-[#222] bg-[#171717] px-2 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
                     <select value={resinCurrency} onChange={(event) => setResinCurrency(event.target.value)} className="h-8 min-w-0 rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="USD">USD (dólar estadounidense)</option><option value="PEN">PEN (sol peruano)</option><option value="EUR">EUR (euro)</option><option value="MXN">MXN (peso mexicano)</option><option value="COP">COP (peso colombiano)</option><option value="CLP">CLP (peso chileno)</option></select>
@@ -469,7 +469,7 @@ export function AurumParamsManager() {
                   </div>
                 </div>
                 <label className="grid grid-cols-[minmax(145px,205px)_minmax(0,1fr)] items-start gap-3 text-xs text-[#ddd]">
-                  <ParameterHint label="Notas :" description={PARAMETER_HELP.notes} />
+                  <ParameterHint label="Notas :" description={PARAMETER_HELP["notes"] ?? "Notas del perfil de impresión."} />
                   <textarea rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} className="min-h-8 w-full resize-y rounded-sm border border-[#222] bg-[#171717] px-2 py-2 text-xs text-white outline-none focus:border-[#f07861]" />
                 </label>
                 <p className="pt-2 text-[10px] text-[#999]">Estos datos se guardan junto con el perfil de impresora y resina.</p>
@@ -483,7 +483,7 @@ export function AurumParamsManager() {
                   { key: "transitionLayers" as const, label: "Transition layer :", unit: "", step: "1" },
                 ].map((item) => (
                   <label key={item.key} className="flex min-w-0 items-center gap-2 text-[11px] text-[#ddd]">
-                    <span className="min-w-0 flex-1"><ParameterHint label={item.label} description={PARAMETER_HELP[item.key]} /></span>
+                    <span className="min-w-0 flex-1"><ParameterHint label={item.label} description={PARAMETER_HELP[item.key] ?? "Parámetro de impresión; verifica su valor con el fabricante."} /></span>
                     <span className="relative w-24 shrink-0">
                       <input type="number" min="0" step={item.step} value={item.key === "layerHeight" ? parameters[item.key].toFixed(3) : parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-8 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
                       {item.unit ? <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span> : null}
@@ -502,27 +502,27 @@ export function AurumParamsManager() {
                     { key: "bottomWaitAfterLift" as const, label: "Tiempo de espera después de la elevación inferior :", unit: "s", step: "0.1" },
                   ].map((item) => (
                     <label key={item.key} className="grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(110px,220px)] items-center gap-3 text-[11px] text-[#ddd]">
-                      <ParameterHint label={item.label} description={PARAMETER_HELP[item.key]} />
+                      <ParameterHint label={item.label} description={PARAMETER_HELP[item.key] ?? "Parámetro de impresión; verifica su valor con el fabricante."} />
                       <span className="relative"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span></span>
                     </label>
                   ))}
                   <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
                     <span></span><span className="text-center">D1</span><span className="text-center">D2</span>
                     {[
-                      ["Distancia de elevación inferior :", "bottomLiftDistance1", "bottomLiftDistance2"],
-                      ["Distancia de retracción inferior :", "bottomRetractDistance1", "bottomRetractDistance2"],
+                      ["Distancia de elevación inferior :", "bottomLiftDistance1", "bottomLiftDistance2"] as const,
+                      ["Distancia de retracción inferior :", "bottomRetractDistance1", "bottomRetractDistance2"] as const,
                     ].map(([label, first, second]) => <div key={first} className="contents">
-                      <ParameterHint label={label} description={PARAMETER_HELP[first] || PARAMETER_HELP[second]} />
+                      <ParameterHint label={label} description={PARAMETER_HELP[first] ?? PARAMETER_HELP[second] ?? "Parámetro de movimiento de la impresora."} />
                       {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="0.001" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">mm</span></span>)}
                     </div>)}
                   </div>
                   <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
                     <span></span><span className="text-center">S1</span><span className="text-center">S2</span>
                     {[
-                      ["Velocidad de elevación inferior :", "bottomLiftSpeed1", "bottomLiftSpeed2"],
-                      ["Velocidad de retracción inferior :", "bottomRetractSpeed1", "bottomRetractSpeed2"],
+                      ["Velocidad de elevación inferior :", "bottomLiftSpeed1", "bottomLiftSpeed2"] as const,
+                      ["Velocidad de retracción inferior :", "bottomRetractSpeed1", "bottomRetractSpeed2"] as const,
                     ].map(([label, first, second]) => <div key={first} className="contents">
-                      <ParameterHint label={label} description={PARAMETER_HELP[first] || PARAMETER_HELP[second]} />
+                      <ParameterHint label={label} description={PARAMETER_HELP[first] ?? PARAMETER_HELP[second] ?? "Parámetro de movimiento de la impresora."} />
                       {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="1" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-12 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-[#aaa]">mm/min</span></span>)}
                     </div>)}
                   </div>
@@ -537,27 +537,27 @@ export function AurumParamsManager() {
                     { key: "waitAfterLift" as const, label: "Esperar después de elevar :", unit: "s", step: "0.1" },
                   ].map((item) => (
                     <label key={item.key} className="grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(110px,220px)] items-center gap-3 text-[11px] text-[#ddd]">
-                      <ParameterHint label={item.label} description={PARAMETER_HELP[item.key]} />
+                      <ParameterHint label={item.label} description={PARAMETER_HELP[item.key] ?? "Parámetro de impresión; verifica su valor con el fabricante."} />
                       <span className="relative"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span></span>
                     </label>
                   ))}
                   <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
                     <span></span><span className="text-center">D1</span><span className="text-center">D2</span>
                     {[
-                      ["Distancia de elevación :", "liftDistance1", "liftDistance2"],
-                      ["Distancia de retracción :", "retractDistance1", "retractDistance2"],
+                      ["Distancia de elevación :", "liftDistance1", "liftDistance2"] as const,
+                      ["Distancia de retracción :", "retractDistance1", "retractDistance2"] as const,
                     ].map(([label, first, second]) => <div key={first} className="contents">
-                      <ParameterHint label={label} description={PARAMETER_HELP[first] || PARAMETER_HELP[second]} />
+                      <ParameterHint label={label} description={PARAMETER_HELP[first] ?? PARAMETER_HELP[second] ?? "Parámetro de movimiento de la impresora."} />
                       {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="0.001" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-7 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">mm</span></span>)}
                     </div>)}
                   </div>
                   <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(72px,.48fr)_minmax(72px,.48fr)] gap-2 text-[10px] text-[#ddd]">
                     <span></span><span className="text-center">S1</span><span className="text-center">S2</span>
                     {[
-                      ["Velocidad de elevación :", "liftSpeed1", "liftSpeed2"],
-                      ["Velocidad de retracción :", "retractSpeed1", "retractSpeed2"],
+                      ["Velocidad de elevación :", "liftSpeed1", "liftSpeed2"] as const,
+                      ["Velocidad de retracción :", "retractSpeed1", "retractSpeed2"] as const,
                     ].map(([label, first, second]) => <div key={first} className="contents">
-                      <ParameterHint label={label} description={PARAMETER_HELP[first] || PARAMETER_HELP[second]} />
+                      <ParameterHint label={label} description={PARAMETER_HELP[first] ?? PARAMETER_HELP[second] ?? "Parámetro de movimiento de la impresora."} />
                       {[first, second].map((key) => <span key={key} className="relative"><input aria-label={key} type="number" min="0" step="1" value={parameters[key as keyof ParameterSet] as number} onChange={(event) => updateNumber(key as keyof ParameterSet, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-12 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-[#aaa]">mm/min</span></span>)}
                     </div>)}
                   </div>
@@ -572,12 +572,12 @@ export function AurumParamsManager() {
                   { key: "imageBlurLevel" as const, label: "Nivel de desenfoque de imagen", options: [0, 1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: n === 0 ? "0 [Desactivado]" : String(n) })) },
                 ].map((item) => (
                   <label key={item.key} className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
-                    <ParameterHint label={item.label} description={PARAMETER_HELP[item.key]} />
+                    <ParameterHint label={item.label} description={PARAMETER_HELP[item.key] ?? "Parámetro de impresión; verifica su valor con el fabricante."} />
                     <select value={String(parameters[item.key])} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]">{item.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
                   </label>
                 ))}
                 <label className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
-                  <ParameterHint label="Anti-Aliasing of support :" description={PARAMETER_HELP.supportAntiAliasing} />
+                  <ParameterHint label="Anti-Aliasing of support :" description={PARAMETER_HELP["supportAntiAliasing"] ?? "Suavizado de estructuras de soporte."} />
                   <select value={parameters.supportAntiAliasing} onChange={(event) => setParameters((current) => ({ ...current, supportAntiAliasing: event.target.value }))} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 text-xs text-white outline-none focus:border-[#f07861]"><option value="disabled">Desactivado</option><option value="enabled">Activado</option></select>
                 </label>
               </div>
@@ -588,7 +588,7 @@ export function AurumParamsManager() {
                   { key: "lightPwm" as const, label: "PWM de la luz", unit: "", step: "1" },
                 ].map((item) => (
                   <label key={item.key} className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
-                    <ParameterHint label={item.label} description={PARAMETER_HELP[item.key]} />
+                    <ParameterHint label={item.label} description={PARAMETER_HELP[item.key] ?? "Parámetro de impresión; verifica su valor con el fabricante."} />
                     <span className="relative"><input type="number" min="0" step={item.step} value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 pr-10 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#aaa]">{item.unit}</span></span>
                   </label>
                 ))}
@@ -597,7 +597,7 @@ export function AurumParamsManager() {
                 <div className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]"><ParameterHint label="Factor de escalado :" description="Los factores X, Y y Z modifican el tamaño del modelo por eje. Un valor 1.0000 mantiene la dimensión original. Verifica cualquier corrección con una pieza de prueba." /><span className="text-right text-[10px] text-[#aaa]">X / Y / Z</span></div>
                 {([{ key: "scaleX", axis: "X" }, { key: "scaleY", axis: "Y" }, { key: "scaleZ", axis: "Z" }] as const).map((item) => (
                   <label key={item.key} className="grid grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)] items-center gap-3 text-xs text-[#ddd]">
-                    <ParameterHint label={item.axis + " :"} description={PARAMETER_HELP[item.key]} />
+                    <ParameterHint label={item.axis + " :"} description={PARAMETER_HELP[item.key] ?? "Parámetro de impresión; verifica su valor con el fabricante."} />
                     <input type="number" min="0" step="0.0001" value={parameters[item.key]} onChange={(event) => updateNumber(item.key, event.target.value)} className="h-8 w-full rounded-sm border border-[#222] bg-[#171717] px-2 text-right text-xs tabular-nums text-white outline-none focus:border-[#f07861]" />
                   </label>
                 ))}
