@@ -5,5 +5,5 @@ export function parseDnsTxtRecords(answer: unknown): string[] {
 
   return ((answer as { Answer: Array<{ type?: number; data?: string }> }).Answer ?? [])
     .filter((item) => item.type === 16 && typeof item.data === "string")
-    .map((item) => (item.data ?? "").replace(/^"|"$/g, "").replace(/\\\"/g, '"'));
+    .map((item) => (item.data ?? "").replace(/^"|"$/g, "").replaceAll('\\"', '"'));
 }
