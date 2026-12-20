@@ -756,7 +756,7 @@ function CatalogoPublicoPage() {
             <p className="min-w-0 max-w-[min(52vw,340px)] truncate text-[21px] font-normal leading-[1.1] tracking-[.018em] text-[#29251f] sm:text-[25px]" style={{ fontFamily: '"Jost", "Avenir Next", sans-serif' }} aria-label={config.nombre_publico}>
               {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
             </p>
-            <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[.16em] text-[#4b443b] sm:block sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
+            <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[.18em] text-[#332f29] sm:block sm:text-[13px] sm:tracking-[.25em]">Showroom digital</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button type="button" onClick={compartirCatalogo} className="inline-flex size-10 items-center justify-center gap-1.5 rounded-full border border-[#1f1b1820] px-2.5 text-xs font-semibold transition-colors hover:border-[#8a6b36]/40 hover:bg-[#8a6b36]/5 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2" aria-label="Compartir catálogo"><Share2 className="size-4" /><span className="hidden sm:inline">Compartir</span></button>
