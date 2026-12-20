@@ -226,10 +226,9 @@ function CatalogoPublicoPage() {
     enabled: !slugReservado,
     initialData: loaderData,
     queryFn: async () => {
-      const [catalogoResult, textoSuperiorResult, redesResult, contactoResult, carruselResult] = await Promise.all([
+      const [catalogoResult, textoSuperiorResult, contactoResult, carruselResult] = await Promise.all([
         supabase.rpc("obtener_catalogo_publico", { _slug: slugNormalizado }),
         supabase.rpc("obtener_texto_superior_portada_publica", { _slug: slugNormalizado }),
-        supabase.rpc("obtener_redes_sociales_catalogo_publico", { _slug: slugNormalizado }),
         supabase.rpc("obtener_contacto_catalogo_publico", { _slug: slugNormalizado }),
         supabase.rpc("obtener_carrusel_enlaces_catalogo_publico", { _slug: slugNormalizado }),
       ]);
@@ -254,23 +253,9 @@ function CatalogoPublicoPage() {
       const rawContacto = contactoResult.error ? null : contactoResult.data;
       const contactoCandidate = Array.isArray(rawContacto) ? rawContacto[0] : rawContacto;
       const contacto = contactoCandidate && typeof contactoCandidate === "object" ? contactoCandidate as Record<string, unknown> : {};
-      const rawRedes = redesResult.error ? null : redesResult.data;
-      const redesCandidate = Array.isArray(rawRedes) ? rawRedes[0] : rawRedes;
-      let redes: CatalogoRow["redes_sociales"] | null = null;
-      if (redesCandidate && typeof redesCandidate === "object" && !Array.isArray(redesCandidate)) {
-        const candidate = redesCandidate as Record<string, unknown>;
-        redes = {
-          instagram: typeof candidate['instagram'] === "string" ? candidate['instagram'] : null,
-          tiktok: typeof candidate['tiktok'] === "string" ? candidate['tiktok'] : null,
-          youtube: typeof candidate['youtube'] === "string" ? candidate['youtube'] : null,
-          facebook: typeof candidate['facebook'] === "string" ? candidate['facebook'] : null,
-          pinterest: typeof candidate['pinterest'] === "string" ? candidate['pinterest'] : null,
-        };
-      }
       return productosCatalogo.map((row) => ({
         ...row,
         texto_superior_portada: textoSuperiorPortada,
-        redes_sociales: redes,
         enlaces_carrusel: carrusel as CatalogoRow["enlaces_carrusel"],
         telefono_contacto: typeof contacto['telefono_contacto'] === "string" ? contacto['telefono_contacto'] : null,
         email_contacto: typeof contacto['email_contacto'] === "string" ? contacto['email_contacto'] : null,
@@ -279,6 +264,29 @@ function CatalogoPublicoPage() {
     },
     // El catálogo público cambia poco; reduce refetches al volver a la pestaña.
     staleTime: 60_000,
+    retry: 1,
+  });
+
+  const { data: redesSocialesPublicas = { instagram: null, tiktok: null, youtube: null, facebook: null, pinterest: null } } = useQuery({
+    queryKey: ["catalogo-redes-sociales-publicas", slugNormalizado],
+    enabled: !slugReservado,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("obtener_redes_sociales_catalogo_publico", { _slug: slugNormalizado });
+      if (error) throw error;
+      const resultado = Array.isArray(data) ? data[0] : data;
+      const payload = resultado && typeof resultado === "object" && !Array.isArray(resultado)
+        ? resultado as Record<string, unknown>
+        : {};
+      return {
+        instagram: typeof payload["instagram"] === "string" ? payload["instagram"] : null,
+        tiktok: typeof payload["tiktok"] === "string" ? payload["tiktok"] : null,
+        youtube: typeof payload["youtube"] === "string" ? payload["youtube"] : null,
+        facebook: typeof payload["facebook"] === "string" ? payload["facebook"] : null,
+        pinterest: typeof payload["pinterest"] === "string" ? payload["pinterest"] : null,
+      };
+    },
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
     retry: 1,
   });
 
@@ -653,7 +661,7 @@ function CatalogoPublicoPage() {
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
       {campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
-      {(campanaActiva || (config.redes_sociales && Object.values(config.redes_sociales).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim())))) ? (
+      {(campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
         <div
           className="relative z-[70] min-h-9 overflow-hidden text-white"
           aria-label={campanaActiva ? "Campaña promocional y redes sociales" : "Redes sociales"}
@@ -674,7 +682,7 @@ function CatalogoPublicoPage() {
                 ["facebook", "Facebook", Facebook],
                 ["pinterest", "Pinterest", Pin],
               ] as const).map(([key, label, Icon]) => {
-                const href = config.redes_sociales?.[key]?.trim();
+                const href = redesSocialesPublicas[key]?.trim();
                 if (!href || !/^https?:\/\//i.test(href)) return null;
                 return (
                   <a
