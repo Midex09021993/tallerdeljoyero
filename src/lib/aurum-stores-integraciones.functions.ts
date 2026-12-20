@@ -43,16 +43,16 @@ export const actualizarIntegracionAurumStores = createServerFn({ method: "POST" 
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Solicitud no válida.");
     const value = input as Record<string, unknown>;
     if (Object.keys(value).some((key) => !["id", "estado", "pago_estado", "notas_internas"].includes(key)) ||
-      typeof value.id !== "string" || !/^[0-9a-f-]{36}$/i.test(value.id)) throw new Error("Datos de integración no válidos.");
-    if (value.estado !== undefined && !ESTADOS.includes(value.estado as typeof ESTADOS[number])) throw new Error("Estado no permitido.");
-    if (value.pago_estado !== undefined && !PAGOS.includes(value.pago_estado as typeof PAGOS[number])) throw new Error("Estado de pago no permitido.");
-    if (value.notas_internas !== undefined && (typeof value.notas_internas !== "string" || value.notas_internas.length > 4000)) throw new Error("Las notas no pueden superar 4000 caracteres.");
+      typeof value["id"] !== "string" || !/^[0-9a-f-]{36}$/i.test(value["id"])) throw new Error("Datos de integración no válidos.");
+    if (value["estado"] !== undefined && !ESTADOS.includes(value["estado"] as typeof ESTADOS[number])) throw new Error("Estado no permitido.");
+    if (value["pago_estado"] !== undefined && !PAGOS.includes(value["pago_estado"] as typeof PAGOS[number])) throw new Error("Estado de pago no permitido.");
+    if (value["notas_internas"] !== undefined && (typeof value["notas_internas"] !== "string" || value["notas_internas"].length > 4000)) throw new Error("Las notas no pueden superar 4000 caracteres.");
     const patch: Record<string, string> = {};
-    if (value.estado !== undefined) patch.estado = value.estado as string;
-    if (value.pago_estado !== undefined) patch.pago_estado = value.pago_estado as string;
-    if (value.notas_internas !== undefined) patch.notas_internas = value.notas_internas as string;
+    if (value["estado"] !== undefined) patch.estado = value["estado"] as string;
+    if (value["pago_estado"] !== undefined) patch.pago_estado = value["pago_estado"] as string;
+    if (value["notas_internas"] !== undefined) patch.notas_internas = value["notas_internas"] as string;
     if (!Object.keys(patch).length) throw new Error("No hay cambios para guardar.");
-    return { id: value.id, patch };
+    return { id: value["id"], patch };
   })
   .handler(async ({ context, data }) => {
     requireOwner(context.userId);
@@ -63,8 +63,8 @@ export const actualizarIntegracionAurumStores = createServerFn({ method: "POST" 
       .eq("id", data.id)
       .maybeSingle();
     if (lecturaError || !actual) throw new Error("No se encontró la solicitud de integración.");
-    const pagoFinal = data.patch.pago_estado ?? actual.pago_estado;
-    const estadoFinal = data.patch.estado;
+    const pagoFinal = data.patch["pago_estado"] ?? actual.pago_estado;
+    const estadoFinal = data.patch["estado"];
     if (["en_instalacion", "en_pruebas", "entregada"].includes(estadoFinal ?? "") && pagoFinal !== "confirmado") {
       throw new Error("Confirma el pago único de US$35 antes de iniciar o entregar la instalación.");
     }
