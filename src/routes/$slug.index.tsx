@@ -981,6 +981,7 @@ function CatalogoPublicoPage() {
                   key={collectionSlug}
                   to="/$slug/coleccion/$coleccion"
                   params={{ slug: slugNormalizado, coleccion: collectionSlug }}
+                  search={{ embed }}
                   aria-label={"Explorar colección " + collectionName}
                   className="group flex w-[clamp(54px,4.3vw,82px)] shrink-0 flex-col items-center gap-1.5 text-center"
                 >
@@ -1102,7 +1103,7 @@ function CatalogoPublicoPage() {
                     key={producto.id}
                     to="/$slug/$producto"
                     params={{ slug: slugNormalizado, producto: producto.slug }}
-                    search={{ returnTo: undefined }}
+                    search={{ returnTo: undefined, embed }}
                     onClick={() => setBusqueda(producto.nombre)}
                     className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#f7f4ef] focus-visible:bg-[#f7f4ef] focus-visible:outline-none"
                   >
@@ -1148,6 +1149,7 @@ function CatalogoPublicoPage() {
                   key={producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
+                  search={{ embed }}
                   className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${index === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
                   style={{ zIndex: index === indiceCategoriaActiva ? 100 : 50 - Math.abs(index - indiceCategoriaActiva), transform: index === indiceCategoriaActiva ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, Math.abs(index - indiceCategoriaActiva) * 22)}px) rotateY(${index < indiceCategoriaActiva ? "7deg" : "-7deg"}) scale(${Math.max(0.64, 0.86 - (Math.abs(index - indiceCategoriaActiva) - 1) * 0.09)})`, boxShadow: index === indiceCategoriaActiva ? "0 22px 48px -30px rgba(126,99,48,.34), 0 5px 16px rgba(31,42,49,.07)" : "0 10px 24px -20px rgba(31,42,49,.16)", borderColor: index === indiceCategoriaActiva ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
                 >
@@ -1313,8 +1315,8 @@ function CatalogoPublicoPage() {
             <nav aria-label="Explorar categorías">
               <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Explorar</h2>
               <ul className="space-y-2.5">
-                {productosPorCategoria.slice(0, 6).map((producto) => <li key={normalizarSlugCategoria(producto.categoria)}><Link to="/$slug/categoria/$categoria" params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">{nombreCategoriaPublica(producto.categoria)}</Link></li>)}
-                <li><Link to="/$slug/categoria/$categoria" params={{ slug: slugNormalizado, categoria: "todas-las-joyas" }} className="text-xs font-medium text-[#203447] transition-colors hover:text-[#9b8150]">Todas las joyas</Link></li>
+                {productosPorCategoria.slice(0, 6).map((producto) => <li key={normalizarSlugCategoria(producto.categoria)}><Link to="/$slug/categoria/$categoria" params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }} search={{ embed }} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">{nombreCategoriaPublica(producto.categoria)}</Link></li>)}
+                <li><Link to="/$slug/categoria/$categoria" params={{ slug: slugNormalizado, categoria: "todas-las-joyas" }} search={{ embed }} className="text-xs font-medium text-[#203447] transition-colors hover:text-[#9b8150]">Todas las joyas</Link></li>
               </ul>
             </nav>
             <nav aria-label="Atención al cliente">
