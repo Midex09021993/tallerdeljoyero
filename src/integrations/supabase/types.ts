@@ -159,6 +159,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          campana_barra?: NonNullable<Json>
           descripcion?: string | null
           enlace_reunion?: string | null
           estado?: string
@@ -1132,6 +1133,7 @@ export type Database = {
       catalogo_configuracion: {
         Row: {
           created_at: string
+          campana_barra: NonNullable<Json>
           color_titulos: string
           descripcion: string | null
           direccion_contacto: string | null
@@ -1147,6 +1149,7 @@ export type Database = {
           intervalo_portada_segundos: number
           logo_url: string | null
           nombre_publico: string
+          nieve_navidad: boolean
           participante_id: string
           redes_sociales: NonNullable<Json>
           slug: string
@@ -1159,6 +1162,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          campana_barra?: NonNullable<Json>
           color_titulos?: string
           descripcion?: string | null
           direccion_contacto?: string | null
@@ -1174,6 +1178,7 @@ export type Database = {
           intervalo_portada_segundos?: number
           logo_url?: string | null
           nombre_publico: string
+          nieve_navidad?: boolean
           participante_id: string
           redes_sociales?: NonNullable<Json>
           slug?: string
@@ -1199,6 +1204,7 @@ export type Database = {
           intervalo_portada_segundos?: number
           logo_url?: string | null
           nombre_publico?: string
+          nieve_navidad?: boolean
           participante_id?: string
           redes_sociales?: NonNullable<Json>
           slug?: string
@@ -6250,6 +6256,10 @@ export type Database = {
         Returns: {
           enlaces_carrusel: Json
         }[]
+      }
+      obtener_campana_barra_publica: {
+        Args: { _slug: string }
+        Returns: Json
       }
       obtener_catalogo_publico: {
         Args: { _slug: string }
