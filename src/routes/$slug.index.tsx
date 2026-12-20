@@ -861,8 +861,8 @@ function CatalogoPublicoPage() {
           >
             <div
               ref={carruselCategoriasRef}
-              className="snap-x snap-mandatory items-center gap-4 scroll-smooth pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 lg:gap-6"
-              style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "8%", scrollPaddingInline: "8%", WebkitOverflowScrolling: "touch" }}
+              className="snap-x snap-mandatory items-center gap-3 scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 lg:gap-6"
+              style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "14%", scrollPaddingInline: "14%", WebkitOverflowScrolling: "touch" }}
             >
               {Array.from(new Map(productos.map((producto) => [producto.categoria, producto])).values()).map((producto) => (
                 <Link
@@ -870,8 +870,8 @@ function CatalogoPublicoPage() {
                   key={producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: producto.categoria.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }}
-                  className="group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[22px] border border-[#e9e2d8] bg-white shadow-[0_12px_34px_-24px_rgba(45,34,18,.28)] transition duration-500 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_22px_42px_-24px_rgba(45,34,18,.35)]"
-                  style={{ flex: "0 0 84%", width: "84%", maxWidth: 390 }}
+                  className="group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#e7d9bd] bg-white shadow-[0_18px_42px_-22px_rgba(45,34,18,.38)] transition duration-500 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_24px_48px_-22px_rgba(45,34,18,.42)]"
+                  style={{ flex: "0 0 72%", width: "72%", maxWidth: 390 }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
@@ -888,7 +888,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Categoría anterior"
                   onClick={() => carruselCategoriasRef.current?.scrollBy({ left: -(carruselCategoriasRef.current.querySelector<HTMLElement>("[data-category-card]")?.getBoundingClientRect().width ?? 300) - 20, behavior: "smooth" })}
-                  className={`absolute left-2 top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/70 bg-[#b89a5b] text-white shadow-lg transition-all duration-200 hover:bg-[#a88745] lg:grid ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0"}`}
+                  className={`absolute left-1 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#d9c8a5] bg-[#f8f3e9]/95 text-[#98763e] shadow-[0_5px_18px_rgba(45,34,18,.18)] backdrop-blur-sm transition-all duration-200 hover:bg-white sm:left-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
                 >
                   <ChevronLeft className="size-5" />
                 </button>
@@ -896,7 +896,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Siguiente categoría"
                   onClick={() => carruselCategoriasRef.current?.scrollBy({ left: (carruselCategoriasRef.current.querySelector<HTMLElement>("[data-category-card]")?.getBoundingClientRect().width ?? 300) + 20, behavior: "smooth" })}
-                  className={`absolute right-2 top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/70 bg-[#b89a5b] text-white shadow-lg transition-all duration-200 hover:bg-[#a88745] lg:grid ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0"}`}
+                  className={`absolute right-1 top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-[#d9c8a5] bg-[#f8f3e9]/95 text-[#98763e] shadow-[0_5px_18px_rgba(45,34,18,.18)] backdrop-blur-sm transition-all duration-200 hover:bg-white sm:right-2 sm:size-10 lg:opacity-0 lg:group-hover/categorias:opacity-100 ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "scale-95 opacity-100 lg:pointer-events-none"}`}
                 >
                   <ChevronRight className="size-5" />
                 </button>
