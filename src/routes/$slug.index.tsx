@@ -415,6 +415,14 @@ function CatalogoPublicoPage() {
   const { data: portadaPublica } = useQuery({
     queryKey: ["catalogo-portada-publica", slugNormalizado],
     enabled: !slugReservado,
+    // El loader ya entrega la configuración de portada en el HTML inicial.
+    // Se usa como semilla para evitar mostrar el diseño alternativo mientras llega el RPC.
+    initialData: config ? {
+      frase_portada: config.frase_portada,
+      imagenes_portada: config.imagenes_portada,
+      intervalo_portada_segundos: config.intervalo_portada_segundos,
+    } : undefined,
+    initialDataUpdatedAt: 0,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("obtener_configuracion_portada_publica", { _slug: slugNormalizado });
       if (error) {
@@ -637,9 +645,12 @@ function CatalogoPublicoPage() {
   };
 
   const destacado = productos.find((producto) => producto.destacado) ?? productos[0] ?? null;
-  const imagenesPortada = useMemo(() => Array.isArray(portadaPublica?.imagenes_portada)
-    ? portadaPublica.imagenes_portada.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 10)
-    : [], [portadaPublica?.imagenes_portada]);
+  const imagenesPortada = useMemo(() => {
+    const imagenesIniciales = portadaPublica?.imagenes_portada ?? config?.imagenes_portada;
+    return Array.isArray(imagenesIniciales)
+      ? imagenesIniciales.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 10)
+      : [];
+  }, [portadaPublica?.imagenes_portada, config?.imagenes_portada]);
   useEffect(() => {
     const track = carruselEnlacesRef.current;
     if (!track || enlacesCarruselPublicos.length < 2) return;
