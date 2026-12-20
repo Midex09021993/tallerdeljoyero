@@ -204,36 +204,7 @@ function CatalogoPublicoPage() {
   const [logoError, setLogoError] = useState(false);
   const cabeceraRef = useRef<HTMLElement>(null);
   const coleccionesNavRef = useRef<HTMLDivElement>(null);
-  const [altoPortada, setAltoPortada] = useState<number | null>(null);
-  useEffect(() => {
-    const contenedor = coleccionesNavRef.current;
-    if (!contenedor) return;
-    let frame = 0;
-    const medir = () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => {
-        const limiteSuperior = contenedor.getBoundingClientRect().bottom;
-        const altoViewport = window.visualViewport?.height ?? window.innerHeight;
-        const altoDisponible = Math.max(280, Math.round(altoViewport - limiteSuperior));
-        setAltoPortada(actual => actual === altoDisponible ? actual : altoDisponible);
-      });
-    };
-    medir();
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(medir) : null;
-    if (cabeceraRef.current) observer?.observe(cabeceraRef.current);
-    observer?.observe(contenedor);
-    window.addEventListener("resize", medir, { passive: true });
-    window.visualViewport?.addEventListener("resize", medir);
-    window.addEventListener("load", medir, { once: true });
-    void document.fonts?.ready.then(medir);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      observer?.disconnect();
-      window.removeEventListener("resize", medir);
-      window.visualViewport?.removeEventListener("resize", medir);
-      window.removeEventListener("load", medir);
-    };
-  }, []);
+
 
   useEffect(() => {
     try {
@@ -1027,7 +998,7 @@ function CatalogoPublicoPage() {
         ) : null}
       </div>
 
-      <section id="inicio" style={{ height: altoPortada !== null ? `${altoPortada}px` : "calc(100svh - 228px)", visibility: altoPortada === null ? "hidden" : "visible" }} className="relative w-full max-w-none overflow-hidden border-b border-[#1f1b1815]">
+      <section id="inicio" className="relative mx-auto aspect-[2/1] w-full max-w-[1200px] overflow-hidden border-b border-[#1f1b1815] bg-[#17251f]">
         {imagenesPortada.length ? (
           <div className="group relative h-full min-h-0 w-full overflow-hidden bg-[#17251f]">
             <img
