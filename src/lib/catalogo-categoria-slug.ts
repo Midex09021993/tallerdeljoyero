@@ -16,3 +16,12 @@ export function nombreCategoriaPublica(value: string) {
   if (slug === "plseras") return "Pulseras";
   return value;
 }
+
+/** Separa la categoría principal y la subcategoría guardadas en el campo legado. */
+export function separarCategoriaProducto(value: string | null | undefined) {
+  const partes = String(value ?? "").split("/").map((parte) => parte.trim()).filter(Boolean);
+  return {
+    principal: partes[0] ?? "",
+    subcategoria: partes.slice(1).join(" / "),
+  };
+}
