@@ -192,6 +192,28 @@ function CatalogoPublicoPage() {
   const [indiceCategoriaActiva, setIndiceCategoriaActiva] = useState(0);
   const [portadaVisible, setPortadaVisible] = useState(true);
   const [logoError, setLogoError] = useState(false);
+  const coleccionesNavRef = useRef<HTMLDivElement>(null);
+  const [altoPortada, setAltoPortada] = useState<number | null>(null);
+  useEffect(() => {
+    const contenedor = coleccionesNavRef.current;
+    if (!contenedor) return;
+    const medir = () => {
+      const limiteSuperior = contenedor.getBoundingClientRect().bottom;
+      const altoDisponible = Math.max(320, Math.round(window.innerHeight - limiteSuperior));
+      setAltoPortada(altoDisponible);
+    };
+    medir();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(medir) : null;
+    observer?.observe(contenedor);
+    window.addEventListener("resize", medir, { passive: true });
+    window.visualViewport?.addEventListener("resize", medir);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", medir);
+      window.visualViewport?.removeEventListener("resize", medir);
+    };
+  }, []);
+
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem("carrito-joyas-" + slugNormalizado);
@@ -820,7 +842,7 @@ function CatalogoPublicoPage() {
         </div>
       </header>
 
-      <div className="relative z-[70] min-h-[112px] border-b border-[#e9e2d8] bg-white">
+      <div ref={coleccionesNavRef} className="relative z-[70] min-h-[112px] border-b border-[#e9e2d8] bg-white">
         {cargandoColeccionesPublicas ? (
           <div aria-hidden="true" className="mx-auto flex max-w-[1440px] justify-center gap-5 overflow-hidden px-4 py-3.5 sm:gap-7 sm:px-8">
             {Array.from({ length: 8 }, (_, index) => <span key={index} className="flex w-[76px] shrink-0 flex-col items-center gap-2 sm:w-[82px]"><span className="size-[76px] rounded-full border-[3px] border-[#e7e0d5] bg-[#f5f1e9] sm:size-[82px]" /><span className="h-3 w-14 rounded bg-[#eee9e1]" /></span>)}
@@ -876,9 +898,9 @@ function CatalogoPublicoPage() {
         ) : null}
       </div>
 
-      <section id="inicio" className="relative w-full max-w-none overflow-hidden border-b border-[#1f1b1815]">
+      <section id="inicio" style={altoPortada ? { height: `${altoPortada}px` } : undefined} className="relative w-full max-w-none overflow-hidden border-b border-[#1f1b1815]">
         {imagenesPortada.length ? (
-          <div className="group relative min-h-[clamp(440px,48vw,720px)] w-full overflow-hidden bg-[#17251f]">
+          <div className="group relative h-full min-h-0 w-full overflow-hidden bg-[#17251f]">
             <img
               draggable={false}
               onContextMenu={(event) => event.preventDefault()}
@@ -889,11 +911,11 @@ function CatalogoPublicoPage() {
               width={2400}
               height={1200}
               fetchPriority="high"
-              className={"absolute inset-0 size-full object-cover object-center will-change-transform transition-[opacity,transform] duration-1000 ease-in-out " + (portadaVisible ? "scale-[1.015] opacity-100" : "scale-100 opacity-0")}
+              className={"absolute inset-0 size-full object-contain object-center will-change-transform transition-[opacity,transform] duration-1000 ease-in-out " + (portadaVisible ? "opacity-100" : "opacity-0")}
               onError={(event) => { event.currentTarget.style.display = "none"; }}
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/55 via-black/20 to-transparent" />
-            <div className="relative z-10 flex min-h-[clamp(440px,48vw,720px)] w-full items-center px-6 py-16 sm:px-12 lg:px-[7vw]">
+            <div className="relative z-10 flex h-full w-full items-center px-6 pb-24 pt-8 sm:px-12 sm:pb-28 lg:px-[7vw]">
               <div className="max-w-2xl text-white drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]">
                 {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] text-white/85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
                 <h1 className="mt-4 max-w-2xl break-words font-display text-4xl leading-[1.04] tracking-tight sm:text-5xl lg:text-7xl">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
@@ -918,7 +940,7 @@ function CatalogoPublicoPage() {
             ) : null}
           </div>
         ) : (
-          <div className="relative mx-auto grid max-w-7xl gap-7 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-8 lg:py-24">
+          <div className="relative mx-auto grid h-full max-w-7xl content-center gap-7 overflow-y-auto px-5 py-6 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-8">
             <div>
               {config.texto_superior_portada?.trim() ? <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#8a6b36] sm:text-[10px] sm:tracking-[.3em]">{config.texto_superior_portada}</p> : null}
               <h1 className="mt-3 max-w-xl break-words font-display text-4xl leading-[1.08] tracking-tight sm:mt-4 sm:text-5xl">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
@@ -929,9 +951,7 @@ function CatalogoPublicoPage() {
             </div>
           </div>
         )}
-      </section>
-
-      <div className="relative z-30 mx-auto -mt-9 mb-2 w-[calc(100%-2rem)] max-w-4xl sm:-mt-11 sm:w-[calc(100%-4rem)]">
+      <div className="absolute inset-x-0 bottom-4 z-30 mx-auto w-[calc(100%-2rem)] max-w-4xl sm:bottom-6 sm:w-[calc(100%-4rem)]">
         <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group flex min-h-[58px] items-center gap-3 rounded-full border border-white/80 bg-white/90 p-2 pl-5 shadow-[0_12px_36px_rgba(35,29,20,.16)] backdrop-blur-xl transition-all duration-300 focus-within:border-[#b89a5b]/70 focus-within:bg-white focus-within:shadow-[0_16px_42px_rgba(35,29,20,.2)] sm:min-h-[68px] sm:gap-4 sm:pl-6">
           <Search aria-hidden="true" className="size-[19px] shrink-0 text-[#746d63] sm:size-5" />
           <input
@@ -978,6 +998,8 @@ function CatalogoPublicoPage() {
           </div>
         ) : null}
       </div>
+
+      </section>
 
       <section id="coleccion" className="mx-auto max-w-[1600px] px-5 py-10 sm:px-8">
         <CatalogoColeccionesPublicas colecciones={colecciones} slug={slugNormalizado} colorTitulos={colorTitulos} />
