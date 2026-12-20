@@ -5,6 +5,7 @@ import { ArrowLeft, Box, ExternalLink, FileText, Image, MessageCircle, Play, Sha
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
+import { normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 const PublicJewelConfigurator = lazy(() => import("@/components/PublicJewelConfigurator").then((m) => ({ default: m.PublicJewelConfigurator })));
 
 export const Route = createFileRoute("/$slug/$producto")({
@@ -197,12 +198,16 @@ export function CatalogoProductoPublicoPage() {
   const precio = item.mostrar_precio && item.precio_desde != null
     ? new Intl.NumberFormat("es-PE", { style: "currency", currency: item.moneda || "PEN", maximumFractionDigits: 2 }).format(item.precio_desde)
     : "Precio a consultar";
+  const categoriaRegreso = separarCategoriaProducto(item.categoria).principal;
+  const destinoCatalogo = categoriaRegreso
+    ? { to: "/$slug/categoria/$categoria" as const, params: { slug, categoria: normalizarSlugCategoria(categoriaRegreso) } }
+    : { to: "/$slug" as const, params: { slug } };
 
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
       <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-5 py-3 backdrop-blur sm:px-8 sm:py-4">
         <div className="mx-auto flex max-w-[1720px] items-center justify-between gap-4 lg:px-2 2xl:px-4">
-          <Link to="/$slug" params={{ slug }} className="inline-flex items-center gap-2 text-xs font-semibold"><ArrowLeft className="size-4" /> Volver al catálogo</Link>
+          <Link {...destinoCatalogo} className="inline-flex items-center gap-2 text-xs font-semibold"><ArrowLeft className="size-4" /> Volver al catálogo</Link>
           <button type="button" onClick={() => void navigator.share?.({ title: item.nombre || "", url: window.location.href })} className="inline-flex items-center gap-2 rounded-full border border-[#1f1b1820] px-3 py-2 text-xs font-semibold"><Share2 className="size-3.5" /> Compartir</button>
         </div>
       </header>
@@ -304,7 +309,7 @@ export function CatalogoProductoPublicoPage() {
           <section className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white text-[#1f1b18] shadow-2xl">
             <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#1f1b1815] bg-white px-5 py-4"><h2 className="font-display text-2xl">Añadir al carrito</h2><button type="button" onClick={() => setCompraAbierta(false)} aria-label="Cerrar" className="rounded-full p-2 hover:bg-[#f7f4ef]"><X className="size-5" /></button></header>
             {anadidoAlCarrito ? (
-              <div className="grid flex-1 content-center justify-items-center px-6 py-12 text-center"><span className="grid size-14 place-items-center rounded-full bg-[#edf4e9] text-[#3d7042]"><CheckCircle2 className="size-7" /></span><h3 className="mt-5 font-display text-3xl">Pieza añadida</h3><p className="mt-2 max-w-xs text-sm leading-6 text-[#746b62]">{item.nombre} está guardada en tu carrito de este taller.</p><Link to="/$slug" params={{ slug }} className="mt-6 w-full bg-[#242321] px-5 py-4 text-center text-xs font-bold uppercase tracking-[.12em] text-white">Volver al catálogo</Link><button type="button" onClick={() => setCompraAbierta(false)} className="mt-4 text-sm underline underline-offset-4">Seguir viendo la pieza</button></div>
+              <div className="grid flex-1 content-center justify-items-center px-6 py-12 text-center"><span className="grid size-14 place-items-center rounded-full bg-[#edf4e9] text-[#3d7042]"><CheckCircle2 className="size-7" /></span><h3 className="mt-5 font-display text-3xl">Pieza añadida</h3><p className="mt-2 max-w-xs text-sm leading-6 text-[#746b62]">{item.nombre} está guardada en tu carrito de este taller.</p><Link {...destinoCatalogo} className="mt-6 w-full bg-[#242321] px-5 py-4 text-center text-xs font-bold uppercase tracking-[.12em] text-white">Volver al catálogo</Link><button type="button" onClick={() => setCompraAbierta(false)} className="mt-4 text-sm underline underline-offset-4">Seguir viendo la pieza</button></div>
             ) : (
               <>
                 <div className="px-5 pt-5"><div className="flex h-48 items-center justify-center overflow-hidden rounded-sm bg-[#f7f7f7]">{item.imagen_principal_url ? <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={item.imagen_principal_url} alt={item.nombre} className="h-full w-full object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <Box className="size-10 text-[#8a6b36]" />}</div>{imagenes.length > 1 ? <div className="mt-3 flex justify-center gap-2">{imagenes.slice(0, 6).map((url, i) => <span key={url + i} className={"size-1.5 rounded-full " + (i === 0 ? "bg-[#242321]" : "bg-[#c9c6c2]")} />)}</div> : null}<h3 className="mt-5 font-display text-xl leading-snug">{item.nombre}</h3><p className="mt-2 text-lg font-semibold">{precio}</p><div className="my-5 border-t border-[#dedbd7]" /></div>
