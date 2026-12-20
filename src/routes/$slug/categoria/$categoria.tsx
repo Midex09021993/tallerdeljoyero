@@ -179,7 +179,7 @@ function CategoriaPublicaPage() {
             </div>
             {productos.length ? <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
               {productos.map((producto) => <article key={producto.producto_id} className="group min-w-0">
-                <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} className="block">
+                <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/categoria/${categoriaSlug}` }} className="block">
                   <div className="relative aspect-square overflow-hidden rounded-md bg-[#f7f4ef]">
                     {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" /> : <div className="grid size-full place-items-center"><Box className="size-9 text-[#b89a5b]" /></div>}
                   </div>
