@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
 import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColeccionesPublicas";
-import { nombreCategoriaPublica, normalizarSlugCategoria } from "@/lib/catalogo-categoria-slug";
+import { nombreCategoriaPublica, normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 
 export const Route = createFileRoute("/$slug/")({
   loader: async ({ params }) => {
@@ -544,10 +544,18 @@ function CatalogoPublicoPage() {
     () => ["Todos", ...new Set(productos.map((producto) => producto.categoria))],
     [productos],
   );
-  const productosPorCategoria = useMemo(
-    () => Array.from(new Map(productos.map((producto) => [normalizarSlugCategoria(producto.categoria), { ...producto, categoria: nombreCategoriaPublica(producto.categoria) }])).values()),
-    [productos],
-  );
+  const productosPorCategoria = useMemo(() => {
+    const porCategoria = new Map<string, Producto>();
+    for (const producto of productos) {
+      const categoriaPrincipal = separarCategoriaProducto(producto.categoria).principal;
+      if (!categoriaPrincipal) continue;
+      const clave = normalizarSlugCategoria(categoriaPrincipal);
+      if (!porCategoria.has(clave)) {
+        porCategoria.set(clave, { ...producto, categoria: nombreCategoriaPublica(categoriaPrincipal) });
+      }
+    }
+    return Array.from(porCategoria.values());
+  }, [productos]);
   useEffect(() => {
     const track = carruselCategoriasRef.current;
     if (!track || productosPorCategoria.length < 2) return;
