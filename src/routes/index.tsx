@@ -671,23 +671,23 @@ function InicioPublico() {
         ]
       })}</script>
       <a href="#contenido-principal" className="sr-only z-50 rounded-md bg-white px-4 py-2 font-semibold text-[#17232d] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:ring-2 focus:ring-[#d4aa19]">Saltar al contenido principal</a>
-      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 shadow-[0_2px_8px_rgba(15,23,42,.05)] backdrop-blur">
-        <div className="mx-auto flex min-h-[68px] max-w-[1440px] flex-nowrap items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8 lg:px-12">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="AURUM LAB, inicio">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/88 shadow-[0_2px_8px_rgba(15,23,42,.05)] backdrop-blur-xl">
+        <div className="mx-auto flex min-h-[clamp(56px,4.6vw,68px)] max-w-[1440px] flex-nowrap items-center justify-between gap-[clamp(6px,1vw,16px)] px-[clamp(12px,2vw,32px)]">
+          <Link to="/" className="flex shrink-0 items-center gap-[clamp(7px,.8vw,12px)]" aria-label="AURUM LAB, inicio">
             <img
               src="/brand/aurum-symbol.svg"
               alt="Símbolo de AURUM LAB"
               width="40"
               height="40"
-              className="size-10 shrink-0 object-contain"
+              className="size-[clamp(32px,2.6vw,40px)] shrink-0 object-contain"
               fetchPriority="high"
             />
             <span className="leading-tight">
-              <span className="block text-[17px] font-extrabold tracking-tight text-[#182838]">AURUM<span className="text-[#C5A36B]"> LAB</span></span>
-              <span className="hidden text-[9px] font-medium uppercase tracking-[.15em] text-[#687887] sm:block">Tecnología para joyeros</span>
+              <span className="block text-[clamp(14px,1.12vw,17px)] font-extrabold tracking-tight text-[#182838]">AURUM<span className="text-[#C5A36B]"> LAB</span></span>
+              <span className="hidden text-[clamp(7px,.6vw,9px)] font-medium uppercase tracking-[.15em] text-[#687887] sm:block">Tecnología para joyeros</span>
             </span>
           </Link>
-          <nav className="hidden items-center gap-7 text-[13px] font-medium text-slate-700 lg:flex" aria-label="Navegación principal">
+          <nav className="hidden items-center gap-[clamp(14px,1.8vw,28px)] text-[clamp(11px,.85vw,13px)] font-medium text-slate-700 lg:flex" aria-label="Navegación principal">
             <a href="#soluciones" className="transition hover:text-[#a77a00]">Soluciones</a>
             <a href="#como-funciona" className="transition hover:text-[#a77a00]">Cómo funciona</a>
             <Link to="/herramientas-publicas" className="transition hover:text-[#a77a00]">Herramientas</Link>
@@ -755,20 +755,20 @@ function InicioPublico() {
       <section id="contenido-principal" className="relative isolate scroll-mt-24 overflow-hidden">
         <div className="aurum-ambient-orb pointer-events-none absolute -left-32 top-12 -z-10 size-[28rem] rounded-full bg-[#ffe99b]/70 blur-[90px]" />
         <div className="aurum-ambient-glow pointer-events-none absolute right-[28%] top-20 -z-10 size-64 rounded-full bg-[#e9f1ff]/80 blur-[80px]" />
-        <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[.92fr_1.08fr] lg:gap-8 lg:px-12 lg:pb-32 lg:pt-20">
-          <div className="aurum-hero-enter relative z-10 max-w-[650px]">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-[clamp(24px,3.2vw,48px)] px-[clamp(16px,3.2vw,48px)] pb-[clamp(40px,6vw,88px)] pt-[clamp(32px,4vw,60px)] lg:grid-cols-[.92fr_1.08fr] lg:gap-[clamp(20px,2.2vw,34px)]">
+          <div className="aurum-hero-enter relative z-10 w-full max-w-[650px]">
             
-            <h1 className="mt-6 text-[2.65rem] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d] sm:text-5xl lg:text-[3.8rem]">Gestiona tu taller de joyería y presenta <span className="mt-1 block text-[#00C2B5]">diseños en 3D.</span></h1>
+            <h1 className="mt-[clamp(12px,1.5vw,24px)] text-[clamp(2rem,3.45vw,3.8rem)] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d]">Gestiona tu taller de joyería y presenta <span className="mt-1 block text-[#00C2B5]">diseños en 3D.</span></h1>
 
-            <ul className="mt-7 space-y-4 text-sm font-medium text-[#25323b] sm:text-[15px]">
-              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Calcula cuánto metal necesitas para cada pieza.</span></li>
+            <ul className="mt-[clamp(16px,1.8vw,28px)] space-y-[clamp(10px,1.05vw,16px)] text-[clamp(12px,.95vw,15px)] font-medium text-[#25323b]">
+              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-[clamp(19px,1.55vw,24px)] shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Calcula cuánto metal necesitas para cada pieza.</span></li>
               <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Presenta tus modelos con metales, gemas e iluminación en <strong>AURUM RENDER</strong>.</span></li>
               <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Organiza clientes, cotizaciones y pedidos.</span></li>
             </ul>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-[clamp(18px,2vw,32px)] flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <SolicitarDemo className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d4aa19] bg-[#f8c928] px-6 py-3 text-sm font-extrabold text-[#17232d] shadow-lg shadow-amber-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffdf65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] focus-visible:ring-offset-2" />
             </div>
-            <p className="mt-4 text-xs text-slate-500">Conoce las herramientas y pide una demostración.</p>
+            <p className="mt-[clamp(9px,1vw,16px)] text-[clamp(10px,.75vw,12px)] text-slate-500">Conoce las herramientas y pide una demostración.</p>
           </div>
 
           <AurumProductShowcase />
