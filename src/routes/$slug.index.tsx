@@ -911,7 +911,7 @@ function CatalogoPublicoPage() {
                 <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={config.logo_url} alt="" width={56} height={52} className="h-[clamp(32px,3.1vw,52px)] w-[clamp(36px,3.4vw,56px)] shrink-0 object-contain object-center" onError={() => setLogoError(true)} />
               ) : null}
               <p className="min-w-0 max-w-full truncate text-[clamp(15px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 600 }} aria-label={config.nombre_publico}>
-                {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\\s-])(\\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
+                {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
               </p>
             </div>
             <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-baseline gap-[.32em] whitespace-nowrap text-[clamp(12px,.86vw,16px)] font-extrabold uppercase tracking-[.22em] sm:flex"><span className="font-black text-[#263746]">Showroom</span><span className="font-extrabold text-[#a88a50]">Digital</span></p>
