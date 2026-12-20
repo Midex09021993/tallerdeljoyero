@@ -652,7 +652,7 @@ function CatalogoPublicoPage() {
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
       {campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
-      {(campanaActiva || (config.redes_sociales && Object.values(config.redes_sociales).some((url) => typeof url === "string" && /^https?:\\/\\//i.test(url.trim())))) ? (
+      {(campanaActiva || (config.redes_sociales && Object.values(config.redes_sociales).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim())))) ? (
         <div
           className="relative z-[70] min-h-9 overflow-hidden text-white"
           aria-label={campanaActiva ? "Campaña promocional y redes sociales" : "Redes sociales"}
@@ -674,7 +674,7 @@ function CatalogoPublicoPage() {
                 ["pinterest", "Pinterest", Pin],
               ] as const).map(([key, label, Icon]) => {
                 const href = config.redes_sociales?.[key]?.trim();
-                if (!href || !/^https?:\\/\\//i.test(href)) return null;
+                if (!href || !/^https?:\/\//i.test(href)) return null;
                 return (
                   <a
                     key={key}
@@ -692,7 +692,7 @@ function CatalogoPublicoPage() {
             </nav>
             {campanaActiva ? (() => {
               const mensaje = typeof campanaBarraActiva?.mensaje === "string" ? campanaBarraActiva.mensaje : "";
-              const enlace = typeof campanaBarraActiva?.enlace === "string" && /^https:\\/\\//i.test(campanaBarraActiva.enlace) ? campanaBarraActiva.enlace : "";
+              const enlace = typeof campanaBarraActiva?.enlace === "string" && /^https:\/\//i.test(campanaBarraActiva.enlace) ? campanaBarraActiva.enlace : "";
               const contenido = (
                 <span className="relative z-10 flex min-h-9 items-center justify-center overflow-hidden px-3 text-center text-[9px] font-bold uppercase tracking-[.1em] text-white sm:text-xs sm:tracking-[.12em]">
                   {campanaBarraActiva?.animacion !== false
