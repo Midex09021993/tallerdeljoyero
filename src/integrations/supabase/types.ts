@@ -1132,6 +1132,7 @@ export type Database = {
       catalogo_configuracion: {
         Row: {
           created_at: string
+          color_titulos: string
           descripcion: string | null
           direccion_contacto: string | null
           email_contacto: string | null
@@ -1158,6 +1159,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          color_titulos?: string
           descripcion?: string | null
           direccion_contacto?: string | null
           email_contacto?: string | null
