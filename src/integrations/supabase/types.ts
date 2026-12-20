@@ -6313,6 +6313,12 @@ export type Database = {
         Args: { _slug: string }
         Returns: {
           color_titulos: string
+        }[]
+      }
+      obtener_paleta_catalogo_publico: {
+        Args: { _slug: string }
+        Returns: {
+          color_titulos: string
           color_categorias: string
           color_colecciones: string
         }[]
