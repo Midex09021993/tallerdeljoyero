@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ChevronDown, ChevronRight, Plus, Tags, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -9,6 +9,7 @@ type Categoria = {
   orden: number;
   activo: boolean;
   parent_id: string | null;
+  imagen_portada_url: string | null;
 };
 
 type Props = {
@@ -29,6 +30,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
   const [parentId, setParentId] = useState("");
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  const [subiendoCategoriaId, setSubiendoCategoriaId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [categoriaPendienteEliminar, setCategoriaPendienteEliminar] = useState<Categoria | null>(null);
   const [categoriasExpandidas, setCategoriasExpandidas] = useState<string[]>([]);
@@ -39,7 +41,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
     setError(null);
     const { data, error: queryError } = await supabase
       .from("catalogo_categorias")
-      .select("id, nombre, slug, orden, activo, parent_id")
+      .select("id, nombre, slug, orden, activo, parent_id, imagen_portada_url")
       .eq("participante_id", participanteId)
       .order("orden", { ascending: true })
       .order("nombre", { ascending: true });
@@ -81,6 +83,47 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
       onChanged();
     }
     setGuardando(false);
+  }
+
+  async function cambiarImagenPortada(item: Categoria, event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/") || file.type === "image/svg+xml" || file.type === "image/gif" || file.size > 8 * 1024 * 1024) {
+      setError("Utiliza una fotografía JPG, PNG, WebP o AVIF de hasta 8 MB.");
+      return;
+    }
+    setSubiendoCategoriaId(item.id);
+    setError(null);
+    try {
+      const extension = file.type === "image/png" ? "png" : file.type === "image/avif" ? "avif" : file.type === "image/webp" ? "webp" : "jpg";
+      const destino = participanteId + "/categorias/" + item.slug + "-" + crypto.randomUUID() + "." + extension;
+      const { error: uploadError } = await supabase.storage.from("catalogo-joyas").upload(destino, file, { upsert: false, contentType: file.type });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("catalogo-joyas").getPublicUrl(destino);
+      if (!data?.publicUrl) throw new Error("No se pudo obtener la URL pública de la fotografía.");
+      const { error: updateError } = await supabase.from("catalogo_categorias").update({ imagen_portada_url: data.publicUrl }).eq("id", item.id).eq("participante_id", participanteId);
+      if (updateError) throw updateError;
+      await cargar();
+      onChanged();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo guardar la portada de la categoría.");
+    } finally {
+      setSubiendoCategoriaId(null);
+    }
+  }
+
+  async function quitarImagenPortada(item: Categoria) {
+    setSubiendoCategoriaId(item.id);
+    setError(null);
+    const { error: updateError } = await supabase.from("catalogo_categorias").update({ imagen_portada_url: null }).eq("id", item.id).eq("participante_id", participanteId);
+    if (updateError) setError(updateError.message);
+    else {
+      await cargar();
+      onChanged();
+    }
+    setSubiendoCategoriaId(null);
   }
 
   async function cambiarActivo(item: Categoria) {
@@ -177,9 +220,14 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                         <Tags className="size-4 shrink-0 text-gold" />
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold">{item.nombre}</span>
-                          <span className="block text-[10px] text-muted-foreground">/{item.slug} · Principal · {hijas.length} subcategorías</span>
+                          <span className="block text-[10px] text-muted-foreground">/{item.slug} · Principal · {hijas.length} subcategorías{item.imagen_portada_url ? " · Portada personalizada" : ""}</span>
                         </span>
                       </button>
+                      <label className="relative shrink-0 cursor-pointer rounded-lg border border-gold/35 px-2 py-1.5 text-[10px] font-semibold text-gold hover:bg-gold/5">
+                        {subiendoCategoriaId === item.id ? "Subiendo…" : item.imagen_portada_url ? "Cambiar foto" : "Foto portada"}
+                        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={subiendoCategoriaId !== null} onChange={(event) => void cambiarImagenPortada(item, event)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                      </label>
+                      {item.imagen_portada_url ? <button type="button" onClick={() => void quitarImagenPortada(item)} disabled={subiendoCategoriaId !== null} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px]">Automática</button> : null}
                       <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setError(null); setCategoriasExpandidas((actual) => actual.includes(item.id) ? actual : [...actual, item.id]); requestAnimationFrame(() => nombreInputRef.current?.focus()); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
                       <button type="button" onClick={() => void cambiarActivo(item)} className="shrink-0 rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{item.activo ? "Activa" : "Oculta"}</button>
                       <button type="button" onClick={() => setCategoriaPendienteEliminar(item)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-destructive/5 hover:text-destructive" aria-label={`Eliminar ${item.nombre}`}><Trash2 className="size-4" /></button>
