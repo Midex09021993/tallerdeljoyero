@@ -3,6 +3,7 @@ import { ArrowUpDown, Box, Filter, Menu, Search, SlidersHorizontal, X } from "lu
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
+import { normalizarSlugCategoria } from "@/lib/catalogo-categoria-slug";
 
 type Row = {
   slug: string;
@@ -23,10 +24,6 @@ type Row = {
   created_at?: string | null;
 };
 
-function normalizar(value: string) {
-  return value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
 export const Route = createFileRoute("/$slug/categoria/$categoria")({
   head: ({ params }) => ({
     meta: [
@@ -41,7 +38,7 @@ export const Route = createFileRoute("/$slug/categoria/$categoria")({
 function CategoriaPublicaPage() {
   const { slug, categoria } = Route.useParams();
   const catalogoSlug = slug.trim().toLowerCase();
-  const categoriaSlug = categoria.trim().toLowerCase();
+  const categoriaSlug = normalizarSlugCategoria(categoria);
   const [busqueda, setBusqueda] = useState("");
   const [orden, setOrden] = useState("recientes");
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
@@ -69,10 +66,10 @@ function CategoriaPublicaPage() {
   const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRows[0]?.color_titulos ?? "") ? colorTitulosRows[0].color_titulos : "#174633";
   const config = rows[0];
   const categorias = Array.from(new Set(rows.map((row) => row.categoria).filter((value): value is string => Boolean(value))));
-  const categoriaActual = categorias.find((item) => normalizar(item) === categoriaSlug);
+  const categoriaActual = categorias.find((item) => normalizarSlugCategoria(item) === categoriaSlug);
   const productos = useMemo(() => {
     const unique = new Map<string, Row>();
-    rows.filter((row) => row.producto_id && row.categoria && normalizar(row.categoria) === categoriaSlug)
+    rows.filter((row) => row.producto_id && row.categoria && normalizarSlugCategoria(row.categoria) === categoriaSlug)
       .forEach((row) => { if (row.producto_id && !unique.has(row.producto_id)) unique.set(row.producto_id, row); });
     const query = busqueda.trim().toLowerCase();
     const result = Array.from(unique.values()).filter((item) => !query || [item.nombre, item.codigo, item.descripcion_producto].join(" ").toLowerCase().includes(query));
@@ -107,7 +104,7 @@ function CategoriaPublicaPage() {
         {menuAbierto ? <nav className="absolute inset-x-0 top-full z-[110] max-h-[70vh] overflow-y-auto border-b border-[#1f1b1815] bg-white px-4 pb-4 shadow-[0_14px_28px_rgba(0,0,0,.14)]" aria-label="Menú principal">
           <Link onClick={() => setMenuAbierto(false)} to="/$slug" params={{ slug: catalogoSlug }} className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inicio</Link>
           <p className="px-2 pb-2 pt-4 text-[10px] font-bold uppercase tracking-[.16em] text-[#9a7946]">Categorías</p>
-          {categorias.map((item) => <Link key={item} onClick={() => setMenuAbierto(false)} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizar(item) }} className={"block rounded-lg px-2 py-3 text-sm " + (item === categoriaActual ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#30271e] hover:bg-[#f7f4ef]")}>{item}</Link>)}
+          {categorias.map((item) => <Link key={item} onClick={() => setMenuAbierto(false)} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-2 py-3 text-sm " + (item === categoriaActual ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#30271e] hover:bg-[#f7f4ef]")}>{item}</Link>)}
         </nav> : null}
       </header>
       <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
@@ -128,7 +125,7 @@ function CategoriaPublicaPage() {
               <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Categorías</p>
               <div className="space-y-1">
                 <Link to="/$slug" params={{ slug: catalogoSlug }} className="block rounded-lg px-3 py-2 text-xs text-[#746b62] hover:bg-[#f7f4ef]">Todas</Link>
-                {categorias.map((item) => <Link key={item} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizar(item) }} className={"block rounded-lg px-3 py-2 text-xs transition " + (item === categoriaActual ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef]")}>{item}</Link>)}
+                {categorias.map((item) => <Link key={item} to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-3 py-2 text-xs transition " + (item === categoriaActual ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef]")}>{item}</Link>)}
               </div>
             </div>
             <div>
