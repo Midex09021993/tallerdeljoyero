@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Box, ChevronLeft, ChevronRight, Gem, HeartHandshake, MessageCircle, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
+import { ArrowRight, BookOpen, Box, Filter, ChevronLeft, ChevronRight, Gem, HeartHandshake, MessageCircle, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
@@ -177,6 +177,7 @@ function CatalogoPublicoPage() {
   const slugReservado = RESERVED_SLUGS.has(slugNormalizado);
   const loaderData = Route.useLoaderData();
   const [categoria, setCategoria] = useState("Todos");
+  const [filtrosCatalogoAbiertos, setFiltrosCatalogoAbiertos] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [carrito, setCarrito] = useState<LineaCarrito[]>([]);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
@@ -853,15 +854,18 @@ function CatalogoPublicoPage() {
           </div>
         </section>
         <div className="flex flex-col gap-5">
-          <div className="text-center">
+          <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-3xl">Todos los productos</h2>
+            <button type="button" onClick={() => setFiltrosCatalogoAbiertos((open) => !open)} aria-expanded={filtrosCatalogoAbiertos} aria-controls="filtros-catalogo-publico" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#ded8ce] bg-white px-4 py-2 text-xs font-semibold text-[#29231d] transition-colors hover:border-[#b89a5b]">
+              <Filter className="size-4" /> Filtros
+            </button>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div id="filtros-catalogo-publico" className={(filtrosCatalogoAbiertos ? "flex " : "hidden ") + "flex-col gap-2 sm:flex-row"}>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8b8178]" />
               <input value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar modelo…" className="h-10 w-full rounded-full border border-[#1f1b1820] bg-white pl-9 pr-4 text-sm outline-none sm:w-64" />
             </div>
-            <select value={categoria} onChange={(event) => setCategoria(event.target.value)} className="h-10 rounded-full border border-[#1f1b1820] bg-white px-4 text-xs font-semibold">
+            <select value={categoria} onChange={(event) => setCategoria(event.target.value)} aria-label="Filtrar por categoría" className="h-10 rounded-full border border-[#1f1b1820] bg-white px-4 text-xs font-semibold">
               {categorias.map((item) => <option key={item}>{item}</option>)}
             </select>
           </div>
