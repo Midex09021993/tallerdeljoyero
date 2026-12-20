@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, GripVertical, Grid2X2, Image as ImageIcon, LayoutList, MoreHorizontal, Pencil, Plus, Search, Sparkles, Settings, Tags, X } from "lucide-react";
@@ -562,6 +562,24 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [visible, setVisible] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const formularioRef = useRef<HTMLFormElement | null>(null);
+  const scrollFormularioAntesDeArchivoRef = useRef<number | null>(null);
+
+  function capturarScrollFormulario() {
+    scrollFormularioAntesDeArchivoRef.current = formularioRef.current?.scrollTop ?? 0;
+  }
+
+  // Restaurar el punto exacto del formulario después de seleccionar/subir archivos.
+  useEffect(() => {
+    if (subiendoImagenes || subiendoCarrusel || subiendoLogo) return;
+    const scrollGuardado = scrollFormularioAntesDeArchivoRef.current;
+    if (scrollGuardado === null) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (formularioRef.current) formularioRef.current.scrollTop = scrollGuardado;
+      scrollFormularioAntesDeArchivoRef.current = null;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [subiendoImagenes, subiendoCarrusel, subiendoLogo, imagenesPortada, enlacesCarrusel, logoUrl, error]);
 
   // Mantener la página de fondo inmóvil mientras se edita la configuración del catálogo.
   useEffect(() => {
@@ -622,7 +640,6 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
 
   async function subirImagenesPortada(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget as HTMLInputElement;
-    const formulario = input.closest("form");
     const files = Array.from(input.files ?? []) as File[];
     input.value = "";
     // Evita que el foco del input oculto haga saltar el scroll al terminar el selector.
@@ -647,12 +664,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         if (!data?.publicUrl) throw new Error("No se pudo obtener la URL pública de una imagen.");
         nuevas.push(data.publicUrl);
       }
-      const scrollFormulario = formulario?.scrollTop ?? 0;
       setImagenesPortada(actual => [...actual, ...nuevas].slice(0, 10));
-      // La cuadrícula crece al añadir miniaturas: conservar la posición dentro del formulario.
-      window.requestAnimationFrame(() => {
-        if (formulario instanceof HTMLElement) formulario.scrollTop = scrollFormulario;
-      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudieron subir las imágenes.");
     } finally {
@@ -860,19 +872,19 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   }
 
   return (
-    <div className="aurum-erp-theme text-foreground fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-ink/45 px-3 py-3 backdrop-blur-md sm:px-4 sm:py-5">
+    <div className="aurum-erp-theme text-foreground fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-ink/45 px-3 py-3 backdrop-blur-md sm:px-4 sm:py-5">
       <div className="mx-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl flex-col overflow-hidden rounded-[28px] border border-gold/35 bg-background shadow-raised ring-1 ring-border/70 sm:max-h-[calc(100dvh-2.5rem)]">
         <div className="relative flex shrink-0 items-center justify-between overflow-hidden border-b border-border bg-gradient-to-r from-background via-card to-surface-muted px-5 py-5 sm:px-7 sm:py-6">
           <div className="pointer-events-none absolute -right-8 -top-14 size-36 rounded-full border border-gold/15" /><div className="pointer-events-none absolute -right-1 -top-8 size-24 rounded-full border border-gold/20" />
           <div className="relative"><p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.24em] text-gold-deep"><span className="h-px w-5 bg-gold" /> Catálogo público · Personalización</p><h2 className="mt-1.5 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Configurar catálogo</h2><p className="mt-1 text-xs text-muted-foreground">Construye una experiencia de marca cuidada y lista para tus clientes.</p></div>
           <button type="button" onClick={onClose} aria-label="Cerrar configuración" className="relative rounded-full border border-border bg-card/80 p-2 text-muted-foreground transition hover:border-gold hover:bg-card"><X className="size-5" /></button>
         </div>
-        <form onSubmit={guardar} className="min-h-0 flex-1 overflow-y-auto overscroll-contain grid content-start gap-5 bg-background p-4 sm:grid-cols-2 sm:gap-6 sm:p-7">
+        <form ref={formularioRef} onSubmit={guardar} onPointerDownCapture={event => { if ((event.target as HTMLElement).closest('input[type="file"]')) capturarScrollFormulario(); }} className="min-h-0 flex-1 overflow-y-auto overscroll-none [scrollbar-gutter:stable] grid content-start gap-5 bg-background p-4 sm:grid-cols-2 sm:gap-6 sm:p-7">
           <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
             <div><p className="text-sm font-semibold">Imágenes de portada</p><p className="mt-1 text-xs font-normal text-muted-foreground">Sube hasta 10 fotografías. Se alternarán automáticamente en la portada pública.</p></div>
             <label className="relative inline-flex w-fit cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-border px-3 py-2.5 text-xs font-semibold">
               <ImageIcon className="size-4" /> {subiendoImagenes ? "Subiendo imágenes…" : "Añadir imágenes"}
-              <input type="file" accept="image/*" multiple disabled={subiendoImagenes || imagenesPortada.length >= 10} onChange={subirImagenesPortada} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
+              <input type="file" accept="image/*" multiple disabled={subiendoImagenes || imagenesPortada.length >= 10} onFocus={capturarScrollFormulario} onChange={subirImagenesPortada} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
             </label>
             {imagenesPortada.length ? <>
               <p className="text-[11px] text-muted-foreground">Arrastra las fotografías para cambiar el orden. También puedes usar las flechas.</p>
@@ -994,7 +1006,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
             <div className="grid gap-4 border-t border-border bg-surface-muted/50 p-4 sm:p-5">
               <label className={`inline-flex w-fit items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${subiendoCarrusel ? "cursor-wait border-gold bg-accent text-accent-foreground" : "cursor-pointer border-border hover:border-gold hover:bg-accent/50"}`}>
                 {subiendoCarrusel ? <span className="size-4 animate-spin rounded-full border-2 border-gold/30 border-t-gold-deep" aria-hidden="true" /> : <ImageIcon className="size-4" />} {subiendoCarrusel ? "Subiendo archivos…" : "Añadir imágenes o videos"}
-                <input type="file" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime" multiple disabled={subiendoCarrusel || enlacesCarrusel.length >= 10} onChange={subirImagenesCarrusel} className="sr-only" />
+                <input type="file" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime" multiple disabled={subiendoCarrusel || enlacesCarrusel.length >= 10} onFocus={capturarScrollFormulario} onChange={subirImagenesCarrusel} className="sr-only" />
               </label>
               <p className="text-[11px] text-muted-foreground">Límites por archivo: imágenes hasta 15 MB · videos hasta 80 MB. Si eliges un archivo que supere el límite, verás una advertencia antes de iniciar la subida.</p>
               {progresoCarrusel ? <div role="status" aria-live="polite" className={`space-y-2 rounded-xl border px-3 py-3 text-xs ${subiendoCarrusel ? "border-gold/40 bg-accent text-accent-foreground" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
@@ -1104,7 +1116,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                 <label className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-border px-4 py-2.5 text-xs font-semibold hover:border-gold/50">
                   {subiendoLogo ? "Subiendo…" : logoUrl ? "Cambiar logo" : "Subir logo personalizado"}
-                  <input type="file" accept="image/*" disabled={subiendoLogo || guardando} onChange={subirLogoShowroom} className="sr-only" />
+                  <input type="file" accept="image/*" disabled={subiendoLogo || guardando} onFocus={capturarScrollFormulario} onChange={subirLogoShowroom} className="sr-only" />
                 </label>
                 {logoUrl ? <button type="button" onClick={eliminarLogoShowroom} disabled={guardando || subiendoLogo} className="rounded-xl border border-destructive/30 px-3 py-2.5 text-xs font-semibold text-destructive hover:bg-destructive/5 disabled:opacity-50">{guardando ? "Eliminando…" : "Eliminar logo"}</button> : null}
               </div>
