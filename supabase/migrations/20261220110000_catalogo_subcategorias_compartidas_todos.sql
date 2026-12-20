@@ -30,7 +30,10 @@ declare
   v_raiz record;
 begin
   if pg_trigger_depth() > 1 then
-    return coalesce(new, old);
+    if tg_op = 'DELETE' then
+      return old;
+    end if;
+    return new;
   end if;
 
   if tg_op = 'DELETE' then
