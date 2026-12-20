@@ -5,7 +5,7 @@ const faqs = [
   { q: "¿Necesito tener una página web para usar AURUM CATÁLOGO?", a: "No. Puedes comenzar con el catálogo público alojado en AURUM LAB y compartir su enlace con tus clientes." },
   { q: "¿Puedo compartir mi catálogo por WhatsApp?", a: "Sí. El catálogo público permite compartir el enlace y recibir consultas de clientes por los canales de contacto configurados." },
   { q: "¿En qué planes está incluido el catálogo?", a: "El catálogo público está incluido en los planes Taller y Profesional." },
-  { q: "¿Puedo integrar el catálogo en mi página actual?", a: "La integración dentro de una web existente está en preparación. Todavía no está habilitada para contratación." },
+  { q: "¿Puedo integrar el catálogo en mi página actual?", a: "Sí. La integración del catálogo en una web existente está incluida en los planes Taller y Profesional. Su habilitación se realizará progresivamente mientras completamos la implementación técnica." },
   { q: "¿Puedo tener una tienda con mi propio dominio?", a: "La modalidad de tienda con dominio propio está en preparación. Su disponibilidad y condiciones se comunicarán cuando esté habilitada." },
   { q: "¿El catálogo permite cobrar online?", a: "La disponibilidad de un catálogo público no implica que los pagos online estén habilitados. Consulta las funciones vigentes antes de ofrecer medios de pago." },
 ];
@@ -97,7 +97,7 @@ function AurumStoresPage() {
           <div className="mx-auto mb-8 max-w-3xl text-center">
             <p className="text-xs font-extrabold uppercase tracking-[.22em] text-[#00A99E]">Tu joyería merece su propio espacio</p>
             <h2 id="formatos-title" className="mt-3 text-3xl font-black tracking-tight text-[#182838] sm:text-4xl">Una tienda digital. La dirección que mejor va con tu marca.</h2>
-            <p className="mt-3 text-base leading-7 text-[#687887]">Comienza con una dirección lista para compartir o prepara tu presencia con un dominio propio.</p>
+            <p className="mt-3 text-base leading-7 text-[#687887]">Comparte tu catálogo desde AURUM LAB o intégralo en la página web que ya utiliza tu joyería.</p>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
@@ -128,14 +128,14 @@ function AurumStoresPage() {
               <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F0EDE6] px-4 py-3">
                 <span aria-hidden="true" className="text-sm text-[#718096]">⌑</span>
                 <p className="min-w-0 truncate text-sm font-extrabold text-[#182838]">tuweb.com/catalogo</p>
-                <span className="ml-auto shrink-0 rounded-full bg-[#EAE6DE] px-2.5 py-1 text-[10px] font-bold text-[#182838]">En preparación</span>
+                <span className="ml-auto shrink-0 rounded-full bg-[#E8F5EE] px-2.5 py-1 text-[10px] font-bold text-[#18794e]">Incluido en ambos planes</span>
               </div>
               <div className="mt-7 flex items-center gap-3">
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-[#EAE6DE] text-[#182838]"><Globe2 className="size-5" aria-hidden="true" /></div>
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En tu web</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Integra AURUM CATÁLOGO en la web que ya tiene tu joyería, conservando su diseño e identidad.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Integra AURUM CATÁLOGO en la web que ya tiene tu joyería, conservando su diseño e identidad. Esta modalidad está incluida tanto en Taller como en Profesional; su habilitación técnica está en desarrollo.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Tu catálogo dentro de tu página actual.</li>
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Conserva la identidad visual de tu sitio.</li>
@@ -177,7 +177,7 @@ function AurumStoresPage() {
             <div className="flex gap-3"><ShieldCheck className="mt-1 size-5 shrink-0 text-[#00A99E]" aria-hidden="true" /><div><h3 className="font-bold">Una gestión centralizada</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Organiza productos y colecciones desde AURUM LAB.</p></div></div>
             <div className="flex gap-3"><Gem className="mt-1 size-5 shrink-0 text-[#92734B]" aria-hidden="true" /><div><h3 className="font-bold">Presentación de tus joyas</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Da visibilidad a tus fotografías y piezas.</p></div></div>
             <div className="flex gap-3"><Cloud className="mt-1 size-5 shrink-0 text-[#182838]" aria-hidden="true" /><div><h3 className="font-bold">Un enlace para compartir</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Comparte el catálogo en tus canales digitales.</p></div></div>
-            <div className="flex gap-3"><Globe2 className="mt-1 size-5 shrink-0 text-[#00A99E]" aria-hidden="true" /><div><h3 className="font-bold">Opciones para crecer</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Conoce las modalidades que estamos preparando.</p></div></div>
+            <div className="flex gap-3"><Globe2 className="mt-1 size-5 shrink-0 text-[#00A99E]" aria-hidden="true" /><div><h3 className="font-bold">Opciones para crecer</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Integra tu catálogo en tu web y administra productos y colecciones desde un solo lugar.</p></div></div>
           </div>
         </div>
       </section>
