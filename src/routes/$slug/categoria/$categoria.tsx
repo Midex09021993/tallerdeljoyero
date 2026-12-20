@@ -110,7 +110,7 @@ function CategoriaPublicaPage() {
     : "Precio a consultar";
 
   return (
-    <main className="min-h-screen text-[#29231d]" style={{ backgroundColor: colorFondo }}>
+    <main className="min-h-screen [scrollbar-gutter:stable] text-[#29231d]" style={{ backgroundColor: colorFondo }}>
       <header className="sticky top-0 z-[100] border-b border-[#1f1b1815] bg-white/95 px-3 py-2.5 shadow-[0_3px_14px_rgba(30,25,18,.04)] backdrop-blur sm:px-8 sm:py-3">
         <div className="relative mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3">
           <div className="flex min-w-0 items-center gap-2">
