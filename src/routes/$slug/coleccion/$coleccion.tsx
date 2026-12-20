@@ -25,7 +25,7 @@ type Row = {
 
 export const Route = createFileRoute("/$slug/coleccion/$coleccion")({
   validateSearch: (search: Record<string, unknown>) => ({
-    embed: search.embed === true || search.embed === "true",
+    embed: search.embed === true || search.embed === "true" ? true : undefined,
   }),
   head: ({ params, search }) => ({
     meta: [
@@ -81,7 +81,7 @@ function ColeccionPublicaPage() {
     <main className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
       {!embed ? <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-5 py-5 sm:px-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          <Link to="/$slug" params={{ slug: catalogoSlug }} search={{ embed }} className="inline-flex items-center gap-2 text-xs font-semibold"><ArrowLeft className="size-4" /> {config.nombre_publico}</Link>
+          <Link to="/$slug" params={{ slug: catalogoSlug }} search={embed ? { embed: true } : {}} className="inline-flex items-center gap-2 text-xs font-semibold"><ArrowLeft className="size-4" /> {config.nombre_publico}</Link>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void navigator.share?.({ title: config.coleccion_nombre ?? "Colección", url: window.location.href })} className="rounded-full border border-[#1f1b1820] px-3 py-2 text-xs font-semibold"><Share2 className="mr-1.5 inline size-3.5" /> Compartir</button>
             {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noreferrer" className="rounded-full bg-[#1f1b18] px-3.5 py-2 text-xs font-semibold text-white">WhatsApp</a> : null}
@@ -96,7 +96,7 @@ function ColeccionPublicaPage() {
         <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {productos.map((producto) => (
             <article key={producto.producto_id} className="group">
-              <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/coleccion/${coleccionSlug}`, embed }} className="block">
+              <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/coleccion/${coleccionSlug}`, ...(embed ? { embed: true } : {}) }} className="block">
                 <div className="relative aspect-square overflow-hidden rounded-[22px] bg-white">
                   {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} className="size-full object-contain p-4 transition duration-700 group-hover:scale-[1.025]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center"><Box className="size-10 text-[#8a6b36]" /></div>}
                 </div>
