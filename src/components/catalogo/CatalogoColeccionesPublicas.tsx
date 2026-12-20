@@ -8,12 +8,14 @@ type CatalogoColeccionesPublicasProps = {
   colecciones: readonly ColeccionPublica[];
   slug: string;
   colorTitulos: string;
+  colorColecciones: string;
 };
 
 export function CatalogoColeccionesPublicas({
   colecciones,
   slug,
   colorTitulos,
+  colorColecciones,
 }: CatalogoColeccionesPublicasProps) {
   const carruselRef = useRef<HTMLDivElement>(null);
   const [controlesVisibles, setControlesVisibles] = useState(false);
@@ -30,7 +32,7 @@ export function CatalogoColeccionesPublicas({
   return (
     <section aria-labelledby="colecciones-publicas-titulo" className="mb-12">
       <div className="mb-6 flex justify-center text-center">
-        <h2 id="colecciones-publicas-titulo" className="font-display text-3xl sm:text-4xl" style={{ color: colorTitulos }}>
+        <h2 id="colecciones-publicas-titulo" className="font-display text-3xl sm:text-4xl" style={{ color: colorColecciones }}>
           Nuestras colecciones
         </h2>
       </div>
