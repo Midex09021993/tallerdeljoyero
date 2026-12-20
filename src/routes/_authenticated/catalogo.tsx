@@ -581,7 +581,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     return () => window.cancelAnimationFrame(frame);
   }, [subiendoImagenes, subiendoCarrusel, subiendoLogo, imagenesPortada, enlacesCarrusel, logoUrl, error]);
 
-  // Mantener el fondo inmóvil y cerrar el diálogo con Escape.
+  // Mantener la página de fondo inmóvil durante toda la sesión del diálogo.
   useEffect(() => {
     if (!open) return;
     const overflowAnterior = document.body.style.overflow;
@@ -593,17 +593,22 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
     if (anchoBarra > 0) document.body.style.paddingRight = `${anchoBarra}px`;
+    return () => {
+      document.body.style.overflow = overflowAnterior;
+      document.documentElement.style.overflow = htmlOverflowAnterior;
+      document.body.style.paddingRight = paddingDerechoAnterior;
+      window.scrollTo({ left: scrollXAnterior, top: scrollYAnterior, behavior: "auto" });
+    };
+  }, [open]);
+
+  // Escape cierra el diálogo solo cuando no hay una operación en curso.
+  useEffect(() => {
+    if (!open) return;
     const manejarTeclado = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !guardando && !subiendoImagenes && !subiendoCarrusel && !subiendoLogo) onClose();
     };
     window.addEventListener("keydown", manejarTeclado);
-    return () => {
-      window.removeEventListener("keydown", manejarTeclado);
-      document.body.style.overflow = overflowAnterior;
-      document.documentElement.style.overflow = htmlOverflowAnterior;
-      document.body.style.paddingRight = paddingDerechoAnterior;
-      window.scrollTo({ left: scrollXAnterior, top: scrollYAnterior, behavior: "instant" });
-    };
+    return () => window.removeEventListener("keydown", manejarTeclado);
   }, [open, guardando, subiendoImagenes, subiendoCarrusel, subiendoLogo, onClose]);
 
   useEffect(() => {
