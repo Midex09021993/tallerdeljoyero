@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { RefreshCw, Globe2, CreditCard, Store } from "lucide-react";
-import { actualizarIntegracionAurumStores, listarIntegracionesAurumStores, registrarDominioIntegracionAurumStores, verificarDominioIntegracionAurumStores } from "@/lib/aurum-stores-integraciones.functions";
+import { actualizarIntegracionAurumStores, listarIntegracionesAurumStores, registrarDominioIntegracionAurumStores, revocarDominioIntegracionAurumStores, verificarDominioIntegracionAurumStores } from "@/lib/aurum-stores-integraciones.functions";
 
 const ESTADOS = [
   ["recibida", "Recibida"],
@@ -74,6 +74,12 @@ export function AurumStoresIntegracionesOwner() {
     onSuccess: async () => { toast.success("Dominio verificado y habilitado para integración."); await queryClient.invalidateQueries({ queryKey: ["aurum-stores-integraciones-owner"] }); },
     onError: (err) => toast.error(err instanceof Error ? err.message : "No se pudo verificar el DNS."),
   });
+  const revocarDominio = useServerFn(revocarDominioIntegracionAurumStores);
+  const revokeMutation = useMutation({
+    mutationFn: (id: string) => revocarDominio({ data: { id } }),
+    onSuccess: async () => { toast.success("Dominio revocado. El iframe dejará de estar autorizado."); await queryClient.invalidateQueries({ queryKey: ["aurum-stores-integraciones-owner"] }); },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "No se pudo revocar el dominio."),
+  });
   const mutation = useMutation({
     mutationFn: (input: { id: string; estado?: string; pago_estado?: string; notas_internas?: string }) => actualizar({ data: input }),
     onSuccess: async () => {
@@ -133,7 +139,7 @@ export function AurumStoresIntegracionesOwner() {
 
       <section className="rounded-2xl border border-border bg-card">
         <header className="border-b border-border p-4"><h2 className="font-semibold">Dominios y verificación</h2><p className="mt-1 text-xs text-muted-foreground">Los dominios verificados son los únicos que pueden autorizar el iframe mediante la política CSP.</p></header>
-        {dominios.length === 0 ? <p className="p-5 text-sm text-muted-foreground">Aún no hay dominios registrados.</p> : <div className="divide-y divide-border">{dominios.map((d) => <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="text-sm font-semibold">{d.dominio}</p><p className="mt-1 text-xs text-muted-foreground">Token DNS TXT: <code className="break-all">{d.token_verificacion}</code></p><p className="mt-1 text-xs text-muted-foreground">Nombre TXT: <code>_aurum-stores.{d.dominio}</code></p><p className="mt-1 text-xs text-muted-foreground">Registrado: {fecha(d.created_at)}</p></div><div className="flex items-center gap-2"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${d.estado === "verificado" ? "bg-emerald-500/10 text-emerald-700" : d.estado === "revocado" ? "bg-destructive/10 text-destructive" : "bg-amber-500/10 text-amber-700"}`}>{d.estado}</span>{d.estado === "pendiente" ? <button type="button" disabled={verifyMutation.isPending} onClick={() => verifyMutation.mutate(d.id)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50">Verificar DNS</button> : null}</div></div>)}</div>}
+        {dominios.length === 0 ? <p className="p-5 text-sm text-muted-foreground">Aún no hay dominios registrados.</p> : <div className="divide-y divide-border">{dominios.map((d) => <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="text-sm font-semibold">{d.dominio}</p><p className="mt-1 text-xs text-muted-foreground">Token DNS TXT: <code className="break-all">{d.token_verificacion}</code></p><p className="mt-1 text-xs text-muted-foreground">Nombre TXT: <code>_aurum-stores.{d.dominio}</code></p><p className="mt-1 text-xs text-muted-foreground">Registrado: {fecha(d.created_at)}</p></div><div className="flex items-center gap-2"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${d.estado === "verificado" ? "bg-emerald-500/10 text-emerald-700" : d.estado === "revocado" ? "bg-destructive/10 text-destructive" : "bg-amber-500/10 text-amber-700"}`}>{d.estado}</span>{d.estado === "pendiente" ? <button type="button" disabled={verifyMutation.isPending} onClick={() => verifyMutation.mutate(d.id)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50">Verificar DNS</button> : null}{d.estado !== "revocado" ? <button type="button" disabled={revokeMutation.isPending} onClick={() => revokeMutation.mutate(d.id)} className="rounded-lg border border-destructive/40 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/5 disabled:opacity-50">Revocar</button> : null}</div></div>)}</div>}
         <div className="border-t border-border p-4 text-xs text-muted-foreground">
           <p className="font-semibold text-foreground">Verificación DNS real</p>
           <p className="mt-1">En el proveedor DNS del dominio, crea un registro TXT con el nombre <code>_aurum-stores</code> y pega exactamente el token mostrado. Cuando se propague, pulsa «Verificar DNS».</p>
