@@ -696,7 +696,20 @@ function CatalogoPublicoPage() {
                       ? "grid size-7 place-items-center rounded-full bg-white text-[#087d66] transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                       : "grid size-7 place-items-center rounded-full text-white transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"}
                   >
-                    <Icon className={key === "facebook" ? "size-[17px] fill-current stroke-[1.5]" : "size-[17px] stroke-[2]"} />
+                    {key === "facebook" ? (
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[19px]">
+                        <defs>
+                          <mask id="facebook-transparent-cutout">
+                            <rect width="24" height="24" fill="black" />
+                            <circle cx="12" cy="12" r="12" fill="white" />
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" fill="black" />
+                          </mask>
+                        </defs>
+                        <circle cx="12" cy="12" r="12" fill="white" mask="url(#facebook-transparent-cutout)" />
+                      </svg>
+                    ) : (
+                      <Icon className="size-[17px] stroke-[2]" />
+                    )}
                   </a>
                 );
               })}
