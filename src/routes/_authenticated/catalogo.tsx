@@ -581,6 +581,28 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     return () => window.cancelAnimationFrame(frame);
   }, [subiendoImagenes, subiendoCarrusel, subiendoLogo, imagenesPortada, enlacesCarrusel, logoUrl, error]);
 
+  // Algunos navegadores desplazan el formulario al abrir el selector nativo.
+  // Recuperar la posición al volver al navegador, incluso si el usuario cancela.
+  useEffect(() => {
+    if (!open) return;
+    const restaurarScroll = () => {
+      const scrollGuardado = scrollFormularioAntesDeArchivoRef.current;
+      if (scrollGuardado === null) return;
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (formularioRef.current) formularioRef.current.scrollTop = scrollGuardado;
+          scrollFormularioAntesDeArchivoRef.current = null;
+        });
+      });
+    };
+    window.addEventListener("focus", restaurarScroll);
+    document.addEventListener("visibilitychange", restaurarScroll);
+    return () => {
+      window.removeEventListener("focus", restaurarScroll);
+      document.removeEventListener("visibilitychange", restaurarScroll);
+    };
+  }, [open]);
+
   // Mantener la página de fondo inmóvil durante toda la sesión del diálogo.
   useEffect(() => {
     if (!open) return;
@@ -1024,9 +1046,9 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
             </summary>
             <div className="grid gap-4 border-t border-border bg-surface-muted/50 p-4 sm:p-5">
-              <label onPointerDown={capturarScrollFormulario} className={`inline-flex w-fit items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${subiendoCarrusel ? "cursor-wait border-gold bg-accent text-accent-foreground" : "cursor-pointer border-border hover:border-gold hover:bg-accent/50"}`}>
+              <label onPointerDownCapture={capturarScrollFormulario} className={`relative inline-flex w-fit items-center gap-2 overflow-hidden rounded-xl border px-3 py-2.5 text-xs font-semibold transition duration-200 active:scale-[.98] ${subiendoCarrusel ? "cursor-wait border-gold bg-accent text-accent-foreground" : "cursor-pointer border-border hover:border-gold hover:bg-accent/50"}`}>
                 {subiendoCarrusel ? <span className="size-4 animate-spin rounded-full border-2 border-gold/30 border-t-gold-deep" aria-hidden="true" /> : <ImageIcon className="size-4" />} {subiendoCarrusel ? "Subiendo archivos…" : "Añadir imágenes o videos"}
-                <input type="file" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime" multiple disabled={subiendoCarrusel || enlacesCarrusel.length >= 10} onFocus={capturarScrollFormulario} onClick={capturarScrollFormulario} onChange={subirImagenesCarrusel} className="sr-only" />
+                <input type="file" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime" multiple disabled={subiendoCarrusel || enlacesCarrusel.length >= 10} onFocus={capturarScrollFormulario} onClick={capturarScrollFormulario} onChange={subirImagenesCarrusel} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-wait" aria-label="Seleccionar imágenes o videos para el carrusel" />
               </label>
               <p className="text-[11px] text-muted-foreground">Límites por archivo: imágenes hasta 15 MB · videos hasta 80 MB. Si eliges un archivo que supere el límite, verás una advertencia antes de iniciar la subida.</p>
               {progresoCarrusel ? <div role="status" aria-live="polite" className={`space-y-2 rounded-xl border px-3 py-3 text-xs ${subiendoCarrusel ? "border-gold/40 bg-accent text-accent-foreground" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
