@@ -301,6 +301,11 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
 
   if (!open) return null;
 
+  const categoriasFormulario = [...new Set([
+    ...(categorias.length ? categorias : CATEGORIAS_PREDETERMINADAS),
+    ...(form.categoria ? [form.categoria] : []),
+  ])];
+
   async function analizarFichaPdf(file?: File) {
     if (file && file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       setError("Selecciona un archivo PDF válido."); return;
@@ -610,7 +615,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
             <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:col-span-2">
               <label className="grid min-w-0 gap-1.5 text-xs font-semibold">Categoría
                 <select value={form.categoria} onChange={(e) => { setForm(v => ({ ...v, categoria: e.target.value })); setSubcategoria(""); }} className={input}>
-                  {[...new Set([...CATEGORIAS_PREDETERMINADAS, ...(form.categoria && !CATEGORIAS_PREDETERMINADAS.includes(form.categoria as (typeof CATEGORIAS_PREDETERMINADAS)[number]) ? [form.categoria] : [])])].map((categoria) => <option key={categoria} value={categoria}>{categoria}</option>)}
+                  {categoriasFormulario.map((categoria) => <option key={categoria} value={categoria}>{categoria}</option>)}
                 </select>
                 <span className="text-[10px] font-normal text-muted-foreground">Categoría principal de la joya.</span>
               </label>
