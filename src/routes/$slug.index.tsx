@@ -692,9 +692,7 @@ function CatalogoPublicoPage() {
                     rel="noopener noreferrer"
                     aria-label={label}
                     title={label}
-                    className={key === "facebook"
-                      ? "grid size-7 place-items-center rounded-full bg-white text-[#087d66] transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-                      : "grid size-7 place-items-center rounded-full text-white transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"}
+                    className="grid size-7 place-items-center rounded-full text-white transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                   >
                     {key === "facebook" ? (
                       <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[17px]">
