@@ -1192,6 +1192,9 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          color_titulos?: string
+          color_categorias?: string
+          color_colecciones?: string
           created_at?: string
           descripcion?: string | null
           direccion_contacto?: string | null
