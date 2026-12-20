@@ -263,7 +263,7 @@ function ContactoFlotante() {
   // La landing del curso es pública: evita consultar sesión para mostrar AURI.
   const mostrarAuri = esLandingCurso || (!sesionCargando && !sesion && esHerramientasPublicas);
   const mostrarContacto = !sesionCargando && !sesion && esPaginaPublica &&
-    pathname !== "/" && !esHerramientasPublicas && !esLandingCurso;
+    pathname !== "/" && !esHerramientasPublicas && !esLandingCurso && !esCatalogoPublico;
   if (!mostrarAuri && !mostrarContacto) return null;
   return (
     <>
