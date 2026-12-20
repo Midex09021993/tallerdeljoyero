@@ -20,7 +20,6 @@
  * - Excepciones: AURUM Render y pantallas de autenticación pueden conservar su identidad
  *   visual propia porque son experiencias independientes del sistema de fichas del ERP.
  */
-/* PRUEBA MIGUEL */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
