@@ -652,24 +652,68 @@ function CatalogoPublicoPage() {
   return (
     <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
       {campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
-      <div className="min-h-9" aria-label={campanaActiva ? "Campaña promocional" : undefined}>
-      {campanaActiva ? (() => {
-        const colorInicio = typeof campanaBarraActiva?.colorInicio === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorInicio) ? campanaBarraActiva.colorInicio : "#087d66";
-        const colorFin = typeof campanaBarraActiva?.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorFin) ? campanaBarraActiva.colorFin : "#064e49";
-        const mensaje = typeof campanaBarraActiva?.mensaje === "string" ? campanaBarraActiva.mensaje : "";
-        const enlace = typeof campanaBarraActiva?.enlace === "string" && /^https:\/\//i.test(campanaBarraActiva.enlace) ? campanaBarraActiva.enlace : "";
-        const style = { backgroundImage: 'linear-gradient(90deg, ' + colorInicio + ' 0%, ' + colorFin + ' 100%)' };
-        const contenido = <span className="relative z-10 flex h-9 items-center justify-center overflow-hidden px-3 text-center text-[10px] font-bold uppercase tracking-[.12em] text-white sm:text-xs">
-          {campanaBarraActiva?.animacion !== false
-            ? <span key={String(campanaBarraActiva?.id ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span>
-            : mensaje}
-        </span>;
-        return <div key={String(campanaBarraActiva?.id ?? mensaje) + "-" + indiceCampanaVisible} className="relative z-[70] isolate overflow-hidden text-white" style={style}>
-          {campanaBarraActiva?.animacion !== false ? <><style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}8%{transform:translate3d(0,120%,0);opacity:0}14%{transform:translate3d(0,0,0);opacity:1}34%{transform:translate3d(0,0,0);opacity:1}40%{transform:translate3d(0,-120%,0);opacity:0}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 30000ms cubic-bezier(.22,1,.36,1) 2000ms both}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}@keyframes catalogo-campana-degradado{0%{background-position:100% 50%}100%{background-position:0% 50%}}@keyframes catalogo-campana-suavizar{0%{opacity:.35;filter:saturate(.82);transform:translateY(2px)}100%{opacity:1;filter:saturate(1);transform:translateY(0)}}.catalogo-campana-fondo{animation:catalogo-campana-degradado 4s linear infinite;will-change:background-position}.catalogo-campana-transicion{animation:catalogo-campana-degradado 4s linear infinite,catalogo-campana-suavizar 1100ms cubic-bezier(.22,1,.36,1) both;will-change:background-position,opacity}.catalogo-campana-transicion{background-repeat:repeat-x}'}</style><span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-16 -translate-y-1/2 rounded-full bg-white/15 blur-xl motion-safe:animate-pulse" /><span aria-hidden="true" className="pointer-events-none absolute right-[12%] top-0 size-12 rounded-full bg-white/15 blur-lg motion-safe:animate-pulse" /></> : null}
-          {enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
-        </div>;
-      })() : null}
-      </div>
+      {(campanaActiva || (config.redes_sociales && Object.values(config.redes_sociales).some((url) => typeof url === "string" && /^https?:\\/\\//i.test(url.trim())))) ? (
+        <div
+          className="relative z-[70] min-h-9 overflow-hidden text-white"
+          aria-label={campanaActiva ? "Campaña promocional y redes sociales" : "Redes sociales"}
+          style={campanaActiva && campanaBarraActiva ? {
+            backgroundImage: 'linear-gradient(90deg, ' +
+              (typeof campanaBarraActiva.colorInicio === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorInicio) ? campanaBarraActiva.colorInicio : "#087d66") +
+              " 0%, " +
+              (typeof campanaBarraActiva.colorFin === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva.colorFin) ? campanaBarraActiva.colorFin : "#064e49") +
+              " 100%)",
+          } : { backgroundImage: "linear-gradient(90deg, #087d66 0%, #0b8063 100%)" }}
+        >
+          <div className="relative mx-auto flex min-h-9 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+            <nav className="relative z-10 flex shrink-0 items-center gap-2" aria-label="Redes sociales">
+              {([
+                ["instagram", "Instagram", Instagram],
+                ["tiktok", "TikTok", Music2],
+                ["youtube", "YouTube", Youtube],
+                ["facebook", "Facebook", Facebook],
+                ["pinterest", "Pinterest", Pin],
+              ] as const).map(([key, label, Icon]) => {
+                const href = config.redes_sociales?.[key]?.trim();
+                if (!href || !/^https?:\\/\\//i.test(href)) return null;
+                return (
+                  <a
+                    key={key}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className="grid size-7 place-items-center rounded-full text-white/95 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                  >
+                    <Icon className="size-[15px]" />
+                  </a>
+                );
+              })}
+            </nav>
+            {campanaActiva ? (() => {
+              const mensaje = typeof campanaBarraActiva?.mensaje === "string" ? campanaBarraActiva.mensaje : "";
+              const enlace = typeof campanaBarraActiva?.enlace === "string" && /^https:\\/\\//i.test(campanaBarraActiva.enlace) ? campanaBarraActiva.enlace : "";
+              const contenido = (
+                <span className="relative z-10 flex min-h-9 items-center justify-center overflow-hidden px-3 text-center text-[9px] font-bold uppercase tracking-[.1em] text-white sm:text-xs sm:tracking-[.12em]">
+                  {campanaBarraActiva?.animacion !== false
+                    ? <span key={String(campanaBarraActiva?.id ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span>
+                    : mensaje}
+                </span>
+              );
+              return (
+                <div className="absolute inset-y-0 left-1/2 flex w-[min(62%,620px)] -translate-x-1/2 items-center justify-center">
+                  {campanaBarraActiva?.animacion !== false ? (
+                    <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}8%{transform:translate3d(0,120%,0);opacity:0}14%{transform:translate3d(0,0,0);opacity:1}34%{transform:translate3d(0,0,0);opacity:1}40%{transform:translate3d(0,-120%,0);opacity:0}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 30000ms cubic-bezier(.22,1,.36,1) 2000ms both}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
+                    </style>
+                  ) : null}
+                  {enlace ? <a className="w-full" href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
+                </div>
+              );
+            })() : null}
+            <span className="w-7 shrink-0" aria-hidden="true" />
+          </div>
+        </div>
+      ) : null}
       <header className="relative z-[100] border-b border-[#1f1b1815] bg-white px-3 py-2.5 sm:px-8 sm:py-3">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -1023,30 +1067,6 @@ function CatalogoPublicoPage() {
           <svg viewBox="0 0 32 32" className="relative z-10 size-8 fill-current" aria-hidden="true"><path d="M16.04 3C9.01 3 3.3 8.62 3.3 15.55c0 2.2.59 4.35 1.7 6.25L3.2 28.8l7.2-1.88a13 13 0 0 0 5.63 1.27h.01c7.02 0 12.74-5.62 12.74-12.54 0-3.35-1.33-6.5-3.75-8.87A12.7 12.7 0 0 0 16.04 3zm0 22.99h-.01c-1.72 0-3.4-.45-4.87-1.3l-.35-.2-4.27 1.12 1.14-4.12-.23-.37a10.2 10.2 0 0 1-1.57-5.47c0-5.58 4.56-10.12 10.17-10.12 2.72 0 5.27 1.05 7.19 2.96a10.03 10.03 0 0 1 2.98 7.16c0 5.58-4.56 10.12-10.18 10.12zm5.58-7.58c-.3-.15-1.78-.87-2.06-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.48-.88-.78-1.48-1.74-1.65-2.04-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.38-.03-.53-.08-.15-.68-1.62-.93-2.22-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.02-1.05 2.48s1.08 2.87 1.23 3.07c.15.2 2.12 3.23 5.13 4.53.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.78-.73 2.03-1.43.25-.7.25-1.3.17-1.43-.08-.13-.28-.2-.58-.35z"/></svg>
           <span aria-hidden="true" className="pointer-events-none absolute -inset-1 z-0 rounded-full border-2 border-[#25D366]/80 animate-ping motion-reduce:animate-none" /><span aria-hidden="true" className="pointer-events-none absolute -inset-1 z-0 rounded-full border-2 border-[#25D366]/60 animate-ping motion-reduce:animate-none" style={{ animationDelay: "900ms" }} />
         </a>
-      ) : null}
-
-      {config.redes_sociales && Object.values(config.redes_sociales).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim())) ? (
-        <section aria-label="Redes sociales" className="border-t border-[#1f1b1810] bg-white/35">
-          <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-5 py-7 sm:flex-row sm:justify-between sm:px-8">
-            <div className="text-center sm:text-left">
-              <p className="text-[9px] font-bold uppercase tracking-[.24em] text-[#8a6b36]">Conecta con nosotros</p>
-              <p className="mt-1 font-display text-lg text-[#30271e]">Síguenos en redes sociales</p>
-            </div>
-            <nav className="flex items-center justify-center gap-2.5" aria-label="Perfiles sociales">
-              {([
-                ["instagram", "Instagram", Instagram],
-                ["tiktok", "TikTok", Music2],
-                ["youtube", "YouTube", Youtube],
-                ["facebook", "Facebook", Facebook],
-                ["pinterest", "Pinterest", Pin],
-              ] as const).map(([key, label, Icon]) => {
-                const href = config.redes_sociales?.[key]?.trim();
-                if (!href || !/^https?:\/\//i.test(href)) return null;
-                return <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="group grid size-10 place-items-center rounded-full border border-[#b99b6b]/35 bg-white text-[#80663c] shadow-[0_2px_8px_rgba(48,39,30,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b99b6b] hover:bg-[#b99b6b] hover:text-white hover:shadow-[0_6px_18px_rgba(139,107,54,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99b6b]/60"><Icon className="size-[17px] transition-transform duration-200 group-hover:scale-110" /></a>;
-              })}
-            </nav>
-          </div>
-        </section>
       ) : null}
 
       {config.telefono_contacto || config.email_contacto || config.direccion_contacto ? (
