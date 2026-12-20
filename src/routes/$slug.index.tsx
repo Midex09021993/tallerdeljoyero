@@ -667,10 +667,10 @@ function CatalogoPublicoPage() {
     const pasoTarjeta = () => {
       const items = cards();
       if (items.length > 1) {
-        const paso = items[1].offsetLeft - items[0].offsetLeft;
+        const paso = items[1].getBoundingClientRect().left - items[0].getBoundingClientRect().left;
         if (paso > 0) return paso;
       }
-      return items[0]?.getBoundingClientRect().width ?? track.clientWidth / 4;
+      return items[0]?.getBoundingClientRect().width ?? 0;
     };
     const animar = (timestamp: number) => {
       if (!inicioAnimacion) inicioAnimacion = timestamp;
@@ -683,21 +683,19 @@ function CatalogoPublicoPage() {
     const actualizarIndice = (posicion: number) => {
       const items = cards();
       if (!items.length) return;
-      const trackLeft = track.getBoundingClientRect().left;
       const index = items.reduce((best, card, current) => {
-        const cardScrollPosition = card.getBoundingClientRect().left - trackLeft + track.scrollLeft;
-        const distance = Math.abs(cardScrollPosition - posicion);
+        const cardPosition = card.offsetLeft;
+        const distance = Math.abs(cardPosition - posicion);
         return distance < best.distance ? { index: current, distance } : best;
       }, { index: 0, distance: Number.POSITIVE_INFINITY }).index;
       setIndiceCarrusel(index);
     };
     const avanzar = () => {
-      if (pausado || document.hidden || track.matches(":hover") || track.contains(document.activeElement)) return;
+      if (pausado || document.hidden) return;
       const paso = pasoTarjeta();
       const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
       if (paso <= 0 || maxScroll <= 1) return;
 
-      // Avanza exactamente una tarjeta: con cuatro visibles, la quinta entra suavemente.
       let siguiente = track.scrollLeft + paso * direccion;
       if (siguiente >= maxScroll - 2) {
         direccion = -1;
@@ -709,11 +707,11 @@ function CatalogoPublicoPage() {
       inicioScroll = track.scrollLeft;
       destinoScroll = Math.max(0, Math.min(maxScroll, siguiente));
       inicioAnimacion = 0;
+      if (frame) window.cancelAnimationFrame(frame);
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         track.scrollLeft = destinoScroll;
         frame = 0;
       } else {
-        if (frame) window.cancelAnimationFrame(frame);
         frame = window.requestAnimationFrame(animar);
       }
       actualizarIndice(destinoScroll);
@@ -730,8 +728,34 @@ function CatalogoPublicoPage() {
       else reanudar();
     };
 
-    track.addEventListener("pointerenter", pausar);
-    track.addEventListener("pointerleave", reanudar);
+    // Los videos visibles se reproducen silenciados; los que salen de pantalla se pausan.
+    const videos = Array.from(track.querySelectorAll<HTMLVideoElement>("video"));
+    const observer = typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            const video = entry.target as HTMLVideoElement;
+            if (entry.isIntersecting && !document.hidden) {
+              video.muted = true;
+              video.defaultMuted = true;
+              video.playsInline = true;
+              void video.play().catch(() => undefined);
+            } else {
+              video.pause();
+            }
+          }
+        }, { root: track, threshold: 0.25 })
+      : null;
+    for (const video of videos) {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      if (observer) observer.observe(video);
+      else void video.play().catch(() => undefined);
+    }
+
+    track.addEventListener("pointerdown", pausar);
+    track.addEventListener("pointerup", reanudar);
+    track.addEventListener("pointercancel", reanudar);
     track.addEventListener("focusin", pausar);
     track.addEventListener("focusout", reanudar);
     track.addEventListener("touchstart", pausar, { passive: true });
@@ -742,8 +766,11 @@ function CatalogoPublicoPage() {
     return () => {
       window.clearInterval(timer);
       if (frame) window.cancelAnimationFrame(frame);
-      track.removeEventListener("pointerenter", pausar);
-      track.removeEventListener("pointerleave", reanudar);
+      observer?.disconnect();
+      videos.forEach(video => video.pause());
+      track.removeEventListener("pointerdown", pausar);
+      track.removeEventListener("pointerup", reanudar);
+      track.removeEventListener("pointercancel", reanudar);
       track.removeEventListener("focusin", pausar);
       track.removeEventListener("focusout", reanudar);
       track.removeEventListener("touchstart", pausar);
@@ -1163,14 +1190,14 @@ function CatalogoPublicoPage() {
               <div><p className="text-[9px] font-bold uppercase tracking-[.24em] text-[#8a6b36]">Descubre más</p><h2 className="mt-1 font-display text-2xl text-[#30271e]">Un mundo por explorar</h2></div>
               {enlacesCarruselPublicos.length > 1 ? <div className="flex gap-2"><button type="button" onClick={() => { setIndiceCarrusel(i => (i - 1 + enlacesCarruselPublicos.length) % enlacesCarruselPublicos.length); carruselEnlacesRef.current?.scrollBy({ left: -(carruselEnlacesRef.current.querySelector<HTMLElement>("[data-carousel-card]")?.getBoundingClientRect().width ?? carruselEnlacesRef.current.clientWidth / 4) - 16, behavior: "smooth" }); }} aria-label="Imagen anterior" className="grid size-9 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white shadow-sm transition-colors hover:border-[#a88745] hover:bg-[#a88745]"><ChevronLeft className="size-4" /></button><button type="button" onClick={() => { setIndiceCarrusel(i => (i + 1) % enlacesCarruselPublicos.length); carruselEnlacesRef.current?.scrollBy({ left: (carruselEnlacesRef.current.querySelector<HTMLElement>("[data-carousel-card]")?.getBoundingClientRect().width ?? carruselEnlacesRef.current.clientWidth / 4) + 16, behavior: "smooth" }); }} aria-label="Imagen siguiente" className="grid size-9 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white shadow-sm transition-colors hover:border-[#a88745] hover:bg-[#a88745]"><ChevronRight className="size-4" /></button></div> : null}
             </div>
-            <div ref={carruselEnlacesRef} className="mx-auto flex w-full items-stretch gap-4 overflow-x-auto scroll-smooth pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div ref={carruselEnlacesRef} className="mx-auto flex w-full items-stretch gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {enlacesCarruselPublicos.map((slide, index) => {
                 const imageUrl = slide.url_imagen_externa?.trim() || slide.imagen_url;
                 const videoUrl = slide.imagen_url;
                 const instagramMatch = imageUrl.match(/^https?:\/\/(?:www\.)?instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/i);
                 const instagramEmbedUrl = instagramMatch ? 'https://www.instagram.com/' + instagramMatch[1] + '/' + instagramMatch[2] + '/embed/?autoplay=1&muted=1' : null;
                 const esVideo = slide.tipo_media === "video" || /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(videoUrl);
-                const content = instagramEmbedUrl ? <iframe src={instagramEmbedUrl} title={slide.texto?.trim() || "Publicación de Instagram"} loading="lazy" className="h-full w-full border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /> : esVideo ? <><video src={videoUrl} poster={slide.url_imagen_externa?.trim() || undefined} title={slide.texto?.trim() || "Video del catálogo"} autoPlay muted loop playsInline controls preload="metadata" className="h-full w-full object-cover" /><span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="pointer-events-none absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</> : <><img src={imageUrl} alt={slide.texto?.trim() || "Descubre más de esta joyería"} width={720} height={1280} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</>;
+                const content = instagramEmbedUrl ? <iframe src={instagramEmbedUrl} title={slide.texto?.trim() || "Publicación de Instagram"} loading="lazy" className="h-full w-full border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /> : esVideo ? <><video src={videoUrl} poster={slide.url_imagen_externa?.trim() || undefined} title={slide.texto?.trim() || "Video del catálogo"} autoPlay muted defaultMuted loop playsInline controls preload="auto" className="h-full w-full object-cover" /><span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="pointer-events-none absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</> : <><img src={imageUrl} alt={slide.texto?.trim() || "Descubre más de esta joyería"} width={720} height={1280} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</>;
                 const className = "group relative block aspect-[9/16] w-[72%] max-w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl bg-[#eee7dc] ring-1 ring-[#1f1b18]/[.06] sm:max-w-none sm:w-[calc(33.333%-0.75rem)] lg:w-[calc(25%-0.75rem)]";
                 return slide.enlace_url?.trim() ? <a data-carousel-card key={imageUrl} href={slide.enlace_url} target={slide.nueva_pestana === false ? undefined : "_blank"} rel={slide.nueva_pestana === false ? undefined : "noopener noreferrer"} className={className}>{content}</a> : <div data-carousel-card key={imageUrl} className={className}>{content}</div>;
               })}
