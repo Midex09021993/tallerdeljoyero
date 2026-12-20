@@ -849,8 +849,8 @@ function CatalogoPublicoPage() {
 
   return (
     <main className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
-      {campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
-      {(campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
+      {!embed && campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
+      {!embed && (campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
         <div
           className="relative z-[70] min-h-9 overflow-hidden text-white"
           aria-label={campanaActiva ? "Campaña promocional y redes sociales" : "Redes sociales"}
