@@ -187,7 +187,9 @@ function CatalogoPublicoPage() {
   const [indiceCarrusel, setIndiceCarrusel] = useState(0);
   const [controlesColeccionesVisibles, setControlesColeccionesVisibles] = useState(false);
   const carruselColeccionesRef = useRef<HTMLDivElement>(null);
+  const carruselCategoriasRef = useRef<HTMLDivElement>(null);
   const carruselEnlacesRef = useRef<HTMLDivElement>(null);
+  const [controlesCategoriasVisibles, setControlesCategoriasVisibles] = useState(false);
   const [portadaVisible, setPortadaVisible] = useState(true);
   const [logoError, setLogoError] = useState(false);
   useEffect(() => {
@@ -851,17 +853,54 @@ function CatalogoPublicoPage() {
           <div className="mb-7 text-center">
             <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl" style={{ color: colorTitulos }}>Nuestras categorías</h2>
           </div>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6">
-            {Array.from(new Map(productos.map((producto) => [producto.categoria, producto])).values()).map((producto) => (
-              <Link key={producto.categoria} to="/$slug/categoria/$categoria" params={{ slug: slugNormalizado, categoria: producto.categoria.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }} className="group relative mx-auto block aspect-square w-full max-w-[420px] overflow-hidden rounded-2xl border border-[#e9e2d8] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_16px_38px_-24px_rgba(45,34,18,.35)]">
-                <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
-                  {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
-                </div>
-                <div className="absolute inset-x-0 bottom-0 bg-white/95 px-4 py-3 text-center backdrop-blur-sm sm:py-4">
-                  <h3 className="text-base font-semibold sm:text-lg" style={{ color: colorTitulos }}>{producto.categoria}</h3>
-                </div>
-              </Link>
-            ))}
+          <div
+            className="group/categorias relative mx-auto w-full max-w-[1320px]"
+            onMouseEnter={() => setControlesCategoriasVisibles(true)}
+            onMouseLeave={() => setControlesCategoriasVisibles(false)}
+            onTouchStart={() => setControlesCategoriasVisibles(true)}
+          >
+            <div
+              ref={carruselCategoriasRef}
+              className="flex snap-x snap-mandatory items-center gap-4 overflow-x-auto scroll-smooth px-[8%] pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 sm:px-[12%] lg:gap-6 lg:px-[18%]"
+              style={{ scrollPaddingInline: "8%" }}
+            >
+              {Array.from(new Map(productos.map((producto) => [producto.categoria, producto])).values()).map((producto) => (
+                <Link
+                  data-category-card
+                  key={producto.categoria}
+                  to="/$slug/categoria/$categoria"
+                  params={{ slug: slugNormalizado, categoria: producto.categoria.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }}
+                  className="group relative block aspect-square w-[84%] max-w-[390px] shrink-0 snap-center overflow-hidden rounded-[22px] border border-[#e9e2d8] bg-white shadow-[0_12px_34px_-24px_rgba(45,34,18,.28)] transition duration-500 hover:-translate-y-1 hover:border-[#c8b184] hover:shadow-[0_22px_42px_-24px_rgba(45,34,18,.35)] sm:w-[62%] lg:w-[36%]"
+                >
+                  <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
+                    {producto.imagen ? <img src={producto.imagen} alt={producto.categoria} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
+                  </div>
+                  <div className="absolute inset-x-0 bottom-0 bg-white/95 px-4 py-3 text-center backdrop-blur-sm sm:py-4">
+                    <h3 className="text-base font-semibold sm:text-lg" style={{ color: colorTitulos }}>{producto.categoria}</h3>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            {productos.length > 0 && new Set(productos.map((producto) => producto.categoria)).size > 1 ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Categoría anterior"
+                  onClick={() => carruselCategoriasRef.current?.scrollBy({ left: -(carruselCategoriasRef.current.querySelector<HTMLElement>("[data-category-card]")?.getBoundingClientRect().width ?? 300) - 20, behavior: "smooth" })}
+                  className={`absolute left-2 top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/70 bg-[#b89a5b] text-white shadow-lg transition-all duration-200 hover:bg-[#a88745] lg:grid ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0"}`}
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Siguiente categoría"
+                  onClick={() => carruselCategoriasRef.current?.scrollBy({ left: (carruselCategoriasRef.current.querySelector<HTMLElement>("[data-category-card]")?.getBoundingClientRect().width ?? 300) + 20, behavior: "smooth" })}
+                  className={`absolute right-2 top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/70 bg-[#b89a5b] text-white shadow-lg transition-all duration-200 hover:bg-[#a88745] lg:grid ${controlesCategoriasVisibles ? "scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0"}`}
+                >
+                  <ChevronRight className="size-5" />
+                </button>
+              </>
+            ) : null}
           </div>
         </section>
         <div className="flex flex-col gap-5">
