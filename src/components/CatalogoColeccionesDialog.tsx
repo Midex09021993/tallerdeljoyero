@@ -286,7 +286,7 @@ export function CatalogoColeccionesDialog({
           perfil="coleccion"
           file={imagenPendienteEncuadre}
           onCancel={() => { if (!subiendoImagen) setImagenPendienteEncuadre(null); }}
-          onConfirm={(file) => void confirmarImagenPortada(file)}
+          onConfirm={(file) => confirmarImagenPortada(file)}
         />
       ) : null}
     </div>
