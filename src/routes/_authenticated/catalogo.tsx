@@ -74,16 +74,16 @@ async function convertirPortadaAWebP(archivo: File): Promise<Blob> {
 function normalizarCampanaBarra(value: unknown): CampanaBarra[] {
   const items = Array.isArray(value) ? value : value && typeof value === "object" ? [value] : [];
   return items.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item)).slice(0, 20).map((item, index) => ({
-    id: typeof item.id === "string" ? item.id : "campana-" + index,
-    nombre: typeof item.nombre === "string" ? item.nombre : "Campaña " + (index + 1),
-    activa: item.activa === true,
-    mensaje: typeof item.mensaje === "string" ? item.mensaje : "",
-    inicio: typeof item.inicio === "string" ? item.inicio.slice(0, 16) : "",
-    fin: typeof item.fin === "string" ? item.fin.slice(0, 16) : "",
-    colorInicio: typeof item.colorInicio === "string" ? item.colorInicio : "#087d66",
-    colorFin: typeof item.colorFin === "string" ? item.colorFin : "#064e49",
-    enlace: typeof item.enlace === "string" ? item.enlace : "",
-    animacion: item.animacion !== false,
+    id: typeof item["id"] === "string" ? item["id"] : "campana-" + index,
+    nombre: typeof item["nombre"] === "string" ? item["nombre"] : "Campaña " + (index + 1),
+    activa: item["activa"] === true,
+    mensaje: typeof item["mensaje"] === "string" ? item["mensaje"] : "",
+    inicio: typeof item["inicio"] === "string" ? item["inicio"].slice(0, 16) : "",
+    fin: typeof item["fin"] === "string" ? item["fin"].slice(0, 16) : "",
+    colorInicio: typeof item["colorInicio"] === "string" ? item["colorInicio"] : "#087d66",
+    colorFin: typeof item["colorFin"] === "string" ? item["colorFin"] : "#064e49",
+    enlace: typeof item["enlace"] === "string" ? item["enlace"] : "",
+    animacion: item["animacion"] !== false,
   }));
 }
 
@@ -204,7 +204,7 @@ function CatalogoPage() {
 
   const abrirNuevo = () => { setModeloEditando(null); setEditorAbierto(true); };
   const abrirEdicion = (producto: Producto) => {
-    const row = productoRows.find((item) => item.id === producto.id);
+    const row = productoRows.find((item) => item["id"] === producto.id);
     if (!row) return;
     setModeloEditando(row); setEditorAbierto(true);
   };
@@ -270,7 +270,7 @@ function CatalogoPage() {
 
   const compartir = async (producto: Producto) => {
     if (!catalogoConfig?.slug) return;
-    const row = productoRows.find((item) => item.id === producto.id);
+    const row = productoRows.find((item) => item["id"] === producto.id);
     const url = window.location.origin + "/" + catalogoConfig.slug + "/" + (row?.slug ?? producto.id);
     try {
       if (navigator.share) await navigator.share({ title: producto.nombre, text: producto.nombre + " · " + (catalogoConfig.nombre_publico ?? "Catálogo"), url });
@@ -314,7 +314,7 @@ function CatalogoPage() {
   });
   const categoriasDisponibles = useMemo(() => {
     const principales = categoriasRows.filter((item) => item.activo);
-    return principales.map((item) => item.nombre);
+    return principales.map((item) => item["nombre"]);
   }, [categoriasRows]);
 
   const { data: productoRows = [], isLoading: productosLoading, error: productosError } = useQuery({
