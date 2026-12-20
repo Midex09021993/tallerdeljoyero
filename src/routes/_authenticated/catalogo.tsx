@@ -586,6 +586,10 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, color_titulos").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
+      if (configResult.error) {
+        setError("No se pudo cargar la configuración del catálogo: " + configResult.error.message);
+        return;
+      }
       setWhatsapp(configResult.data?.whatsapp ?? "");
       setTelefonoContacto(configResult.data?.telefono_contacto ?? "");
       setEmailContacto(configResult.data?.email_contacto ?? "");
