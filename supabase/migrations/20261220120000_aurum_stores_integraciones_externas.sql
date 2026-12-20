@@ -166,6 +166,7 @@ create policy catalogo_integraciones_dominios_admin_update
     and public.tiene_participante((select auth.uid()), participante_id)
     and estado = 'pendiente'
     and verificado_at is null
+    and revocado_at is null
   );
 
 revoke all on public.catalogo_integraciones_dominios from anon;
