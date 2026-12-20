@@ -754,7 +754,7 @@ function CatalogoPublicoPage() {
               />
             ) : null}
             <p className="min-w-0 max-w-[min(52vw,340px)] truncate text-[21px] font-normal leading-[1.1] tracking-[.018em] text-[#29251f] sm:text-[25px]" style={{ fontFamily: '"Jost", "Avenir Next", sans-serif' }} aria-label={config.nombre_publico}>
-              {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\\s-])(\\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
+              {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
             </p>
             <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[.16em] text-[#4b443b] sm:block sm:text-[11px] sm:tracking-[.25em]">Showroom digital</p>
           </div>
