@@ -1134,6 +1134,96 @@ export type Database = {
           },
         ]
       }
+      catalogo_integraciones_dominios: {
+        Row: {
+          id: string
+          participante_id: string
+          solicitud_id: string | null
+          dominio: string
+          estado: string
+          metodo_verificacion: string
+          token_verificacion: string
+          verificado_at: string | null
+          revocado_at: string | null
+          creado_por: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          participante_id: string
+          solicitud_id?: string | null
+          dominio: string
+          estado?: string
+          metodo_verificacion?: string
+          token_verificacion?: string
+          verificado_at?: string | null
+          revocado_at?: string | null
+          creado_por?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          participante_id?: string
+          solicitud_id?: string | null
+          dominio?: string
+          estado?: string
+          metodo_verificacion?: string
+          token_verificacion?: string
+          verificado_at?: string | null
+          revocado_at?: string | null
+          creado_por?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      catalogo_solicitudes_integracion: {
+        Row: {
+          id: string
+          participante_id: string
+          dominio: string
+          url_destino: string | null
+          plataforma: string | null
+          estado: string
+          pago_estado: string
+          notas_internas: string | null
+          solicitado_por: string | null
+          revisado_por: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          participante_id: string
+          dominio: string
+          url_destino?: string | null
+          plataforma?: string | null
+          estado?: string
+          pago_estado?: string
+          notas_internas?: string | null
+          solicitado_por?: string | null
+          revisado_por?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          participante_id?: string
+          dominio?: string
+          url_destino?: string | null
+          plataforma?: string | null
+          estado?: string
+          pago_estado?: string
+          notas_internas?: string | null
+          solicitado_por?: string | null
+          revisado_por?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       catalogo_configuracion: {
         Row: {
           created_at: string
