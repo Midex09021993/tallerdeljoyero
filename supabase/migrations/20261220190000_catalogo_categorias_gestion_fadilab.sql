@@ -63,6 +63,12 @@ as $$
 declare
   v_es_fadilab_admin boolean;
 begin
+  -- Las réplicas ejecutadas por los triggers SECURITY DEFINER existentes
+  -- son cambios internos del catálogo maestro y deben poder propagarse.
+  if pg_trigger_depth() > 1 then
+    return new;
+  end if;
+
   select exists (
     select 1
     from public.ecosistema_participantes ep
