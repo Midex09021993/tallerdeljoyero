@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Plus, Tags, Trash2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -25,6 +25,7 @@ function slugify(value: string) {
 export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChanged }: Props) {
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [nombre, setNombre] = useState("");
+  const nombreInputRef = useRef<HTMLInputElement>(null);
   const [parentId, setParentId] = useState("");
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -140,7 +141,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
       parent_id: parent?.id ?? null,
       orden: maxOrden + 10,
     });
-    if (insertError) setError(insertError.message);
+    if (insertError) setError(insertError.code === "23505" ? "Ya existe una categoría o subcategoría con ese nombre en este nivel. Prueba con otro nombre." : insertError.message);
     else {
       setNombre("");
       setParentId("");
@@ -211,6 +212,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
               {categorias.filter((item) => !item.parent_id).map((item) => <option key={item.id} value={item.id}>Subcategoría de: {item.nombre}</option>)}
             </select>
             <input
+              ref={nombreInputRef}
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void crear(); } }}
@@ -242,7 +244,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                           <span className="block text-[10px] text-muted-foreground">/{item.slug} · Principal · {hijas.length} subcategorías</span>
                         </span>
                       </button>
-                      <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setCategoriasExpandidas((actual) => actual.includes(item.id) ? actual : [...actual, item.id]); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
+                      <button type="button" onClick={() => { setParentId(item.id); setNombre(""); setError(null); setCategoriasExpandidas((actual) => actual.includes(item.id) ? actual : [...actual, item.id]); requestAnimationFrame(() => nombreInputRef.current?.focus()); }} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold">+ Subcategoría</button>
                       <button type="button" onClick={() => void cambiarActivo(item)} className="shrink-0 rounded-lg bg-surface-muted px-2 py-1.5 text-[10px] font-semibold">{item.activo ? "Activa" : "Oculta"}</button>
                       <button type="button" onClick={() => setCategoriaPendienteEliminar(item)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-destructive/5 hover:text-destructive" aria-label={`Eliminar ${item.nombre}`}><Trash2 className="size-4" /></button>
                     </div>
