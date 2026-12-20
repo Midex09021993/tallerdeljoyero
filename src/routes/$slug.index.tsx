@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
 import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColeccionesPublicas";
+import { nombreCategoriaPublica, normalizarSlugCategoria } from "@/lib/catalogo-categoria-slug";
 
 export const Route = createFileRoute("/$slug/")({
   loader: async ({ params }) => {
@@ -456,7 +457,7 @@ function CatalogoPublicoPage() {
     [productos],
   );
   const productosPorCategoria = useMemo(
-    () => Array.from(new Map(productos.map((producto) => [producto.categoria, producto])).values()),
+    () => Array.from(new Map(productos.map((producto) => [normalizarSlugCategoria(producto.categoria), { ...producto, categoria: nombreCategoriaPublica(producto.categoria) }])).values()),
     [productos],
   );
   useEffect(() => {
@@ -936,7 +937,7 @@ function CatalogoPublicoPage() {
                   data-category-index={index}
                   key={producto.categoria}
                   to="/$slug/categoria/$categoria"
-                  params={{ slug: slugNormalizado, categoria: producto.categoria.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }}
+                  params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
                   className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#eeeae3] bg-white transition-[transform,border-color] duration-500 hover:border-[#dcd6cc] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${index === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
                   style={{ zIndex: index === indiceCategoriaActiva ? 100 : 50 - Math.abs(index - indiceCategoriaActiva), transform: index === indiceCategoriaActiva ? "scale(1.04)" : `scale(${Math.max(0.64, 0.86 - (Math.abs(index - indiceCategoriaActiva) - 1) * 0.09)})` }}
                 >
