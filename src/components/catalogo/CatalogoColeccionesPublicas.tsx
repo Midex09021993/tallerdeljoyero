@@ -7,14 +7,12 @@ type ColeccionPublica = readonly [slug: string, nombre: string, imagen: string |
 type CatalogoColeccionesPublicasProps = {
   colecciones: readonly ColeccionPublica[];
   slug: string;
-  colorTitulos: string;
   colorColecciones: string;
 };
 
 export function CatalogoColeccionesPublicas({
   colecciones,
   slug,
-  colorTitulos,
   colorColecciones,
 }: CatalogoColeccionesPublicasProps) {
   const carruselRef = useRef<HTMLDivElement>(null);
