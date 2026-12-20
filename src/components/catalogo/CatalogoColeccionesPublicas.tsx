@@ -50,7 +50,7 @@ export function CatalogoColeccionesPublicas({
               key={collectionSlug}
               to="/$slug/coleccion/$coleccion"
               params={{ slug, coleccion: collectionSlug }}
-              className="group min-w-0 w-[84%] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#e9e2d8] bg-white transition-colors duration-300 hover:border-[#d3bd91] sm:w-[48%] lg:w-[32%] 2xl:w-[24%]"
+              className="group min-w-0 w-[84%] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)] sm:w-[48%] lg:w-[32%] 2xl:w-[24%]"
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                 {collectionImage ? (
@@ -68,9 +68,11 @@ export function CatalogoColeccionesPublicas({
                     <Gem className="size-10 text-[#b89a5b]" />
                   </div>
                 )}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
-                  <span className="block text-left text-lg font-semibold tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,.9)] sm:text-xl">
-                    {collectionName}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 via-black/20 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-5">
+                  <span className="relative inline-flex max-w-full items-center justify-center overflow-hidden rounded-full bg-[#17232b]/55 px-5 py-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,.2)] backdrop-blur-md">
+                    <span aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-white/25" />
+                    <span className="relative block text-lg font-semibold tracking-wide text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.35)] sm:text-xl">{collectionName}</span>
                   </span>
                 </div>
               </div>
