@@ -922,7 +922,7 @@ function CatalogoPublicoPage() {
             <p className="min-w-0 max-w-[min(52vw,340px)] truncate text-[clamp(17px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 600 }} aria-label={config.nombre_publico}>
               {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
             </p>
-            <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(10px,.7vw,13px)] font-extrabold uppercase tracking-[.2em] text-[#332f29] sm:block">Showroom digital</p>
+            <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-baseline gap-[.32em] whitespace-nowrap text-[clamp(12px,.86vw,16px)] font-extrabold uppercase tracking-[.22em] sm:flex"><span className="font-black text-[#263746]">Showroom</span><span className="font-extrabold text-[#a88a50]">Digital</span></p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button type="button" onClick={compartirCatalogo} className="group inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent px-3 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#b89a62]/35 hover:bg-[#b89a62]/[0.05] sm:h-11 sm:px-3.5" aria-label="Compartir catálogo"><Share2 className="size-[18px] stroke-[1.35] text-[#292724] transition-colors group-hover:text-[#927849]" /><span className="hidden sm:inline">Compartir</span></button>
