@@ -866,7 +866,7 @@ function CatalogoPublicoPage() {
             <h2 id="categorias-publicas-titulo" className="mt-2 font-display text-4xl" style={{ color: colorTitulos }}>Nuestras categorías</h2>
           </div>
           <div
-            className="group/categorias relative mx-auto w-full max-w-[1320px]"
+            className="group/categorias relative mx-auto w-full max-w-[1320px] md:relative md:left-1/2 md:w-[min(100vw,1320px)] md:-translate-x-1/2"
           >
             <div
               ref={carruselCategoriasRef}
