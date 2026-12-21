@@ -61,6 +61,12 @@ export function CatalogoStorageImage({ src, width, height, quality = 76, respons
       {...(srcSet ? { srcSet } : {})}
       width={width}
       height={height}
+      data-aurum-image-optimized={!fallback && optimized !== src ? "true" : "false"}
+      data-aurum-image-format={!fallback && optimized !== src ? "webp" : "original"}
+      data-aurum-target-width={hasDimensions ? width : undefined}
+      data-aurum-target-height={hasDimensions ? height : undefined}
+      data-aurum-responsive={responsive ? "true" : "false"}
+      data-aurum-image-sizes={props.sizes}
       onError={(event) => {
         if (!fallback && optimized !== src) {
           setFallback(true);
