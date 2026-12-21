@@ -6,6 +6,7 @@ import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
 import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColeccionesPublicas";
+import { usePressAndHold } from "@/hooks/usePressAndHold";
 import { nombreCategoriaPublica, normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 
 export const Route = createFileRoute("/$slug/")({
@@ -620,6 +621,21 @@ function CatalogoPublicoPage() {
     }
     return Array.from(porCategoria.values());
   }, [productos]);
+  const moverCategoria = (direccion: -1 | 1) => {
+    const track = carruselCategoriasRef.current;
+    const targetIndex = indiceCategoriaActiva + direccion;
+    const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]");
+    if (!track || !card) return;
+    const trackRect = track.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    track.scrollTo({
+      left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2),
+      behavior: "smooth",
+    });
+    setIndiceCategoriaActiva(targetIndex);
+  };
+  const categoriaAnteriorHandlers = usePressAndHold(() => moverCategoria(-1));
+  const categoriaSiguienteHandlers = usePressAndHold(() => moverCategoria(1));
   const { data: portadasCategorias = [] } = useQuery({
     queryKey: ["catalogo-categorias-portadas-publicas", slugNormalizado],
     enabled: Boolean(slugNormalizado),
@@ -1375,7 +1391,7 @@ function CatalogoPublicoPage() {
                 <button
                   type="button"
                   aria-label="Categoría anterior"
-                  onClick={() => { const track = carruselCategoriasRef.current; const targetIndex = indiceCategoriaActiva - 1; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva(targetIndex); } }}
+                  {...categoriaAnteriorHandlers}
                   className="pointer-events-auto absolute left-2 top-1/2 z-[120] grid size-14 -translate-y-1/2 place-items-center rounded-full border border-[#f4e5bd]/90 bg-gradient-to-br from-[#cdb477] via-[#ad8e4e] to-[#806333] text-white shadow-[0_8px_24px_rgba(35,29,20,.30),inset_0_1px_0_rgba(255,255,255,.45)] transition-all duration-200 hover:scale-110 hover:border-[#fff0c9] hover:from-[#e0ca91] hover:via-[#b99a5a] hover:to-[#927340] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c9ad70]/35 sm:left-3 md:left-[calc(50%-250px)] sm:size-14"
                 >
                   <ChevronLeft className="size-7 stroke-[2.2]" />
@@ -1383,7 +1399,7 @@ function CatalogoPublicoPage() {
                 <button
                   type="button"
                   aria-label="Siguiente categoría"
-                  onClick={() => { const track = carruselCategoriasRef.current; const targetIndex = indiceCategoriaActiva + 1; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva(targetIndex); } }}
+                  {...categoriaSiguienteHandlers}
                   className="pointer-events-auto absolute right-2 top-1/2 z-[120] grid size-14 -translate-y-1/2 place-items-center rounded-full border border-[#f4e5bd]/90 bg-gradient-to-br from-[#cdb477] via-[#ad8e4e] to-[#806333] text-white shadow-[0_8px_24px_rgba(35,29,20,.30),inset_0_1px_0_rgba(255,255,255,.45)] transition-all duration-200 hover:scale-110 hover:border-[#fff0c9] hover:from-[#e0ca91] hover:via-[#b99a5a] hover:to-[#927340] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c9ad70]/35 sm:right-3 md:right-[calc(50%-250px)] sm:size-14"
                 >
                   <ChevronRight className="size-7 stroke-[2.2]" />
