@@ -293,6 +293,12 @@ Deno.serve(async (req: Request) => {
     if (body.action === "apply") {
       const itemId = typeof body.item_id === "string" ? body.item_id : "";
       const jobId = typeof body.job_id === "string" ? body.job_id : "";
+      const { data: applyJob, error: applyJobError } = await admin.from("aurum_image_migration_jobs")
+        .select("id,status,created_by").eq("id", jobId).eq("created_by", user.id).maybeSingle();
+      if (applyJobError) throw applyJobError;
+      if (!applyJob || !["ready", "running", "paused"].includes(applyJob.status)) {
+        return json({ error: "Trabajo no disponible para aplicar cambios." }, 403);
+      }
       const { data: item, error: itemError } = await admin.from("aurum_image_migration_items").select("*")
         .eq("id", itemId).eq("job_id", jobId).eq("status", "verified").maybeSingle();
       if (itemError) throw itemError;
@@ -328,7 +334,9 @@ Deno.serve(async (req: Request) => {
         updateError = result.error;
         if (!updateError && !result.data) return json({ error: "Las portadas cambiaron durante la actualización. Se conserva la imagen original." }, 409);
       } else {
-        const result = await admin.from(table).update({ [item.resource_field]: item.target_url })
+        // Tabla y columna proceden del inventario interno generado por el escaneo.
+        // El cliente tipado no puede inferir dinámicamente el esquema de estas tablas.
+        const result = await (admin as any).from(table).update({ [item.resource_field]: item.target_url })
           .eq("id", item.resource_id).eq("participante_id", item.participante_id)
           .eq(item.resource_field, item.source_url).select("id").maybeSingle();
         updateError = result.error;
