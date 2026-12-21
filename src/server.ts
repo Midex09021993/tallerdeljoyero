@@ -35,7 +35,7 @@ function homepageCacheKey(request: Request): Request | null {
 
 function publicCatalogCacheKey(request: Request): Request | null {
   const url = new URL(request.url);
-  const match = url.pathname.match(/^\\/([a-z0-9]+(?:-[a-z0-9]+)*)\\/?$/i);
+  const match = url.pathname.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
   const slug = match?.[1]?.toLowerCase();
 
   // Only anonymous, canonical public catalog pages are cached. In particular,
