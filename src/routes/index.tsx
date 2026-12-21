@@ -126,7 +126,7 @@ function PlanesPublicos() {
     {
       id: "empresarial", nombre: "Empresarial", precioMensual: 49, gratis: false,
       descripcion: "Capacidad ilimitada para organizaciones, equipos y talleres con varias sedes.",
-      funciones: ["Todas las capacidades del plan sin límites", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio incluido sin costo mientras mantengas activo el plan", "Dominio gratis para los primeros 10 clientes Empresariales"],
+      funciones: ["Todas las capacidades del plan sin límites", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio gratis para los primeros 10 clientes Empresariales", "Beneficio de dominio mantenido mientras la suscripción siga activa"],
       destacado: false, accion: "Contratar plan Empresarial", href: "/auth" as const,
     },
   ];
