@@ -183,3 +183,5 @@ jobs:
         run: deno check supabase/functions/marketplace-iniciar-pago/index.ts
       - name: Type-check Marketplace payment webhook
         run: deno check supabase/functions/marketplace-pago-webhook/index.ts
+      - name: Type-check AURUM Image Migrator
+        run: deno check supabase/functions/aurum-image-migrator/index.ts
