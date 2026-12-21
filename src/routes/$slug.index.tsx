@@ -591,7 +591,7 @@ function CatalogoPublicoPage() {
       setIndiceCampanaVisible((indice) => (indice + 1) % campanasVigentes.length);
     }, Math.min(60, Math.max(6, Number(campanasVigentes[0]?.["intervaloCambio"] ?? 12))) * 1000);
     return () => window.clearInterval(intervalo);
-  }, [campanasVigentes.length, slugNormalizado]);
+  }, [campanasVigentes.length, campanasVigentes[0]?.["intervaloCambio"], slugNormalizado]);
   const campanaBarraActiva = campanasVigentes.length
     ? campanasVigentes[indiceCampanaVisible % campanasVigentes.length]
     : null;
