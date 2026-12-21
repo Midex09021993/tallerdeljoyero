@@ -1119,7 +1119,7 @@ function CatalogoPublicoPage() {
       {!embed && campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
       {!embed && (campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
         <div
-          className="relative z-[70] min-h-9 overflow-hidden bg-[#087d66] text-white"
+          className={"relative z-[70] min-h-9 overflow-hidden text-white " + (campanaActiva ? "bg-transparent" : "bg-[#087d66]")}
           aria-label={campanaActiva ? "Campaña promocional y redes sociales" : "Redes sociales"}
         >
           {campanaActiva && campanaBarraActiva ? (
