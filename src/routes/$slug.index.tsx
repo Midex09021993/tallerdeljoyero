@@ -589,7 +589,7 @@ function CatalogoPublicoPage() {
     if (campanasVigentes.length < 2) return;
     const intervalo = window.setInterval(() => {
       setIndiceCampanaVisible((indice) => (indice + 1) % campanasVigentes.length);
-    }, Math.min(60, Math.max(6, Number(campanasVigentes[0]?.["intervaloCambio"] ?? 12))) * 1000);
+    }, Math.min(70, Math.max(7, Number(campanasVigentes[0]?.["intervaloCambio"] ?? 12))) * 1000);
     return () => window.clearInterval(intervalo);
   }, [campanasVigentes.length, campanasVigentes[0]?.["intervaloCambio"], slugNormalizado]);
   const campanaBarraActiva = campanasVigentes.length
@@ -1169,8 +1169,10 @@ function CatalogoPublicoPage() {
               const enlace = typeof campanaBarraActiva?.["enlace"] === "string" && /^https:\/\//i.test(campanaBarraActiva["enlace"]) ? campanaBarraActiva["enlace"] : "";
               const intervaloCambio = Math.min(60, Math.max(6, Number(campanaBarraActiva?.["intervaloCambio"] ?? 12)));
               const duracionEntradaSalida = Math.min(intervaloCambio / 2, typeof campanaBarraActiva?.["duracionAnimacion"] === "number" && Number.isFinite(campanaBarraActiva["duracionAnimacion"]) ? Math.min(5.5, Math.max(0.3, campanaBarraActiva["duracionAnimacion"])) : 1);
-              const porcentajeEntrada = duracionEntradaSalida / intervaloCambio * 100;
-              const porcentajeSalida = (intervaloCambio - duracionEntradaSalida) / intervaloCambio * 100;
+              const pausaVisible = Math.min(60, Math.max(1, Number(campanaBarraActiva?.["pausaVisible"] ?? Math.max(1, intervaloCambio - 2 * duracionEntradaSalida))));
+              const cicloAnimacion = 2 * duracionEntradaSalida + pausaVisible;
+              const porcentajeEntrada = duracionEntradaSalida / cicloAnimacion * 100;
+              const porcentajeSalida = (duracionEntradaSalida + pausaVisible) / cicloAnimacion * 100;
               const contenido = (
                 <span className="relative z-10 flex min-h-9 items-center justify-center overflow-hidden px-3 text-center text-[9px] font-bold uppercase tracking-[.1em] text-white sm:text-xs sm:tracking-[.12em]">
                   {campanaBarraActiva?.["animacion"] !== false
@@ -1181,7 +1183,7 @@ function CatalogoPublicoPage() {
               return (
                 <div className="flex min-w-0 flex-1 items-center justify-center sm:absolute sm:inset-y-0 sm:left-1/2 sm:w-[min(62%,620px)] sm:-translate-x-1/2">
                   {campanaBarraActiva?.["animacion"] !== false ? (
-                    <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}' + porcentajeEntrada + '%{transform:translate3d(0,0,0);opacity:1}' + porcentajeSalida + '%{transform:translate3d(0,0,0);opacity:1}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia ' + intervaloCambio + 's cubic-bezier(.22,1,.36,1) 0s 1 forwards}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
+                    <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}' + porcentajeEntrada + '%{transform:translate3d(0,0,0);opacity:1}' + porcentajeSalida + '%{transform:translate3d(0,0,0);opacity:1}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia ' + cicloAnimacion + 's cubic-bezier(.22,1,.36,1) 0s 1 forwards}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
                     </style>
                   ) : null}
                   {enlace ? <a className="w-full" href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
