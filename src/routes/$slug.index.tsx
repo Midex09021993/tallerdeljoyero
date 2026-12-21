@@ -286,6 +286,8 @@ function CatalogoPublicoPage() {
   const [carrito, setCarrito] = useState<LineaCarrito[]>([]);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
+  const [compartirAbierto, setCompartirAbierto] = useState(false);
+  const [enlaceCopiado, setEnlaceCopiado] = useState(false);
   const [carritoCargadoPara, setCarritoCargadoPara] = useState("");
   const [indicePortada, setIndicePortada] = useState(0);
   const [indiceCarrusel, setIndiceCarrusel] = useState(0);
@@ -891,50 +893,36 @@ function CatalogoPublicoPage() {
     ? `https://wa.me/${config.whatsapp.replace(/\D/g, "")}`
     : null;
 
-  const compartirCatalogo = async () => {
-    const url = window.location.href;
-    const nombre = config?.nombre_publico ?? "esta joyería";
-    const titulo = `Catálogo de ${nombre}`;
-    const texto = [
-      `✨ ¡Bienvenidos a ${nombre}! ✨`,
-      "",
-      config?.descripcion_publica?.trim() || "Descubre nuestra colección de joyas y encuentra esa pieza especial que estabas buscando. 💎",
-      "",
-      "Hemos preparado nuestro catálogo digital para que puedas conocer nuestros diseños desde tu celular, de manera fácil y cómoda.",
-      "",
-      "🤍 Explora nuestras joyas aquí:",
-      "",
-      url,
-      "",
-      "¿Te gustó alguna pieza? Escríbenos y estaremos encantados de atenderte.",
-      "",
-      `${nombre} – El detalle que hace especial cada momento.`,
-    ].join("\n");
+  const urlCatalogo = typeof window !== "undefined"
+    ? window.location.origin + "/" + encodeURIComponent(slugNormalizado)
+    : "https://www.tallerdeljoyero.com/" + encodeURIComponent(slugNormalizado);
+  const nombreCatalogo = config?.nombre_publico?.trim() || "esta joyería";
+  const mensajeCompartirCatalogo = [
+    `💎 ¡Descubre el showroom digital de ${nombreCatalogo}!`,
+    config?.descripcion_publica?.trim() || "Explora nuestras joyas y colecciones y encuentra esa pieza especial.",
+    "Conoce nuestro catálogo aquí:",
+    urlCatalogo,
+    "¡Gracias por compartirlo! ✨",
+  ].join("\n");
+  const whatsappCompartirHref = "https://wa.me/?text=" + encodeURIComponent(mensajeCompartirCatalogo);
 
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: titulo, text: texto });
-      } else {
-        await navigator.clipboard.writeText(texto);
-        window.alert("Mensaje de catálogo copiado. Ya puedes compartirlo.");
-      }
-    } catch (shareError) {
-      if (shareError instanceof Error && shareError.name === "AbortError") return;
-      console.error("[Catálogo público] No se pudo compartir el catálogo:", shareError);
-      try {
-        await navigator.clipboard.writeText(texto);
-        window.alert("Mensaje de catálogo copiado. Ya puedes compartirlo.");
-      } catch (clipboardError) {
-        console.error("[Catálogo público] No se pudo copiar el mensaje:", clipboardError);
-        window.prompt("Copia el mensaje del catálogo:", texto);
-        return;
-      }
-    }
-
+  const registrarCompartirCatalogo = async () => {
     try {
       await registrarInteraccionCatalogo("compartir");
     } catch (error) {
-      console.error("[Catálogo público] El mensaje se compartió, pero no se pudo registrar la métrica:", error);
+      console.error("[Catálogo público] No se pudo registrar la métrica de compartir:", error);
+    }
+  };
+
+  const copiarEnlaceCatalogo = async () => {
+    try {
+      await navigator.clipboard.writeText(urlCatalogo);
+      setEnlaceCopiado(true);
+      window.setTimeout(() => setEnlaceCopiado(false), 2200);
+      await registrarCompartirCatalogo();
+    } catch (error) {
+      console.error("[Catálogo público] No se pudo copiar el enlace:", error);
+      window.prompt("Copia el enlace del catálogo:", urlCatalogo);
     }
   };
 
@@ -1046,7 +1034,7 @@ function CatalogoPublicoPage() {
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button type="button" onClick={() => void darMeGustaCatalogo()} disabled={meGustaActivo || meGustaEnviando} className="group inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent px-2.5 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#d65a72]/25 hover:bg-[#d65a72]/[0.05] disabled:cursor-default sm:h-11 sm:px-3" aria-label={meGustaActivo ? "Ya te gusta este catálogo" : "Me gusta este catálogo"} title={meGustaActivo ? "Gracias por tu apoyo" : "Me gusta"}><Heart className={meGustaActivo ? "size-[18px] fill-[#d65a72] stroke-[#d65a72]" : "size-[18px] stroke-[1.35] text-[#d65a72]"} /><span className="hidden sm:inline">{meGustaActivo ? "Te gusta" : "Me gusta"}</span></button>
-            <button type="button" onClick={compartirCatalogo} className="group inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent px-3 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#b89a62]/35 hover:bg-[#b89a62]/[0.05] sm:h-11 sm:px-3.5" aria-label="Compartir catálogo"><Share2 className="size-[18px] stroke-[1.35] text-[#292724] transition-colors group-hover:text-[#927849]" /><span className="hidden sm:inline">Compartir</span></button>
+            <button type="button" onClick={() => setCompartirAbierto(true)} className="group inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent px-3 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#b89a62]/35 hover:bg-[#b89a62]/[0.05] sm:h-11 sm:px-3.5" aria-label="Compartir catálogo"><Share2 className="size-[18px] stroke-[1.35] text-[#292724] transition-colors group-hover:text-[#927849]" /><span className="hidden sm:inline">Compartir</span></button>
             <button type="button" onClick={() => setCarritoAbierto(true)} className="group relative inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent px-3 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#b89a62]/35 hover:bg-[#b89a62]/[0.05] sm:h-11 sm:px-3.5" aria-label={"Carrito de compras, " + cantidadCarrito + " artículos"}><ShoppingBag className="size-[19px] stroke-[1.3] text-[#292724] transition-colors group-hover:text-[#927849]" /><span className="hidden sm:inline">Carrito</span>{cantidadCarrito > 0 ? <span className="absolute -right-0.5 -top-0.5 grid min-w-[17px] place-items-center rounded-full border border-[#fbfaf7] bg-[#263746] px-1 py-0.5 text-[9px] font-semibold leading-none text-white">{cantidadCarrito}</span> : null}</button>
           </div>
           {menuMovilAbierto ? <nav className="absolute inset-x-0 top-full z-[110] border-b border-[#1f1b1815] bg-white px-4 pb-3 shadow-[0_14px_28px_rgba(0,0,0,.14)] sm:hidden" aria-label="Menú principal">
@@ -1060,6 +1048,32 @@ function CatalogoPublicoPage() {
       </header>
       ) : null}
 
+
+      {compartirAbierto && !embed ? (
+        <div className="fixed inset-0 z-[180] flex items-center justify-center bg-[#17251f]/45 px-4 py-6 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCompartirAbierto(false); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="compartir-catalogo-titulo" className="w-full max-w-md rounded-[26px] border border-[#b89a62]/30 bg-[#fffefa] p-5 text-[#292724] shadow-[0_24px_80px_rgba(0,0,0,.22)] sm:p-7">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#9b8150]">Comparte nuestro showroom</p>
+                <h2 id="compartir-catalogo-titulo" className="mt-1 font-display text-2xl text-[#203447]">Invita a descubrir {nombreCatalogo}</h2>
+                <p className="mt-2 text-sm leading-6 text-[#77736d]">Envía el catálogo a tus amigos y familiares.</p>
+              </div>
+              <button type="button" onClick={() => setCompartirAbierto(false)} aria-label="Cerrar compartir" className="grid size-9 shrink-0 place-items-center rounded-full border border-[#b89a62]/25 hover:bg-[#f6f4ef]"><X className="size-4" /></button>
+            </div>
+            <div className="mt-5 rounded-2xl border border-[#e7dfd1] bg-[#f8f6f1] p-3.5">
+              <p className="text-[9px] font-bold uppercase tracking-[.18em] text-[#9b8150]">Enlace del catálogo</p>
+              <p className="mt-1 break-all text-sm font-medium text-[#263746]">{urlCatalogo}</p>
+            </div>
+            <button type="button" onClick={() => void copiarEnlaceCatalogo()} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#b89a62]/40 bg-white px-4 py-3 text-sm font-semibold text-[#263746] transition hover:bg-[#f8f6f1]">
+              <Share2 className="size-4" /> {enlaceCopiado ? "¡Enlace copiado!" : "Copiar enlace"}
+            </button>
+            <a href={whatsappCompartirHref} target="_blank" rel="noopener noreferrer" onClick={() => { void registrarCompartirCatalogo(); setCompartirAbierto(false); }} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#168653] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#116d43]">
+              <MessageCircle className="size-4" /> Compartir por WhatsApp
+            </a>
+            <p className="mt-3 text-center text-[10px] leading-5 text-[#8a8174]">El mensaje incluye el nombre de la joyería y el enlace directo a su showroom.</p>
+          </section>
+        </div>
+      ) : null}
 
       {!embed ? (
       <div className="relative z-[70] min-h-[clamp(78px,6.2vw,112px)] border-b border-white/40 bg-[#faf9f6]/78 shadow-[0_8px_24px_rgba(24,32,28,.05)] backdrop-blur-xl">
