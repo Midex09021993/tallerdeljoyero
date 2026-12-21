@@ -82,7 +82,9 @@ export function CatalogoNieve() {
 
     const dibujar = (ahora: number, animado: boolean) => {
       ctx.clearRect(0, 0, ancho, alto);
-      const dt = animado ? Math.max(0, Math.min((ahora - (anterior || ahora)) / 1000, 0.05)) : 0;
+      const dt = animado
+        ? Math.max(0, Math.min((ahora - (anterior || ahora)) / 1000, 0.05)) * (movimientoReducido ? 0.35 : 1)
+        : 0;
 
       for (const copo of copos) {
         if (animado) {
@@ -100,7 +102,8 @@ export function CatalogoNieve() {
           if (copo.x > ancho + 16) copo.x = -12;
         }
 
-        const pulso = animado ? 0.94 + 0.06 * Math.sin(ahora / 850 + copo.fase) : 1;
+        const amplitudPulso = movimientoReducido ? 0.02 : 0.06;
+        const pulso = animado ? 1 - amplitudPulso + amplitudPulso * Math.sin(ahora / 850 + copo.fase) : 1;
         const sprite = sprites[copo.sprite];
         if (!sprite) continue;
 
@@ -124,7 +127,8 @@ export function CatalogoNieve() {
       canvas.style.height = `${alto}px`;
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
 
-      const cantidad = ancho < 480 ? 14 : ancho < 700 ? 20 : 42;
+      const cantidadBase = ancho < 480 ? 14 : ancho < 700 ? 20 : 42;
+      const cantidad = movimientoReducido ? Math.max(8, Math.round(cantidadBase * 0.55)) : cantidadBase;
       copos = Array.from({ length: cantidad }, () => ({
         x: Math.random() * ancho,
         y: Math.random() * alto,
@@ -140,11 +144,12 @@ export function CatalogoNieve() {
     };
 
     const animar = (ahora: number) => {
-      if (document.hidden || movimientoReducido) {
+      if (document.hidden) {
         frame = 0;
         return;
       }
-      if (anterior !== 0 && ahora - anterior < FPS_INTERVALO) {
+      const intervalo = movimientoReducido ? 1000 / 12 : FPS_INTERVALO;
+      if (anterior !== 0 && ahora - anterior < intervalo) {
         frame = requestAnimationFrame(animar);
         return;
       }
@@ -154,7 +159,7 @@ export function CatalogoNieve() {
     };
 
     const iniciar = () => {
-      if (!document.hidden && !movimientoReducido && frame === 0) {
+      if (!document.hidden && frame === 0) {
         anterior = 0;
         frame = requestAnimationFrame(animar);
       }
@@ -167,12 +172,8 @@ export function CatalogoNieve() {
     const visibilidad = () => document.hidden ? pausar() : iniciar();
     const cambiarMovimiento = (event: MediaQueryListEvent) => {
       movimientoReducido = event.matches;
-      if (movimientoReducido) {
-        pausar();
-        dibujar(0, false);
-      } else {
-        iniciar();
-      }
+      ajustar();
+      iniciar();
     };
     const redimensionar = () => {
       if (frameResize) cancelAnimationFrame(frameResize);
