@@ -1194,7 +1194,7 @@ function CatalogoPublicoPage() {
             aria-label="Buscar productos del catálogo"
             aria-controls="productos-catalogo"
             autoComplete="off"
-            className="h-[clamp(34px,2.3vw,44px)] min-w-0 flex-1 bg-transparent text-[clamp(11px,.8vw,15px)] font-medium text-[#173a32] outline-none placeholder:text-[#52665e] placeholder:font-normal"
+            className="h-[clamp(34px,2.3vw,44px)] min-w-0 flex-1 bg-transparent text-[clamp(11px,.8vw,15px)] font-medium text-white outline-none placeholder:text-white placeholder:font-normal placeholder:opacity-100"
           />
           <button type="submit" aria-label="Ver resultados de búsqueda" className="grid size-11 shrink-0 place-items-center rounded-full border border-white/35 bg-[linear-gradient(145deg,rgba(29,91,77,.94),rgba(15,53,43,.96))] text-white shadow-[0_5px_16px_rgba(7,45,37,.3),inset_0_1px_0_rgba(255,255,255,.32)] transition-all duration-300 hover:scale-[1.045] hover:border-[#e5d09a]/70 hover:shadow-[0_7px_20px_rgba(7,45,37,.36),0_0_18px_rgba(225,202,147,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d6bd80] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent">
             <ArrowRight className="size-5" />
