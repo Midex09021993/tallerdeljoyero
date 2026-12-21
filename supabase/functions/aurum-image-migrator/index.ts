@@ -162,7 +162,7 @@ Deno.serve(async (req: Request) => {
             skipped += refs.filter((ref) => ref.status === "skipped").length;
             const { error: insertError } = await admin.from("aurum_image_migration_items").upsert(
               refs.map((ref) => ({ ...ref, job_id: jobId })),
-              { onConflict: "job_id,source_bucket,source_path,resource_table,resource_id,resource_field,array_index", ignoreDuplicates: true },
+              { onConflict: "job_id,source_bucket,source_path,resource_table,resource_id,resource_field,array_index_key", ignoreDuplicates: true },
             );
             if (insertError) throw insertError;
           }
