@@ -46,7 +46,7 @@ function refsFromRow(table: string, row: Record<string, unknown>, supabaseUrl: s
       resource_id: row.id,
       resource_field: field,
       array_index: index,
-      status: /\\.webp(?:$|[?#])/i.test(String(value)) ? "skipped" : "pending",
+      status: /\.webp(?:$|[?#])/i.test(String(value)) ? "skipped" : "pending",
     });
   };
 
