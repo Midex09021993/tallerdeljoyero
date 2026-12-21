@@ -1002,9 +1002,9 @@ function InicioPublico() {
           </div>
 
           <div className="relative mx-auto w-full min-w-0 max-w-[560px]">
-            <div className="relative isolate overflow-hidden rounded-[1.65rem]">
+            <div className="relative isolate overflow-hidden rounded-[1.65rem] lg:h-[360px]">
               <video
-                className="relative z-10 block aspect-video max-h-[390px] w-full origin-center scale-100 bg-transparent object-contain"
+                className="relative z-10 block aspect-video w-full bg-transparent object-contain lg:absolute lg:left-1/2 lg:top-0 lg:h-[360px] lg:w-[640px] lg:max-w-none lg:-translate-x-1/2 lg:aspect-auto"
                 poster={catalogoShowcase}
                 controls
                 playsInline
