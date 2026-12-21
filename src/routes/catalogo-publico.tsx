@@ -95,14 +95,35 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       setMeGustaEnviando((actual) => { const siguiente = new Set(actual); siguiente.delete(participanteId); return siguiente; });
     }
   };
-  const registrarCompartido = async (participanteId: string, slug: string) => {
+  const registrarCompartido = async (item: EntradaPublica) => {
+    if (!item.slug) return;
     try {
-      const url = window.location.origin + "/" + encodeURIComponent(slug);
-      if (navigator.share) await navigator.share({ title: "Descubre esta joyería en AURUM LAB", url });
-      else await navigator.clipboard.writeText(url);
+      const nombre = item.identidad_nombre?.trim() || item.nombre;
+      const url = window.location.origin + "/" + encodeURIComponent(item.slug);
+      const descripcion = item.descripcion?.trim();
+      const mensaje = [
+        "✨ ¡Bienvenidos a " + nombre + "! ✨",
+        "",
+        descripcion || "Descubre nuestra colección de joyas y encuentra esa pieza especial que estabas buscando. 💎",
+        "",
+        "Hemos preparado nuestro catálogo digital para que puedas conocer nuestros diseños desde tu celular, de manera fácil y cómoda.",
+        "",
+        "🤍 Explora nuestras joyas aquí:",
+        "",
+        url,
+        "",
+        "¿Te gustó alguna pieza? Escríbenos y estaremos encantados de atenderte.",
+        "",
+        nombre + " – El detalle que hace especial cada momento."
+      ].join("\n");
+      if (navigator.share) {
+        await navigator.share({ title: "✨ " + nombre + " | Catálogo digital", text: mensaje });
+      } else {
+        await navigator.clipboard.writeText(mensaje);
+      }
       let visitanteKey = window.localStorage.getItem("aurum-visitante-key");
       if (!visitanteKey) { visitanteKey = crypto.randomUUID(); window.localStorage.setItem("aurum-visitante-key", visitanteKey); }
-      const { error } = await (supabasePublic as any).rpc("aurum_directorio_registrar_evento", { _slug: slug, _visitante_key: visitanteKey, _tipo: "compartir" });
+      const { error } = await (supabasePublic as any).rpc("aurum_directorio_registrar_evento", { _slug: item.slug, _visitante_key: visitanteKey, _tipo: "compartir" });
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["aurum-directorio-metricas"] });
     } catch (error) {
@@ -210,7 +231,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
               return <div className="mt-4 grid grid-cols-4 gap-1.5 rounded-xl border border-slate-200 bg-[#fbfaf7] p-2.5" aria-label="Estadísticas públicas del catálogo">
                 <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Eye className="size-4 text-slate-500"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{vistas.toLocaleString("es-PE")}</span><span className="text-[9px] text-slate-500">Vistas</span></div>
                 <button type="button" disabled={!item.slug || meGustaMarcados.has(item.participante_id) || meGustaEnviando.has(item.participante_id)} onClick={() => item.slug && void registrarMeGusta(item.participante_id, item.slug)} aria-label={meGustaMarcados.has(item.participante_id) ? "Ya diste me gusta" : "Dar me gusta"} className="flex min-w-0 flex-col items-center gap-1 rounded-lg text-center transition hover:bg-white disabled:cursor-default"><Heart className={meGustaMarcados.has(item.participante_id) ? "size-4 fill-[#d65a72] text-[#d65a72]" : "size-4 text-[#d65a72]"}/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{meGusta.toLocaleString("es-PE")}</span><span className="text-[9px] text-slate-500">Me gusta</span></button>
-                <button type="button" disabled={!item.slug} onClick={() => item.slug && void registrarCompartido(item.participante_id, item.slug)} aria-label="Compartir catálogo" className="flex min-w-0 flex-col items-center gap-1 rounded-lg text-center transition hover:bg-white disabled:cursor-default"><Share2 className="size-4 text-[#987400]"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{compartidos.toLocaleString("es-PE")}</span><span className="text-[9px] text-slate-500">Compartidos</span></button>
+                <button type="button" disabled={!item.slug} onClick={() => item.slug && void registrarCompartido(item)} aria-label="Compartir catálogo" className="flex min-w-0 flex-col items-center gap-1 rounded-lg text-center transition hover:bg-white disabled:cursor-default"><Share2 className="size-4 text-[#987400]"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{compartidos.toLocaleString("es-PE")}</span><span className="text-[9px] text-slate-500">Compartidos</span></button>
                 <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Star className="size-4 text-[#b99a50]"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{valoraciones.toLocaleString("es-PE")}</span><span className="text-[9px] text-slate-500">Valoraciones</span></div>
               </div>;
             })()}
