@@ -116,24 +116,6 @@ function slugify(value: string) {
   return value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 }
 
-async function prepararImagenCuadrada(file: File): Promise<File> {
-  if (!file.type.startsWith("image/")) throw new Error("Selecciona una imagen válida.");
-  if (file.size > 20 * 1024 * 1024) throw new Error("La imagen supera los 20 MB. Reduce su tamaño e inténtalo de nuevo.");
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  try {
-    if (bitmap.width !== bitmap.height) throw new Error("La fotografía no es cuadrada y necesita encuadre.");
-    const canvas = document.createElement("canvas"); canvas.width = 1200; canvas.height = 1200;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("No se pudo preparar el lienzo de la imagen.");
-    context.fillStyle = "#ffffff"; context.fillRect(0, 0, 1200, 1200);
-    context.imageSmoothingEnabled = true; context.imageSmoothingQuality = "high";
-    context.drawImage(bitmap, 0, 0, 1200, 1200);
-    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("No se pudo optimizar la fotografía.")), "image/webp", 0.84));
-    const nombreBase = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
-    return new File([blob], nombreBase + "-1200.webp", { type: "image/webp", lastModified: Date.now() });
-  } finally { bitmap.close(); }
-}
-
 export function CatalogoModeloDialog({ open, producto, participanteId, categorias, onClose, onSaved, initialImageUrl, initialName, initialProject, initialPdf }: Props) {
   const [monedaConfigurada, setMonedaConfigurada] = useState("PEN");
   const [form, setForm] = useState({
@@ -388,9 +370,9 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
     }
   }
 
-  async function subirImagen(file: File, tipo: "principal" | "galeria", yaPreparada = false) {
-    if (!participanteId || !file.type.startsWith("image/")) {
-      setError("Selecciona una imagen válida.");
+  async function subirImagen(file: File, tipo: "principal" | "galeria") {
+    if (!participanteId || file.type !== "image/webp") {
+      setError("La fotografía debe pasar primero por AURUM Image Studio.");
       return;
     }
     const carpeta = carpetaSubida || crypto.randomUUID();
@@ -399,16 +381,15 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
     setProgresoSubida(0);
     setError(null);
     try {
-      const imagenCuadrada = yaPreparada ? file : await prepararImagenCuadrada(file);
-      const ruta = `${participanteId}/${carpeta}/${tipo}-${Date.now()}-${nombreSeguro(imagenCuadrada.name)}`;
-      await subirConProgreso({ bucket: "catalogo-joyas", ruta, file: imagenCuadrada, onProgreso: setProgresoSubida });
+      const ruta = participanteId + "/" + carpeta + "/" + tipo + "-" + Date.now() + "-" + nombreSeguro(file.name);
+      await subirConProgreso({ bucket: "catalogo-joyas", ruta, file, onProgreso: setProgresoSubida });
       const { data } = supabase.storage.from("catalogo-joyas").getPublicUrl(ruta);
       if (!data.publicUrl) throw new Error("No se pudo obtener la URL pública de la imagen.");
       setForm((actual) => ({
         ...actual,
         ...(tipo === "principal"
           ? { imagen_principal_url: data.publicUrl }
-          : { galeria: actual.galeria ? `${actual.galeria}\n${data.publicUrl}` : data.publicUrl }),
+          : { galeria: actual.galeria ? actual.galeria + "\n" + data.publicUrl : data.publicUrl }),
       }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo subir la imagen.");
@@ -418,25 +399,17 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
   }
 
   async function seleccionarImagenes(files: File[], tipo: "principal" | "galeria") {
-    for (let index = 0; index < files.length; index += 1) {
-      const file = files[index];
-      if (!file) continue;
-      try {
-        if (!file.type.startsWith("image/")) throw new Error("Selecciona una imagen válida.");
-        if (file.size > 20 * 1024 * 1024) throw new Error("La imagen supera los 20 MB. Reduce su tamaño e inténtalo de nuevo.");
-        const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-        const width = bitmap.width; const height = bitmap.height; bitmap.close();
-        if (width === height) {
-          const optimizada = width === 1200 && file.type === "image/webp" ? file : await prepararImagenCuadrada(file);
-          await subirImagen(optimizada, tipo, true);
-        } else {
-          setTipoEditor(tipo); setColaEditor(files.slice(index + 1)); setArchivoEditor(file); return;
-        }
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : "No se pudo preparar la fotografía."); return;
-      }
+    const validas = files.filter((file) => file.type.startsWith("image/"));
+    if (validas.length !== files.length) { setError("Selecciona únicamente archivos de imagen."); return; }
+    if (validas.some((file) => file.size > 20 * 1024 * 1024)) {
+      setError("La imagen supera los 20 MB. Reduce su tamaño e inténtalo de nuevo.");
+      return;
     }
-    setColaEditor([]);
+    if (!validas.length) return;
+    setError(null);
+    setTipoEditor(tipo);
+    setColaEditor(validas.slice(1));
+    setArchivoEditor(validas[0] ?? null);
   }
 
   async function abrirSelectorCarpetaModelo() {
@@ -785,7 +758,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
             const pendientes = colaEditor;
             setArchivoEditor(null);
             setColaEditor([]);
-            void subirImagen(imagenPreparada, tipoEditor, true).then(() => {
+            void subirImagen(imagenPreparada, tipoEditor).then(() => {
               if (pendientes.length) void seleccionarImagenes(pendientes, tipoEditor);
             });
           }}
