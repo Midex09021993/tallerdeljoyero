@@ -642,21 +642,18 @@ function CatalogoPublicoPage() {
     if (!track || total < 2) return;
     let frame = 0;
     const centrarTarjeta = (card: HTMLElement, behavior: ScrollBehavior = "smooth") => {
-      const trackRect = track.getBoundingClientRect();
-      const cardRect = card.getBoundingClientRect();
       track.scrollTo({
-        left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2),
+        left: card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2,
         behavior,
       });
     };
     const detectarActiva = () => {
       const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
-      const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+      const center = track.scrollLeft + track.clientWidth / 2;
       let nearestIndex = -1;
       let nearestDistance = Number.POSITIVE_INFINITY;
       cards.forEach((card, index) => {
-        const rect = card.getBoundingClientRect();
-        const distance = Math.abs(rect.left + rect.width / 2 - center);
+        const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center);
         if (distance < nearestDistance) {
           nearestDistance = distance;
           nearestIndex = index;
@@ -1338,7 +1335,7 @@ function CatalogoPublicoPage() {
               ref={carruselCategoriasRef}
               className="snap-x snap-mandatory items-center gap-3 scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 lg:gap-6"
               style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "max(5%, calc((100% - 460px) / 2))", paddingBlock: "30px 28px", scrollPaddingInline: "max(5%, calc((100% - 460px) / 2))", perspective: "1800px", transformStyle: "preserve-3d", WebkitOverflowScrolling: "touch" }}
-              onScroll={(event) => { const track = event.currentTarget; const trackRect = track.getBoundingClientRect(); const center = trackRect.left + track.clientWidth / 2; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]")); let nearestIndex = 0; let nearestDistance = Number.POSITIVE_INFINITY; cards.forEach((card, index) => { const rect = card.getBoundingClientRect(); const distance = Math.abs(rect.left + rect.width / 2 - center); if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; } }); setIndiceCategoriaActiva(nearestIndex); }}
+              onScroll={(event) => { const track = event.currentTarget; const center = track.scrollLeft + track.clientWidth / 2; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]")); let nearestIndex = 0; let nearestDistance = Number.POSITIVE_INFINITY; cards.forEach((card, index) => { const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center); if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; } }); setIndiceCategoriaActiva(Number(cards[nearestIndex]?.dataset.categoryIndex ?? 0)); }}
             >
               {Array.from({ length: 5 }, (_, copia) => productosPorCategoria.map((producto, index) => {
                 const renderIndex = copia * productosPorCategoria.length + index;
