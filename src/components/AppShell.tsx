@@ -24,6 +24,7 @@ import {
   StickyNote,
   Cloud,
   BrainCircuit,
+  Images,
   Menu,
   X,
   LogOut,
@@ -59,6 +60,7 @@ type Seccion = {
     | "/agenda"
     | "/aurum-render"
     | "/aurum-intelligence"
+    | "/aurum-image-migrator"
     | "/herramientas"
     | "/mi-nube"
     | "/migracion"
@@ -88,6 +90,7 @@ const secciones: Seccion[] = [
   { to: "/diseno-3d", label: "Diseño 3D", area: "Diseño 3D", icono: LayoutGrid, grupo: "produccion" },
   { to: "/aurum-render", label: "AURUM RENDER", icono: Gem, grupo: "aurum" },
   { to: "/aurum-intelligence", label: "AURUM INTELLIGENCE", roles: ["dueno"], icono: BrainCircuit, grupo: "aurum" },
+  { to: "/aurum-image-migrator", label: "AURUM IMAGE MIGRATOR", roles: ["dueno"], icono: Images, grupo: "aurum" },
   { to: "/impresion-3d", label: "Impresión 3D", area: "Impresión 3D", icono: Boxes, grupo: "produccion" },
   { to: "/casting", label: "Casting", area: "Casting", icono: Landmark, grupo: "produccion" },
   { to: "/corte-laser", label: "Corte Láser", area: "Corte Láser", icono: Scissors, grupo: "produccion" },
