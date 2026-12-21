@@ -293,75 +293,132 @@ Deno.serve(async (req: Request) => {
     if (body.action === "apply") {
       const itemId = typeof body.item_id === "string" ? body.item_id : "";
       const jobId = typeof body.job_id === "string" ? body.job_id : "";
+      if (!itemId || !jobId) return json({ error: "Faltan identificadores del trabajo o elemento." }, 400);
+
       const { data: applyJob, error: applyJobError } = await admin.from("aurum_image_migration_jobs")
         .select("id,status,created_by").eq("id", jobId).eq("created_by", user.id).maybeSingle();
       if (applyJobError) throw applyJobError;
       if (!applyJob || !["ready", "running", "paused"].includes(applyJob.status)) {
         return json({ error: "Trabajo no disponible para aplicar cambios." }, 403);
       }
+
       const { data: item, error: itemError } = await admin.from("aurum_image_migration_items").select("*")
         .eq("id", itemId).eq("job_id", jobId).eq("status", "verified").maybeSingle();
       if (itemError) throw itemError;
       if (!item?.target_url || !item.target_path) return json({ error: "La imagen nueva no está verificada." }, 409);
-      let updateError: { message: string } | null = null;
+      if (!item.participante_id || !item.resource_id || !item.resource_field) {
+        return json({ error: "El elemento no contiene una referencia de catálogo válida." }, 409);
+      }
+
+      let alreadyApplied = false;
+      let updateError: unknown = null;
       const table = item.resource_table;
-      if (table === "catalogo_productos" && item.resource_field === "galeria") {
-        const { data: row, error } = await admin.from(table).select("galeria").eq("id", item.resource_id).maybeSingle();
+      const arrayIndex = item.array_index;
+      const isArrayReference = Number.isInteger(arrayIndex) && arrayIndex >= 0;
+
+      if (table === "catalogo_productos" && item.resource_field === "galeria" && isArrayReference) {
+        const { data: row, error } = await admin.from(table).select("galeria")
+          .eq("id", item.resource_id).eq("participante_id", item.participante_id).maybeSingle();
         if (error) throw error;
         const gallery = Array.isArray(row?.galeria) ? [...row.galeria] : [];
-        if (gallery[item.array_index] !== item.source_url) return json({ error: "La galería cambió desde el escaneo. Se conserva la imagen original." }, 409);
-        gallery[item.array_index] = item.target_url;
-        const result = await admin.from(table).update({ galeria: gallery })
-          .eq("id", item.resource_id).eq("participante_id", item.participante_id)
-          .eq("galeria", JSON.stringify(row.galeria)).select("id").maybeSingle();
-        updateError = result.error;
-        if (!updateError && !result.data) return json({ error: "La galería cambió durante la actualización. Se conserva la imagen original." }, 409);
-      } else if (table === "catalogo_configuracion" && item.resource_field.startsWith("imagenes_portada:")) {
-        const { data: row, error } = await admin.from(table).select("imagenes_portada").eq("id", item.resource_id).maybeSingle();
+        const currentValue = gallery[arrayIndex];
+        if (currentValue === item.target_url) {
+          alreadyApplied = true;
+        } else {
+          if (currentValue !== item.source_url) return json({ error: "La galería cambió desde el escaneo. Se conserva la imagen original." }, 409);
+          gallery[arrayIndex] = item.target_url;
+          const result = await admin.from(table).update({ galeria: gallery })
+            .eq("id", item.resource_id).eq("participante_id", item.participante_id)
+            .eq("galeria", JSON.stringify(row?.galeria ?? [])).select("id").maybeSingle();
+          updateError = result.error;
+          if (!updateError && !result.data) return json({ error: "La galería cambió durante la actualización. Se conserva la imagen original." }, 409);
+        }
+      } else if (table === "catalogo_configuracion" && item.resource_field === "imagenes_portada" && isArrayReference) {
+        const { data: row, error } = await admin.from(table).select("imagenes_portada")
+          .eq("id", item.resource_id).eq("participante_id", item.participante_id).maybeSingle();
         if (error) throw error;
         const images = Array.isArray(row?.imagenes_portada) ? [...row.imagenes_portada] : [];
-        const entry = images[item.array_index];
-        if (entry && typeof entry === "object" && !Array.isArray(entry)) {
-          if ((entry as Record<string, unknown>).imagen_url !== item.source_url) return json({ error: "La portada cambió desde el escaneo." }, 409);
-          images[item.array_index] = { ...(entry as Record<string, unknown>), imagen_url: item.target_url };
+        const entry = images[arrayIndex];
+        const currentUrl = entry && typeof entry === "object" && !Array.isArray(entry)
+          ? (entry as Record<string, unknown>).imagen_url
+          : entry;
+        if (currentUrl === item.target_url) {
+          alreadyApplied = true;
         } else {
-          if (entry !== item.source_url) return json({ error: "La portada cambió desde el escaneo." }, 409);
-          images[item.array_index] = item.target_url;
+          if (currentUrl !== item.source_url) return json({ error: "La portada cambió desde el escaneo. Se conserva la imagen original." }, 409);
+          if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+            images[arrayIndex] = { ...(entry as Record<string, unknown>), imagen_url: item.target_url };
+          } else {
+            images[arrayIndex] = item.target_url;
+          }
+          const result = await admin.from(table).update({ imagenes_portada: images })
+            .eq("id", item.resource_id).eq("participante_id", item.participante_id)
+            .eq("imagenes_portada", JSON.stringify(row?.imagenes_portada ?? [])).select("id").maybeSingle();
+          updateError = result.error;
+          if (!updateError && !result.data) return json({ error: "Las portadas cambiaron durante la actualización. Se conserva la imagen original." }, 409);
         }
-        const result = await admin.from(table).update({ imagenes_portada: images })
-          .eq("id", item.resource_id).eq("participante_id", item.participante_id)
-          .eq("imagenes_portada", JSON.stringify(row.imagenes_portada)).select("id").maybeSingle();
-        updateError = result.error;
-        if (!updateError && !result.data) return json({ error: "Las portadas cambiaron durante la actualización. Se conserva la imagen original." }, 409);
       } else {
-        // Tabla y columna proceden del inventario interno generado por el escaneo.
-        // El cliente tipado no puede inferir dinámicamente el esquema de estas tablas.
-        const result = await (admin as any).from(table).update({ [item.resource_field]: item.target_url })
-          .eq("id", item.resource_id).eq("participante_id", item.participante_id)
-          .eq(item.resource_field, item.source_url).select("id").maybeSingle();
-        updateError = result.error;
-        if (!updateError && !result.data) return json({ error: "La referencia cambió desde el escaneo. Se conserva la imagen original." }, 409);
+        const allowedScalarFields: Record<string, string[]> = {
+          catalogo_productos: ["imagen_principal_url"],
+          catalogo_colecciones: ["imagen_url"],
+          catalogo_categorias: ["imagen_portada_url"],
+          catalogo_configuracion: ["logo_url"],
+        };
+        if (isArrayReference || !allowedScalarFields[table]?.includes(item.resource_field)) {
+          return json({ error: "La referencia utiliza una tabla o campo no permitido." }, 400);
+        }
+        const { data: row, error } = await (admin as any).from(table).select(item.resource_field)
+          .eq("id", item.resource_id).eq("participante_id", item.participante_id).maybeSingle();
+        if (error) throw error;
+        const currentValue = row?.[item.resource_field];
+        if (currentValue === item.target_url) {
+          alreadyApplied = true;
+        } else {
+          if (currentValue !== item.source_url) return json({ error: "La referencia cambió desde el escaneo. Se conserva la imagen original." }, 409);
+          const result = await (admin as any).from(table).update({ [item.resource_field]: item.target_url })
+            .eq("id", item.resource_id).eq("participante_id", item.participante_id)
+            .eq(item.resource_field, item.source_url).select("id").maybeSingle();
+          updateError = result.error;
+          if (!updateError && !result.data) return json({ error: "La referencia cambió durante la actualización. Se conserva la imagen original." }, 409);
+        }
       }
+
       if (updateError) throw updateError;
-      const { error: markError } = await admin.from("aurum_image_migration_items").update({
+
+      // El destino puede estar ya aplicado si una ejecución anterior perdió la respuesta.
+      // El estado cambia solo desde verified; así los reintentos no duplican el contador.
+      const { data: markedItem, error: markError } = await admin.from("aurum_image_migration_items").update({
         status: "applied", applied_at: new Date().toISOString(), error_message: null,
-      }).eq("id", itemId).eq("status", "verified");
+      }).eq("id", itemId).eq("job_id", jobId).eq("status", "verified").select("id").maybeSingle();
       if (markError) throw markError;
-      const { data: job, error: jobError } = await admin.from("aurum_image_migration_jobs")
-        .select("total_converted").eq("id", jobId).eq("created_by", user.id).maybeSingle();
-      if (jobError) throw jobError;
-      if (job) {
-        const { error: countError } = await admin.from("aurum_image_migration_jobs")
-          .update({ total_converted: (job.total_converted ?? 0) + 1, last_error: null })
-          .eq("id", jobId).eq("created_by", user.id);
-        if (countError) throw countError;
+
+      if (markedItem) {
+        const { data: job, error: jobError } = await admin.from("aurum_image_migration_jobs")
+          .select("total_converted").eq("id", jobId).eq("created_by", user.id).maybeSingle();
+        if (jobError) throw jobError;
+        if (job) {
+          const { error: countError } = await admin.from("aurum_image_migration_jobs")
+            .update({ total_converted: (job.total_converted ?? 0) + 1, last_error: null })
+            .eq("id", jobId).eq("created_by", user.id);
+          if (countError) throw countError;
+        }
       }
-      return json({ ok: true, item_id: itemId, status: "applied" });
+
+      return json({ ok: true, item_id: itemId, status: "applied", already_applied: alreadyApplied });
     }
 
     return json({ error: "Acción no reconocida." }, 400);
   } catch (error) {
     console.error("aurum-image-migrator", error);
-    return json({ error: error instanceof Error ? error.message : "Error interno." }, 500);
+    const detail = error && typeof error === "object"
+      ? (typeof (error as Record<string, unknown>).message === "string"
+          ? (error as Record<string, unknown>).message
+          : typeof (error as Record<string, unknown>).details === "string"
+            ? (error as Record<string, unknown>).details
+            : typeof (error as Record<string, unknown>).hint === "string"
+              ? (error as Record<string, unknown>).hint
+              : "Error interno.")
+      : error instanceof Error ? error.message : "Error interno.";
+    return json({ error: detail }, 500);
   }
 });
