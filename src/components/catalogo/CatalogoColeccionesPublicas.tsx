@@ -25,7 +25,18 @@ export function CatalogoColeccionesPublicas({
     const track = carruselRef.current;
     if (!track) return;
     const anchoTarjeta = track.querySelector<HTMLElement>("[data-collection-card]")?.getBoundingClientRect().width ?? 280;
-    track.scrollBy({ left: direccion * (anchoTarjeta + 16), behavior: "smooth" });
+    const paso = anchoTarjeta + 16;
+    const maximo = Math.max(0, track.scrollWidth - track.clientWidth);
+    const destino = track.scrollLeft + direccion * paso;
+
+    // Navegación circular: al superar un extremo, continúa desde el opuesto.
+    if (direccion > 0 && destino >= maximo - 2) {
+      track.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (direccion < 0 && destino <= 2) {
+      track.scrollTo({ left: maximo, behavior: "smooth" });
+    } else {
+      track.scrollTo({ left: Math.max(0, Math.min(maximo, destino)), behavior: "smooth" });
+    }
   };
 
   return (
