@@ -82,6 +82,7 @@ function AurumImageMigratorPage() {
         const batch = (pending.items ?? []) as Item[];
         if (!batch.length) break;
         const item = batch[0];
+        if (!item) break;
         try {
           const response = await fetch(item.source_url, { mode: "cors", credentials: "omit" });
           if (!response.ok) throw new Error("No se pudo descargar la imagen original (" + response.status + ").");
