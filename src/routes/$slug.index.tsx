@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, Heart, HeartHandshake, MessageCircle, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
+import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, Heart, HeartHandshake, MessageCircle, Star, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
@@ -193,6 +193,10 @@ function CatalogoPublicoPage() {
   const slugReservado = RESERVED_SLUGS.has(slugNormalizado);
   const [meGustaActivo, setMeGustaActivo] = useState(false);
   const [meGustaEnviando, setMeGustaEnviando] = useState(false);
+  const [puntuacion, setPuntuacion] = useState(0);
+  const [opinion, setOpinion] = useState("");
+  const [valoracionEnviando, setValoracionEnviando] = useState(false);
+  const [valoracionEnviada, setValoracionEnviada] = useState(false);
   useEffect(() => {
     if (slugReservado || !Array.isArray(loaderData) || loaderData.length === 0) return;
     try {
@@ -244,6 +248,37 @@ function CatalogoPublicoPage() {
       setMeGustaEnviando(false);
     }
   };
+  const enviarValoracionCatalogo = async () => {
+    if (!puntuacion || valoracionEnviando || valoracionEnviada) return;
+    setValoracionEnviando(true);
+    try {
+      let visitanteKey = window.localStorage.getItem("aurum-visitante-key");
+      if (!visitanteKey) {
+        visitanteKey = crypto.randomUUID();
+        window.localStorage.setItem("aurum-visitante-key", visitanteKey);
+      }
+      const { data, error } = await (supabase as any).rpc("aurum_directorio_enviar_valoracion", {
+        _slug: slugNormalizado,
+        _visitante_key: visitanteKey,
+        _puntuacion: puntuacion,
+        _opinion: opinion.trim(),
+      });
+      if (error) throw error;
+      if (data === true) {
+        setValoracionEnviada(true);
+        setOpinion("");
+      } else {
+        window.alert("Ya registraste una valoración para esta joyería. ¡Gracias por participar!");
+        setValoracionEnviada(true);
+      }
+    } catch (error) {
+      console.error("[Catálogo público] No se pudo enviar la valoración:", error);
+      window.alert("No pudimos guardar tu valoración. Inténtalo nuevamente.");
+    } finally {
+      setValoracionEnviando(false);
+    }
+  };
+
   const [categoria, setCategoria] = useState("Todos");
   const [filtrosCatalogoAbiertos, setFiltrosCatalogoAbiertos] = useState(false);
   const [busqueda, setBusqueda] = useState("");
@@ -1372,6 +1407,36 @@ function CatalogoPublicoPage() {
           {config.direccion_contacto ? <a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(config.direccion_contacto)} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-6 sm:py-8 sm:pl-8"><span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#c8ae77]/55 bg-white/[.04] text-[#d4bc86] transition-colors group-hover:border-[#e0c991] group-hover:bg-white/[.08]"><Pin className="size-[18px] stroke-[1.35]" /></span><span className="min-w-0"><span className="block text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">Visítanos</span><span className="mt-1 block break-words text-sm text-[#203447]">{config.direccion_contacto}</span><span className="mt-1 block text-[10px] font-medium text-[#9b8150]">Ver ubicación ↗</span></span></a> : null}
         </div>
       </section>
+      {!embed ? (
+      <section aria-labelledby="catalogo-valoracion-titulo" className="border-y border-[#b89a62]/20 bg-[#fffefa] px-5 py-12 sm:py-16">
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="text-[10px] font-semibold uppercase tracking-[.24em] text-[#9b8150]">Tu experiencia importa</span>
+          <h2 id="catalogo-valoracion-titulo" className="mt-2 font-display text-3xl text-[#203447] sm:text-4xl">¿Qué te pareció nuestro catálogo?</h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#77736d]">Tu valoración ayuda a esta joyería a seguir creciendo y permite que más personas conozcan su trabajo.</p>
+          {valoracionEnviada ? (
+            <div className="mx-auto mt-7 max-w-md rounded-2xl border border-[#b89a62]/35 bg-[#f8f4e9] px-5 py-5 text-sm text-[#64512a]" role="status">
+              <Star className="mx-auto mb-2 size-6 fill-[#b99a50] text-[#b99a50]" />
+              ¡Muchas gracias! Tu valoración fue registrada.
+            </div>
+          ) : (
+            <div className="mx-auto mt-7 max-w-lg rounded-2xl border border-[#e7dfd1] bg-[#fbfaf7] p-5 text-left sm:p-7">
+              <p className="text-center text-xs font-semibold uppercase tracking-[.16em] text-[#766a56]">Selecciona tu puntuación</p>
+              <div className="mt-3 flex justify-center gap-2" role="group" aria-label="Puntuación de una a cinco estrellas">
+                {Array.from({ length: 5 }, (_, index) => {
+                  const valor = index + 1;
+                  return <button key={valor} type="button" onClick={() => setPuntuacion(valor)} aria-label={valor + (valor === 1 ? " estrella" : " estrellas")} aria-pressed={puntuacion === valor} className="rounded-lg p-1.5 transition hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9b8150]"><Star className={valor <= puntuacion ? "size-8 fill-[#c19b42] text-[#c19b42] sm:size-9" : "size-8 text-[#c9c2b6] sm:size-9"} /></button>;
+                })}
+              </div>
+              <label htmlFor="catalogo-opinion" className="mt-5 block text-xs font-semibold text-[#514b42]">Cuéntanos tu experiencia (opcional)</label>
+              <textarea id="catalogo-opinion" value={opinion} onChange={(event) => setOpinion(event.target.value.slice(0, 500))} rows={3} placeholder="¿Qué te gustó de la colección o la atención?" className="mt-2 w-full resize-y rounded-xl border border-[#e2dbcf] bg-white px-3 py-3 text-sm text-[#292724] outline-none transition focus:border-[#b89a62]" />
+              <p className="mt-1 text-right text-[10px] text-[#8a8174]">{opinion.length}/500</p>
+              <button type="button" disabled={!puntuacion || valoracionEnviando} onClick={() => void enviarValoracionCatalogo()} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#263746] px-5 py-3 text-xs font-semibold tracking-wide text-white transition hover:bg-[#344b5e] disabled:cursor-not-allowed disabled:opacity-50">{valoracionEnviando ? "Enviando…" : "Enviar valoración"} <Star className="size-4" /></button>
+              <p className="mt-3 text-center text-[10px] leading-5 text-[#8a8174]">Una valoración por visitante y catálogo. La opinión queda guardada para revisión antes de hacerse pública.</p>
+            </div>
+          )}
+        </div>
+      </section>
+      ) : null}
       {!embed ? (
       <footer className="border-t border-[#b89a62]/30 bg-[#f6f4ef] text-[#203447]">
         <div className="mx-auto max-w-7xl px-5 pb-7 pt-10 sm:px-8 sm:pb-8 sm:pt-14">
