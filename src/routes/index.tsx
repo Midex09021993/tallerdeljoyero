@@ -788,7 +788,7 @@ function InicioPublico() {
               <div className="relative mt-7 overflow-visible rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(23,35,45,.09)] sm:p-4">
                 <div className="relative isolate overflow-visible rounded-[18px] bg-[#101b24]">
                   <div className="aspect-[4/3] w-full rounded-[18px]" aria-hidden="true" />
-                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" width={1200} height={900} className="pointer-events-none absolute -top-[14%] left-1/2 z-10 h-[114%] w-[132%] -translate-x-1/2 object-contain object-top" loading="lazy" decoding="async" />
+                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" width={1200} height={900} className="pointer-events-none absolute inset-0 z-10 h-full w-full max-w-full object-contain object-center" loading="lazy" decoding="async" />
                   <div className="absolute inset-x-0 bottom-0 z-20 rounded-b-[18px] bg-gradient-to-t from-[#0b141d]/90 via-[#0b141d]/45 to-transparent p-4 sm:p-5">
                     <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#e8c968]">Ecosistema digital</p>
                     <p className="mt-1 text-sm font-semibold text-white sm:text-base">Del diseño a la organización del taller</p>
@@ -854,7 +854,7 @@ function InicioPublico() {
           </div>
           <div className="relative min-w-0">
             <div className="absolute inset-8 rounded-full bg-cyan-400/10 blur-3xl" />
-            <img src="/aurum-connect-equipment.svg" alt="Concepto de AURUM CONNECT: laptop, balanza de precisión, lector de códigos, impresora de etiquetas y equipo de fabricación conectados" width="960" height="520" loading="eager" fetchPriority="high" decoding="sync" className="relative w-full drop-shadow-[0_18px_35px_rgba(0,174,255,.16)]" />
+            <img src="/aurum-connect-equipment.svg" alt="Concepto de AURUM CONNECT: laptop, balanza de precisión, lector de códigos, impresora de etiquetas y equipo de fabricación conectados" width="960" height="520" loading="lazy" decoding="async" className="relative block h-auto w-full max-w-full drop-shadow-[0_18px_35px_rgba(0,174,255,.16)]" />
           </div>
         </div>
       </section>
