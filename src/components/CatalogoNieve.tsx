@@ -12,9 +12,9 @@ type Copo = {
   sprite: number;
 };
 
-const FPS_INTERVALO = 1000 / 20;
+const FPS_INTERVALO = 1000 / 30;
 const DPR_MAXIMO = 1.25;
-const RADIOS_SPRITE = [2, 2.5, 3, 3.5, 4, 4.5];
+const RADIOS_SPRITE = [2.5, 3, 3.5, 4.5, 5.5, 6.5];
 
 function crearSprites(): HTMLCanvasElement[] {
   return RADIOS_SPRITE.map((radio, indice) => {
@@ -83,7 +83,7 @@ export function CatalogoNieve() {
     const dibujar = (ahora: number, animado: boolean) => {
       ctx.clearRect(0, 0, ancho, alto);
       const dt = animado
-        ? Math.max(0, Math.min((ahora - (anterior || ahora)) / 1000, 0.05)) * (movimientoReducido ? 0.35 : 1)
+        ? Math.max(0, Math.min((ahora - (anterior || ahora)) / 1000, 0.05)) * (movimientoReducido ? 0.55 : 1)
         : 0;
 
       for (const copo of copos) {
@@ -127,16 +127,16 @@ export function CatalogoNieve() {
       canvas.style.height = `${alto}px`;
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
 
-      const cantidadBase = ancho < 480 ? 14 : ancho < 700 ? 20 : 42;
-      const cantidad = movimientoReducido ? Math.max(8, Math.round(cantidadBase * 0.55)) : cantidadBase;
+      const cantidadBase = ancho < 480 ? 34 : ancho < 700 ? 48 : 88;
+      const cantidad = movimientoReducido ? Math.max(16, Math.round(cantidadBase * 0.7)) : cantidadBase;
       copos = Array.from({ length: cantidad }, () => ({
         x: Math.random() * ancho,
         y: Math.random() * alto,
         radio: 2 + Math.random() * 2.5,
-        velocidad: 55 + Math.random() * 55,
+        velocidad: 95 + Math.random() * 105,
         fase: Math.random() * Math.PI * 2,
-        deriva: 16 + Math.random() * 24,
-        alpha: 0.58 + Math.random() * 0.3,
+        deriva: 22 + Math.random() * 42,
+        alpha: 0.62 + Math.random() * 0.34,
         giro: Math.random() * Math.PI,
         sprite: Math.floor(Math.random() * RADIOS_SPRITE.length),
       }));
@@ -148,7 +148,7 @@ export function CatalogoNieve() {
         frame = 0;
         return;
       }
-      const intervalo = movimientoReducido ? 1000 / 12 : FPS_INTERVALO;
+      const intervalo = movimientoReducido ? 1000 / 20 : FPS_INTERVALO;
       if (anterior !== 0 && ahora - anterior < intervalo) {
         frame = requestAnimationFrame(animar);
         return;
