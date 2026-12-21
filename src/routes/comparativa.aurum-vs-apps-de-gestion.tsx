@@ -5,12 +5,16 @@ const URL = "https://www.tallerdeljoyero.com/comparativa/aurum-vs-apps-de-gestio
 const revisado = "20 de diciembre de 2026";
 
 const comparisonRows = [
-  { feature: "Ventas, clientes y gestión comercial", generic: "Según la aplicación", aurum: "Herramientas comerciales para joyerías" },
-  { feature: "Inventario y control del negocio", generic: "Funciones habituales; varían por plan", aurum: "Funciones disponibles según el plan" },
-  { feature: "Cotizaciones y seguimiento de pedidos", generic: "Depende del proveedor", aurum: "Flujos orientados al trabajo joyero" },
-  { feature: "Calculadoras y herramientas de taller", generic: "No suelen ser específicas de joyería", aurum: "Herramientas técnicas para joyeros" },
-  { feature: "Visualización 3D de joyas", generic: "Depende del proveedor; no suele ser especializado", aurum: "Visor 3D público" },
-  { feature: "Archivos y catálogo digital", generic: "Depende del proveedor", aurum: "Mi Nube y catálogo digital según plan" },
+  { feature: "Ventas, clientes y gestión comercial", generic: "Según la aplicación", aurum: "Gestión comercial para joyerías" },
+  { feature: "Cotizaciones, contratos y pedidos", generic: "Depende del proveedor", aurum: "Flujos de trabajo para talleres joyeros" },
+  { feature: "AURUM RENDER · diseño y visualización 3D", generic: "No suele incluir un motor especializado en joyería", aurum: "Motor 3D con materiales para metales y gemas" },
+  { feature: "AURUM CATÁLOGO · productos y colecciones", generic: "Depende del proveedor", aurum: "Catálogo digital público para joyerías" },
+  { feature: "Modelos 3D en el catálogo", generic: "Depende del proveedor", aurum: "Visualización 3D pública para modelos publicados" },
+  { feature: "Calculadoras técnicas de joyería", generic: "No suelen ser específicas del oficio", aurum: "Aleaciones, peso 3D, gemas, tallas y revestimiento" },
+  { feature: "Mi Nube · archivos del taller", generic: "Depende del proveedor", aurum: "Espacio para organizar archivos y recursos" },
+  { feature: "AURUM TRANSFER · envío de archivos", generic: "Depende del proveedor", aurum: "Herramienta de transferencia de archivos" },
+  { feature: "Formación CAD 3D y recursos técnicos", generic: "No suele estar integrado", aurum: "Cursos, guías y laboratorios de formación" },
+  { feature: "Comunidad y recursos del sector", generic: "No suele estar integrado", aurum: "Comunidad, directorio y recursos para joyeros" },
 ];
 
 export const Route = createFileRoute("/comparativa/aurum-vs-apps-de-gestion")({
@@ -74,7 +78,7 @@ function ComparativaPage() {
           <div className="mt-14 max-w-4xl sm:mt-20">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#d0b477]/40 bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[.2em] text-[#e5cf9b]"><Gem className="size-4" /> Software especializado en joyería</span>
             <h1 className="mt-6 text-4xl font-black leading-[1.04] tracking-[-.045em] sm:text-5xl lg:text-6xl">Tu joyería necesita más que un software genérico.</h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">Compara en un vistazo la gestión general con las herramientas creadas para el trabajo joyero.</p>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">Diseño 3D, catálogo digital, herramientas técnicas, archivos, formación y gestión en una sola plataforma.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/auth" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#d1b16c] px-6 py-3 text-sm font-extrabold text-[#172b40] transition hover:bg-[#e5ca8b]">Crear cuenta gratis <ArrowRight className="size-4" /></Link>
               <a href="#comparacion" className="inline-flex min-h-12 items-center rounded-xl border border-white/25 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10">Comparar funciones</a>
@@ -87,10 +91,10 @@ function ComparativaPage() {
         <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#92743b]">Comparación rápida</p>
-              <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">¿Qué necesita tu negocio?</h2>
+              <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#92743b]">El ecosistema AURUM LAB</p>
+              <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Mucho más que gestión: todo el ecosistema joyero.</h2>
             </div>
-            <p className="max-w-sm text-sm leading-6 text-slate-500">Las funciones de las aplicaciones generales dependen de cada proveedor y de su plan.</p>
+            <p className="max-w-sm text-sm leading-6 text-slate-500">Las funciones de software general dependen de cada proveedor. AURUM LAB reúne módulos especializados en joyería.</p>
           </div>
           <div className="mt-8 overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
             <table className="w-full min-w-[680px] border-collapse text-left text-sm">
@@ -98,7 +102,7 @@ function ComparativaPage() {
               <tbody>{comparisonRows.map((row, index) => <tr key={row.feature} className={index % 2 === 0 ? "bg-white" : "bg-[#f7f8fa]"}><th scope="row" className="px-5 py-4 font-semibold text-[#24394b]">{row.feature}</th><td className="px-5 py-4 leading-6 text-slate-600">{row.generic}</td><td className="px-5 py-4 leading-6 font-medium text-slate-800">{row.aurum}</td></tr>)}</tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-slate-500">Comparación orientativa. Verifica las funciones concretas de cada proveedor antes de contratar.</p>
+          <p className="mt-3 text-xs text-slate-500">Las funciones AURUM indicadas dependen del módulo, permisos y plan aplicable.</p>
         </div>
       </section>
 
