@@ -1252,10 +1252,10 @@ function CatalogoPublicoPage() {
             {imagenesPortada.length > 1 ? (
               <>
                 <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual - 1 + imagenesPortada.length) % imagenesPortada.length); setPortadaVisible(true); }, 220); }} aria-label="Fotografía anterior" className="absolute left-4 top-1/2 z-20 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/20 text-white shadow-sm backdrop-blur-md transition hover:bg-black/40 sm:grid sm:opacity-0 sm:group-hover:opacity-100">
-                  <ChevronLeft className="size-5" />
+                  <ChevronLeft className="size-7 stroke-[2.2]" />
                 </button>
                 <button type="button" onClick={() => { setPortadaVisible(false); window.setTimeout(() => { setIndicePortada(actual => (actual + 1) % imagenesPortada.length); setPortadaVisible(true); }, 220); }} aria-label="Fotografía siguiente" className="absolute right-4 top-1/2 z-20 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-white/50 bg-black/20 text-white shadow-sm backdrop-blur-md transition hover:bg-black/40 sm:grid sm:opacity-0 sm:group-hover:opacity-100">
-                  <ChevronRight className="size-5" />
+                  <ChevronRight className="size-7 stroke-[2.2]" />
                 </button>
               </>
             ) : null}
@@ -1370,7 +1370,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Categoría anterior"
                   onClick={() => { const track = carruselCategoriasRef.current; const targetIndex = indiceCategoriaActiva - 1; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva(targetIndex); } }}
-                  className="pointer-events-auto absolute left-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-100 place-items-center rounded-full border border-[#b89a5b]/90 bg-[#b89a5b]/95 text-white opacity-100 shadow-[0_5px_18px_rgba(35,29,20,.2)] transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] sm:pointer-events-none sm:scale-90 sm:opacity-0 sm:group-hover/categorias:pointer-events-auto sm:group-hover/categorias:scale-100 sm:group-hover/categorias:opacity-100 sm:group-focus-within/categorias:pointer-events-auto sm:group-focus-within/categorias:scale-100 sm:group-focus-within/categorias:opacity-100 sm:left-2 md:left-[calc(50%-250px)] sm:size-10"
+                  className="pointer-events-auto absolute left-2 top-1/2 z-[120] grid size-14 -translate-y-1/2 place-items-center rounded-full border border-[#f4e5bd]/90 bg-gradient-to-br from-[#cdb477] via-[#ad8e4e] to-[#806333] text-white shadow-[0_8px_24px_rgba(35,29,20,.30),inset_0_1px_0_rgba(255,255,255,.45)] transition-all duration-200 hover:scale-110 hover:border-[#fff0c9] hover:from-[#e0ca91] hover:via-[#b99a5a] hover:to-[#927340] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c9ad70]/35 sm:left-3 md:left-[calc(50%-250px)] sm:size-14"
                 >
                   <ChevronLeft className="size-5" />
                 </button>
@@ -1378,7 +1378,7 @@ function CatalogoPublicoPage() {
                   type="button"
                   aria-label="Siguiente categoría"
                   onClick={() => { const track = carruselCategoriasRef.current; const targetIndex = indiceCategoriaActiva + 1; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva(targetIndex); } }}
-                  className="pointer-events-auto absolute right-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-100 place-items-center rounded-full border border-[#b89a5b]/90 bg-[#b89a5b]/95 text-white opacity-100 shadow-[0_5px_18px_rgba(35,29,20,.2)] transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] sm:pointer-events-none sm:scale-90 sm:opacity-0 sm:group-hover/categorias:pointer-events-auto sm:group-hover/categorias:scale-100 sm:group-hover/categorias:opacity-100 sm:group-focus-within/categorias:pointer-events-auto sm:group-focus-within/categorias:scale-100 sm:group-focus-within/categorias:opacity-100 sm:right-2 md:right-[calc(50%-250px)] sm:size-10"
+                  className="pointer-events-auto absolute right-2 top-1/2 z-[120] grid size-14 -translate-y-1/2 place-items-center rounded-full border border-[#f4e5bd]/90 bg-gradient-to-br from-[#cdb477] via-[#ad8e4e] to-[#806333] text-white shadow-[0_8px_24px_rgba(35,29,20,.30),inset_0_1px_0_rgba(255,255,255,.45)] transition-all duration-200 hover:scale-110 hover:border-[#fff0c9] hover:from-[#e0ca91] hover:via-[#b99a5a] hover:to-[#927340] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c9ad70]/35 sm:right-3 md:right-[calc(50%-250px)] sm:size-14"
                 >
                   <ChevronRight className="size-5" />
                 </button>
