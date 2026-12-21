@@ -85,6 +85,7 @@ function AurumImageMigratorPage() {
         const item = batch[0];
         if (!item) break;
         try {
+          if (!item.source_url) throw new Error("La referencia no contiene una URL de origen válida.");
           const response = await fetch(item.source_url, { mode: "cors", credentials: "omit" });
           if (!response.ok) throw new Error("No se pudo descargar la imagen original (" + response.status + ").");
           const webp = await blobToWebp(await response.blob());
