@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, Eye, GripVertical, Grid2X2, Heart, Image as ImageIcon, LayoutList, MoreHorizontal, Pencil, Plus, Search, Share2, Sparkles, Star, Settings, Tags, X } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { CatalogoCategoriasDialog } from "@/components/CatalogoCategoriasDialog";
@@ -470,6 +471,33 @@ function CatalogoPage() {
                 </div>
               ))}
             </div>
+            {estadisticasDirectorio.evolucion_30_dias?.length ? (
+              <div className="mt-5 rounded-2xl border border-border bg-background/60 p-4 sm:p-5">
+                <div className="mb-4">
+                  <h3 className="text-sm font-semibold">Evolución de actividad</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">Actividad diaria de los últimos 30 días.</p>
+                </div>
+                <div className="h-[260px] w-full min-w-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={estadisticasDirectorio.evolucion_30_dias} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="directorioVistas" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#b89a5b" stopOpacity={0.28} /><stop offset="95%" stopColor="#b89a5b" stopOpacity={0.02} /></linearGradient>
+                        <linearGradient id="directorioInteraccion" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#187b65" stopOpacity={0.2} /><stop offset="95%" stopColor="#187b65" stopOpacity={0.02} /></linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                      <XAxis dataKey="fecha" tickFormatter={(value: string) => { const date = new Date(value + "T12:00:00"); return date.toLocaleDateString("es-PE", { day: "2-digit", month: "short" }); }} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} minTickGap={24} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
+                      <Tooltip labelFormatter={(value) => new Date(String(value) + "T12:00:00").toLocaleDateString("es-PE", { day: "numeric", month: "long" })} contentStyle={{ borderRadius: 12, border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                      <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
+                      <Area type="monotone" dataKey="vistas" name="Visitas" stroke="#b89a5b" strokeWidth={2} fill="url(#directorioVistas)" />
+                      <Area type="monotone" dataKey="me_gusta" name="Me gusta" stroke="#187b65" strokeWidth={2} fill="url(#directorioInteraccion)" />
+                      <Area type="monotone" dataKey="compartidos" name="Compartidos" stroke="#526b91" strokeWidth={2} fill="transparent" />
+                      <Area type="monotone" dataKey="valoraciones" name="Valoraciones" stroke="#a56b83" strokeWidth={2} fill="transparent" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            ) : null}
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-gold/15 bg-gold/5 px-4 py-3 text-xs">
               <span className="font-semibold text-foreground">Reputación</span>
               <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Star className="size-4 fill-gold text-gold" /> {estadisticasDirectorio.reputacion?.promedio_estrellas == null ? "Sin promedio aún" : estadisticasDirectorio.reputacion.promedio_estrellas.toFixed(2) + " / 5"}</span>
