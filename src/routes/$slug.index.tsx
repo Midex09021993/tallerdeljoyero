@@ -666,9 +666,10 @@ function CatalogoPublicoPage() {
       if (!activeCard) return;
       let renderIndex = Number(activeCard.dataset.categoryIndex);
       if (!Number.isFinite(renderIndex)) return;
-      // Mantiene el recorrido dentro de la copia central sin que el usuario perciba reinicios.
-      if (renderIndex < total || renderIndex >= total * 4) {
-        renderIndex = renderIndex < total ? renderIndex + total * 2 : renderIndex - total * 2;
+      // Reubica cada vuelta en la secuencia central antes de agotar las copias.
+      // El mismo elemento conserva exactamente su posición visual; solo cambia su índice DOM.
+      if (renderIndex < total * 2 || renderIndex >= total * 3) {
+        renderIndex = renderIndex < total * 2 ? renderIndex + total : renderIndex - total;
         const equivalentCard = track.querySelector<HTMLElement>('[data-category-index="' + renderIndex + '"]');
         if (equivalentCard) centrarTarjeta(equivalentCard, "instant");
       }
