@@ -314,7 +314,7 @@ Deno.serve(async (req: Request) => {
       let updateError: unknown = null;
       const table = item.resource_table;
       const arrayIndex = item.array_index;
-      const isArrayReference = Number.isInteger(arrayIndex) && arrayIndex >= 0;
+      const isArrayReference = typeof arrayIndex === "number" && Number.isInteger(arrayIndex) && arrayIndex >= 0;
 
       if (table === "catalogo_productos" && item.resource_field === "galeria" && isArrayReference) {
         const { data: row, error } = await admin.from(table).select("galeria")
