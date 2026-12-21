@@ -904,7 +904,7 @@ function CatalogoPublicoPage() {
     track.addEventListener("touchstart", pausar, { passive: true });
     track.addEventListener("touchend", reanudar, { passive: true });
     document.addEventListener("visibilitychange", alCambiarVisibilidad);
-    timer = window.setInterval(avanzar, 6500);
+    timer = window.setInterval(() => { if (!videos.length) avanzar(); }, 6500);
 
     return () => {
       window.clearInterval(timer);
