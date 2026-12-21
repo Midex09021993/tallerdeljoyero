@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, Eye, GripVertical, Grid2X2, Heart, Image as ImageIcon, LayoutList, MoreHorizontal, Pencil, Plus, Search, Share2, Sparkles, Star, Settings, Tags, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, Eye, GripVertical, Grid2X2, Heart, Image as ImageIcon, LayoutList, MoreHorizontal, ChevronDown, Pencil, Plus, Search, Share2, Sparkles, Star, Settings, Tags, X } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { CatalogoCategoriasDialog } from "@/components/CatalogoCategoriasDialog";
 import { CatalogoColeccionesDialog } from "@/components/CatalogoColeccionesDialog";
@@ -438,14 +438,18 @@ function CatalogoPage() {
       </div>
 
       <section aria-labelledby="directorio-estadisticas-titulo" className="mt-6 overflow-hidden rounded-[26px] border border-gold/20 bg-card shadow-card">
-        <div className="flex flex-col gap-2 border-b border-border px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Rendimiento público</p>
-            <h2 id="directorio-estadisticas-titulo" className="mt-1 text-xl font-semibold tracking-tight">Estadísticas de tu catálogo</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Actividad registrada en el Directorio y en el catálogo público.</p>
-          </div>
-          <span className="text-xs text-muted-foreground">Totales históricos · últimos 30 días</span>
-        </div>
+        <details className="group">
+          <summary className="flex cursor-pointer list-none flex-col gap-2 px-5 py-5 outline-none transition-colors hover:bg-muted/20 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold sm:flex-row sm:items-end sm:justify-between sm:px-6 [&::-webkit-details-marker]:hidden">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Rendimiento público</p>
+              <h2 id="directorio-estadisticas-titulo" className="mt-1 text-xl font-semibold tracking-tight">Estadísticas de tu catálogo</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Actividad registrada en el Directorio y en el catálogo público.</p>
+            </div>
+            <span className="flex items-center gap-3 text-xs text-muted-foreground">
+              Totales históricos · últimos 30 días
+              <ChevronDown className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+            </span>
+          </summary>
         {estadisticasLoading ? (
           <div className="p-6 text-sm text-muted-foreground">Cargando estadísticas privadas…</div>
         ) : estadisticasError ? (
@@ -506,6 +510,7 @@ function CatalogoPage() {
             </div>
           </div>
         )}
+        </details>
       </section>
 
       <AurumStoresMisSolicitudes participanteId={sesion?.participante?.id ?? ""} />
