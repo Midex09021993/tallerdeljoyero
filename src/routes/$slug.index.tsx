@@ -1158,11 +1158,12 @@ function CatalogoPublicoPage() {
                   <span className={"grid size-[clamp(54px,4.3vw,82px)] place-items-center rounded-full border-[clamp(2px,.16vw,3px)] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)] transition duration-300 group-hover:scale-[1.045] " + colorAro}>
                     <span className="grid size-full overflow-hidden rounded-full bg-[#f5f1e9]">
                       {collectionImage ? (
-                        <img
+                        <CatalogoStorageImage
                           src={collectionImage}
                           alt={"Colección " + collectionName + " de " + config.nombre_publico}
-                          width={76}
-                          height={76}
+                          width={152}
+                          height={152}
+                          quality={72}
                           loading="lazy"
                           decoding="async"
                           className="size-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
