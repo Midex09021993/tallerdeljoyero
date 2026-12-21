@@ -120,9 +120,9 @@ function ComparativaPage() {
       <section className="border-t border-slate-200 bg-[#f8f9fb]">
         <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 lg:px-12">
           <div className="max-w-3xl">
-            <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#92743b]">Otra forma de comparar la inversión</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">¿Contratar un catálogo web o trabajar con AURUM LAB?</h2>
-            <p className="mt-4 text-sm leading-7 text-slate-600">Si solo necesitas mostrar tus joyas, puedes contratar el desarrollo de un catálogo web. Si además necesitas herramientas para administrar el trabajo de tu joyería, compara ese costo con una plataforma especializada.</p>
+            <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#92743b]">Compara la inversión del primer año</p>
+            <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Tu catálogo digital puede costarte menos de lo que imaginas.</h2>
+            <p className="mt-4 text-sm leading-7 text-slate-600">Si solo necesitas mostrar tus joyas, puedes contratar el desarrollo de un catálogo web. Si además necesitas herramientas para administrar el trabajo de tu joyería, compara cuánto invertirías durante el primer año con AURUM LAB.</p>
           </div>
           <div className="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
             <table className="w-full min-w-[720px] border-collapse text-left text-sm">
@@ -136,11 +136,10 @@ function ComparativaPage() {
               </thead>
               <tbody>
                 {[
-                  ["Desarrollo o alta inicial", "S/ 1,400 (pago único)", "S/ 0", "S/ 0"],
-                  ["Primer año", "S/ 1,400; dominio .com y hosting incluidos según proveedor", "S/ 375.84", "S/ 1,002.24"],
-                  ["Pago mensual equivalente", "No aplica", "S/ 31.32", "S/ 83.52"],
-                  ["Renovación desde el segundo año", "Consultar al proveedor; no publicada en la referencia usada", "S/ 375.84 al año", "S/ 1,002.24 al año"],
-                  ["Total de suscripción a 3 años", "S/ 1,400 + renovaciones de dominio/hosting", "S/ 1,127.52", "S/ 3,006.72"],
+                  ["Desarrollo o alta inicial", "US$ 402.30 (pago único)", "US$ 0", "US$ 0"],
+                  ["Mensualidad", "No aplica en la referencia", "US$ 9", "US$ 24"],
+                  ["Inversión durante el primer año", "US$ 402.30", "US$ 108", "US$ 288"],
+                  ["Ahorro frente al catálogo externo", "—", "US$ 294.30 (73.2 %)", "US$ 114.30 (28.4 %)"],
                   ["Catálogo de productos", "Sí, según alcance contratado", "Sí, según plan", "Sí, según plan"],
                   ["Herramientas de gestión para joyería", "No incluidas normalmente; se cotizan aparte", "Incluidas según plan", "Incluidas según plan"],
                 ].map(([label, external, taller, profesional], index) => (
@@ -154,7 +153,7 @@ function ComparativaPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-xs leading-6 text-slate-500">Referencia de catálogo externo: ERuiz Tech publica S/ 1,400 para un catálogo online e indica que incluye hosting y dominio .com el primer año. Ese proveedor no publica en la referencia consultada la renovación anual, por eso no inventamos un total externo a tres años. Los precios AURUM se convierten con US$ 1 = S/ 3.48 y se calculan sin descuentos promocionales. El catálogo externo y AURUM LAB no son servicios equivalentes: el primero desarrolla una web; AURUM LAB ofrece además herramientas de gestión especializadas.</p>
+          <p className="mt-4 text-xs leading-6 text-slate-500">Referencia de catálogo externo: ERuiz Tech publica S/ 1,400 para un catálogo online e indica que incluye hosting y dominio .com el primer año. Para esta comparación se convierte ese importe con un tipo de cambio referencial de US$ 1 = S/ 3.48. Los planes AURUM se calculan con sus tarifas mensuales publicadas (Taller US$ 9 y Profesional US$ 24), sin aplicar descuentos trimestrales o anuales. La referencia externa corresponde a un proveedor concreto y no representa una tarifa universal del mercado. El catálogo externo y AURUM LAB no son servicios equivalentes: el primero desarrolla una web; AURUM LAB ofrece además herramientas de gestión especializadas.</p>
           <p className="mt-3 text-xs text-slate-500">Fuente externa: <a href="https://agencia.eruizgroup.com/guias/cuanto-cuesta-una-pagina-web-en-peru/" target="_blank" rel="noreferrer" className="font-semibold text-[#92743b] underline underline-offset-2">ERuiz Tech · precios de páginas web en Perú 2026</a>. <a href="/#planes" className="ml-2 font-semibold text-[#92743b] underline underline-offset-2">Consultar planes AURUM LAB</a>.</p>
         </div>
       </section>
