@@ -226,11 +226,17 @@ Deno.serve(async (req: Request) => {
       const { data: job, error: jobError } = await admin.from("aurum_image_migration_jobs")
         .select("id,created_by,status").eq("id", jobId).eq("created_by", user.id).maybeSingle();
       if (jobError) throw jobError;
-      if (!job || !["ready", "paused", "running"].includes(job.status)) return json({ error: "Trabajo no disponible para reintentos." }, 409);
+      if (!job || !["ready", "paused", "running", "completed"].includes(job.status)) return json({ error: "Trabajo no disponible para reintentos." }, 409);
       const { data, error } = await admin.from("aurum_image_migration_items")
         .update({ status: "pending", error_message: null })
         .eq("job_id", jobId).eq("status", "failed").lt("attempts", 3).select("id");
       if (error) throw error;
+      if (data?.length) {
+        const { error: reopenError } = await admin.from("aurum_image_migration_jobs")
+          .update({ status: "ready", finished_at: null, last_error: null })
+          .eq("id", jobId).eq("created_by", user.id);
+        if (reopenError) throw reopenError;
+      }
       return json({ ok: true, retried: data?.length ?? 0 });
     }
 
