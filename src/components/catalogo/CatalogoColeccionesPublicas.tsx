@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Gem } from "lucide-react";
+import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
 
 type ColeccionPublica = readonly [slug: string, nombre: string, imagen: string | null];
 
@@ -54,12 +55,15 @@ export function CatalogoColeccionesPublicas({
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                 {collectionImage ? (
-                  <img
+                  <CatalogoStorageImage
                     src={collectionImage}
                     alt={collectionName}
-                    width={800}
-                    height={1000}
+                    width={640}
+                    height={800}
+                    quality={74}
                     loading="lazy"
+                    decoding="async"
+                    sizes="(max-width: 639px) 84vw, (max-width: 1023px) 48vw, (max-width: 1535px) 32vw, 24vw"
                     className="size-full object-cover p-0 transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none motion-reduce:transition-none"
                     onError={(event) => { event.currentTarget.style.display = "none"; }}
                   />
