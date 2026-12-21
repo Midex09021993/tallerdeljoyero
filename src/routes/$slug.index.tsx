@@ -576,13 +576,13 @@ function CatalogoPublicoPage() {
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
-  const campanasVigentes = (campanaBarra?.campanas ?? []).filter((campana) => {
+  const campanasVigentes = useMemo(() => (campanaBarra?.campanas ?? []).filter((campana) => {
     const inicio = typeof campana["inicio"] === "string" && campana["inicio"].trim() ? new Date(campana["inicio"]).getTime() : Number.NEGATIVE_INFINITY;
     const fin = typeof campana["fin"] === "string" && campana["fin"].trim() ? new Date(campana["fin"]).getTime() : Number.POSITIVE_INFINITY;
     const fechasValidas = (inicio === Number.NEGATIVE_INFINITY || Number.isFinite(inicio))
       && (fin === Number.POSITIVE_INFINITY || Number.isFinite(fin)) && inicio <= fin;
     return campana["activa"] === true && fechasValidas && Date.now() >= inicio && Date.now() <= fin;
-  });
+  }), [campanaBarra?.campanas]);
   const [indiceCampanaVisible, setIndiceCampanaVisible] = useState(0);
   useEffect(() => {
     setIndiceCampanaVisible(0);
