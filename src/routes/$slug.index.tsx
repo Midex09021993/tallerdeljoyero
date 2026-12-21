@@ -600,6 +600,15 @@ function CatalogoPublicoPage() {
     ? campanasVigentes[indiceCampanaVisible % campanasVigentes.length]
     : null;
   const campanaActiva = Boolean(campanaBarraActiva);
+  const [mostrarTextoCampana, setMostrarTextoCampana] = useState(false);
+  useEffect(() => {
+    setMostrarTextoCampana(false);
+    if (!campanaBarraActiva) return;
+    const duracion = Math.min(120, Math.max(4, Number(campanaBarraActiva["duracionCampana"] ?? campanaBarraActiva["intervaloCambio"] ?? 12)));
+    const pausa = Math.min(duracion - 1, Math.max(0, Number(campanaBarraActiva["pausaIngresoTexto"] ?? campanaBarraActiva["duracionAnimacion"] ?? 2)));
+    const timeout = window.setTimeout(() => setMostrarTextoCampana(true), pausa * 1000);
+    return () => window.clearTimeout(timeout);
+  }, [campanaBarraActiva, indiceCampanaVisible]);
   useEffect(() => { setLogoError(false); }, [slugNormalizado, config?.logo_url]);
   const mensajePedido = "Hola, quisiera solicitar este pedido a " + (config?.nombre_publico ?? "") + ":\n\n" + carrito.map((x) => x.cantidad + " x " + x.nombre + " (" + x.codigo + ")" + (x.talla ? " — Talla americana US " + x.talla : "") + (x.tipoEnvio ? " — " + (x.tipoEnvio === "rapido" ? "Envío rápido" : "Hecho a pedido") + " (" + x.plazoEntrega + ", llegada estimada " + x.fechaEntregaDesde + " a " + x.fechaEntregaHasta + ")" : "") + (x.precio != null ? " — " + formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : " — precio por confirmar")).join("\n") + "\n\n" + (carritoConPrecio ? "Total referencial: " + formatPrice(totalCarrito, carrito[0]?.moneda ?? "PEN") : "Por favor, confirmen los precios finales.");
   const productos = useMemo<Producto[]>(() => rows
@@ -1176,14 +1185,14 @@ function CatalogoPublicoPage() {
               const contenido = (
                 <span className="relative z-10 flex min-h-9 items-center justify-center overflow-hidden px-3 text-center text-[9px] font-bold uppercase tracking-[.1em] text-white sm:text-xs sm:tracking-[.12em]">
                   {campanaBarraActiva?.["animacion"] !== false
-                    ? <span key={String(campanaBarraActiva?.["id"] ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span>
+                    ? (mostrarTextoCampana ? <span key={String(campanaBarraActiva?.["id"] ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span> : null)
                     : mensaje}
                 </span>
               );
               return (
                 <div className="flex min-w-0 flex-1 items-center justify-center sm:absolute sm:inset-y-0 sm:left-1/2 sm:w-[min(62%,620px)] sm:-translate-x-1/2">
                   {campanaBarraActiva?.["animacion"] !== false ? (
-                    <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}12%{transform:translate3d(0,0,0);opacity:1}84%{transform:translate3d(0,0,0);opacity:1}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia ' + duracionAnimacionTexto + 's cubic-bezier(.22,1,.36,1) ' + pausaIngresoTexto + 's 1 both}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}</style>
+                    <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}12%{transform:translate3d(0,0,0);opacity:1}84%{transform:translate3d(0,0,0);opacity:1}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia ' + duracionAnimacionTexto + 's cubic-bezier(.22,1,.36,1) 0s 1 both}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}</style>
                   ) : null}
                   {enlace ? <a className="w-full" href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
                 </div>
