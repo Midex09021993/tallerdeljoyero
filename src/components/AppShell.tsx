@@ -239,6 +239,9 @@ function seccionesVisibles(
     if (!capacidades) return secciones.filter((s) => !["/monitor", "/operario", "/perfil"].includes(s.to));
     const habilitadas = new Set(capacidades);
     return secciones.filter((s) => {
+      // Las secciones con roles explícitos mantienen su restricción también
+      // para administradores de taller; el rol dueno aquí es el dueño general.
+      if (s.roles && !s.roles.some((rol) => roles.includes(rol))) return false;
       if (["/monitor", "/operario", "/perfil"].includes(s.to)) return false;
       if (s.to === "/servicios-externos") return Boolean(modalidades?.serviciosExternosActivos);
       if (s.grupo === "produccion") {
