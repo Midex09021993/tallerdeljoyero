@@ -41,7 +41,7 @@ export function CatalogoColeccionesPublicas({
         onTouchStart={() => setControlesVisibles(true)}
       >
         <div ref={carruselRef} className="overflow-hidden">
-          <div className="flex touch-pan-y gap-4 pb-3">
+          <div className="flex touch-pan-y gap-4 pb-1">
             {Array.from({ length: 3 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage], index) => {
               return (
                 <div key={copia + "-" + collectionSlug} className="min-w-0 flex-[0_0_84%] sm:flex-[0_0_48%] lg:flex-[0_0_calc((100%_-_3rem)/4)]">
@@ -49,7 +49,7 @@ export function CatalogoColeccionesPublicas({
                     data-collection-card
                     to="/$slug/coleccion/$coleccion"
                     params={{ slug, coleccion: collectionSlug }}
-                    className="group block h-full overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)]"
+                    className="group block h-full overflow-hidden rounded-2xl bg-[#f7f4ef] transition-transform duration-300 hover:-translate-y-0.5"
                   >
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                       {collectionImage ? (
