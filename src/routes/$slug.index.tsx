@@ -826,30 +826,66 @@ function CatalogoPublicoPage() {
       else reanudar();
     };
 
-    // Los videos visibles se reproducen silenciados; los que salen de pantalla se pausan.
-    const videos = Array.from(track.querySelectorAll<HTMLVideoElement>("video"));
-    const observer = typeof IntersectionObserver !== "undefined"
-      ? new IntersectionObserver((entries) => {
-          for (const entry of entries) {
-            const video = entry.target as HTMLVideoElement;
-            if (entry.isIntersecting && !document.hidden) {
-              video.muted = true;
-              video.defaultMuted = true;
-              video.playsInline = true;
-              void video.play().catch(() => undefined);
-            } else {
-              video.pause();
-            }
-          }
-        }, { root: track, threshold: 0.25 })
-      : null;
-    for (const video of videos) {
+    // Solo el vídeo de la tarjeta más cercana al centro puede reproducirse.
+    const cardsWithVideos = cards().filter((card) => card.querySelector("video"));
+    const videos = cardsWithVideos.map((card) => card.querySelector("video")!);
+    const pauseOthers = (active: HTMLVideoElement | null) => {
+      videos.forEach((video) => {
+        if (video !== active) video.pause();
+      });
+      if (active && !document.hidden) {
+        active.muted = true;
+        active.defaultMuted = true;
+        active.playsInline = true;
+        void active.play().catch(() => undefined);
+      }
+    };
+    const syncActiveVideo = () => {
+      const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+      const nearest = cardsWithVideos
+        .map((card) => ({ card, distance: Math.abs(card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2 - center) }))
+        .sort((a, b) => a.distance - b.distance)[0];
+      const active = nearest && nearest.distance < track.clientWidth * 0.48
+        ? nearest.card.querySelector("video")
+        : null;
+      pauseOthers(active);
+    };
+    const handleVideoEnded = (event: Event) => {
+      const current = event.currentTarget as HTMLVideoElement;
+      const currentIndex = videos.indexOf(current);
+      if (currentIndex < 0 || videos.length < 2) {
+        current.currentTime = 0;
+        void current.play().catch(() => undefined);
+        return;
+      }
+      const nextIndex = (currentIndex + 1) % videos.length;
+      const nextVideo = videos[nextIndex];
+      const nextCard = cardsWithVideos[nextIndex];
+      const target = nextCard.offsetLeft - (track.clientWidth - nextCard.clientWidth) / 2;
+      track.scrollTo({ left: Math.max(0, target), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      pauseOthers(nextVideo);
+    };
+    videos.forEach((video) => {
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
-      if (observer) observer.observe(video);
-      else void video.play().catch(() => undefined);
-    }
+      video.loop = false;
+      video.addEventListener("ended", handleVideoEnded);
+    });
+    let videoSyncFrame = 0;
+    const handleVideoScroll = () => {
+      if (videoSyncFrame) return;
+      videoSyncFrame = window.requestAnimationFrame(() => {
+        videoSyncFrame = 0;
+        syncActiveVideo();
+      });
+    };
+    track.addEventListener("scroll", handleVideoScroll, { passive: true });
+    const videoVisibilityObserver = typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(() => syncActiveVideo(), { root: track, threshold: [0, 0.5, 0.75] })
+      : null;
+    cardsWithVideos.forEach((card) => videoVisibilityObserver?.observe(card));
+    syncActiveVideo();
 
     track.addEventListener("pointerdown", pausar);
     track.addEventListener("pointerup", reanudar);
@@ -864,8 +900,13 @@ function CatalogoPublicoPage() {
     return () => {
       window.clearInterval(timer);
       if (frame) window.cancelAnimationFrame(frame);
-      observer?.disconnect();
-      videos.forEach(video => video.pause());
+      videoVisibilityObserver?.disconnect();
+      if (videoSyncFrame) window.cancelAnimationFrame(videoSyncFrame);
+      track.removeEventListener("scroll", handleVideoScroll);
+      videos.forEach((video) => {
+        video.pause();
+        video.removeEventListener("ended", handleVideoEnded);
+      });
       track.removeEventListener("pointerdown", pausar);
       track.removeEventListener("pointerup", reanudar);
       track.removeEventListener("pointercancel", reanudar);
