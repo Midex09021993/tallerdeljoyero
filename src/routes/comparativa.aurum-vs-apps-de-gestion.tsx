@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CircleHelp, Gem, ShieldCheck } from "lucide-react";
 
 const URL = "https://www.tallerdeljoyero.com/comparativa/aurum-vs-apps-de-gestion";
-const revisado = "19 de diciembre de 2026";
+const revisado = "20 de diciembre de 2026";
 
 const faqs = [
   { q: "¿Una app de gestión general sirve para una joyería?", a: "Sí. Las apps de gestión general ofrecen herramientas para administrar ventas, gastos, inventario, clientes y otras operaciones de un negocio. Pueden ser adecuadas si esas son tus necesidades principales. AURUM LAB añade herramientas orientadas al trabajo joyero." },
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/comparativa/aurum-vs-apps-de-gestion")({
         "@context": "https://schema.org",
         "@graph": [
           { "@type": "Organization", "@id": "https://www.tallerdeljoyero.com/#organization", name: "AURUM LAB", url: "https://www.tallerdeljoyero.com/" },
-          { "@type": "WebPage", "@id": URL + "#webpage", url: URL, name: "AURUM LAB vs apps genéricas de gestión", dateModified: "2026-12-19", isPartOf: { "@id": "https://www.tallerdeljoyero.com/#website" } },
+          { "@type": "WebPage", "@id": URL + "#webpage", url: URL, name: "AURUM LAB vs apps genéricas de gestión", dateModified: "2026-12-20", isPartOf: { "@id": "https://www.tallerdeljoyero.com/#website" } },
           { "@type": "FAQPage", mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
         ],
       }),
@@ -115,6 +115,50 @@ function ComparativaPage() {
             <article className="rounded-2xl border border-[#d4bd82] bg-[#fffdf8] p-6 sm:col-span-2"><p className="text-xs font-bold uppercase tracking-[.16em] text-[#92743b]">AURUM LAB · planes publicados</p><div className="mt-4 grid gap-4 sm:grid-cols-3"><div><p className="text-sm font-semibold">Emprendedor</p><p className="mt-1 text-2xl font-black">Gratis</p></div><div><p className="text-sm font-semibold">Taller</p><p className="mt-1 text-2xl font-black">USD 9<span className="text-xs font-semibold text-slate-500"> / mes</span></p></div><div><p className="text-sm font-semibold">Profesional</p><p className="mt-1 text-2xl font-black">USD 24<span className="text-xs font-semibold text-slate-500"> / mes</span></p></div></div><p className="mt-4 text-xs leading-5 text-slate-500">Empresarial: precio a medida. Descuento publicado: 10 % trimestral y 25 % anual. Consulta las condiciones antes de suscribirte.</p><a href="/#planes" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#92743b] underline underline-offset-4">Ver planes AURUM LAB <ArrowRight className="size-4" /></a></article>
           </div>
         </div>
+
+
+      <section className="border-t border-slate-200 bg-[#f8f9fb]">
+        <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 lg:px-12">
+          <div className="max-w-3xl">
+            <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#92743b]">Otra forma de comparar la inversión</p>
+            <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">¿Contratar un catálogo web o trabajar con AURUM LAB?</h2>
+            <p className="mt-4 text-sm leading-7 text-slate-600">Si solo necesitas mostrar tus joyas, puedes contratar el desarrollo de un catálogo web. Si además necesitas herramientas para administrar el trabajo de tu joyería, compara ese costo con una plataforma especializada.</p>
+          </div>
+          <div className="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="bg-[#142b3b] text-white">
+                  <th className="w-[28%] px-5 py-4 font-bold">Concepto</th>
+                  <th className="w-[24%] px-5 py-4 font-bold">Catálogo web externo</th>
+                  <th className="w-[24%] px-5 py-4 font-bold">AURUM LAB · Taller</th>
+                  <th className="px-5 py-4 font-bold">AURUM LAB · Profesional</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  ["Desarrollo o alta inicial", "S/ 1,400 (pago único)", "S/ 0", "S/ 0"],
+                  ["Primer año", "S/ 1,400; dominio .com y hosting incluidos según proveedor", "S/ 375.84", "S/ 1,002.24"],
+                  ["Pago mensual equivalente", "No aplica", "S/ 31.32", "S/ 83.52"],
+                  ["Renovación desde el segundo año", "Consultar al proveedor; no publicada en la referencia usada", "S/ 375.84 al año", "S/ 1,002.24 al año"],
+                  ["Total de suscripción a 3 años", "S/ 1,400 + renovaciones de dominio/hosting", "S/ 1,127.52", "S/ 3,006.72"],
+                  ["Catálogo de productos", "Sí, según alcance contratado", "Sí, según plan", "Sí, según plan"],
+                  ["Herramientas de gestión para joyería", "No incluidas normalmente; se cotizan aparte", "Incluidas según plan", "Incluidas según plan"],
+                ].map(([label, external, taller, profesional], index) => (
+                  <tr key={label} className={index % 2 === 0 ? "bg-white" : "bg-[#f7f8fa]"}>
+                    <th scope="row" className="px-5 py-4 font-semibold text-[#24394b]">{label}</th>
+                    <td className="px-5 py-4 leading-6 text-slate-600">{external}</td>
+                    <td className="px-5 py-4 leading-6 text-slate-700">{taller}</td>
+                    <td className="px-5 py-4 leading-6 text-slate-700">{profesional}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 text-xs leading-6 text-slate-500">Referencia de catálogo externo: ERuiz Tech publica S/ 1,400 para un catálogo online e indica que incluye hosting y dominio .com el primer año. Ese proveedor no publica en la referencia consultada la renovación anual, por eso no inventamos un total externo a tres años. Los precios AURUM se convierten con US$ 1 = S/ 3.48 y se calculan sin descuentos promocionales. El catálogo externo y AURUM LAB no son servicios equivalentes: el primero desarrolla una web; AURUM LAB ofrece además herramientas de gestión especializadas.</p>
+          <p className="mt-3 text-xs text-slate-500">Fuente externa: <a href="https://agencia.eruizgroup.com/guias/cuanto-cuesta-una-pagina-web-en-peru/" target="_blank" rel="noreferrer" className="font-semibold text-[#92743b] underline underline-offset-2">ERuiz Tech · precios de páginas web en Perú 2026</a>. <a href="/#planes" className="ml-2 font-semibold text-[#92743b] underline underline-offset-2">Consultar planes AURUM LAB</a>.</p>
+        </div>
+      </section>
+
       </section>
 
       <section className="border-y border-slate-200 bg-[#eef2f6]">
