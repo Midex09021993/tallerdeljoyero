@@ -453,15 +453,11 @@ function CatalogoPublicoPage() {
       const distance = Math.abs(rect.left + rect.width / 2 - center);
       return distance < best.distance ? { index, distance } : best;
     }, { index: 0, distance: Number.POSITIVE_INFINITY }).index;
-    const next = (current + direccion + cards.length) % cards.length;
-    const card = cards[next];
-    const target = direccion > 0 && next === 0
-      ? 0
-      : direccion < 0 && next === cards.length - 1
-        ? track.scrollWidth - track.clientWidth
-        : track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left;
-    setIndiceCarrusel(next);
-    track.scrollTo({ left: Math.max(0, Math.min(track.scrollWidth - track.clientWidth, target)), behavior: "smooth" });
+    const nextCard = cards[current + direccion];
+    if (!nextCard) return;
+    const target = track.scrollLeft + nextCard.getBoundingClientRect().left + nextCard.getBoundingClientRect().width / 2 - center;
+    setIndiceCarrusel(Number(nextCard.dataset.carouselIndex ?? 0));
+    track.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
   };
   const enlaceAnteriorHandlers = usePressAndHold(() => moverEnlaceCarrusel(-1));
   const enlaceSiguienteHandlers = usePressAndHold(() => moverEnlaceCarrusel(1));
@@ -805,6 +801,43 @@ function CatalogoPublicoPage() {
     const track = carruselEnlacesRef.current;
     if (!track || enlacesCarruselPublicos.length < 2) return;
 
+    // Las tres copias permiten recorrer el carrusel sin alcanzar un extremo visible.
+    let recenterFrame = 0;
+    const cardsIniciales = Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]"));
+    const totalOriginal = enlacesCarruselPublicos.length;
+    const tarjetaInicial = cardsIniciales[totalOriginal];
+    if (tarjetaInicial) {
+      track.scrollLeft = tarjetaInicial.offsetLeft - (track.clientWidth - tarjetaInicial.clientWidth) / 2;
+    }
+    const recentrarBucle = () => {
+      const cardsActuales = Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]"));
+      const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+      const current = cardsActuales.reduce((best, card, index) => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center);
+        return distance < best.distance ? { index, distance } : best;
+      }, { index: 0, distance: Number.POSITIVE_INFINITY }).index;
+      const mitad = Math.floor(current / totalOriginal);
+      if (mitad !== 1) {
+        const originalIndex = Number(cardsActuales[current]?.dataset.carouselIndex ?? 0);
+        const equivalent = cardsActuales[totalOriginal + originalIndex];
+        if (equivalent) {
+          track.scrollLeft += equivalent.getBoundingClientRect().left + equivalent.clientWidth / 2 - center;
+        }
+      }
+      const centered = Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]")).reduce((best, card, index) => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center);
+        return distance < best.distance ? { index, distance } : best;
+      }, { index: 0, distance: Number.POSITIVE_INFINITY }).index;
+      setIndiceCarrusel(Number(cardsActuales[centered]?.dataset.carouselIndex ?? 0));
+    };
+    const handleScrollEnd = () => {
+      if (recenterFrame) window.cancelAnimationFrame(recenterFrame);
+      recenterFrame = window.requestAnimationFrame(recentrarBucle);
+    };
+    track.addEventListener("scrollend", handleScrollEnd);
+
     let timer = 0;
     let frame = 0;
     let inicioAnimacion = 0;
@@ -975,6 +1008,8 @@ function CatalogoPublicoPage() {
     return () => {
       window.clearInterval(timer);
       if (frame) window.cancelAnimationFrame(frame);
+      if (recenterFrame) window.cancelAnimationFrame(recenterFrame);
+      track.removeEventListener("scrollend", handleScrollEnd);
       videoVisibilityObserver?.disconnect();
       if (videoSyncFrame) window.cancelAnimationFrame(videoSyncFrame);
       track.removeEventListener("scroll", handleVideoScroll);
@@ -1469,7 +1504,8 @@ function CatalogoPublicoPage() {
               {enlacesCarruselPublicos.length > 1 ? <div className="flex gap-2"><button type="button" {...enlaceAnteriorHandlers} aria-label="Imagen anterior" className="grid size-12 place-items-center rounded-full border border-[#f4e5bd]/90 bg-gradient-to-br from-[#cdb477] via-[#ad8e4e] to-[#806333] text-white shadow-[0_8px_20px_rgba(35,29,20,.22),inset_0_1px_0_rgba(255,255,255,.45)] transition-all duration-200 hover:scale-105 hover:border-[#fff0c9] hover:from-[#e0ca91] hover:via-[#b99a5a] hover:to-[#927340] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c9ad70]/35"><ChevronLeft className="size-6 stroke-[2.2]" /></button><button type="button" {...enlaceSiguienteHandlers} aria-label="Imagen siguiente" className="grid size-12 place-items-center rounded-full border border-[#f4e5bd]/90 bg-gradient-to-br from-[#cdb477] via-[#ad8e4e] to-[#806333] text-white shadow-[0_8px_20px_rgba(35,29,20,.22),inset_0_1px_0_rgba(255,255,255,.45)] transition-all duration-200 hover:scale-105 hover:border-[#fff0c9] hover:from-[#e0ca91] hover:via-[#b99a5a] hover:to-[#927340] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c9ad70]/35"><ChevronRight className="size-6 stroke-[2.2]" /></button></div> : null}
             </div>
             <div ref={carruselEnlacesRef} className="mx-auto flex w-full items-stretch gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {enlacesCarruselPublicos.map((slide, index) => {
+              {[...enlacesCarruselPublicos, ...enlacesCarruselPublicos, ...enlacesCarruselPublicos].map((slide, renderIndex) => {
+                const index = renderIndex % enlacesCarruselPublicos.length;
                 const imageUrl = slide.url_imagen_externa?.trim() || slide.imagen_url;
                 const videoUrl = slide.imagen_url;
                 const instagramMatch = imageUrl.match(/^https?:\/\/(?:www\.)?instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/i);
@@ -1477,10 +1513,10 @@ function CatalogoPublicoPage() {
                 const esVideo = slide.tipo_media === "video" || /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(videoUrl);
                 const content = instagramEmbedUrl ? <iframe src={instagramEmbedUrl} title={slide.texto?.trim() || "Publicación de Instagram"} loading="lazy" className="h-full w-full border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /> : esVideo ? <><video src={videoUrl} {...(slide.url_imagen_externa?.trim() ? { poster: slide.url_imagen_externa.trim() } : {})} title={slide.texto?.trim() || "Video del catálogo"} muted playsInline controls preload="metadata" className="h-full w-full object-cover" /><span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-70" />{slide.texto?.trim() ? <span className="pointer-events-none absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</> : <><img src={imageUrl} alt={slide.texto?.trim() || "Descubre más de esta joyería"} width={720} height={1280} loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</>;
                 const className = "group relative block aspect-[9/16] w-[72%] max-w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl bg-[#eee7dc] ring-1 ring-[#1f1b18]/[.06] sm:max-w-none sm:w-[calc(33.333%-0.75rem)] lg:w-[calc(25%-0.75rem)]";
-                return slide.enlace_url?.trim() && !esVideo && !instagramEmbedUrl ? <a data-carousel-card key={imageUrl} href={slide.enlace_url} target={slide.nueva_pestana === false ? undefined : "_blank"} rel={slide.nueva_pestana === false ? undefined : "noopener noreferrer"} className={className}>{content}</a> : <div data-carousel-card key={imageUrl} className={className}>{content}</div>;
+                return slide.enlace_url?.trim() && !esVideo && !instagramEmbedUrl ? <a data-carousel-card data-carousel-index={index} key={renderIndex + "-" + imageUrl} href={slide.enlace_url} target={slide.nueva_pestana === false ? undefined : "_blank"} rel={slide.nueva_pestana === false ? undefined : "noopener noreferrer"} className={className}>{content}</a> : <div data-carousel-card data-carousel-index={index} key={renderIndex + "-" + imageUrl} className={className}>{content}</div>;
               })}
             </div>
-            {enlacesCarruselPublicos.length > 1 ? <div className="mt-4 flex justify-center gap-1.5">{enlacesCarruselPublicos.map((slide, index) => <button key={slide.imagen_url} type="button" onClick={() => { setIndiceCarrusel(index); const track = carruselEnlacesRef.current; if (track) track.scrollTo({ left: index * (track.clientWidth * 0.5 + 20), behavior: "smooth" }); }} aria-label={"Ir a la imagen " + (index + 1)} className={"h-1.5 rounded-full transition-all " + (index === indiceCarrusel ? "w-6 bg-[#8a6b36]" : "w-1.5 bg-[#b99b6b]/45")} />)}</div> : null}
+            {enlacesCarruselPublicos.length > 1 ? <div className="mt-4 flex justify-center gap-1.5">{enlacesCarruselPublicos.map((slide, index) => <button key={slide.imagen_url} type="button" onClick={() => { setIndiceCarrusel(index); const track = carruselEnlacesRef.current; const cards = track ? Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]")) : []; const card = cards[enlacesCarruselPublicos.length + index]; if (track && card) track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.clientWidth) / 2, behavior: "smooth" }); }} aria-label={"Ir a la imagen " + (index + 1)} className={"h-1.5 rounded-full transition-all " + (index === indiceCarrusel ? "w-6 bg-[#8a6b36]" : "w-1.5 bg-[#b99b6b]/45")} />)}</div> : null}
           </div>
         </section>
       ) : null}
