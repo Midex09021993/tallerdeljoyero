@@ -589,7 +589,7 @@ function CatalogoPublicoPage() {
     if (campanasVigentes.length < 2) return;
     const intervalo = window.setInterval(() => {
       setIndiceCampanaVisible((indice) => (indice + 1) % campanasVigentes.length);
-    }, Math.min(70, Math.max(7, Number(campanasVigentes[0]?.["intervaloCambio"] ?? 12))) * 1000);
+    }, Math.min(71, Math.max(7, Number(campanasVigentes[0]?.["intervaloCambio"] ?? 12))) * 1000);
     return () => window.clearInterval(intervalo);
   }, [campanasVigentes.length, campanasVigentes[0]?.["intervaloCambio"], slugNormalizado]);
   const campanaBarraActiva = campanasVigentes.length
@@ -1167,7 +1167,7 @@ function CatalogoPublicoPage() {
             {campanaActiva ? (() => {
               const mensaje = typeof campanaBarraActiva?.["mensaje"] === "string" ? campanaBarraActiva["mensaje"] : "";
               const enlace = typeof campanaBarraActiva?.["enlace"] === "string" && /^https:\/\//i.test(campanaBarraActiva["enlace"]) ? campanaBarraActiva["enlace"] : "";
-              const intervaloCambio = Math.min(60, Math.max(6, Number(campanaBarraActiva?.["intervaloCambio"] ?? 12)));
+              const intervaloCambio = Math.min(71, Math.max(7, Number(campanaBarraActiva?.["intervaloCambio"] ?? 12)));
               const duracionEntradaSalida = Math.min(intervaloCambio / 2, typeof campanaBarraActiva?.["duracionAnimacion"] === "number" && Number.isFinite(campanaBarraActiva["duracionAnimacion"]) ? Math.min(5.5, Math.max(0.3, campanaBarraActiva["duracionAnimacion"])) : 1);
               const pausaVisible = Math.min(60, Math.max(1, Number(campanaBarraActiva?.["pausaVisible"] ?? Math.max(1, intervaloCambio - 2 * duracionEntradaSalida))));
               const cicloAnimacion = 2 * duracionEntradaSalida + pausaVisible;
