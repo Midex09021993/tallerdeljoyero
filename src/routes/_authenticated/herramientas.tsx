@@ -64,7 +64,17 @@ function HerramientasPage() {
   }, []);
 
   const desplazarBarra = (direccion: -1 | 1) => {
-    barraHerramientasRef.current?.scrollBy({ left: direccion * 260, behavior: "smooth" });
+    const track = barraHerramientasRef.current;
+    if (!track) return;
+    const maximo = Math.max(0, track.scrollWidth - track.clientWidth);
+    const destino = track.scrollLeft + direccion * 260;
+    if (direccion > 0 && destino >= maximo - 2) {
+      track.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (direccion < 0 && destino <= 2) {
+      track.scrollTo({ left: maximo, behavior: "smooth" });
+    } else {
+      track.scrollTo({ left: Math.max(0, Math.min(maximo, destino)), behavior: "smooth" });
+    }
   };
 
   useEffect(() => {
