@@ -1036,7 +1036,7 @@ function CatalogoPublicoPage() {
             <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
             <div className="absolute left-1/2 flex w-[min(58vw,340px)] -translate-x-1/2 items-center justify-center gap-2 sm:static sm:w-auto sm:translate-x-0 sm:justify-start sm:gap-[clamp(7px,1vw,16px)]">
               {config.logo_url && !logoError ? (
-                <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={config.logo_url} alt="" width={56} height={52} className="h-[clamp(32px,3.1vw,52px)] w-[clamp(36px,3.4vw,56px)] shrink-0 object-contain object-center" onError={() => setLogoError(true)} />
+                <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={config.logo_url} alt={"Logotipo de " + config.nombre_publico} width={56} height={52} className="h-[clamp(32px,3.1vw,52px)] w-[clamp(36px,3.4vw,56px)] shrink-0 object-contain object-center" onError={() => setLogoError(true)} />
               ) : null}
               <p className="min-w-0 max-w-full truncate text-[clamp(15px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 600 }} aria-label={config.nombre_publico}>
                 {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
@@ -1073,7 +1073,7 @@ function CatalogoPublicoPage() {
             <Link to="/$slug" params={{ slug: slugNormalizado }} aria-label={"Inicio de " + config.nombre_publico} className="group flex w-[clamp(54px,4.3vw,82px)] shrink-0 flex-col items-center gap-1.5 text-center sm:hidden">
               <span className="grid size-[clamp(54px,4.3vw,82px)] place-items-center overflow-hidden rounded-full border-[3px] border-[#0b8063] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)]">
                 <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#f5f1e9]">
-                  {config.logo_url && !logoError ? <img src={config.logo_url} alt="" width={76} height={76} loading="eager" decoding="async" className="size-full object-contain p-1" /> : <span className="px-1 text-[9px] font-bold uppercase text-[#806331]">{config.nombre_publico}</span>}
+                  {config.logo_url && !logoError ? <img src={config.logo_url} alt={"Logotipo de " + config.nombre_publico} width={76} height={76} loading="eager" decoding="async" className="size-full object-contain p-1" /> : <span className="px-1 text-[9px] font-bold uppercase text-[#806331]">{config.nombre_publico}</span>}
                 </span>
               </span>
               <span className="line-clamp-2 w-full text-[10px] font-semibold uppercase leading-[1.25] tracking-[.055em] text-[#292724]">Inicio</span>
@@ -1095,7 +1095,7 @@ function CatalogoPublicoPage() {
                       {collectionImage ? (
                         <img
                           src={collectionImage}
-                          alt=""
+                          alt={"Colección " + collectionName + " de " + config.nombre_publico}
                           width={76}
                           height={76}
                           loading="lazy"
@@ -1215,7 +1215,7 @@ function CatalogoPublicoPage() {
                     className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#f7f4ef] focus-visible:bg-[#f7f4ef] focus-visible:outline-none"
                   >
                     <span className="size-11 shrink-0 overflow-hidden rounded-lg bg-[#f7f4ef]">
-                      {producto.imagen ? <img src={producto.imagen} alt="" width={88} height={88} loading="lazy" decoding="async" className="size-full object-contain p-1" /> : <Gem className="m-3 size-5 text-[#a48750]" />}
+                      {producto.imagen ? <img src={producto.imagen} alt={producto.nombre} width={88} height={88} loading="lazy" decoding="async" className="size-full object-contain p-1" /> : <Gem className="m-3 size-5 text-[#a48750]" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-semibold text-[#29251f]">{producto.nombre}</span>
