@@ -246,11 +246,28 @@ Deno.serve(async (req: Request) => {
         .eq("id", jobId).eq("created_by", user.id).maybeSingle();
       if (error) throw error;
       if (!job) return json({ error: "Trabajo no encontrado." }, 404);
-      const { data: items, error: itemsError } = await admin.from("aurum_image_migration_items")
-        .select("id,resource_type,status,source_bytes,target_bytes,error_message")
-        .eq("job_id", jobId).order("created_at").limit(1000);
+      const [{ data: items, error: itemsError }, appliedCount, pendingCount, failedCount] = await Promise.all([
+        admin.from("aurum_image_migration_items")
+          .select("id,resource_type,status,source_bytes,target_bytes,error_message")
+          .eq("job_id", jobId).order("created_at").limit(1000),
+        admin.from("aurum_image_migration_items").select("id", { count: "exact", head: true }).eq("job_id", jobId).eq("status", "applied"),
+        admin.from("aurum_image_migration_items").select("id", { count: "exact", head: true }).eq("job_id", jobId).eq("status", "pending"),
+        admin.from("aurum_image_migration_items").select("id", { count: "exact", head: true }).eq("job_id", jobId).eq("status", "failed"),
+      ]);
       if (itemsError) throw itemsError;
-      return json({ ok: true, job, items: items ?? [] });
+      if (appliedCount.error) throw appliedCount.error;
+      if (pendingCount.error) throw pendingCount.error;
+      if (failedCount.error) throw failedCount.error;
+      return json({
+        ok: true,
+        job,
+        items: items ?? [],
+        item_counts: {
+          applied: appliedCount.count ?? 0,
+          pending: pendingCount.count ?? 0,
+          failed: failedCount.count ?? 0,
+        },
+      });
     }
 
     if (body.action === "pending") {
