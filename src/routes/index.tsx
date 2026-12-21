@@ -864,10 +864,7 @@ function InicioPublico() {
       <section id="catalogo-en-tu-web" aria-labelledby="catalogo-en-tu-web-title" className="scroll-mt-24 overflow-hidden border-b border-[#dfe6ee] bg-[#f4f7fb]">
         <div className="mx-auto grid w-full min-w-0 max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,.92fr)_minmax(0,1.08fr)] lg:gap-14 lg:px-12 lg:py-20">
           <div className="min-w-0 max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#d7e0e9] bg-white px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#315b91] shadow-sm">
-              <Cloud aria-hidden="true" className="size-3.5" /> AURUM CATÁLOGO
-            </span>
-            <h2 id="catalogo-en-tu-web-title" className="mt-5 text-4xl font-black leading-[1.04] tracking-[-.045em] text-[#172b40] sm:text-5xl lg:text-[3.65rem]">
+            <h2 id="catalogo-en-tu-web-title" className="mt-0 text-4xl font-black leading-[1.04] tracking-[-.045em] text-[#172b40] sm:text-5xl lg:text-[3.65rem]">
               Tu catálogo digital, a la altura de tus joyas.
             </h2>
             <p className="mt-5 max-w-xl text-base leading-7 text-[#526174] sm:text-lg sm:leading-8">
@@ -877,7 +874,6 @@ function InicioPublico() {
               <Link to="/aurum-catalogo" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#c5a45b] px-6 py-3 text-sm font-extrabold text-[#172b40] shadow-[0_8px_22px_rgba(197,164,91,.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#d5b66f] hover:shadow-[0_12px_26px_rgba(197,164,91,.32)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315b91] focus-visible:ring-offset-2">
                 Conocer AURUM CATÁLOGO <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
-              <span className="text-xs font-bold text-[#18794e]">Catálogo disponible en Emprendedor, Taller y Profesional</span>
             </div>
           </div>
 
