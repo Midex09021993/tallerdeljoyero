@@ -638,12 +638,21 @@ function CatalogoPublicoPage() {
   );
   useEffect(() => {
     const track = carruselCategoriasRef.current;
-    if (!track || productosPorCategoria.length < 2) return;
-    const centerActiveCard = () => {
-      const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
+    const total = productosPorCategoria.length;
+    if (!track || total < 2) return;
+    let frame = 0;
+    const centrarTarjeta = (card: HTMLElement, behavior: ScrollBehavior = "smooth") => {
       const trackRect = track.getBoundingClientRect();
-      const center = trackRect.left + track.clientWidth / 2;
-      let nearestIndex = 0;
+      const cardRect = card.getBoundingClientRect();
+      track.scrollTo({
+        left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2),
+        behavior,
+      });
+    };
+    const detectarActiva = () => {
+      const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
+      const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+      let nearestIndex = -1;
       let nearestDistance = Number.POSITIVE_INFINITY;
       cards.forEach((card, index) => {
         const rect = card.getBoundingClientRect();
@@ -655,26 +664,27 @@ function CatalogoPublicoPage() {
       });
       const activeCard = cards[nearestIndex];
       if (!activeCard) return;
-      setIndiceCategoriaActiva(nearestIndex);
-      const rect = activeCard.getBoundingClientRect();
-      const correction = rect.left + rect.width / 2 - center;
-      if (Math.abs(correction) > 1) {
-        track.scrollTo({ left: track.scrollLeft + correction, behavior: "instant" });
+      let renderIndex = Number(activeCard.dataset.categoryIndex);
+      if (!Number.isFinite(renderIndex)) return;
+      // Mantiene el recorrido dentro de la copia central sin que el usuario perciba reinicios.
+      if (renderIndex < total || renderIndex >= total * 4) {
+        renderIndex = renderIndex < total ? renderIndex + total * 2 : renderIndex - total * 2;
+        const equivalentCard = track.querySelector<HTMLElement>('[data-category-index="' + renderIndex + '"]');
+        if (equivalentCard) centrarTarjeta(equivalentCard, "instant");
       }
+      setIndiceCategoriaActiva(renderIndex);
     };
-    track.addEventListener("scrollend", centerActiveCard);
-    const frame = window.requestAnimationFrame(() => {
-      const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
-      const initialCard = cards[1];
+    const initialFrame = window.requestAnimationFrame(() => {
+      const initialCard = track.querySelector<HTMLElement>('[data-category-index="' + total * 2 + '"]');
       if (!initialCard) return;
-      const trackRect = track.getBoundingClientRect();
-      const cardRect = initialCard.getBoundingClientRect();
-      track.scrollLeft += cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2);
-      setIndiceCategoriaActiva(1);
+      centrarTarjeta(initialCard, "instant");
+      setIndiceCategoriaActiva(total * 2);
     });
+    track.addEventListener("scrollend", detectarActiva);
     return () => {
+      window.cancelAnimationFrame(initialFrame);
       window.cancelAnimationFrame(frame);
-      track.removeEventListener("scrollend", centerActiveCard);
+      track.removeEventListener("scrollend", detectarActiva);
     };
   }, [productosPorCategoria, slugNormalizado]);
   const { data: portadasColeccionesPublicas = [], isLoading: cargandoColeccionesPublicas } = useQuery({
@@ -1329,11 +1339,13 @@ function CatalogoPublicoPage() {
               style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "max(5%, calc((100% - 460px) / 2))", paddingBlock: "30px 28px", scrollPaddingInline: "max(5%, calc((100% - 460px) / 2))", WebkitOverflowScrolling: "touch" }}
               onScroll={(event) => { const track = event.currentTarget; const trackRect = track.getBoundingClientRect(); const center = trackRect.left + track.clientWidth / 2; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]")); let nearestIndex = 0; let nearestDistance = Number.POSITIVE_INFINITY; cards.forEach((card, index) => { const rect = card.getBoundingClientRect(); const distance = Math.abs(rect.left + rect.width / 2 - center); if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; } }); setIndiceCategoriaActiva(nearestIndex); }}
             >
-              {productosPorCategoria.map((producto, index) => (
+              {Array.from({ length: 5 }, (_, copia) => productosPorCategoria.map((producto, index) => {
+                const renderIndex = copia * productosPorCategoria.length + index;
+                return (
                 <Link
                   data-category-card
-                  data-category-index={index}
-                  key={producto.categoria}
+                  data-category-index={renderIndex}
+                  key={copia + "-" + producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
                   search={embed ? { embed: true } : {}}
@@ -1351,14 +1363,15 @@ function CatalogoPublicoPage() {
                     </span>
                   </div>
                 </Link>
-              ))}
+                );
+              })).flat()}
             </div>
             {productos.length > 0 && new Set(productos.map((producto) => producto.categoria)).size > 1 ? (
               <>
                 <button
                   type="button"
                   aria-label="Categoría anterior"
-                  onClick={() => { const track = carruselCategoriasRef.current; const total = productosPorCategoria.length; if (!track || total < 2) return; const nextIndex = (indiceCategoriaActiva - 1 + total) % total; const card = track.querySelector<HTMLElement>("[data-category-index=\"" + nextIndex + "\"]"); if (card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva(nextIndex); } }}
+                  onClick={() => { const track = carruselCategoriasRef.current; const total = productosPorCategoria.length; if (!track || total < 2) return; const nextIndex = indiceCategoriaActiva - 1; const card = track.querySelector<HTMLElement>('[data-category-index="' + nextIndex + '"]'); if (card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva(nextIndex); } }}
                   className="pointer-events-auto absolute left-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-100 place-items-center rounded-full border border-[#b89a5b]/90 bg-[#b89a5b]/95 text-white opacity-100 shadow-[0_5px_18px_rgba(35,29,20,.2)] transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] sm:pointer-events-none sm:scale-90 sm:opacity-0 sm:group-hover/categorias:pointer-events-auto sm:group-hover/categorias:scale-100 sm:group-hover/categorias:opacity-100 sm:group-focus-within/categorias:pointer-events-auto sm:group-focus-within/categorias:scale-100 sm:group-focus-within/categorias:opacity-100 sm:left-2 md:left-[calc(50%-250px)] sm:size-10"
                 >
                   <ChevronLeft className="size-5" />
