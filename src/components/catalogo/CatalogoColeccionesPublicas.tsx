@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Gem } from "lucide-react";
@@ -19,6 +19,19 @@ export function CatalogoColeccionesPublicas({
 }: CatalogoColeccionesPublicasProps) {
   const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1, startIndex: colecciones.length });
   const [controlesVisibles, setControlesVisibles] = useState(false);
+  const [indiceActivo, setIndiceActivo] = useState(colecciones.length);
+
+  useEffect(() => {
+    if (!carruselApi) return;
+    const actualizarActivo = () => setIndiceActivo(carruselApi.selectedScrollSnap());
+    actualizarActivo();
+    carruselApi.on("select", actualizarActivo);
+    carruselApi.on("reInit", actualizarActivo);
+    return () => {
+      carruselApi.off("select", actualizarActivo);
+      carruselApi.off("reInit", actualizarActivo);
+    };
+  }, [carruselApi]);
 
   if (colecciones.length === 0) return null;
 
@@ -35,22 +48,26 @@ export function CatalogoColeccionesPublicas({
         </h2>
       </div>
       <div
-        className="group/colecciones relative mx-auto w-full max-w-[1320px] px-3 sm:px-4"
+        className="group/colecciones relative mx-auto w-full max-w-[1320px] px-3 sm:px-4 [perspective:1800px]"
         onMouseEnter={() => setControlesVisibles(true)}
         onMouseLeave={() => setControlesVisibles(false)}
         onTouchStart={() => setControlesVisibles(true)}
       >
         <div
           ref={carruselRef}
-          className="flex touch-pan-y gap-4 pb-3"
+          className="flex touch-pan-y items-center gap-4 pb-3 [transform-style:preserve-3d]"
         >
-          {Array.from({ length: 3 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage]) => (
+          {Array.from({ length: 3 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage], index) => {
+            const renderIndex = copia * colecciones.length + index;
+            const distancia = Math.abs(renderIndex - indiceActivo);
+            return (
             <Link
               data-collection-card
               key={copia + "-" + collectionSlug}
               to="/$slug/coleccion/$coleccion"
               params={{ slug, coleccion: collectionSlug }}
-              className="group min-w-0 flex-[0_0_84%] overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)] sm:flex-[0_0_48%] lg:flex-[0_0_calc((100%_-_3rem)/4)]"
+              className="group min-w-0 flex-[0_0_84%] overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-[transform,box-shadow] duration-500 ease-out sm:flex-[0_0_48%] lg:flex-[0_0_calc((100%_-_3rem)/4)]"
+              style={{ zIndex: renderIndex === indiceActivo ? 30 : 20 - distancia, transform: renderIndex === indiceActivo ? "translateZ(54px) scale(1.035)" : "translateZ(-" + Math.min(120, distancia * 28) + "px) scale(" + Math.max(0.78, 0.94 - Math.max(0, distancia - 1) * 0.07) + ")", transformOrigin: "center center" }}
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                 {collectionImage ? (
@@ -81,7 +98,8 @@ export function CatalogoColeccionesPublicas({
                 </div>
               </div>
             </Link>
-          ))).flat()}
+            );
+          })).flat()}
         </div>
         {colecciones.length > 1 ? (
           <>
