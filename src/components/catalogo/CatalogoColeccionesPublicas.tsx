@@ -17,7 +17,7 @@ export function CatalogoColeccionesPublicas({
   slug,
   colorColecciones,
 }: CatalogoColeccionesPublicasProps) {
-  const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1, startIndex: colecciones.length });
+  const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "center", slidesToScroll: 1, containScroll: false, startIndex: colecciones.length });
   const [controlesVisibles, setControlesVisibles] = useState(false);
   const [indiceActivo, setIndiceActivo] = useState(colecciones.length);
 
@@ -55,11 +55,12 @@ export function CatalogoColeccionesPublicas({
       >
         <div
           ref={carruselRef}
-          className="flex touch-pan-y items-center gap-4 pb-3 [transform-style:preserve-3d]"
+          className="flex touch-pan-y items-center gap-4 overflow-hidden pb-8 [transform-style:preserve-3d]"
         >
           {Array.from({ length: 3 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage], index) => {
             const renderIndex = copia * colecciones.length + index;
-            const distancia = Math.abs(renderIndex - indiceActivo);
+            const distancia = Math.min(Math.abs(renderIndex - indiceActivo), colecciones.length * 3 - Math.abs(renderIndex - indiceActivo));
+            const lado = renderIndex < indiceActivo ? -1 : 1;
             return (
             <Link
               data-collection-card
@@ -67,7 +68,7 @@ export function CatalogoColeccionesPublicas({
               to="/$slug/coleccion/$coleccion"
               params={{ slug, coleccion: collectionSlug }}
               className="group min-w-0 flex-[0_0_84%] overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-[transform,box-shadow] duration-500 ease-out sm:flex-[0_0_48%] lg:flex-[0_0_calc((100%_-_3rem)/4)]"
-              style={{ zIndex: renderIndex === indiceActivo ? 30 : 20 - distancia, transform: renderIndex === indiceActivo ? "translateZ(54px) scale(1.035)" : "translateZ(-" + Math.min(120, distancia * 28) + "px) scale(" + Math.max(0.78, 0.94 - Math.max(0, distancia - 1) * 0.07) + ")", transformOrigin: "center center" }}
+              style={{ zIndex: renderIndex === indiceActivo ? 50 : 30 - distancia, transform: renderIndex === indiceActivo ? "translateZ(72px) scale(1.06)" : "translateZ(-" + Math.min(150, distancia * 42) + "px) rotateY(" + lado * 9 + "deg) scale(" + Math.max(0.68, 0.92 - Math.max(0, distancia - 1) * 0.09) + ")", transformOrigin: "center center" }}
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                 {collectionImage ? (
