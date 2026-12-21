@@ -1167,17 +1167,20 @@ function CatalogoPublicoPage() {
             {campanaActiva ? (() => {
               const mensaje = typeof campanaBarraActiva?.["mensaje"] === "string" ? campanaBarraActiva["mensaje"] : "";
               const enlace = typeof campanaBarraActiva?.["enlace"] === "string" && /^https:\/\//i.test(campanaBarraActiva["enlace"]) ? campanaBarraActiva["enlace"] : "";
+              const duracionEntradaSalida = typeof campanaBarraActiva?.["duracionAnimacion"] === "number" && Number.isFinite(campanaBarraActiva["duracionAnimacion"]) ? Math.min(5.5, Math.max(0.3, campanaBarraActiva["duracionAnimacion"])) : 1;
+              const porcentajeEntrada = duracionEntradaSalida / 12 * 100;
+              const porcentajeSalida = (12 - duracionEntradaSalida) / 12 * 100;
               const contenido = (
                 <span className="relative z-10 flex min-h-9 items-center justify-center overflow-hidden px-3 text-center text-[9px] font-bold uppercase tracking-[.1em] text-white sm:text-xs sm:tracking-[.12em]">
                   {campanaBarraActiva?.["animacion"] !== false
-                    ? <span key={String(campanaBarraActiva?.["id"] ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span>
+                    ? <span key={String(campanaBarraActiva?.["id"] ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform" style={{ "--campana-duracion": duracionEntradaSalida + "s", "--campana-entrada": porcentajeEntrada + "%", "--campana-salida": porcentajeSalida + "%" } as React.CSSProperties}>{mensaje}</span>
                     : mensaje}
                 </span>
               );
               return (
                 <div className="flex min-w-0 flex-1 items-center justify-center sm:absolute sm:inset-y-0 sm:left-1/2 sm:w-[min(62%,620px)] sm:-translate-x-1/2">
                   {campanaBarraActiva?.["animacion"] !== false ? (
-                    <style>{'@keyframes catalogo-campana-secuencia{0%,8%{transform:translate3d(0,120%,0);opacity:0}18%{transform:translate3d(0,0,0);opacity:1}68%{transform:translate3d(0,0,0);opacity:1}78%,100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 7000ms cubic-bezier(.22,1,.36,1) 1200ms 1 forwards}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
+                    <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}var(--campana-entrada){transform:translate3d(0,0,0);opacity:1}var(--campana-salida){transform:translate3d(0,0,0);opacity:1}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia 12s cubic-bezier(.22,1,.36,1) 0s 1 forwards}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
                     </style>
                   ) : null}
                   {enlace ? <a className="w-full" href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
