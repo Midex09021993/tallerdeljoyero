@@ -260,7 +260,7 @@ export function ComunidadHispanoamerica() {
       <div className="hm-wrap">
         <header className="hm-head">
           <h2 id="comunidad-hispanoamerica-titulo" className="hm-titulo">
-            Tecnología para el <span>mundo joyero</span>.
+            Comunidad global de talleres de joyería
           </h2>
         </header>
 
