@@ -9,6 +9,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
+import { SolicitarDemo } from "@/components/SolicitarDemo";
 import { supabasePublic } from "@/integrations/supabase/client";
 import { MAPA, PAISES_GEO } from "./mapa-hispanoamerica-geo";
 
@@ -425,9 +426,7 @@ export function ComunidadHispanoamerica() {
           </div>
 
           <div className="hm-acciones">
-            <Link to="/auth" className="hm-btn">
-              Crear mi taller <ArrowRight aria-hidden="true" className="hm-flecha" />
-            </Link>
+            <SolicitarDemo origen="comunidad-hispanoamerica" id="solicitar-demo-comunidad" className="hm-btn" />
             <Link to="/directorio" className="hm-btn hm-btn-sec">
               Ver la Red de Joyería
             </Link>
