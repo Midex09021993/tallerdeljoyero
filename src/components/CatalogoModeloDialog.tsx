@@ -122,14 +122,13 @@ async function prepararImagenCuadrada(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {
     if (bitmap.width !== bitmap.height) throw new Error("La fotografía no es cuadrada y necesita encuadre.");
-    if (bitmap.width === 1200 && file.type === "image/webp") return file;
     const canvas = document.createElement("canvas"); canvas.width = 1200; canvas.height = 1200;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("No se pudo preparar el lienzo de la imagen.");
     context.fillStyle = "#ffffff"; context.fillRect(0, 0, 1200, 1200);
     context.imageSmoothingEnabled = true; context.imageSmoothingQuality = "high";
     context.drawImage(bitmap, 0, 0, 1200, 1200);
-    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("No se pudo optimizar la fotografía.")), "image/webp", 0.9));
+    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("No se pudo optimizar la fotografía.")), "image/webp", 0.84));
     const nombreBase = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
     return new File([blob], nombreBase + "-1200.webp", { type: "image/webp", lastModified: Date.now() });
   } finally { bitmap.close(); }
