@@ -1006,6 +1006,9 @@ function InicioPublico() {
               <video
                 className="relative z-10 block aspect-[671/483] w-full bg-transparent object-contain"
                 poster={catalogoShowcase}
+                autoPlay
+                muted
+                loop
                 controls
                 playsInline
                 preload="metadata"
