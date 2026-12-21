@@ -894,7 +894,7 @@ function InicioPublico() {
                 preload="metadata"
                 aria-label="Demostración del catálogo digital de AURUM CATÁLOGO"
               >
-                <source src="/videos/iPad-PRO-11-www.tallerdeljoyero.com---x8kvjpqv4gtr.webm" type="video/webm" />
+                <source src="/videos/aurum-catalogo-demo-optimizado.webm" type="video/webm" />
                 Tu navegador no puede reproducir este video. Puedes abrir el catálogo desde el enlace de esta sección.
               </video>
             </div>
