@@ -51,8 +51,8 @@ const paginas = {
   },
   "peso-joya-3d": {
     titulo: "Calculadora de peso de joyas 3D: estima el metal desde tu modelo",
-    metaTitulo: "Calculadora de peso de joyas 3D: STL, OBJ y GLB | AURUM LAB",
-    descripcion: "Calcula el peso estimado de una joya desde un modelo 3D STL, OBJ, GLB o FBX. Selecciona oro o plata y estima el metal según el volumen y la densidad.",
+    metaTitulo: "Calculadora de Peso de Joyas 3D Gratis: STL, OBJ, GLB",
+    descripcion: "Sube tu modelo 3D y calcula el peso estimado de la joya en oro o plata al instante. Gratis, sin registro, para joyeros y talleres.",
     contenido: "Carga tu modelo 3D, elige la aleación de oro o plata y añade el peso real del árbol de colada para estimar el metal necesario. También puedes estimar el peso del metal a partir del peso de una impresión en resina compatible.",
     id: "peso",
     guiaSlug: "calcular-peso-joya-modelo-3d",
