@@ -206,7 +206,11 @@ function PlanesPublicos() {
 
 
 
+const palabrasHero = ["Gestión", "Renderización", "Ventas", "Catálogo", "Diseño 3D", "Inventario", "Compras", "Clientes", "Finanzas", "Producción"] as const;
+
 function InicioPublico() {
+  const [palabraHeroIndex, setPalabraHeroIndex] = useState(0);
+  const palabraHero = palabrasHero[palabraHeroIndex];
   const [mostrarDemo3D, setMostrarDemo3D] = useState(false);
   const [videoDemoAurumAbierto, setVideoDemoAurumAbierto] = useState(false);
   const abrirDemoAurumRender = () => {
@@ -245,7 +249,13 @@ function InicioPublico() {
   const [comunidadMovilAbierta, setComunidadMovilAbierta] = useState(false);
   const demo3DSectionRef = useRef<HTMLElement | null>(null);
 
-
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const interval = window.setInterval(() => {
+      setPalabraHeroIndex((current) => (current + 1) % palabrasHero.length);
+    }, 2600);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const root = mainRef.current;
@@ -364,6 +374,14 @@ function InicioPublico() {
         @keyframes aurum-hero-enter {
           from { opacity: .94; }
           to { opacity: 1; }
+        }
+        @keyframes aurum-hero-word-in {
+          from { opacity: 0; transform: translateY(12px); filter: blur(3px); }
+          to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        .aurum-hero-word { animation: aurum-hero-word-in .55s cubic-bezier(.2,.75,.25,1) both; }
+        @media (prefers-reduced-motion: reduce) {
+          .aurum-hero-word { animation: none; }
         }
         @keyframes aurum-orb-drift {
           0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
@@ -621,7 +639,7 @@ function InicioPublico() {
         <div className="mx-auto grid max-w-[1440px] items-center gap-[clamp(24px,3.2vw,48px)] px-[clamp(16px,3.2vw,48px)] pb-[clamp(40px,6vw,88px)] pt-[clamp(32px,4vw,60px)] lg:grid-cols-[.92fr_1.08fr] lg:gap-[clamp(20px,2.2vw,34px)]">
           <div className="aurum-hero-enter relative z-10 w-full max-w-[650px]">
             
-            <h1 className="mt-[clamp(12px,1.5vw,24px)] text-[clamp(2rem,3.45vw,3.8rem)] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d]">El ecosistema digital para <span className="mt-1 block text-[#00AFA5]">joyerías y talleres.</span></h1>
+            <h1 className="mt-[clamp(12px,1.5vw,24px)] text-[clamp(2rem,3.45vw,3.8rem)] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d]">Sistema de <span key={palabraHero} className="aurum-hero-word mt-1 block min-h-[1.06em] text-[#b58b35]" aria-live="off">{palabraHero}</span> para tu joyería.</h1>
 
             <ul className="mt-[clamp(16px,1.8vw,28px)] space-y-[clamp(10px,1.05vw,16px)] text-[clamp(12px,.95vw,15px)] font-medium text-[#25323b]">
               <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Diseña y presenta joyas con <strong>AURUM RENDER</strong>.</span></li>
