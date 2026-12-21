@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, CheckCircle2, Clock3, CreditCard, Globe2, RefreshCw } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock3, CreditCard, ChevronDown, Globe2, RefreshCw } from "lucide-react";
 import { listarMisSolicitudesIntegracionAurumStores } from "@/lib/aurum-stores-integraciones.functions";
 
 type Props = { participanteId: string };
@@ -47,21 +47,26 @@ export function AurumStoresMisSolicitudes({ participanteId }: Props) {
   });
 
   if (!participanteId) return null;
-  if (isLoading) {
-    return <section className="rounded-2xl border border-border bg-card p-5"><p className="text-sm text-muted-foreground">Consultando tus solicitudes de integración…</p></section>;
-  }
-
   return (
-    <section className="rounded-2xl border border-border bg-card">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 sm:p-5">
-        <div>
-          <h2 className="flex items-center gap-2 font-semibold"><Globe2 className="size-4 text-gold" /> Integración de mi catálogo</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Consulta el estado de instalación de tu catálogo en tu web.</p>
+    <details className="mt-6 overflow-hidden rounded-2xl border border-border bg-card group">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:px-5 [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 items-center gap-3">
+          <Globe2 className="size-4 shrink-0 text-gold" />
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Integración de mi catálogo</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">Consulta el estado de instalación de tu catálogo en tu web.</span>
+          </span>
+          {data?.solicitudes.length ? <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold">{data.solicitudes.length} {data.solicitudes.length === 1 ? "solicitud" : "solicitudes"}</span> : null}
+        </span>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-border">
+        <div className="flex justify-end p-3 sm:px-5">
+          <button type="button" onClick={() => void refetch()} disabled={isFetching} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-muted disabled:opacity-50">
+            <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} /> Actualizar
+          </button>
         </div>
-        <button type="button" onClick={() => void refetch()} disabled={isFetching} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-muted disabled:opacity-50">
-          <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} /> Actualizar
-        </button>
-      </header>
+        {isLoading ? <p className="px-4 pb-4 text-sm text-muted-foreground">Consultando tus solicitudes de integración…</p> : null}
       {isError ? (
         <div role="alert" className="m-4 rounded-xl border border-destructive/20 bg-destructive/5 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-destructive"><AlertCircle className="size-4" /> No se pudo cargar el seguimiento</p>
@@ -95,6 +100,7 @@ export function AurumStoresMisSolicitudes({ participanteId }: Props) {
           </article>
         ))}
       </div>
-    </section>
+      </div>
+    </details>
   );
 }
