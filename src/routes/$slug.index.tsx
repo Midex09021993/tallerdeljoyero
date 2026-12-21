@@ -1173,7 +1173,7 @@ function CatalogoPublicoPage() {
               const contenido = (
                 <span className="relative z-10 flex min-h-9 items-center justify-center overflow-hidden px-3 text-center text-[9px] font-bold uppercase tracking-[.1em] text-white sm:text-xs sm:tracking-[.12em]">
                   {campanaBarraActiva?.["animacion"] !== false
-                    ? <span key={String(campanaBarraActiva?.["id"] ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform" style={{ "--campana-duracion": duracionEntradaSalida + "s", "--campana-entrada": porcentajeEntrada + "%", "--campana-salida": porcentajeSalida + "%" } as React.CSSProperties}>{mensaje}</span>
+                    ? <span key={String(campanaBarraActiva?.["id"] ?? mensaje) + "-" + indiceCampanaVisible} className="catalogo-campana-texto block will-change-transform">{mensaje}</span>
                     : mensaje}
                 </span>
               );
