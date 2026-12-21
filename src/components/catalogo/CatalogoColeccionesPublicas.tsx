@@ -91,17 +91,17 @@ export function CatalogoColeccionesPublicas({
               type="button"
               aria-label="Colección anterior"
               onClick={() => desplazar(-1)}
-              className={`pointer-events-none absolute left-2 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#b89a5b]/60 bg-[#fffdf8]/95 text-[#80632f] shadow-md backdrop-blur-md transition-all duration-200 hover:border-[#a88745] hover:bg-[#b89a5b] hover:text-white group-hover/colecciones:pointer-events-auto group-hover/colecciones:scale-100 group-hover/colecciones:opacity-100 group-focus-within/colecciones:pointer-events-auto group-focus-within/colecciones:scale-100 group-focus-within/colecciones:opacity-100 ${controlesVisibles ? "pointer-events-auto scale-100 opacity-100" : "scale-90 opacity-0"}`}
+              className="pointer-events-auto absolute left-2 top-1/2 z-30 grid size-14 -translate-y-1/2 place-items-center rounded-full border border-[#f4e5bd]/90 bg-gradient-to-br from-[#cdb477] via-[#ad8e4e] to-[#806333] text-white shadow-[0_8px_24px_rgba(35,29,20,.30),inset_0_1px_0_rgba(255,255,255,.45)] transition-all duration-200 hover:scale-110 hover:border-[#fff0c9] hover:from-[#e0ca91] hover:via-[#b99a5a] hover:to-[#927340] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c9ad70]/35"
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft className="size-7 stroke-[2.2]" />
             </button>
             <button
               type="button"
               aria-label="Siguiente colección"
               onClick={() => desplazar(1)}
-              className={`pointer-events-none absolute right-2 top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-[#b89a5b]/60 bg-[#fffdf8]/95 text-[#80632f] shadow-md backdrop-blur-md transition-all duration-200 hover:border-[#a88745] hover:bg-[#b89a5b] hover:text-white group-hover/colecciones:pointer-events-auto group-hover/colecciones:scale-100 group-hover/colecciones:opacity-100 group-focus-within/colecciones:pointer-events-auto group-focus-within/colecciones:scale-100 group-focus-within/colecciones:opacity-100 ${controlesVisibles ? "pointer-events-auto scale-100 opacity-100" : "scale-90 opacity-0"}`}
+              className="pointer-events-auto absolute right-2 top-1/2 z-30 grid size-14 -translate-y-1/2 place-items-center rounded-full border border-[#f4e5bd]/90 bg-gradient-to-br from-[#cdb477] via-[#ad8e4e] to-[#806333] text-white shadow-[0_8px_24px_rgba(35,29,20,.30),inset_0_1px_0_rgba(255,255,255,.45)] transition-all duration-200 hover:scale-110 hover:border-[#fff0c9] hover:from-[#e0ca91] hover:via-[#b99a5a] hover:to-[#927340] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c9ad70]/35"
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight className="size-7 stroke-[2.2]" />
             </button>
           </>
         ) : null}
