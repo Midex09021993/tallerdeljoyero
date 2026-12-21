@@ -51,7 +51,7 @@ export const PLANES_COMERCIALES: readonly PlanComercial[] = [
     nombre: "Empresarial",
     precioEtiqueta: "US$ 49 al mes",
     estadoComercial: "pago",
-    enfoque: "Capacidades ilimitadas para organizaciones, equipos y varias sedes. Incluye dominio sin costo mientras la suscripción Empresarial permanezca activa; promoción para los primeros 10 clientes.",
+    enfoque: "Capacidades ilimitadas para organizaciones, equipos y varias sedes. Los primeros 10 clientes reciben dominio gratis mientras mantengan activa su suscripción Empresarial.",
     capacidadesRelacionadas: [
       "Clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo",
       "Diseño 3D", "Impresión 3D", "Casting", "Corte Láser", "Taller", "Inventario", "Compras",
