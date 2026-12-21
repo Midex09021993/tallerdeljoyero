@@ -41,6 +41,7 @@ create table if not exists public.aurum_image_migration_items (
   resource_id uuid not null,
   resource_field text not null,
   array_index integer,
+  array_index_key integer generated always as (coalesce(array_index, -1)) stored,
   source_bytes bigint check (source_bytes is null or source_bytes >= 0),
   target_bytes bigint check (target_bytes is null or target_bytes >= 0),
   source_mime text,
@@ -53,7 +54,7 @@ create table if not exists public.aurum_image_migration_items (
   applied_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint aurum_image_migration_item_source_uq unique (job_id, source_bucket, source_path, resource_table, resource_id, resource_field, array_index)
+  constraint aurum_image_migration_item_source_uq unique (job_id, source_bucket, source_path, resource_table, resource_id, resource_field, array_index_key)
 );
 
 create index if not exists aurum_image_migration_jobs_status_created_idx
