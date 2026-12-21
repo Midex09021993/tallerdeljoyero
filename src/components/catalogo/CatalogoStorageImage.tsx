@@ -4,6 +4,7 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
   src: string;
   quality?: number;
   responsive?: boolean;
+  fit?: "cover" | "contain";
 };
 
 /**
@@ -12,7 +13,7 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
  * rendition suited to the rendered slot and device pixel ratio.
  * If Supabase Image Transformations are unavailable, falls back to the source.
  */
-function transformedCatalogUrl(source: string, width: number, height: number, quality: number) {
+function transformedCatalogUrl(source: string, width: number, height: number, quality: number, fit: "cover" | "contain") {
   const base = (import.meta.env as { VITE_SUPABASE_URL?: string }).VITE_SUPABASE_URL;
   if (!base || !source || !Number.isFinite(width) || !Number.isFinite(height)) return source;
   try {
@@ -23,7 +24,7 @@ function transformedCatalogUrl(source: string, width: number, height: number, qu
     original.pathname = original.pathname.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
     original.searchParams.set("width", String(Math.max(1, Math.round(width))));
     original.searchParams.set("height", String(Math.max(1, Math.round(height))));
-    original.searchParams.set("resize", "cover");
+    original.searchParams.set("resize", fit);
     original.searchParams.set("quality", String(Math.min(90, Math.max(40, Math.round(quality)))));
     original.searchParams.set("format", "webp");
     return original.toString();
@@ -32,18 +33,18 @@ function transformedCatalogUrl(source: string, width: number, height: number, qu
   }
 }
 
-export function CatalogoStorageImage({ src, width, height, quality = 76, responsive = false, onError, ...props }: Props) {
+export function CatalogoStorageImage({ src, width, height, quality = 76, responsive = false, fit = "cover", onError, ...props }: Props) {
   const [fallback, setFallback] = useState(false);
   const hasDimensions = typeof width === "number" && typeof height === "number";
   const optimized = !fallback && hasDimensions
-    ? transformedCatalogUrl(src, width, height, quality)
+    ? transformedCatalogUrl(src, width, height, quality, fit)
     : src;
   const srcSet = !fallback && responsive && hasDimensions
     ? [640, 960, 1280, 1600, 1920]
         .filter((candidate) => candidate < width || candidate === width)
         .map((candidate) => {
           const candidateHeight = Math.max(1, Math.round(candidate * height / width));
-          const url = transformedCatalogUrl(src, candidate, candidateHeight, quality);
+          const url = transformedCatalogUrl(src, candidate, candidateHeight, quality, fit);
           return url === src ? null : `${url} ${candidate}w`;
         })
         .filter((candidate): candidate is string => candidate !== null)
