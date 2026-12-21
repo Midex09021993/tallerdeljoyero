@@ -1345,7 +1345,7 @@ function CatalogoPublicoPage() {
                 const distanciaDirecta = Math.abs(index - indiceActivoLogico);
                 const distanciaLogica = Math.min(distanciaDirecta, totalCategorias - distanciaDirecta);
                 const esActivaLogica = distanciaLogica === 0;
-                const ladoLogico = index < indiceActivoLogico ? -1 : 1;
+                const ladoLogico = renderIndex < indiceCategoriaActiva ? -1 : 1;
                 return (
                 <Link
                   data-category-card
