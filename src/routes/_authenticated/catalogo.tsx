@@ -47,7 +47,7 @@ type EnlaceCarrusel = {
   nueva_pestana: boolean;
   tipo_media: "imagen" | "video";
 };
-type CampanaBarra = { id: string; nombre: string; activa: boolean; mensaje: string; inicio: string; fin: string; colorInicio: string; colorFin: string; enlace: string; animacion: boolean; duracionAnimacion: number; intervaloCambio: number; pausaVisible: number };
+type CampanaBarra = { id: string; nombre: string; activa: boolean; mensaje: string; inicio: string; fin: string; colorInicio: string; colorFin: string; enlace: string; animacion: boolean; duracionCampana: number; pausaIngresoTexto: number };
 
 type EstadisticasDirectorio = {
   totales?: { vistas?: number; me_gusta?: number; compartidos?: number; valoraciones?: number };
@@ -55,7 +55,7 @@ type EstadisticasDirectorio = {
   reputacion?: { promedio_estrellas?: number | null; valoraciones_aprobadas?: number; valoraciones_pendientes?: number };
   evolucion_30_dias?: Array<{ fecha: string; vistas: number; me_gusta: number; compartidos: number; valoraciones: number }>;
 };
-const CAMPANA_BARRA_INICIAL: CampanaBarra = { id: "campana-inicial", nombre: "Campaña 1", activa: false, mensaje: "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: "", fin: "", colorInicio: "#087d66", colorFin: "#064e49", enlace: "", animacion: true, duracionAnimacion: 1, intervaloCambio: 12, pausaVisible: 10 };
+const CAMPANA_BARRA_INICIAL: CampanaBarra = { id: "campana-inicial", nombre: "Campaña 1", activa: false, mensaje: "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: "", fin: "", colorInicio: "#087d66", colorFin: "#064e49", enlace: "", animacion: true, duracionCampana: 12, pausaIngresoTexto: 2 };
 
 function normalizarCampanaBarra(value: unknown): CampanaBarra[] {
   const items = Array.isArray(value) ? value : value && typeof value === "object" ? [value] : [];
@@ -70,9 +70,8 @@ function normalizarCampanaBarra(value: unknown): CampanaBarra[] {
     colorFin: typeof item["colorFin"] === "string" ? item["colorFin"] : "#064e49",
     enlace: typeof item["enlace"] === "string" ? item["enlace"] : "",
     animacion: item["animacion"] !== false,
-    duracionAnimacion: typeof item["duracionAnimacion"] === "number" && Number.isFinite(item["duracionAnimacion"]) ? Math.min(5.5, Math.max(0.3, item["duracionAnimacion"])) : 1,
-    intervaloCambio: typeof item["intervaloCambio"] === "number" && Number.isFinite(item["intervaloCambio"]) ? Math.min(60, Math.max(6, item["intervaloCambio"])) : 12,
-    pausaVisible: typeof item["pausaVisible"] === "number" && Number.isFinite(item["pausaVisible"]) ? Math.min(60, Math.max(1, item["pausaVisible"])) : Math.max(1, (typeof item["intervaloCambio"] === "number" ? item["intervaloCambio"] : 12) - 2 * (typeof item["duracionAnimacion"] === "number" ? item["duracionAnimacion"] : 1)),
+    duracionCampana: typeof item["duracionCampana"] === "number" && Number.isFinite(item["duracionCampana"]) ? Math.min(120, Math.max(4, item["duracionCampana"])) : typeof item["intervaloCambio"] === "number" && Number.isFinite(item["intervaloCambio"]) ? Math.min(120, Math.max(4, item["intervaloCambio"])) : 12,
+    pausaIngresoTexto: typeof item["pausaIngresoTexto"] === "number" && Number.isFinite(item["pausaIngresoTexto"]) ? Math.min(30, Math.max(0, item["pausaIngresoTexto"])) : typeof item["duracionAnimacion"] === "number" && Number.isFinite(item["duracionAnimacion"]) ? Math.min(30, Math.max(0, item["duracionAnimacion"])) : 2,
   }));
 }
 
@@ -635,9 +634,6 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [frasePortada, setFrasePortada] = useState("");
   const [textoSuperiorPortada, setTextoSuperiorPortada] = useState("");
   const [campanasBarra, setCampanasBarra] = useState<CampanaBarra[]>([]);
-  const [duracionAnimacionGlobal, setDuracionAnimacionGlobal] = useState(1);
-  const [intervaloCambioGlobal, setIntervaloCambioGlobal] = useState(12);
-  const [pausaVisibleGlobal, setPausaVisibleGlobal] = useState(10);
   const [nieveNavidad, setNieveNavidad] = useState(false);
   const [colorFondo, setColorFondo] = useState("#F3F5F7");
   const [colorTitulos, setColorTitulos] = useState("#19364D");
@@ -761,13 +757,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setColorCategorias(acentoGuardado);
       setColorColecciones(acentoGuardado);
       const campanasGuardadas = normalizarCampanaBarra(configResult.data?.campana_barra);
-      const duracionGlobal = campanasGuardadas[0]?.duracionAnimacion ?? 1;
-      const intervaloGlobal = campanasGuardadas[0]?.intervaloCambio ?? 12;
-      const pausaGlobal = campanasGuardadas[0]?.pausaVisible ?? Math.max(1, intervaloGlobal - 2 * duracionGlobal);
-      setDuracionAnimacionGlobal(duracionGlobal);
-      setIntervaloCambioGlobal(intervaloGlobal);
-      setPausaVisibleGlobal(pausaGlobal);
-      setCampanasBarra((campanasGuardadas.length ? campanasGuardadas : [{ ...CAMPANA_BARRA_INICIAL }]).map(item => ({ ...item, duracionAnimacion: duracionGlobal, intervaloCambio: intervaloGlobal, pausaVisible: pausaGlobal })));
+      setCampanasBarra(campanasGuardadas.length ? campanasGuardadas : [{ ...CAMPANA_BARRA_INICIAL }]);
       // The showroom may use its own logo, independent from the workshop identity.
       setLogoUrl(configResult.data?.logo_url ?? identidadResult.data?.logo_url ?? null);
       setImagenesPortada(Array.isArray(configResult.data?.imagenes_portada) ? configResult.data.imagenes_portada.filter((url: unknown) => typeof url === "string").slice(0, 10) : []);
@@ -988,7 +978,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         descripcion: descripcion.trim() || null,
         frase_portada: frasePortada.trim() || null,
         texto_superior_portada: "SHOWROOM " + nombre.trim(),
-        campana_barra: campanasBarra.map(item => ({ ...item, duracionAnimacion: duracionAnimacionGlobal, intervaloCambio: 2 * duracionAnimacionGlobal + pausaVisibleGlobal, pausaVisible: pausaVisibleGlobal })),
+        campana_barra: campanasBarra.map(item => ({ ...item, duracionCampana: Math.min(120, Math.max(4, Number(item.duracionCampana) || 12)), pausaIngresoTexto: Math.min(Math.max(0, Number(item.duracionCampana) - 1), Math.max(0, Number(item.pausaIngresoTexto) || 0)) })),
          nieve_navidad: nieveNavidad,
         color_fondo: colorFondo,
         color_titulos: colorTitulos,
@@ -1218,10 +1208,6 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <div><p className="text-sm font-semibold">Franja promocional dinámica</p><p className="mt-1 text-xs font-normal text-muted-foreground">Crea varias campañas. Cada una se despliega para editarla y se activa según sus fechas.</p></div>
               <button type="button" onClick={() => setCampanasBarra(actual => [...actual, { ...CAMPANA_BARRA_INICIAL, id: "campana-" + Date.now(), nombre: "Campaña " + (actual.length + 1), activa: true, mensaje: "" }])} disabled={campanasBarra.length >= 20} className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm disabled:opacity-50"><Plus className="size-4" /> Añadir campaña</button>
             </div>
-            <div className="grid gap-3 rounded-xl border border-primary/20 bg-background p-3 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-xs font-semibold">Duración de entrada y salida (segundos)<span className="text-[10px] font-normal text-muted-foreground">Un solo valor para todas las campañas; ambas transiciones duran lo mismo.</span><input type="number" min={0.3} max={5.5} step={0.1} value={duracionAnimacionGlobal} onChange={e => { const value = Math.min(5.5, Math.max(0.3, Number(e.target.value) || 0.3)); setDuracionAnimacionGlobal(value); setIntervaloCambioGlobal(2 * value + pausaVisibleGlobal); setCampanasBarra(actual => actual.map(item => ({ ...item, duracionAnimacion: value, intervaloCambio: 2 * value + pausaVisibleGlobal }))); }} className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
-              <label className="grid gap-1.5 text-xs font-semibold">Pausa con el texto visible (segundos)<span className="text-[10px] font-normal text-muted-foreground">Tiempo que el mensaje permanece quieto después de entrar y antes de salir. Se aplica a todas las campañas.</span><input type="number" min={1} max={60} step={1} value={pausaVisibleGlobal} onChange={e => { const value = Math.min(60, Math.max(1, Number(e.target.value) || 1)); setPausaVisibleGlobal(value); setIntervaloCambioGlobal(2 * duracionAnimacionGlobal + value); setCampanasBarra(actual => actual.map(item => ({ ...item, pausaVisible: value, intervaloCambio: 2 * duracionAnimacionGlobal + value }))); }} className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
-            </div>
             <label className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-3">
               <span><span className="block text-xs font-semibold">❄️ Nieve navideña</span><span className="mt-1 block text-[10px] text-muted-foreground">Copos suaves animados sobre todo el catálogo público.</span></span>
               <input type="checkbox" checked={nieveNavidad} onChange={event => setNieveNavidad(event.target.checked)} className="size-4 accent-gold" aria-label="Activar nieve navideña" />
@@ -1238,6 +1224,10 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 <div className="flex items-center justify-between gap-3">
                   <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={campana.activa} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, activa: e.target.checked } : item))} className="size-4 accent-gold" /> Campaña habilitada</label>
                   <button type="button" onClick={() => setCampanasBarra(actual => actual.filter((_, i) => i !== index))} className="rounded-lg px-2 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10">Eliminar</button>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="grid gap-1.5 text-xs font-semibold">Duración de la campaña (segundos)<span className="text-[10px] font-normal text-muted-foreground">Tiempo total que permanece esta campaña antes de pasar a la siguiente.</span><input type="number" min={4} max={120} step={1} value={campana.duracionCampana} onChange={e => { const value = Math.min(120, Math.max(4, Number(e.target.value) || 4)); setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, duracionCampana: value, pausaIngresoTexto: Math.min(item.pausaIngresoTexto, value - 1) } : item)); }} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+                  <label className="grid gap-1.5 text-xs font-semibold">Pausa para ingreso del texto (segundos)<span className="text-[10px] font-normal text-muted-foreground">Tiempo inicial en el que se ve solo el color, antes de aparecer el mensaje.</span><input type="number" min={0} max={Math.min(30, campana.duracionCampana - 1)} step={0.5} value={campana.pausaIngresoTexto} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, pausaIngresoTexto: Math.min(item.duracionCampana - 1, Math.max(0, Number(e.target.value) || 0)) } : item))} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
                 </div>
                 <label className="grid gap-1.5 text-xs font-semibold">Nombre interno<input maxLength={60} value={campana.nombre} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, nombre: e.target.value } : item))} placeholder="Ej. Navidad 2026" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
                 <label className="grid gap-1.5 text-xs font-semibold">Mensaje de la franja<input maxLength={100} value={campana.mensaje} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, mensaje: e.target.value } : item))} placeholder="🎁 Regalo especial por tu compra" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
