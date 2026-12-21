@@ -1182,8 +1182,8 @@ function CatalogoPublicoPage() {
           </div>
         )}
       <div className="absolute inset-x-0 bottom-[clamp(18px,5vh,58px)] z-[60] mx-auto w-[min(52vw,760px)] max-w-[calc(100%-32px)]">
-        <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group flex min-h-[54px] items-center gap-3 rounded-full border border-white/80 bg-[#fffefa]/90 p-1.5 pl-5 shadow-[0_10px_34px_rgba(20,29,27,.18),inset_0_1px_0_rgba(255,255,255,.95)] backdrop-blur-2xl transition-all duration-300 focus-within:border-[#c5a96c] focus-within:bg-white focus-within:shadow-[0_14px_40px_rgba(20,29,27,.22)]">
-          <Search aria-hidden="true" className="size-[19px] shrink-0 text-[#746d63] sm:size-5" />
+        <form id="buscador-catalogo-portada" onSubmit={ejecutarBusqueda} role="search" aria-label={"Buscar en el catálogo de " + config.nombre_publico} className="group relative flex min-h-[58px] items-center gap-3 rounded-full border border-white/50 bg-white/[.24] p-1.5 pl-5 shadow-[0_18px_48px_rgba(7,24,21,.22),inset_0_1px_0_rgba(255,255,255,.72),inset_0_-1px_0_rgba(255,255,255,.16)] backdrop-blur-[26px] transition-all duration-500 hover:border-white/65 hover:bg-white/[.29] focus-within:border-[#e4cf9d]/90 focus-within:bg-white/[.34] focus-within:shadow-[0_20px_54px_rgba(7,24,21,.26),0_0_0_3px_rgba(220,194,135,.14),inset_0_1px_0_rgba(255,255,255,.8)]">
+          <Search aria-hidden="true" className="size-[19px] shrink-0 text-[#31524a] drop-shadow-[0_1px_1px_rgba(255,255,255,.45)] sm:size-5" />
           <input
             type="search"
             value={busqueda}
@@ -1192,14 +1192,14 @@ function CatalogoPublicoPage() {
             aria-label="Buscar productos del catálogo"
             aria-controls="productos-catalogo"
             autoComplete="off"
-            className="h-[clamp(34px,2.3vw,44px)] min-w-0 flex-1 bg-transparent text-[clamp(11px,.8vw,15px)] text-[#29251f] outline-none placeholder:text-[#817a70]"
+            className="h-[clamp(34px,2.3vw,44px)] min-w-0 flex-1 bg-transparent text-[clamp(11px,.8vw,15px)] font-medium text-[#173a32] outline-none placeholder:text-[#52665e] placeholder:font-normal"
           />
-          <button type="submit" aria-label="Ver resultados de búsqueda" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#173f39] text-white shadow-[0_3px_10px_rgba(6,78,67,.18)] transition-all duration-300 hover:scale-[1.04] hover:bg-[#0d5b4e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b89a5b] focus-visible:ring-offset-2">
+          <button type="submit" aria-label="Ver resultados de búsqueda" className="grid size-11 shrink-0 place-items-center rounded-full border border-white/35 bg-[linear-gradient(145deg,rgba(29,91,77,.94),rgba(15,53,43,.96))] text-white shadow-[0_5px_16px_rgba(7,45,37,.3),inset_0_1px_0_rgba(255,255,255,.32)] transition-all duration-300 hover:scale-[1.045] hover:border-[#e5d09a]/70 hover:shadow-[0_7px_20px_rgba(7,45,37,.36),0_0_18px_rgba(225,202,147,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d6bd80] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent">
             <ArrowRight className="size-5" />
           </button>
         </form>
         {busqueda.trim().length >= 2 ? (
-          <div className="absolute inset-x-2 top-[calc(100%+10px)] z-[70] max-h-[min(340px,48vh)] overflow-y-auto rounded-[20px] border border-[#d9cba9]/70 bg-[#fffefa]/[.98] p-2 shadow-[0_20px_55px_rgba(24,35,32,.2)] backdrop-blur-2xl sm:inset-x-4">
+          <div className="absolute inset-x-2 top-[calc(100%+10px)] z-[70] max-h-[min(340px,48vh)] overflow-y-auto rounded-[20px] border border-white/55 bg-[#f8fbf8]/[.78] p-2 shadow-[0_22px_58px_rgba(12,32,27,.26),inset_0_1px_0_rgba(255,255,255,.8)] backdrop-blur-[28px] sm:inset-x-4">
             {sugerenciasBusqueda.length ? (
               <>
                 <p className="px-3 pb-1 pt-2 text-[9px] font-bold uppercase tracking-[.16em] text-[#8a6b36]">Coincidencias</p>
