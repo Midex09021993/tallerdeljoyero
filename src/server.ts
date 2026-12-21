@@ -12,6 +12,13 @@ type EdgeCacheRuntime = { default?: Cache };
 type ExecutionContextLike = { waitUntil?: (promise: Promise<unknown>) => void };
 
 const HOMEPAGE_CACHE_TTL_SECONDS = 180;
+const PUBLIC_CATALOG_CACHE_TTL_SECONDS = 30;
+
+const RESERVED_PUBLIC_CATALOG_SLUGS = new Set([
+  "auth", "c", "api", "catalogo", "catalogo-publico", "inicio", "pedidos", "pedidos-2",
+  "cotizaciones", "gestion", "operario", "taller", "herramientas", "perfil",
+  "joya", "aurum-render", "aurum-render-public", "transfer", "lovable",
+]);
 
 function homepageCacheKey(request: Request): Request | null {
   const url = new URL(request.url);
@@ -24,6 +31,25 @@ function homepageCacheKey(request: Request): Request | null {
   ) return null;
 
   return new Request(`${url.origin}/`, { method: "GET" });
+}
+
+function publicCatalogCacheKey(request: Request): Request | null {
+  const url = new URL(request.url);
+  const match = url.pathname.match(/^\\/([a-z0-9]+(?:-[a-z0-9]+)*)\\/?$/i);
+  const slug = match?.[1]?.toLowerCase();
+
+  // Only anonymous, canonical public catalog pages are cached. In particular,
+  // embed requests are excluded because their frame policy is domain-specific.
+  if (
+    request.method !== "GET" ||
+    !slug ||
+    url.search ||
+    RESERVED_PUBLIC_CATALOG_SLUGS.has(slug) ||
+    request.headers.has("cookie") ||
+    request.headers.has("authorization")
+  ) return null;
+
+  return new Request(url.toString(), { method: "GET" });
 }
 
 function addCacheStatus(response: Response, status: "HIT" | "MISS" | "BYPASS"): Response {
@@ -157,11 +183,14 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const pathname = new URL(request.url).pathname;
-    const cacheKey = homepageCacheKey(request);
+    const homepageKey = homepageCacheKey(request);
+    const catalogKey = publicCatalogCacheKey(request);
+    const cacheKey = homepageKey ?? catalogKey;
+    const cacheTtlSeconds = homepageKey ? HOMEPAGE_CACHE_TTL_SECONDS : PUBLIC_CATALOG_CACHE_TTL_SECONDS;
     const edgeCache = (globalThis as typeof globalThis & { caches?: EdgeCacheRuntime }).caches?.default;
 
-    // The public homepage is identical for anonymous visitors and has no SSR data
-    // dependencies. Cache only cookie-free GET requests; never cache auth traffic.
+    // Cache only anonymous GET responses with stable public content. Catalogs use a
+    // short TTL; embed, query-string, cookie and authorization requests bypass cache.
     if (cacheKey && edgeCache) {
       try {
         const cached = await edgeCache.match(cacheKey);
@@ -183,7 +212,7 @@ export default {
         const headers = new Headers(protectedResponse.headers);
         headers.set(
           "Cache-Control",
-          `public, max-age=0, s-maxage=${HOMEPAGE_CACHE_TTL_SECONDS}, stale-while-revalidate=900`,
+          `public, max-age=0, s-maxage=${cacheTtlSeconds}, stale-while-revalidate=60`,
         );
         const cacheable = addCacheStatus(new Response(protectedResponse.body, {
           status: protectedResponse.status,
