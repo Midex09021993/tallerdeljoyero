@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, GripVertical, Grid2X2, Image as ImageIcon, LayoutList, MoreHorizontal, Pencil, Plus, Search, Sparkles, Settings, Tags, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, Eye, GripVertical, Grid2X2, Heart, Image as ImageIcon, LayoutList, MoreHorizontal, Pencil, Plus, Search, Share2, Sparkles, Star, Settings, Tags, X } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { CatalogoCategoriasDialog } from "@/components/CatalogoCategoriasDialog";
 import { CatalogoColeccionesDialog } from "@/components/CatalogoColeccionesDialog";
@@ -47,6 +47,13 @@ type EnlaceCarrusel = {
   tipo_media: "imagen" | "video";
 };
 type CampanaBarra = { id: string; nombre: string; activa: boolean; mensaje: string; inicio: string; fin: string; colorInicio: string; colorFin: string; enlace: string; animacion: boolean };
+
+type EstadisticasDirectorio = {
+  totales?: { vistas?: number; me_gusta?: number; compartidos?: number; valoraciones?: number };
+  ultimos_30_dias?: { vistas?: number; me_gusta?: number; compartidos?: number; valoraciones?: number };
+  reputacion?: { promedio_estrellas?: number | null; valoraciones_aprobadas?: number; valoraciones_pendientes?: number };
+  evolucion_30_dias?: Array<{ fecha: string; vistas: number; me_gusta: number; compartidos: number; valoraciones: number }>;
+};
 const CAMPANA_BARRA_INICIAL: CampanaBarra = { id: "campana-inicial", nombre: "Campaña 1", activa: false, mensaje: "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: "", fin: "", colorInicio: "#087d66", colorFin: "#064e49", enlace: "", animacion: true };
 
 function normalizarCampanaBarra(value: unknown): CampanaBarra[] {
@@ -318,6 +325,19 @@ function CatalogoPage() {
     staleTime: 30_000,
   });
 
+  const { data: estadisticasDirectorio, isLoading: estadisticasLoading, error: estadisticasError } = useQuery({
+    queryKey: ["aurum-directorio-estadisticas-privadas", sesion?.participante?.id],
+    enabled: Boolean(sesion?.participante?.id),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("aurum_directorio_estadisticas_privadas");
+      if (error) throw error;
+      const filas = Array.isArray(data) ? data as Array<{ participante_id: string; estadisticas: EstadisticasDirectorio }> : [];
+      return filas.find((fila) => fila.participante_id === sesion!.participante!.id)?.estadisticas ?? null;
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
+
   const productoIds = useMemo(() => productoRows.map((p) => p.id), [productoRows]);
   const { data: coleccionRows = [] } = useQuery({
     queryKey: ["catalogo-producto-colecciones", sesion?.participante?.id, productoIds],
@@ -415,6 +435,50 @@ function CatalogoPage() {
         <Kpi label="Colecciones" value={new Set(todosLosProductos.map((p) => p.coleccion)).size.toString()} icon={Sparkles} />
         <Kpi label="Destacados" value={todosLosProductos.filter((p) => p.destacado).length.toString()} icon={Sparkles} />
       </div>
+
+      <section aria-labelledby="directorio-estadisticas-titulo" className="mt-6 overflow-hidden rounded-[26px] border border-gold/20 bg-card shadow-card">
+        <div className="flex flex-col gap-2 border-b border-border px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Rendimiento público</p>
+            <h2 id="directorio-estadisticas-titulo" className="mt-1 text-xl font-semibold tracking-tight">Estadísticas de tu catálogo</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Actividad registrada en el Directorio y en el catálogo público.</p>
+          </div>
+          <span className="text-xs text-muted-foreground">Totales históricos · últimos 30 días</span>
+        </div>
+        {estadisticasLoading ? (
+          <div className="p-6 text-sm text-muted-foreground">Cargando estadísticas privadas…</div>
+        ) : estadisticasError ? (
+          <div className="p-6 text-sm text-destructive">No se pudieron cargar las estadísticas. Verifica que la función SQL esté instalada y vuelve a intentarlo.</div>
+        ) : !estadisticasDirectorio ? (
+          <div className="p-6 text-sm text-muted-foreground">Todavía no hay actividad registrada para este catálogo. Cuando recibas visitas, me gusta o compartidos, aparecerán aquí.</div>
+        ) : (
+          <div className="p-5 sm:p-6">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {([
+                { label: "Visitas", value: estadisticasDirectorio.totales?.vistas ?? 0, recent: estadisticasDirectorio.ultimos_30_dias?.vistas ?? 0, icon: Eye },
+                { label: "Me gusta", value: estadisticasDirectorio.totales?.me_gusta ?? 0, recent: estadisticasDirectorio.ultimos_30_dias?.me_gusta ?? 0, icon: Heart },
+                { label: "Compartidos", value: estadisticasDirectorio.totales?.compartidos ?? 0, recent: estadisticasDirectorio.ultimos_30_dias?.compartidos ?? 0, icon: Share2 },
+                { label: "Valoraciones", value: estadisticasDirectorio.totales?.valoraciones ?? 0, recent: estadisticasDirectorio.ultimos_30_dias?.valoraciones ?? 0, icon: Star },
+              ]).map((item) => (
+                <div key={item.label} className="rounded-2xl border border-border bg-background/70 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-muted-foreground">{item.label}</span>
+                    <item.icon className="size-4 text-gold" />
+                  </div>
+                  <p className="mt-3 text-2xl font-semibold tabular-nums">{item.value.toLocaleString("es-PE")}</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">{item.recent.toLocaleString("es-PE")} en los últimos 30 días</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-gold/15 bg-gold/5 px-4 py-3 text-xs">
+              <span className="font-semibold text-foreground">Reputación</span>
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Star className="size-4 fill-gold text-gold" /> {estadisticasDirectorio.reputacion?.promedio_estrellas == null ? "Sin promedio aún" : estadisticasDirectorio.reputacion.promedio_estrellas.toFixed(2) + " / 5"}</span>
+              <span className="text-muted-foreground">{estadisticasDirectorio.reputacion?.valoraciones_aprobadas ?? 0} aprobadas</span>
+              <span className="text-muted-foreground">{estadisticasDirectorio.reputacion?.valoraciones_pendientes ?? 0} pendientes de revisión</span>
+            </div>
+          </div>
+        )}
+      </section>
 
       <AurumStoresMisSolicitudes participanteId={sesion?.participante?.id ?? ""} />
 
