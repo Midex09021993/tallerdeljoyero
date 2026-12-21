@@ -313,7 +313,7 @@ Deno.serve(async (req: Request) => {
         gallery[item.array_index] = item.target_url;
         const result = await admin.from(table).update({ galeria: gallery })
           .eq("id", item.resource_id).eq("participante_id", item.participante_id)
-          .eq("galeria", row.galeria).select("id").maybeSingle();
+          .eq("galeria", JSON.stringify(row.galeria)).select("id").maybeSingle();
         updateError = result.error;
         if (!updateError && !result.data) return json({ error: "La galería cambió durante la actualización. Se conserva la imagen original." }, 409);
       } else if (table === "catalogo_configuracion" && item.resource_field.startsWith("imagenes_portada:")) {
@@ -330,7 +330,7 @@ Deno.serve(async (req: Request) => {
         }
         const result = await admin.from(table).update({ imagenes_portada: images })
           .eq("id", item.resource_id).eq("participante_id", item.participante_id)
-          .eq("imagenes_portada", row.imagenes_portada).select("id").maybeSingle();
+          .eq("imagenes_portada", JSON.stringify(row.imagenes_portada)).select("id").maybeSingle();
         updateError = result.error;
         if (!updateError && !result.data) return json({ error: "Las portadas cambiaron durante la actualización. Se conserva la imagen original." }, 409);
       } else {
