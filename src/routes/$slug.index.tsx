@@ -1232,7 +1232,7 @@ function CatalogoPublicoPage() {
                     className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#f7f4ef] focus-visible:bg-[#f7f4ef] focus-visible:outline-none"
                   >
                     <span className="size-11 shrink-0 overflow-hidden rounded-lg bg-[#f7f4ef]">
-                      {producto.imagen ? <CatalogoStorageImage src={producto.imagen} alt={producto.nombre} width={88} height={88} loading="lazy" decoding="async" fetchPriority="low" className="size-full object-contain p-1" quality={68} /> : <Gem className="m-3 size-5 text-[#a48750]" />}
+                      {producto.imagen ? <CatalogoStorageImage src={producto.imagen} alt={producto.nombre} width={100} height={100} loading="lazy" decoding="async" fetchPriority="low" className="size-full object-contain p-1" quality={68} /> : <Gem className="m-3 size-5 text-[#a48750]" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-semibold text-[#29251f]">{producto.nombre}</span>
