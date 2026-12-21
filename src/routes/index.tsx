@@ -206,7 +206,7 @@ function PlanesPublicos() {
 
 
 
-const palabrasHero = ["Gestión", "Renderización", "Ventas", "Catálogo", "Diseño 3D", "Inventario", "Compras", "Clientes", "Finanzas", "Producción"] as const;
+const palabrasHero = ["Renderizador 3D", "Catálogo", "Herramientas", "Ventas", "Inventario", "Diseño 3D", "Producción", "Clientes", "Cotizaciones", "Finanzas"] as const;
 
 function InicioPublico() {
   const [palabraHeroIndex, setPalabraHeroIndex] = useState(0);
