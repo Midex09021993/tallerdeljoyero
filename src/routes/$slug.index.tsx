@@ -1119,17 +1119,16 @@ function CatalogoPublicoPage() {
       {!embed && campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
       {!embed && (campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
         <div
-          className="relative z-[70] min-h-9 overflow-hidden text-white"
+          className="relative z-[70] min-h-9 overflow-hidden bg-[#087d66] text-white"
           aria-label={campanaActiva ? "Campaña promocional y redes sociales" : "Redes sociales"}
-          style={campanaActiva && campanaBarraActiva ? {
-            backgroundImage: 'linear-gradient(90deg, ' +
-              (typeof campanaBarraActiva["colorInicio"] === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva["colorInicio"]) ? campanaBarraActiva["colorInicio"] : "#087d66") +
-              " 0%, " +
-              (typeof campanaBarraActiva["colorFin"] === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva["colorFin"]) ? campanaBarraActiva["colorFin"] : "#064e49") +
-              " 100%)",
-          } : { backgroundImage: "linear-gradient(90deg, #087d66 0%, #0b8063 100%)" }}
         >
-          <div className="relative mx-auto flex min-h-9 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+          {campanaActiva && campanaBarraActiva ? (
+            <>
+              <style>{'@keyframes catalogo-campana-fondo{0%{opacity:0}5%{opacity:1}95%{opacity:1}100%{opacity:0}}.catalogo-campana-fondo{animation:catalogo-campana-fondo var(--campana-duracion) ease-in-out 0s 1 forwards}@media(prefers-reduced-motion:reduce){.catalogo-campana-fondo{animation:none!important;opacity:1!important}}'}</style>
+              <div aria-hidden="true" className="catalogo-campana-fondo pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(90deg, ' + (typeof campanaBarraActiva["colorInicio"] === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva["colorInicio"]) ? campanaBarraActiva["colorInicio"] : "#087d66") + " 0%, " + (typeof campanaBarraActiva["colorFin"] === "string" && /^#[0-9a-f]{6}$/i.test(campanaBarraActiva["colorFin"]) ? campanaBarraActiva["colorFin"] : "#064e49") + " 100%)", ["--campana-duracion" as string]: Math.min(120, Math.max(4, Number(campanaBarraActiva["duracionCampana"] ?? campanaBarraActiva["intervaloCambio"] ?? 12))) + "s" }} />
+            </>
+          ) : null}
+          <div className="relative z-10 mx-auto flex min-h-9 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
             <nav className="relative z-10 flex shrink-0 items-center gap-2" aria-label="Redes sociales">
               {([
                 ["facebook", "Facebook", Facebook],
