@@ -1025,7 +1025,7 @@ function CatalogoPublicoPage() {
             <button type="button" onClick={() => setMenuMovilAbierto((open) => !open)} aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuMovilAbierto} className="grid size-10 shrink-0 place-items-center rounded-full text-[#5c201f] hover:bg-[#8a6b36]/10 sm:hidden">{menuMovilAbierto ? <X className="size-6" /> : <Menu className="size-6" />}</button>
             <div className="absolute left-1/2 flex w-[min(58vw,340px)] -translate-x-1/2 items-center justify-center gap-2 sm:static sm:w-auto sm:translate-x-0 sm:justify-start sm:gap-[clamp(7px,1vw,16px)]">
               {config.logo_url && !logoError ? (
-                <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={config.logo_url} alt={"Logotipo de " + config.nombre_publico} width={56} height={52} className="h-[clamp(32px,3.1vw,52px)] w-[clamp(36px,3.4vw,56px)] shrink-0 object-contain object-center" onError={() => setLogoError(true)} />
+                <CatalogoStorageImage draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={config.logo_url} alt={"Logotipo de " + config.nombre_publico} width={112} height={104} fit="contain" className="h-[clamp(32px,3.1vw,52px)] w-[clamp(36px,3.4vw,56px)] shrink-0 object-contain object-center" onError={() => setLogoError(true)} />
               ) : null}
               <p className="min-w-0 max-w-full truncate text-[clamp(15px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 600 }} aria-label={config.nombre_publico}>
                 {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
@@ -1088,7 +1088,7 @@ function CatalogoPublicoPage() {
             <Link to="/$slug" params={{ slug: slugNormalizado }} aria-label={"Inicio de " + config.nombre_publico} className="group flex w-[clamp(54px,4.3vw,82px)] shrink-0 flex-col items-center gap-1.5 text-center sm:hidden">
               <span className="grid size-[clamp(54px,4.3vw,82px)] place-items-center overflow-hidden rounded-full border-[3px] border-[#0b8063] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)]">
                 <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#f5f1e9]">
-                  {config.logo_url && !logoError ? <img src={config.logo_url} alt={"Logotipo de " + config.nombre_publico} width={76} height={76} loading="eager" decoding="async" className="size-full object-contain p-1" /> : <span className="px-1 text-[9px] font-bold uppercase text-[#806331]">{config.nombre_publico}</span>}
+                  {config.logo_url && !logoError ? <CatalogoStorageImage src={config.logo_url} alt={"Logotipo de " + config.nombre_publico} width={152} height={152} fit="contain" loading="eager" decoding="async" className="size-full object-contain p-1" /> : <span className="px-1 text-[9px] font-bold uppercase text-[#806331]">{config.nombre_publico}</span>}
                 </span>
               </span>
               <span className="line-clamp-2 w-full text-[10px] font-semibold uppercase leading-[1.25] tracking-[.055em] text-[#292724]">Inicio</span>
@@ -1467,7 +1467,7 @@ function CatalogoPublicoPage() {
         <div className="mx-auto max-w-7xl px-5 pb-7 pt-10 sm:px-8 sm:pb-8 sm:pt-14">
           <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr] lg:gap-12">
             <div className="flex flex-col items-center text-center">
-              {config.logo_url && !logoError ? <img src={config.logo_url} alt={config.nombre_publico} width={320} height={160} loading="lazy" decoding="async" className="mx-auto mb-4 h-auto max-h-40 w-auto max-w-[min(100%,320px)] object-contain object-center" onError={() => setLogoError(true)} /> : <p className="font-display text-3xl tracking-wide text-[#203447]">{config.nombre_publico}</p>}
+              {config.logo_url && !logoError ? <CatalogoStorageImage src={config.logo_url} alt={config.nombre_publico} width={640} height={320} fit="contain" loading="lazy" decoding="async" className="mx-auto mb-4 h-auto max-h-40 w-auto max-w-[min(100%,320px)] object-contain object-center" onError={() => setLogoError(true)} /> : <p className="font-display text-3xl tracking-wide text-[#203447]">{config.nombre_publico}</p>}
               <p className="mt-3 max-w-xs text-xs leading-6 text-[#77736d]">Joyas para celebrar tu historia. Descubre piezas creadas para acompañarte siempre.</p>
               <p className="mt-5 text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">El arte de elegir algo único</p>
             </div>
