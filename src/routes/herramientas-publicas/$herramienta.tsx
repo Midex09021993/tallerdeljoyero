@@ -18,8 +18,8 @@ const guiasOroRelacionadas: ReadonlyArray<readonly [string, string]> = [
 const paginas = {
   "aleacion-oro": {
     titulo: "Calculadora de aleación de oro: calcula la liga en gramos",
-    metaTitulo: "Calculadora de aleación de oro 18K, 14K y 9K | AURUM LAB",
-    descripcion: "Calcula cuántos gramos de liga añadir para ajustar oro a 18K, 14K o 9K. Calculadora de aleaciones para joyeros con balance de masa, leyes personalizadas y recetas de color configuradas.",
+    metaTitulo: "Calculadora Ley del Oro y Tabla de Liga | AURUM LAB",
+    descripcion: "Descubre cómo se saca la ley del oro y calcula la tabla de liga para 18K, 14K y 9K al instante. Herramienta gratuita para joyeros, fácil y precisa.",
     contenido: "Introduce el peso de tu oro, la ley inicial y el quilataje objetivo. Obtén una estimación de la liga que debes añadir en gramos y consulta la distribución por color según las recetas configuradas. Útil para planificar ajustes de ley en el taller; verifica la composición y la ley real del material antes de fabricar.",
     palabrasClave: ["calculadora de aleación de oro", "calcular liga de oro en gramos", "oro 18K", "oro 14K", "oro 9K", "bajar ley del oro", "aleación de oro para joyería", "quilataje", "oro fino", "metal de liga"],
     id: "oro",
