@@ -47,7 +47,7 @@ type EnlaceCarrusel = {
   nueva_pestana: boolean;
   tipo_media: "imagen" | "video";
 };
-type CampanaBarra = { id: string; nombre: string; activa: boolean; mensaje: string; inicio: string; fin: string; colorInicio: string; colorFin: string; enlace: string; animacion: boolean };
+type CampanaBarra = { id: string; nombre: string; activa: boolean; mensaje: string; inicio: string; fin: string; colorInicio: string; colorFin: string; enlace: string; animacion: boolean; duracionAnimacion: number };
 
 type EstadisticasDirectorio = {
   totales?: { vistas?: number; me_gusta?: number; compartidos?: number; valoraciones?: number };
@@ -55,7 +55,7 @@ type EstadisticasDirectorio = {
   reputacion?: { promedio_estrellas?: number | null; valoraciones_aprobadas?: number; valoraciones_pendientes?: number };
   evolucion_30_dias?: Array<{ fecha: string; vistas: number; me_gusta: number; compartidos: number; valoraciones: number }>;
 };
-const CAMPANA_BARRA_INICIAL: CampanaBarra = { id: "campana-inicial", nombre: "Campaña 1", activa: false, mensaje: "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: "", fin: "", colorInicio: "#087d66", colorFin: "#064e49", enlace: "", animacion: true };
+const CAMPANA_BARRA_INICIAL: CampanaBarra = { id: "campana-inicial", nombre: "Campaña 1", activa: false, mensaje: "✨ COMPRA SEGURA · ATENCIÓN PERSONALIZADA", inicio: "", fin: "", colorInicio: "#087d66", colorFin: "#064e49", enlace: "", animacion: true, duracionAnimacion: 1 };
 
 function normalizarCampanaBarra(value: unknown): CampanaBarra[] {
   const items = Array.isArray(value) ? value : value && typeof value === "object" ? [value] : [];
@@ -70,6 +70,7 @@ function normalizarCampanaBarra(value: unknown): CampanaBarra[] {
     colorFin: typeof item["colorFin"] === "string" ? item["colorFin"] : "#064e49",
     enlace: typeof item["enlace"] === "string" ? item["enlace"] : "",
     animacion: item["animacion"] !== false,
+    duracionAnimacion: typeof item["duracionAnimacion"] === "number" && Number.isFinite(item["duracionAnimacion"]) ? Math.min(5.5, Math.max(0.3, item["duracionAnimacion"])) : 1,
   }));
 }
 
@@ -1235,6 +1236,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 </div>
                 <label className="grid gap-1.5 text-xs font-semibold">Enlace promocional (opcional)<input type="url" value={campana.enlace} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, enlace: e.target.value } : item))} placeholder="https://..." className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
                 <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={campana.animacion} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, animacion: e.target.checked } : item))} className="size-4 accent-gold" /> Animar degradado y destellos</label>
+                <label className="grid gap-1.5 text-xs font-semibold">Duración de entrada y salida (segundos)<span className="text-[10px] font-normal text-muted-foreground">El mensaje tardará lo mismo en aparecer y desaparecer.</span><input type="number" min={0.3} max={5.5} step={0.1} value={campana.duracionAnimacion} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, duracionAnimacion: Math.min(5.5, Math.max(0.3, Number(e.target.value) || 0.3)) } : item))} className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
                 <div className="overflow-hidden rounded-xl text-center text-xs font-bold text-white shadow-sm" style={{ background: 'linear-gradient(100deg, ' + campana.colorInicio + ', ' + campana.colorFin + ')' }}><div className="px-3 py-3">{campana.mensaje || "Vista previa de la campaña"}</div></div>
               </div>
             </details>)}
