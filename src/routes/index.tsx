@@ -7,6 +7,7 @@ import { RegistroTaller } from "@/components/RegistroTaller";
 const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton").then((m) => ({ default: m.AuriPublicoBoton })));
 import { AurumProductShowcase } from "@/components/AurumProductShowcase";
 import { SolicitarDemo } from "@/components/SolicitarDemo";
+import { ComunidadHispanoamerica } from "@/components/comunidad/ComunidadHispanoamerica";
 // Decoración navideña: estrellas sutiles en los márgenes, sin cubrir el contenido.
 const EstrellasNavidad = lazy(() => import("@/components/EstrellasNavidad").then((m) => ({ default: m.EstrellasNavidad })));
 const CuentaRegresivaNavidad = lazy(() => import("@/components/CuentaRegresivaNavidad").then((m) => ({ default: m.CuentaRegresivaNavidad })));
@@ -203,145 +204,6 @@ function PlanesPublicos() {
 }
 
 
-
-type LogoTallerComunidad = {
-  tipo: "taller" | "curso";
-  participante_id: string;
-  nombre: string;
-  identidad_nombre: string | null;
-  identidad_logo: string | null;
-  identidad_pais: string | null;
-  imagen_url: string | null;
-};
-
-function TalleresDeLaComunidad() {
-  const [visible, setVisible] = useState(false);
-  const sectionRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const element = sectionRef.current;
-    if (!element || typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) {
-        setVisible(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "240px 0px" });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  const { data = [], isLoading, isError } = useQuery({
-    queryKey: ["logos-talleres-comunidad-home"],
-    queryFn: async () => {
-      const { data, error } = await (supabasePublic as any).rpc("obtener_directorio_comunidad_publica");
-      if (error) throw error;
-      return (data ?? []) as LogoTallerComunidad[];
-    },
-    staleTime: 5 * 60_000,
-    retry: 1,
-    enabled: visible,
-  });
-
-  const talleres = Array.from(new Map(
-    data
-      .filter((item) => item.tipo === "taller")
-      .map((item) => ({
-        id: item.participante_id,
-        nombre: item.identidad_nombre?.trim() || item.nombre,
-        logo: item.identidad_logo?.trim() || item.imagen_url?.trim() || "",
-        pais: item.identidad_pais?.trim() || "",
-      }))
-      .filter((item) => Boolean(item.logo))
-      .map((item) => [item.id, item]),
-  ).values());
-
-  if (visible && (isError || (!isLoading && talleres.length === 0))) return null;
-
-  const renderTalleres = (duplicado = false) => (
-    <div className="aurum-community-marquee-group" aria-hidden={duplicado || undefined}>
-      {talleres.map((taller) => (
-        <div key={taller.id} className="flex h-32 w-56 shrink-0 flex-col items-center justify-center gap-2 px-3 sm:w-64 lg:w-72" title={duplicado ? undefined : taller.nombre}>
-          <img
-            src={taller.logo}
-            alt={duplicado ? "" : taller.nombre}
-            width={256}
-            height={80}
-            loading="lazy"
-            decoding="async"
-            className="max-h-20 max-w-full rounded-sm bg-white object-contain opacity-90 transition-opacity duration-300 hover:opacity-100"
-            style={{ backgroundColor: "#ffffff", aspectRatio: "3.2 / 1" }}
-          />
-          {taller.pais && (
-            <span className="text-[9px] font-medium uppercase tracking-[.17em] text-slate-400">
-              {taller.pais}
-            </span>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-
-  return (
-    <section ref={sectionRef} aria-labelledby="talleres-comunidad-titulo" className="overflow-hidden border-y border-slate-100 bg-white">
-      <style>{`
-        @keyframes aurum-community-marquee {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-        .aurum-community-marquee-track {
-          display: flex;
-          width: max-content;
-          animation: aurum-community-marquee 55s linear infinite;
-          will-change: transform;
-        }
-        .aurum-community-marquee-group {
-          display: flex;
-          flex: 0 0 auto;
-          align-items: center;
-          gap: clamp(2.5rem, 5vw, 5rem);
-          padding-right: clamp(2.5rem, 5vw, 5rem);
-        }
-        .aurum-community-marquee-viewport:hover .aurum-community-marquee-track,
-        .aurum-community-marquee-viewport:focus-within .aurum-community-marquee-track {
-          animation-play-state: paused;
-        }
-        .aurum-community-marquee-viewport {
-          overflow: hidden;
-          scrollbar-width: none;
-          -ms-overflow-style: none;
-        }
-        .aurum-community-marquee-viewport::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
-      <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-[4.5rem] lg:px-12">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-[#9a7418]">AURUM LAB · COMUNIDAD</p>
-          <h2 id="talleres-comunidad-titulo" className="mt-3 text-xl font-medium leading-relaxed tracking-[-.015em] text-[#4b5560] sm:text-2xl">
-            Talleres que forman parte de la comunidad AURUM LAB.
-          </h2>
-        </div>
-
-        {!visible || isLoading ? (
-          <div role="status" className="mx-auto mt-12 flex max-w-6xl flex-wrap items-center justify-center gap-x-12 gap-y-8">
-            {[0, 1, 2, 3, 4, 5].map((item) => <div key={item} className="h-14 w-40 animate-pulse rounded bg-slate-100" />)}
-          </div>
-        ) : (
-          <div role="region" aria-labelledby="talleres-comunidad-titulo" className="aurum-community-marquee-viewport relative mx-auto mt-10 max-w-[1240px] overflow-hidden py-2">
-            <div className="aurum-community-marquee-track">
-              {renderTalleres()}
-              {renderTalleres(true)}
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
 
 function InicioPublico() {
   const [mostrarDemo3D, setMostrarDemo3D] = useState(false);
@@ -1100,6 +962,8 @@ function InicioPublico() {
         </div>
       </section>
 
+      <ComunidadHispanoamerica />
+
       <section id="planes" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 720px" }} className="border-y border-slate-200 bg-[#f8fafc]">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
           <div className="mx-auto max-w-2xl text-center">
@@ -1116,8 +980,6 @@ function InicioPublico() {
           </p>
         </div>
       </section>
-
-      <TalleresDeLaComunidad />
 
       <section id="preguntas-frecuentes" className="border-y border-slate-200 bg-[#f4f6fa]" aria-labelledby="herramientas-faq-titulo">
         <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
