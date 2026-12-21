@@ -552,7 +552,7 @@ function InicioPublico() {
         ]
       })}</script>
       <a href="#contenido-principal" className="sr-only z-50 rounded-md bg-white px-4 py-2 font-semibold text-[#17232d] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:ring-2 focus:ring-[#d4aa19]">Saltar al contenido principal</a>
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/88 shadow-[0_2px_8px_rgba(15,23,42,.05)] backdrop-blur-xl">
+      <header className="sticky top-0 z-[60] border-b border-slate-200/80 bg-white/88 shadow-[0_2px_8px_rgba(15,23,42,.05)] backdrop-blur-xl">
         <div className="mx-auto flex min-h-[clamp(56px,4.6vw,68px)] max-w-[1440px] flex-nowrap items-center justify-between gap-[clamp(6px,1vw,16px)] px-[clamp(12px,2vw,32px)]">
           <Link to="/" className="flex shrink-0 items-center gap-[clamp(7px,.8vw,12px)]" aria-label="AURUM LAB, inicio">
             <img
@@ -656,7 +656,7 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-30 h-auto overflow-visible bg-transparent lg:h-0">
+      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-20 h-auto overflow-visible bg-transparent lg:h-0">
         <h2 className="sr-only">Ventajas de AURUM LAB</h2>
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:top-0 lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:-translate-y-1/2 lg:px-12 lg:py-0">
           <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
