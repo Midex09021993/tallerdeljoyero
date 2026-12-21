@@ -203,6 +203,14 @@ export function ComunidadHispanoamerica() {
     [porPais],
   );
 
+  const cinta = useMemo<Taller[]>(
+    () =>
+      talleres.length === 0
+        ? []
+        : Array.from({ length: Math.ceil(8 / talleres.length) }, () => talleres).flat(),
+    [talleres],
+  );
+
   const alternar = (id: string) => setFijado((actual) => (actual === id ? null : id));
   const teclado = (id: string) => (e: KeyboardEvent<SVGPathElement | HTMLButtonElement>) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -218,6 +226,7 @@ export function ComunidadHispanoamerica() {
   const talleresActivo = activo ? (porPais.get(activo) ?? []) : [];
 
   return (
+    <>
     <section
       ref={sectionRef}
       id="comunidad-hispanoamerica"
@@ -421,22 +430,39 @@ export function ComunidadHispanoamerica() {
           </div>
         </div>
 
-        {talleres.length > 0 && (
-          <div className="hm-logos">
-            <p className="hm-logos-titulo">Talleres de la comunidad</p>
-            <ul>
-              {talleres.map((t) => (
-                <li key={t.id}>
-                  <Logo taller={t} tamano="lg" />
-                  <span className="hm-logo-nombre">{t.nombre}</span>
-                  {t.pais && <span className="hm-logo-pais">{t.pais}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
     </section>
+
+    {cinta.length > 0 && (
+      <section aria-labelledby="hm-talleres-titulo" className="hm-strip">
+        <div className="hm-strip-in">
+          <h3 id="hm-talleres-titulo" className="hm-strip-titulo">
+            Talleres que forman parte de la comunidad AURUM LAB.
+          </h3>
+          <div
+            className="hm-marquee"
+            role="region"
+            aria-labelledby="hm-talleres-titulo"
+            style={{ "--dur": `${Math.max(30, cinta.length * 5.5)}s` } as CSSProperties}
+          >
+            <div className="hm-track">
+              {[false, true].map((duplicado) => (
+                <ul key={String(duplicado)} className="hm-grupo" aria-hidden={duplicado || undefined}>
+                  {cinta.map((t, i) => (
+                    <li key={`${t.id}-${i}`} className="hm-item" title={duplicado ? undefined : t.nombre}>
+                      <Logo taller={t} tamano="lg" />
+                      <span className="hm-item-nombre">{t.nombre}</span>
+                      {t.pais && <span className="hm-item-pais">{t.pais}</span>}
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+    </>
   );
 }
 
@@ -457,9 +483,9 @@ const ESTILOS = `
 .hm-sec{position:relative;isolation:isolate;overflow:hidden;color:#f4efe4;border-block:1px solid #1b2c3c;
   background:radial-gradient(1000px 520px at 85% 0%,rgba(197,163,107,.10),transparent 60%),linear-gradient(180deg,#0b1520 0%,#0e1b28 100%)}
 .hm-wrap{max-width:1240px;margin:0 auto;padding:72px 20px;display:grid;gap:36px;grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"head" "map" "info" "logos"}
+  grid-template-areas:"head" "map" "info"}
 @media(min-width:960px){.hm-wrap{padding:96px 48px;gap:24px 64px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  grid-template-areas:"map head" "map info" "logos logos";align-items:center}}
+  grid-template-areas:"map head" "map info";align-items:center}}
 .hm-info,.hm-head{min-width:0}
 .hm-head{grid-area:head}
 .hm-eyebrow{margin:0;font-size:10px;font-weight:700;letter-spacing:.24em;color:#D9BD8B}
@@ -538,14 +564,18 @@ const ESTILOS = `
 .hm-logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .hm-logo b{color:#17232d;font-weight:800}
 .hm-logo-sm{width:36px;height:36px;border-radius:10px;padding:3px}
-.hm-logo-lg{width:168px;height:76px;border-radius:14px;padding:8px}
-.hm-logos{grid-area:logos;margin-top:24px;padding-top:32px;border-top:1px solid rgba(244,239,228,.1)}
-.hm-logos-titulo{margin:0 0 20px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,239,228,.5)}
-.hm-logos ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:28px 40px}
-.hm-logos li{display:flex;flex-direction:column;align-items:center;gap:8px;width:168px}
-.hm-logos li .hm-logo{filter:grayscale(1);opacity:.88;transition:filter .3s,opacity .3s}
-.hm-logos li:hover .hm-logo{filter:none;opacity:1}
-@media(max-width:639px){.hm-logos ul{gap:22px 16px}.hm-logos li{width:calc(50% - 8px)}.hm-logo-lg{width:100%;height:64px}}
-.hm-logo-nombre{font-size:.8rem;font-weight:600;color:rgba(244,239,228,.85);text-align:center}
-.hm-logo-pais{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,239,228,.5)}
+.hm-logo-lg{width:168px;height:76px;border-radius:14px;padding:8px;border:1px solid #e2e8f0}
+.hm-strip{background:#fff;border-bottom:1px solid #e2e8f0}
+.hm-strip-in{max-width:1240px;margin:0 auto;padding:56px 20px 64px}
+.hm-strip-titulo{margin:0;text-align:center;font-size:clamp(1.05rem,2vw,1.4rem);font-weight:500;line-height:1.5;letter-spacing:-.015em;color:#4b5560}
+.hm-marquee{overflow:hidden;margin-top:32px;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.hm-track{display:flex;width:max-content;animation:hm-marquee var(--dur,55s) linear infinite;will-change:transform}
+.hm-marquee:hover .hm-track,.hm-marquee:focus-within .hm-track{animation-play-state:paused}
+.hm-grupo{display:flex;flex:0 0 auto;gap:clamp(2rem,4vw,4rem);margin:0;padding:0 clamp(2rem,4vw,4rem) 0 0;list-style:none}
+.hm-item{display:flex;flex-direction:column;align-items:center;gap:8px;width:176px;flex:0 0 auto}
+.hm-item-nombre{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;font-weight:600;color:#334155;text-align:center}
+.hm-item-pais{font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#64748b}
+@keyframes hm-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:639px){.hm-item{width:148px}.hm-logo-lg{width:140px;height:64px}.hm-strip-in{padding:44px 20px 52px}}
+@media(prefers-reduced-motion:reduce){.hm-track{animation:none}.hm-marquee{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.hm-grupo[aria-hidden="true"]{display:none}}
 `;
