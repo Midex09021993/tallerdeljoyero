@@ -15,7 +15,6 @@ export function usePressAndHold(action: () => void): PressAndHoldHandlers {
   const actionRef = useRef(action);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const repeatTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const holdingRef = useRef(false);
   const suppressClickRef = useRef(false);
 
   actionRef.current = action;
@@ -25,10 +24,12 @@ export function usePressAndHold(action: () => void): PressAndHoldHandlers {
     if (repeatTimerRef.current) clearInterval(repeatTimerRef.current);
     holdTimerRef.current = null;
     repeatTimerRef.current = null;
-    holdingRef.current = false;
   };
 
-  useEffect(() => stop, []);
+  useEffect(() => () => {
+    if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+    if (repeatTimerRef.current) clearInterval(repeatTimerRef.current);
+  }, []);
 
   return {
     onPointerDown: (event) => {
@@ -36,10 +37,9 @@ export function usePressAndHold(action: () => void): PressAndHoldHandlers {
       stop();
       suppressClickRef.current = false;
       holdTimerRef.current = setTimeout(() => {
-        holdingRef.current = true;
         suppressClickRef.current = true;
         actionRef.current();
-        repeatTimerRef.current = setInterval(() => actionRef.current(), 350);
+        repeatTimerRef.current = setInterval(() => actionRef.current(), 500);
       }, 400);
     },
     onPointerUp: stop,
