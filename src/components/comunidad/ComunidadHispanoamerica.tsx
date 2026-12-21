@@ -479,6 +479,17 @@ export function ComunidadHispanoamerica() {
  * Lista de talleres de un país. Si no caben en el panel, suben solos en bucle
  * (sin scroll manual); se pausan al pasar el cursor o al enfocar.
  */
+function nombreTallerLimpio(taller: Taller): string {
+  const nombre = taller.nombre.trim();
+  const pais = taller.pais.trim();
+  if (!pais) return nombre;
+  const sufijo = nombre.slice(-pais.length);
+  if (sufijo.localeCompare(pais, "es", { sensitivity: "base" }) !== 0) return nombre;
+  const prefijo = nombre.slice(0, -pais.length);
+  if (!/[\\s,·|–—-]$/.test(prefijo)) return nombre;
+  return prefijo.replace(/[\\s,·|–—-]+$/, "").trim() || nombre;
+}
+
 function ListaTalleres({ talleres }: { talleres: Taller[] }) {
   const viewport = useRef<HTMLDivElement | null>(null);
   const lista = useRef<HTMLUListElement | null>(null);
@@ -526,7 +537,7 @@ function ListaTalleres({ talleres }: { talleres: Taller[] }) {
             {talleres.map((t, k) => (
               <li key={t.id} style={{ "--k": k } as CSSProperties}>
                 <Logo taller={t} tamano="sm" />
-                <span>{t.nombre}</span>
+                <span className="hm-taller-datos"><span className="hm-taller-nombre">{nombreTallerLimpio(t)}</span>{t.pais && <span className="hm-taller-pais">{t.pais}</span>}</span>
               </li>
             ))}
           </ul>
@@ -600,7 +611,10 @@ const ESTILOS = `
 @media(prefers-reduced-motion:reduce){
   .hm-pista{animation:none!important}
   .hm-info .hm-vp{overflow-y:auto!important;-webkit-mask-image:none!important;mask-image:none!important}
-  .hm-lista[aria-hidden="true"]{display:none}
+  .hm-taller-datos{display:flex;min-width:0;flex-direction:column;gap:2px}
+.hm-taller-nombre{font-weight:600}
+.hm-taller-pais{font-size:9px;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,239,228,.62)}
+.hm-lista[aria-hidden="true"]{display:none}
   .hm-pais,.hm-marca,.hm-glow,.hm-halo,.hm-pulso,.hm-lista li{animation:none!important}
   .hm-map[data-visible="false"] .hm-pais,.hm-map[data-visible="false"] .hm-marca{opacity:1}
   .hm-pulso{display:none}
