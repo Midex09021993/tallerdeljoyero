@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Gem } from "lucide-react";
@@ -17,21 +17,8 @@ export function CatalogoColeccionesPublicas({
   slug,
   colorColecciones,
 }: CatalogoColeccionesPublicasProps) {
-  const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "center", slidesToScroll: 1, containScroll: false, startIndex: colecciones.length });
+  const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1, startIndex: colecciones.length });
   const [controlesVisibles, setControlesVisibles] = useState(false);
-  const [indiceActivo, setIndiceActivo] = useState(colecciones.length);
-
-  useEffect(() => {
-    if (!carruselApi) return;
-    const actualizarActivo = () => setIndiceActivo(carruselApi.selectedScrollSnap());
-    actualizarActivo();
-    carruselApi.on("select", actualizarActivo);
-    carruselApi.on("reInit", actualizarActivo);
-    return () => {
-      carruselApi.off("select", actualizarActivo);
-      carruselApi.off("reInit", actualizarActivo);
-    };
-  }, [carruselApi]);
 
   if (colecciones.length === 0) return null;
 
@@ -48,27 +35,21 @@ export function CatalogoColeccionesPublicas({
         </h2>
       </div>
       <div
-        className="group/colecciones relative mx-auto w-full max-w-[1320px] px-3 sm:px-4 [perspective:1800px]"
+        className="group/colecciones relative mx-auto w-full max-w-[1320px] px-3 sm:px-4 "
         onMouseEnter={() => setControlesVisibles(true)}
         onMouseLeave={() => setControlesVisibles(false)}
         onTouchStart={() => setControlesVisibles(true)}
       >
         <div ref={carruselRef} className="overflow-hidden">
-          <div className="flex touch-pan-y items-center gap-4 pb-8 [transform-style:preserve-3d]">
+          <div className="flex touch-pan-y gap-4 pb-3">
             {Array.from({ length: 3 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage], index) => {
-              const renderIndex = copia * colecciones.length + index;
-              const totalSlides = colecciones.length * 3;
-              const diferencia = Math.abs(renderIndex - indiceActivo);
-              const distancia = Math.min(diferencia, totalSlides - diferencia);
-              const lado = renderIndex < indiceActivo ? -1 : 1;
               return (
                 <div key={copia + "-" + collectionSlug} className="min-w-0 flex-[0_0_84%] sm:flex-[0_0_48%] lg:flex-[0_0_calc((100%_-_3rem)/4)]">
                   <Link
                     data-collection-card
                     to="/$slug/coleccion/$coleccion"
                     params={{ slug, coleccion: collectionSlug }}
-                    className="group block h-full overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-[transform,box-shadow] duration-500 ease-out"
-                    style={{ zIndex: renderIndex === indiceActivo ? 50 : 30 - distancia, transform: renderIndex === indiceActivo ? "translateZ(72px) scale(1.06)" : "translateZ(-" + Math.min(150, distancia * 42) + "px) rotateY(" + lado * 9 + "deg) scale(" + Math.max(0.68, 0.92 - Math.max(0, distancia - 1) * 0.09) + ")", transformOrigin: "center center" }}
+                    className="group block h-full overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)]"
                   >
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                       {collectionImage ? (
