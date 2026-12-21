@@ -49,9 +49,9 @@ export const PLANES_COMERCIALES: readonly PlanComercial[] = [
   {
     id: "empresarial",
     nombre: "Empresarial",
-    precioEtiqueta: "Precio por definir",
-    estadoComercial: "pendiente",
-    enfoque: "Acceso a las mismas funciones de la plataforma, con límites de uso para organizaciones.",
+    precioEtiqueta: "US$ 49 al mes",
+    estadoComercial: "pago",
+    enfoque: "Capacidades ilimitadas para organizaciones, equipos y varias sedes. Incluye dominio sin costo mientras la suscripción Empresarial permanezca activa; promoción para los primeros 10 clientes.",
     capacidadesRelacionadas: [
       "Clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo",
       "Diseño 3D", "Impresión 3D", "Casting", "Corte Láser", "Taller", "Inventario", "Compras",
