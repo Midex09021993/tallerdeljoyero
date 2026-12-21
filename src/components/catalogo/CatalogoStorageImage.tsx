@@ -19,8 +19,11 @@ function transformedCatalogUrl(source: string, width: number, height: number, qu
   try {
     const original = new URL(source);
     const project = new URL(base);
-    const prefix = "/storage/v1/object/public/catalogo-joyas/";
-    if (original.origin !== project.origin || !original.pathname.startsWith(prefix)) return source;
+    const allowedPrefixes = [
+      "/storage/v1/object/public/catalogo-joyas/",
+      "/storage/v1/object/public/identidades-comerciales/",
+    ];
+    if (original.origin !== project.origin || !allowedPrefixes.some((prefix) => original.pathname.startsWith(prefix))) return source;
     original.pathname = original.pathname.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
     original.searchParams.set("width", String(Math.max(1, Math.round(width))));
     original.searchParams.set("height", String(Math.max(1, Math.round(height))));
