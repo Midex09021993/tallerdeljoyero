@@ -548,7 +548,14 @@ function Logo({ taller, tamano }: { taller: Taller; tamano: "sm" | "lg" }) {
   return (
     <span className={`hm-logo hm-logo-${tamano}`}>
       {taller.logo ? (
-        <img src={taller.logo} alt="" loading="lazy" decoding="async" />
+        <img
+          src={taller.logo}
+          alt=""
+          width={tamano === "lg" ? 164 : 30}
+          height={tamano === "lg" ? 68 : 30}
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
         <b aria-hidden="true">{inicial}</b>
       )}
