@@ -133,7 +133,6 @@ export function ComunidadHispanoamerica() {
   const [visible, setVisible] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const [fijado, setFijado] = useState<string | null>(null);
-  const [carruselPausado, setCarruselPausado] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -458,7 +457,6 @@ export function ComunidadHispanoamerica() {
           </h3>
           <div
             className="hm-marquee"
-            data-pausa={carruselPausado ? "true" : "false"}
             role="region"
             aria-labelledby="hm-talleres-titulo"
             style={{ "--dur": `${Math.max(30, cinta.length * 5.5)}s` } as CSSProperties}
@@ -477,14 +475,6 @@ export function ComunidadHispanoamerica() {
               ))}
             </div>
           </div>
-          <button
-            type="button"
-            className="hm-pausa"
-            aria-pressed={carruselPausado}
-            onClick={() => setCarruselPausado((v) => !v)}
-          >
-            {carruselPausado ? "Reanudar animación" : "Pausar animación"}
-          </button>
         </div>
       </section>
     )}
@@ -660,7 +650,7 @@ const ESTILOS = `
 .hm-logo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;flex:0 0 auto}
 .hm-logo b{color:#17232d;font-weight:800}
 .hm-logo-sm{width:36px;height:36px;border-radius:10px;padding:3px}
-.hm-logo-lg{width:168px;height:76px;border-radius:14px;padding:8px;border:1px solid #e2e8f0}
+.hm-logo-lg{width:184px;height:88px;border-radius:14px;padding:10px;border:1px solid #e2e8f0}
 .hm-strip{background:#fff;border-bottom:1px solid #e2e8f0}
 .hm-strip-in{max-width:1240px;margin:0 auto;padding:56px 20px 64px}
 .hm-strip-titulo{margin:0;text-align:center;font-size:clamp(1.05rem,2vw,1.4rem);font-weight:500;line-height:1.5;letter-spacing:-.015em;color:#4b5560}
@@ -672,9 +662,5 @@ const ESTILOS = `
 .hm-item-nombre{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;font-weight:600;color:#334155;text-align:center}
 .hm-item-pais{font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#64748b}
 @keyframes hm-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:639px){.hm-item{width:148px}.hm-logo-lg{width:140px;height:64px}.hm-strip-in{padding:44px 20px 52px}}
-.hm-marquee[data-pausa="true"] .hm-track{animation-play-state:paused}
-.hm-pausa{display:block;margin:14px auto 0;border:0;background:none;padding:6px 10px;font:500 12px Inter,ui-sans-serif,system-ui,sans-serif;color:#64748b;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.hm-pausa:hover{color:#334155}
-.hm-pausa:focus-visible{outline:2px solid #92734B;outline-offset:2px;border-radius:6px}
+@media(max-width:639px){.hm-item{width:156px}.hm-logo-lg{width:148px;height:72px;padding:8px}.hm-strip-in{padding:44px 20px 52px}}
 `;
