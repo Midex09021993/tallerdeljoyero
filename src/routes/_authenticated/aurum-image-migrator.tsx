@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 
 type Job = { id: string; status: string; total_found: number; total_eligible: number; total_converted: number; total_skipped: number; total_failed: number };
-type Item = { id: string; source_url: string; resource_type: string; source_bytes: number | null };
+type Item = { id: string; source_url?: string; resource_type: string; source_bytes: number | null; status?: string; error_message?: string | null };
 
 export const Route = createFileRoute("/_authenticated/aurum-image-migrator")({
   beforeLoad: async () => {
@@ -77,6 +77,7 @@ function AurumImageMigratorPage() {
     let converted = job.total_converted ?? 0;
     let failed = job.total_failed ?? 0;
     try {
+      await call({ action: "resume", job_id: job.id }).catch(() => undefined);
       while (!stopRef.current) {
         const pending = await call({ action: "pending", job_id: job.id });
         const batch = (pending.items ?? []) as Item[];
@@ -105,24 +106,49 @@ function AurumImageMigratorPage() {
           setMessage("Convertidas y aplicadas: " + converted + ". Errores: " + failed + ".");
         } catch (cause) {
           failed += 1;
-          setError(cause instanceof Error ? cause.message : "Error al convertir una imagen.");
-          break;
+          const reason = cause instanceof Error ? cause.message : "Error al convertir una imagen.";
+          try {
+            await call({ action: "fail", job_id: job.id, item_id: item.id, error_message: reason });
+          } catch (markCause) {
+            setError(markCause instanceof Error ? markCause.message : reason);
+            break;
+          }
+          setError(reason);
+          setMessage("Se omitió una imagen con error y el proceso continúa con la siguiente. Errores: " + failed + ".");
         }
       }
       const status = await call({ action: "status", job_id: job.id });
       setJob(status.job as Job);
       setItems((status.items ?? []) as Item[]);
-      if (stopRef.current) setMessage("Proceso pausado. Puedes reanudarlo cuando quieras.");
-      else setMessage("Lote finalizado. Revisa los resultados antes de iniciar otro escaneo.");
+      if (stopRef.current) {
+        await call({ action: "pause", job_id: job.id });
+        setPaused(true);
+        setMessage("Proceso pausado de forma segura. Puedes reanudarlo cuando quieras.");
+      } else setMessage("Lote finalizado. Revisa los resultados y los elementos con error.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo continuar la migración.");
-    } finally { setBusy(false); setPaused(false); }
+    } finally { setBusy(false); }
   }
 
-  function pause() { stopRef.current = true; setPaused(true); }
+  function pause() { stopRef.current = true; }
 
-  const applied = items.filter((item) => (item as Item & { status?: string }).status === "applied").length;
-  const pendingCount = items.filter((item) => (item as Item & { status?: string }).status === "pending").length;
+  async function retryFailed() {
+    if (!job || busy) return;
+    setBusy(true); setError("");
+    try {
+      const result = await call({ action: "retry_failed", job_id: job.id });
+      const status = await call({ action: "status", job_id: job.id });
+      setJob(status.job as Job);
+      setItems((status.items ?? []) as Item[]);
+      setMessage("Elementos reactivados para reintento: " + (result.retried ?? 0) + ".");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudieron reactivar los elementos.");
+    } finally { setBusy(false); }
+  }
+
+  const applied = items.filter((item) => item.status === "applied").length;
+  const pendingCount = items.filter((item) => item.status === "pending").length;
+  const failedCount = items.filter((item) => item.status === "failed").length;
 
   return <AppShell titulo="AURUM IMAGE MIGRATOR" subtitulo="Optimización global de imágenes del catálogo">
     <div className="mx-auto max-w-6xl space-y-6">
@@ -135,6 +161,7 @@ function AurumImageMigratorPage() {
         <div className="mt-5 flex flex-wrap gap-3">
           <button type="button" onClick={scan} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-50"><ScanSearch className="size-4"/> Escanear catálogo</button>
           {job && pendingCount > 0 && <button type="button" onClick={migrate} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold disabled:opacity-50"><Play className="size-4"/> {paused ? "Reanudar" : "Iniciar conversión"}</button>}
+          {job && failedCount > 0 && <button type="button" onClick={retryFailed} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-2.5 text-sm font-semibold disabled:opacity-50"><RefreshCw className="size-4"/> Reintentar errores ({failedCount})</button>}
           {busy && <button type="button" onClick={pause} className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold"><Pause className="size-4"/> Pausar</button>}
           <button type="button" onClick={() => { setJob(null); setItems([]); setError(""); setMessage("Prepara un escaneo para conocer el estado de las imágenes del catálogo."); }} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium disabled:opacity-50"><RefreshCw className="size-4"/> Limpiar vista</button>
         </div>
