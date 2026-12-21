@@ -873,27 +873,32 @@ function CatalogoPublicoPage() {
       "¿Te gustó alguna pieza? Escríbenos y estaremos encantados de atenderte.",
       "",
       `${nombre} – El detalle que hace especial cada momento.`,
-    ].join("\\n");
+    ].join("\n");
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: titulo, text: texto, url });
+        await navigator.share({ title: titulo, text: texto });
       } else {
         await navigator.clipboard.writeText(texto);
         window.alert("Mensaje de catálogo copiado. Ya puedes compartirlo.");
       }
-      await registrarInteraccionCatalogo("compartir");
     } catch (shareError) {
       if (shareError instanceof Error && shareError.name === "AbortError") return;
       console.error("[Catálogo público] No se pudo compartir el catálogo:", shareError);
       try {
         await navigator.clipboard.writeText(texto);
         window.alert("Mensaje de catálogo copiado. Ya puedes compartirlo.");
-        await registrarInteraccionCatalogo("compartir");
       } catch (clipboardError) {
         console.error("[Catálogo público] No se pudo copiar el mensaje:", clipboardError);
         window.prompt("Copia el mensaje del catálogo:", texto);
+        return;
       }
+    }
+
+    try {
+      await registrarInteraccionCatalogo("compartir");
+    } catch (error) {
+      console.error("[Catálogo público] El mensaje se compartió, pero no se pudo registrar la métrica:", error);
     }
   };
 
