@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Check, ChevronDown, ChevronRight, Pencil, Plus, Tags, Trash2, X } from "lucide-react";
+import { CatalogoImagenEditor } from "@/components/CatalogoImagenEditor";
 import { supabase } from "@/integrations/supabase/client";
 
 type Categoria = {
@@ -32,6 +33,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [subiendoCategoriaId, setSubiendoCategoriaId] = useState<string | null>(null);
+  const [imagenCategoriaPendiente, setImagenCategoriaPendiente] = useState<{ categoria: Categoria; file: File } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [categoriaPendienteEliminar, setCategoriaPendienteEliminar] = useState<Categoria | null>(null);
   const [categoriaEditandoId, setCategoriaEditandoId] = useState<string | null>(null);
@@ -89,7 +91,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
     setGuardando(false);
   }
 
-  async function cambiarImagenPortada(item: Categoria, event: ChangeEvent<HTMLInputElement>) {
+  async function cambiarImagenPortada(event: ChangeEvent<HTMLInputElement>, item: Categoria) {
     const input = event.currentTarget;
     const file = input.files?.[0];
     input.value = "";
@@ -98,12 +100,18 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
       setError("Utiliza una fotografía JPG, PNG, WebP o AVIF de hasta 8 MB.");
       return;
     }
+    setError(null);
+    setImagenCategoriaPendiente({ categoria: item, file });
+  }
+
+  async function confirmarImagenCategoria(file: File) {
+    const item = imagenCategoriaPendiente?.categoria;
+    if (!item) return;
     setSubiendoCategoriaId(item.id);
     setError(null);
     try {
-      const extension = file.type === "image/png" ? "png" : file.type === "image/avif" ? "avif" : file.type === "image/webp" ? "webp" : "jpg";
-      const destino = participanteId + "/categorias/" + item.slug + "-" + crypto.randomUUID() + "." + extension;
-      const { error: uploadError } = await supabase.storage.from("catalogo-joyas").upload(destino, file, { upsert: false, contentType: file.type });
+      const destino = participanteId + "/categorias/" + item.slug + "-" + crypto.randomUUID() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("catalogo-joyas").upload(destino, file, { upsert: false, contentType: "image/webp" });
       if (uploadError) throw uploadError;
       const { data } = supabase.storage.from("catalogo-joyas").getPublicUrl(destino);
       if (!data?.publicUrl) throw new Error("No se pudo obtener la URL pública de la fotografía.");
@@ -115,6 +123,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
       setError(cause instanceof Error ? cause.message : "No se pudo guardar la portada de la categoría.");
     } finally {
       setSubiendoCategoriaId(null);
+      setImagenCategoriaPendiente(null);
     }
   }
 
@@ -268,7 +277,7 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
                       </div>
                       <label className="relative shrink-0 cursor-pointer rounded-lg border border-gold/35 px-2 py-1.5 text-[10px] font-semibold text-gold hover:bg-gold/5">
                         {subiendoCategoriaId === item.id ? "Subiendo…" : item.imagen_portada_url ? "Cambiar foto" : "Foto portada"}
-                        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={subiendoCategoriaId !== null} onChange={(event) => void cambiarImagenPortada(item, event)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={subiendoCategoriaId !== null} onChange={(event) => void cambiarImagenPortada(event, item)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
                       </label>
                       {item.imagen_portada_url ? <button type="button" onClick={() => void quitarImagenPortada(item)} disabled={subiendoCategoriaId !== null} className="shrink-0 rounded-lg border border-border px-2 py-1.5 text-[10px]">Automática</button> : null}
                       {canManageCategories ? (
@@ -337,6 +346,14 @@ export function CatalogoCategoriasDialog({ open, participanteId, onClose, onChan
           </p>
         </div>
       </div>
+      {imagenCategoriaPendiente ? (
+        <CatalogoImagenEditor
+          file={imagenCategoriaPendiente.file}
+          perfil="categoria"
+          onCancel={() => setImagenCategoriaPendiente(null)}
+          onConfirm={confirmarImagenCategoria}
+        />
+      ) : null}
     </div>
   );
 }
