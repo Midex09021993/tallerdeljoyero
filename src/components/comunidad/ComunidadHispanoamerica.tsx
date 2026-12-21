@@ -646,19 +646,11 @@ const ESTILOS = `
 .hm-clave{display:inline-block;flex:0 0 auto;width:9px;height:9px;border-radius:50%}
 .hm-clave-oro{background:#E4CB97}
 .hm-clave-azul{background:#4b6680}
-<<<<<<< Updated upstream
 .hm-logo{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 auto;background:#fff;overflow:hidden}
 .hm-logo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;flex:0 0 auto}
 .hm-logo b{color:#17232d;font-weight:800}
 .hm-logo-sm{width:36px;height:36px;border-radius:10px;padding:3px}
 .hm-logo-lg{width:184px;height:88px;border-radius:14px;padding:10px;border:1px solid #e2e8f0}
-=======
-.hm-logo{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:#fff;overflow:hidden}
-.hm-logo img{display:block;width:100%;height:100%;object-fit:contain}
-.hm-logo b{color:#17232d;font-weight:800}
-.hm-logo-sm{width:36px;height:36px;border-radius:10px;padding:3px}
-.hm-logo-lg{width:176px;height:84px;border-radius:14px;padding:8px;border:1px solid #e2e8f0}
->>>>>>> Stashed changes
 .hm-strip{background:#fff;border-bottom:1px solid #e2e8f0}
 .hm-strip-in{max-width:1240px;margin:0 auto;padding:56px 20px 64px}
 .hm-strip-titulo{margin:0;text-align:center;font-size:clamp(1.05rem,2vw,1.4rem);font-weight:500;line-height:1.5;letter-spacing:-.015em;color:#4b5560}
@@ -666,17 +658,9 @@ const ESTILOS = `
 .hm-track{display:flex;width:max-content;animation:hm-marquee var(--dur,55s) linear infinite;will-change:transform}
 .hm-marquee:hover .hm-track,.hm-marquee:focus-within .hm-track{animation-play-state:paused}
 .hm-grupo{display:flex;flex:0 0 auto;gap:clamp(2rem,4vw,4rem);margin:0;padding:0 clamp(2rem,4vw,4rem) 0 0;list-style:none}
-.hm-item{display:flex;flex-direction:column;align-items:center;gap:8px;width:184px;flex:0 0 auto}
+.hm-item{display:flex;flex-direction:column;align-items:center;gap:8px;width:176px;flex:0 0 auto}
 .hm-item-nombre{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;font-weight:600;color:#334155;text-align:center}
 .hm-item-pais{font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#64748b}
 @keyframes hm-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-<<<<<<< Updated upstream
 @media(max-width:639px){.hm-item{width:156px}.hm-logo-lg{width:148px;height:72px;padding:8px}.hm-strip-in{padding:44px 20px 52px}}
-=======
-@media(max-width:639px){.hm-item{width:152px}.hm-logo-lg{width:144px;height:72px}.hm-strip-in{padding:44px 20px 52px}}
-.hm-marquee[data-pausa="true"] .hm-track{animation-play-state:paused}
-.hm-pausa{display:block;margin:14px auto 0;border:0;background:none;padding:6px 10px;font:500 12px Inter,ui-sans-serif,system-ui,sans-serif;color:#64748b;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.hm-pausa:hover{color:#334155}
-.hm-pausa:focus-visible{outline:2px solid #92734B;outline-offset:2px;border-radius:6px}
->>>>>>> Stashed changes
 `;
