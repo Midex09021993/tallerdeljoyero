@@ -182,9 +182,14 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
           );
         });
 
-      let blob = await exportarWebP(0.88);
-      if (blob.size > 2 * 1024 * 1024) blob = await exportarWebP(0.84);
-      if (blob.size > 3 * 1024 * 1024) blob = await exportarWebP(0.80);
+      // Preset adaptativo: prioriza calidad fotográfica y limita el peso
+      // de los archivos que se guardan en el catálogo.
+      const calidades = [0.86, 0.82, 0.78, 0.74, 0.70];
+      let blob = await exportarWebP(calidades[0]);
+      for (const calidad of calidades.slice(1)) {
+        if (blob.size <= 1.5 * 1024 * 1024) break;
+        blob = await exportarWebP(calidad);
+      }
 
       const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
       await onConfirm(new File([blob], base + "-" + formato.width + "x" + formato.height + ".webp", { type: "image/webp", lastModified: Date.now() }));
@@ -212,6 +217,7 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
               ))}
             </div>
             <p className="text-[11px] text-muted-foreground">{formatoActual.help} · {formatoActual.width} × {formatoActual.height} px</p>
+            <p className="text-[10px] text-muted-foreground">Salida automática WebP · calidad adaptativa · objetivo máximo 1,5 MB cuando la imagen lo permite. La fotografía original no se modifica.</p>
           </section>
           <div className="mx-auto w-full max-w-[620px]">
             <canvas
