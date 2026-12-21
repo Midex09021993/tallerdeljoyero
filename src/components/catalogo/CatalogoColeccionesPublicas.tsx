@@ -63,7 +63,8 @@ export function CatalogoColeccionesPublicas({
                           height={1200}
                           quality={70}
                           responsive
-                          loading="lazy"
+                          loading={copia === 1 && index < 2 ? "eager" : "lazy"}
+                          fetchPriority={copia === 1 && index === 0 ? "high" : "auto"}
                           decoding="async"
                           sizes="(max-width: 639px) 84vw, (max-width: 1023px) 48vw, 24vw"
                           className="size-full object-cover p-0 transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none motion-reduce:transition-none"
