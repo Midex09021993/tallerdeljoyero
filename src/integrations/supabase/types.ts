@@ -159,7 +159,6 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          campana_barra?: NonNullable<Json>
           descripcion?: string | null
           enlace_reunion?: string | null
           estado?: string
@@ -777,6 +776,81 @@ export type Database = {
         }
         Relationships: []
       }
+      aurum_directorio_interacciones: {
+        Row: {
+          created_at: string
+          dia_utc: string
+          id: string
+          participante_id: string
+          tipo: string
+          visitante_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dia_utc?: string
+          id?: string
+          participante_id: string
+          tipo: string
+          visitante_key: string
+        }
+        Update: {
+          created_at?: string
+          dia_utc?: string
+          id?: string
+          participante_id?: string
+          tipo?: string
+          visitante_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_directorio_interacciones_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_directorio_valoraciones: {
+        Row: {
+          created_at: string
+          estado_revision: string
+          id: string
+          opinion: string
+          participante_id: string
+          puntuacion: number
+          visitante_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          estado_revision?: string
+          id?: string
+          opinion?: string
+          participante_id: string
+          puntuacion: number
+          visitante_key: string
+        }
+        Update: {
+          created_at?: string
+          estado_revision?: string
+          id?: string
+          opinion?: string
+          participante_id?: string
+          puntuacion?: number
+          visitante_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_directorio_valoraciones_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aurum_formacion_pagos: {
         Row: {
           actualizado_en: string
@@ -867,6 +941,164 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      aurum_image_migration_items: {
+        Row: {
+          applied_at: string | null
+          array_index: number | null
+          array_index_key: number | null
+          attempts: number
+          created_at: string
+          error_message: string | null
+          id: string
+          job_id: string
+          participante_id: string
+          resource_field: string
+          resource_id: string
+          resource_table: string
+          resource_type: string
+          source_bucket: string
+          source_bytes: number | null
+          source_mime: string | null
+          source_path: string
+          source_url: string
+          status: string
+          target_bytes: number | null
+          target_mime: string | null
+          target_path: string | null
+          target_url: string | null
+          updated_at: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string | null
+          array_index?: number | null
+          array_index_key?: never
+          attempts?: number
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          job_id: string
+          participante_id: string
+          resource_field: string
+          resource_id: string
+          resource_table: string
+          resource_type: string
+          source_bucket?: string
+          source_bytes?: number | null
+          source_mime?: string | null
+          source_path: string
+          source_url: string
+          status?: string
+          target_bytes?: number | null
+          target_mime?: string | null
+          target_path?: string | null
+          target_url?: string | null
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          applied_at?: string | null
+          array_index?: number | null
+          array_index_key?: never
+          attempts?: number
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          job_id?: string
+          participante_id?: string
+          resource_field?: string
+          resource_id?: string
+          resource_table?: string
+          resource_type?: string
+          source_bucket?: string
+          source_bytes?: number | null
+          source_mime?: string | null
+          source_path?: string
+          source_url?: string
+          status?: string
+          target_bytes?: number | null
+          target_mime?: string | null
+          target_path?: string | null
+          target_url?: string | null
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_image_migration_items_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_image_migration_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aurum_image_migration_items_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_image_migration_jobs: {
+        Row: {
+          batch_size: number
+          created_at: string
+          created_by: string
+          finished_at: string | null
+          id: string
+          last_error: string | null
+          options: NonNullable<Json>
+          scan_cursor: string | null
+          started_at: string | null
+          status: string
+          total_converted: number
+          total_eligible: number
+          total_failed: number
+          total_found: number
+          total_skipped: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_size?: number
+          created_at?: string
+          created_by: string
+          finished_at?: string | null
+          id?: string
+          last_error?: string | null
+          options?: NonNullable<Json>
+          scan_cursor?: string | null
+          started_at?: string | null
+          status?: string
+          total_converted?: number
+          total_eligible?: number
+          total_failed?: number
+          total_found?: number
+          total_skipped?: number
+          updated_at?: string
+        }
+        Update: {
+          batch_size?: number
+          created_at?: string
+          created_by?: string
+          finished_at?: string | null
+          id?: string
+          last_error?: string | null
+          options?: NonNullable<Json>
+          scan_cursor?: string | null
+          started_at?: string | null
+          status?: string
+          total_converted?: number
+          total_eligible?: number
+          total_failed?: number
+          total_found?: number
+          total_skipped?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       aurum_plan_historial_vencimientos: {
         Row: {
@@ -1106,7 +1338,6 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          campana_barra?: NonNullable<Json>
           descripcion?: string | null
           id?: string
           imagen_url?: string | null
@@ -1134,104 +1365,14 @@ export type Database = {
           },
         ]
       }
-      catalogo_integraciones_dominios: {
-        Row: {
-          id: string
-          participante_id: string
-          solicitud_id: string | null
-          dominio: string
-          estado: string
-          metodo_verificacion: string
-          token_verificacion: string
-          verificado_at: string | null
-          revocado_at: string | null
-          creado_por: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          participante_id: string
-          solicitud_id?: string | null
-          dominio: string
-          estado?: string
-          metodo_verificacion?: string
-          token_verificacion?: string
-          verificado_at?: string | null
-          revocado_at?: string | null
-          creado_por?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          participante_id?: string
-          solicitud_id?: string | null
-          dominio?: string
-          estado?: string
-          metodo_verificacion?: string
-          token_verificacion?: string
-          verificado_at?: string | null
-          revocado_at?: string | null
-          creado_por?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      catalogo_solicitudes_integracion: {
-        Row: {
-          id: string
-          participante_id: string
-          dominio: string
-          url_destino: string | null
-          plataforma: string | null
-          estado: string
-          pago_estado: string
-          notas_internas: string | null
-          solicitado_por: string | null
-          revisado_por: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          participante_id: string
-          dominio: string
-          url_destino?: string | null
-          plataforma?: string | null
-          estado?: string
-          pago_estado?: string
-          notas_internas?: string | null
-          solicitado_por?: string | null
-          revisado_por?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          participante_id?: string
-          dominio?: string
-          url_destino?: string | null
-          plataforma?: string | null
-          estado?: string
-          pago_estado?: string
-          notas_internas?: string | null
-          solicitado_por?: string | null
-          revisado_por?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       catalogo_configuracion: {
         Row: {
-          created_at: string
           campana_barra: NonNullable<Json>
-          color_fondo: string
-          color_titulos: string
           color_categorias: string
           color_colecciones: string
+          color_fondo: string
+          color_titulos: string
+          created_at: string
           descripcion: string | null
           direccion_contacto: string | null
           email_contacto: string | null
@@ -1245,8 +1386,8 @@ export type Database = {
           imagenes_portada: NonNullable<Json>
           intervalo_portada_segundos: number
           logo_url: string | null
-          nombre_publico: string
           nieve_navidad: boolean
+          nombre_publico: string
           participante_id: string
           redes_sociales: NonNullable<Json>
           slug: string
@@ -1258,12 +1399,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          created_at?: string
           campana_barra?: NonNullable<Json>
-          color_fondo?: string
-          color_titulos?: string
           color_categorias?: string
           color_colecciones?: string
+          color_fondo?: string
+          color_titulos?: string
+          created_at?: string
           descripcion?: string | null
           direccion_contacto?: string | null
           email_contacto?: string | null
@@ -1277,8 +1418,8 @@ export type Database = {
           imagenes_portada?: NonNullable<Json>
           intervalo_portada_segundos?: number
           logo_url?: string | null
-          nombre_publico: string
           nieve_navidad?: boolean
+          nombre_publico: string
           participante_id: string
           redes_sociales?: NonNullable<Json>
           slug?: string
@@ -1289,10 +1430,11 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
-          color_fondo?: string
-          color_titulos?: string
+          campana_barra?: NonNullable<Json>
           color_categorias?: string
           color_colecciones?: string
+          color_fondo?: string
+          color_titulos?: string
           created_at?: string
           descripcion?: string | null
           direccion_contacto?: string | null
@@ -1307,8 +1449,8 @@ export type Database = {
           imagenes_portada?: NonNullable<Json>
           intervalo_portada_segundos?: number
           logo_url?: string | null
-          nombre_publico?: string
           nieve_navidad?: boolean
+          nombre_publico?: string
           participante_id?: string
           redes_sociales?: NonNullable<Json>
           slug?: string
@@ -1331,6 +1473,67 @@ export type Database = {
             columns: ["participante_id"]
             isOneToOne: true
             referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      catalogo_integraciones_dominios: {
+        Row: {
+          creado_por: string | null
+          created_at: string
+          dominio: string
+          estado: string
+          id: string
+          metodo_verificacion: string
+          participante_id: string
+          revocado_at: string | null
+          solicitud_id: string | null
+          token_verificacion: string
+          updated_at: string
+          verificado_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          creado_por?: string | null
+          created_at?: string
+          dominio: string
+          estado?: string
+          id?: string
+          metodo_verificacion?: string
+          participante_id: string
+          revocado_at?: string | null
+          solicitud_id?: string | null
+          token_verificacion?: string
+          updated_at?: string
+          verificado_at?: string | null
+        }
+        Update: {
+          creado_por?: string | null
+          created_at?: string
+          dominio?: string
+          estado?: string
+          id?: string
+          metodo_verificacion?: string
+          participante_id?: string
+          revocado_at?: string | null
+          solicitud_id?: string | null
+          token_verificacion?: string
+          updated_at?: string
+          verificado_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalogo_integraciones_dominios_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catalogo_integraciones_dominios_solicitud_id_fkey"
+            columns: ["solicitud_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_solicitudes_integracion"
             referencedColumns: ["id"]
           },
         ]
@@ -1600,6 +1803,60 @@ export type Database = {
             columns: ["producto_id"]
             isOneToOne: false
             referencedRelation: "catalogo_productos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      catalogo_solicitudes_integracion: {
+        Row: {
+          created_at: string
+          dominio: string
+          estado: string
+          id: string
+          notas_internas: string | null
+          pago_estado: string
+          participante_id: string
+          plataforma: string | null
+          revisado_por: string | null
+          solicitado_por: string | null
+          updated_at: string
+          url_destino: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dominio: string
+          estado?: string
+          id?: string
+          notas_internas?: string | null
+          pago_estado?: string
+          participante_id: string
+          plataforma?: string | null
+          revisado_por?: string | null
+          solicitado_por?: string | null
+          updated_at?: string
+          url_destino?: string | null
+        }
+        Update: {
+          created_at?: string
+          dominio?: string
+          estado?: string
+          id?: string
+          notas_internas?: string | null
+          pago_estado?: string
+          participante_id?: string
+          plataforma?: string | null
+          revisado_por?: string | null
+          solicitado_por?: string | null
+          updated_at?: string
+          url_destino?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalogo_solicitudes_integracion_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
             referencedColumns: ["id"]
           },
         ]
@@ -5990,6 +6247,36 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      aurum_directorio_enviar_valoracion: {
+        Args: {
+          _opinion?: string
+          _puntuacion: number
+          _slug: string
+          _visitante_key: string
+        }
+        Returns: boolean
+      }
+      aurum_directorio_estadisticas_privadas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          estadisticas: Json
+          participante_id: string
+        }[]
+      }
+      aurum_directorio_metricas_publicas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          compartidos: number
+          me_gusta: number
+          participante_id: string
+          valoraciones: number
+          vistas: number
+        }[]
+      }
+      aurum_directorio_registrar_evento: {
+        Args: { _slug: string; _tipo: string; _visitante_key: string }
+        Returns: boolean
+      }
       aurum_emitir_actividad_comunidad: {
         Args: {
           _dedupe_key?: string
@@ -6015,6 +6302,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      aurum_resumen_almacenamiento_catalogo_owner: {
+        Args: { p_participante_id: string }
+        Returns: {
+          archivos_catalogo: number
+          archivos_glb: number
+          bytes_catalogo: number
+          bytes_glb: number
+        }[]
+      }
       aurum_resumen_mi_nube_owner: {
         Args: { p_participante_id: string }
         Returns: {
@@ -6022,15 +6318,6 @@ export type Database = {
           bytes_propios: number
           carpetas_compartidas: number
           carpetas_propias: number
-        }[]
-      }
-      aurum_resumen_almacenamiento_catalogo_owner: {
-        Args: { p_participante_id: string }
-        Returns: {
-          archivos_catalogo: number
-          bytes_catalogo: number
-          archivos_glb: number
-          bytes_glb: number
         }[]
       }
       aurum_revertir_comision_afiliado: {
@@ -6364,15 +6651,12 @@ export type Database = {
         }
       }
       obtener_analitica_aurum_lab: { Args: { _dias?: number }; Returns: Json }
+      obtener_campana_barra_publica: { Args: { _slug: string }; Returns: Json }
       obtener_carrusel_enlaces_catalogo_publico: {
         Args: { _slug: string }
         Returns: {
           enlaces_carrusel: Json
         }[]
-      }
-      obtener_campana_barra_publica: {
-        Args: { _slug: string }
-        Returns: Json
       }
       obtener_catalogo_publico: {
         Args: { _slug: string }
@@ -6411,34 +6695,18 @@ export type Database = {
           whatsapp: string
         }[]
       }
-      obtener_configuracion_portada_publica: {
-        Args: { _slug: string }
-        Returns: {
-          frase_portada: string
-          imagenes_portada: Json
-          intervalo_portada_segundos: number
-        }[]
-      }
       obtener_color_titulos_catalogo_publico: {
         Args: { _slug: string }
         Returns: {
           color_titulos: string
         }[]
       }
-      obtener_paleta_catalogo_publico: {
+      obtener_configuracion_portada_publica: {
         Args: { _slug: string }
         Returns: {
-          color_titulos: string
-          color_categorias: string
-          color_colecciones: string
-        }[]
-      }
-      obtener_identidad_visual_catalogo_publico: {
-        Args: { _slug: string }
-        Returns: {
-          color_fondo: string
-          color_titulos: string
-          color_acento: string
+          frase_portada: string
+          imagenes_portada: Json
+          intervalo_portada_segundos: number
         }[]
       }
       obtener_contacto_catalogo_publico: {
@@ -6526,6 +6794,14 @@ export type Database = {
           taller: string
         }[]
       }
+      obtener_identidad_visual_catalogo_publico: {
+        Args: { _slug: string }
+        Returns: {
+          color_acento: string
+          color_fondo: string
+          color_titulos: string
+        }[]
+      }
       obtener_marketplace_archivos_publico: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6555,6 +6831,21 @@ export type Database = {
           nombre_archivo: string
           precio_pagado: number
           titulo: string
+        }[]
+      }
+      obtener_paleta_catalogo_publico: {
+        Args: { _slug: string }
+        Returns: {
+          color_categorias: string
+          color_colecciones: string
+          color_titulos: string
+        }[]
+      }
+      obtener_portadas_categorias_publicas: {
+        Args: { _slug: string }
+        Returns: {
+          categoria_slug: string
+          imagen_portada_url: string
         }[]
       }
       obtener_portadas_colecciones_publicas: {
