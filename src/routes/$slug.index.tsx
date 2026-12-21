@@ -189,6 +189,7 @@ const RESERVED_SLUGS = new Set([
 function CatalogoPublicoPage() {
   const { slug } = Route.useParams();
   const { embed } = Route.useSearch();
+  const loaderData = Route.useLoaderData();
   const slugNormalizado = slug.trim().toLowerCase();
   const slugReservado = RESERVED_SLUGS.has(slugNormalizado);
   const [meGustaActivo, setMeGustaActivo] = useState(false);
