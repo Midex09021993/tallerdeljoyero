@@ -3,12 +3,14 @@ import { useState, type ImgHTMLAttributes } from "react";
 type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
   src: string;
   quality?: number;
+  responsive?: boolean;
 };
 
 /**
- * Requests a resized WebP rendition only for public images in our catalog bucket.
- * If Supabase Image Transformations are unavailable, transparently falls back
- * to the untouched source URL.
+ * Requests resized WebP renditions only for public images in our catalog bucket.
+ * Responsive images receive a width-based srcSet so the browser can select a
+ * rendition suited to the rendered slot and device pixel ratio.
+ * If Supabase Image Transformations are unavailable, falls back to the source.
  */
 function transformedCatalogUrl(source: string, width: number, height: number, quality: number) {
   const base = (import.meta.env as { VITE_SUPABASE_URL?: string }).VITE_SUPABASE_URL;
@@ -30,15 +32,29 @@ function transformedCatalogUrl(source: string, width: number, height: number, qu
   }
 }
 
-export function CatalogoStorageImage({ src, width, height, quality = 76, onError, ...props }: Props) {
+export function CatalogoStorageImage({ src, width, height, quality = 76, responsive = false, onError, ...props }: Props) {
   const [fallback, setFallback] = useState(false);
-  const optimized = !fallback && typeof width === "number" && typeof height === "number"
+  const hasDimensions = typeof width === "number" && typeof height === "number";
+  const optimized = !fallback && hasDimensions
     ? transformedCatalogUrl(src, width, height, quality)
     : src;
+  const srcSet = !fallback && responsive && hasDimensions
+    ? [640, 960, 1280, 1600, 1920]
+        .filter((candidate) => candidate < width || candidate === width)
+        .map((candidate) => {
+          const candidateHeight = Math.max(1, Math.round(candidate * height / width));
+          const url = transformedCatalogUrl(src, candidate, candidateHeight, quality);
+          return url === src ? null : `${url} ${candidate}w`;
+        })
+        .filter((candidate): candidate is string => candidate !== null)
+        .join(", ") || undefined
+    : undefined;
+
   return (
     <img
       {...props}
       src={optimized}
+      {...(srcSet ? { srcSet } : {})}
       width={width}
       height={height}
       onError={(event) => {
