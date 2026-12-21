@@ -58,9 +58,10 @@ export function CatalogoColeccionesPublicas({
                   <CatalogoStorageImage
                     src={collectionImage}
                     alt={collectionName}
-                    width={640}
-                    height={800}
-                    quality={74}
+                    width={960}
+                    height={1200}
+                    quality={70}
+                    responsive
                     loading="lazy"
                     decoding="async"
                     sizes="(max-width: 639px) 84vw, (max-width: 1023px) 48vw, (max-width: 1535px) 32vw, 24vw"
