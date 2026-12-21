@@ -34,7 +34,7 @@ export const Route = createFileRoute("/herramientas-publicas")({
       { property: "og:site_name", content: "AURUM LAB" },
       { property: "og:locale", content: "es_PE" },
     ],
-    links: [{ rel: "canonical", href: "https://tallerdeljoyero.com/herramientas-publicas" }],
+    links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/herramientas-publicas" }],
   }),
   component: HerramientasPublicasPage,
 });
