@@ -51,7 +51,7 @@ function AurumImageMigratorPage() {
   const stopRef = useRef(false);
 
   const call = useCallback(async (body: Record<string, unknown>) => {
-    const action = typeof body.action === "string" ? body.action : "desconocida";
+    const action = typeof body["action"] === "string" ? body["action"] : "desconocida";
     const { data, error: invokeError } = await supabase.functions.invoke("aurum-image-migrator", { body });
     if (invokeError) {
       const context = (invokeError as { context?: Response }).context;
