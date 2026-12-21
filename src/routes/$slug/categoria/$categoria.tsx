@@ -186,7 +186,7 @@ function CategoriaPublicaPage() {
               {productos.map((producto) => <article key={producto.producto_id} className="group min-w-0">
                 <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/categoria/${categoriaSlug}`, ...(embed ? { embed: true } : {}) }} className="block">
                   <div className="relative aspect-square overflow-hidden rounded-md bg-[#f7f4ef]">
-                    {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" /> : <div className="grid size-full place-items-center"><Box className="size-9 text-[#b89a5b]" /></div>}
+                    {producto.imagen_principal_url ? <img src={producto.imagen_principal_url} alt={producto.nombre ?? ""} width={720} height={720} loading="lazy" decoding="async" fetchPriority="low" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" /> : <div className="grid size-full place-items-center"><Box className="size-9 text-[#b89a5b]" /></div>}
                   </div>
                   <h2 className="mt-3 line-clamp-2 text-sm font-medium text-[#29231d]">{producto.nombre}</h2>
                   <p className="mt-1 text-[11px] text-[#81786e]">{[separarCategoriaProducto(producto.categoria).principal, separarCategoriaProducto(producto.categoria).subcategoria].filter(Boolean).join(" / ")}</p>
