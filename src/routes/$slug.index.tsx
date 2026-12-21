@@ -239,14 +239,17 @@ function CatalogoPublicoPage() {
   const darMeGustaCatalogo = async () => {
     if (meGustaActivo || meGustaEnviando || !config) return;
     setMeGustaEnviando(true);
+
+    // Actualización optimista: el corazón se rellena al instante,
+    // sin esperar la respuesta de la base de datos.
+    setMeGustaActivo(true);
     try {
-      const registrado = await registrarInteraccionCatalogo("me_gusta");
-      if (registrado) {
-        setMeGustaActivo(true);
-        window.localStorage.setItem("aurum-directorio-me-gusta:" + slugNormalizado, "1");
-      }
+      window.localStorage.setItem("aurum-directorio-me-gusta:" + slugNormalizado, "1");
+      await registrarInteraccionCatalogo("me_gusta");
     } catch (error) {
       console.error("[Catálogo público] No se pudo registrar el me gusta:", error);
+      setMeGustaActivo(false);
+      window.localStorage.removeItem("aurum-directorio-me-gusta:" + slugNormalizado);
     } finally {
       setMeGustaEnviando(false);
     }
