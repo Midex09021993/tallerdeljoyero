@@ -1004,7 +1004,7 @@ function InicioPublico() {
           <div className="relative mx-auto w-full min-w-0 max-w-[690px]">
             <div className="relative isolate overflow-hidden rounded-[1.65rem]">
               <video
-                className="relative z-10 block aspect-video max-h-[390px] w-full origin-center scale-[1.2] bg-transparent object-contain"
+                className="relative z-10 block aspect-video max-h-[390px] w-full origin-center scale-100 bg-transparent object-contain"
                 poster={catalogoShowcase}
                 controls
                 playsInline
