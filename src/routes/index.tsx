@@ -574,6 +574,10 @@ function InicioPublico() {
             <NavDropdown label="Comunidad">
               {(close) => (
                 <>
+                <Link to="/comunidad" onClick={close} role="menuitem" className="flex items-center gap-3 rounded-xl p-3 outline-none transition hover:bg-[#fff9e8] focus-visible:bg-[#fff9e8] focus-visible:ring-2 focus-visible:ring-[#d4aa19]">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#fff4d5] text-[#9a7418]"><UsersRound className="size-5" /></span>
+                  <span><span className="block text-sm font-semibold text-[#17232d]">Comunidad Aurum</span><span className="mt-0.5 block text-xs text-slate-500">Conecta con el ecosistema joyero</span></span>
+                </Link>
                 <Link to="/directorio" onClick={close} role="menuitem" className="flex items-center gap-3 rounded-xl p-3 outline-none transition hover:bg-[#fff9e8] focus-visible:bg-[#fff9e8] focus-visible:ring-2 focus-visible:ring-[#d4aa19]">
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#fff4d5] text-[#9a7418]"><UsersRound className="size-5" /></span>
                   <span><span className="block text-sm font-semibold text-[#17232d]">Red de Joyería</span><span className="mt-0.5 block text-xs text-slate-500">Talleres, joyerías y profesionales</span></span>
