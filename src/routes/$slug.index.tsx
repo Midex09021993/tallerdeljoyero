@@ -586,12 +586,16 @@ function CatalogoPublicoPage() {
   const [indiceCampanaVisible, setIndiceCampanaVisible] = useState(0);
   useEffect(() => {
     setIndiceCampanaVisible(0);
+  }, [slugNormalizado, campanasVigentes.length]);
+  useEffect(() => {
     if (campanasVigentes.length < 2) return;
-    const intervalo = window.setInterval(() => {
+    const campanaActual = campanasVigentes[indiceCampanaVisible % campanasVigentes.length];
+    const duracion = Math.min(120, Math.max(4, Number(campanaActual?.["duracionCampana"] ?? campanaActual?.["intervaloCambio"] ?? 12))) * 1000;
+    const timeout = window.setTimeout(() => {
       setIndiceCampanaVisible((indice) => (indice + 1) % campanasVigentes.length);
-    }, Math.min(71, Math.max(7, Number(campanasVigentes[0]?.["intervaloCambio"] ?? 12))) * 1000);
-    return () => window.clearInterval(intervalo);
-  }, [campanasVigentes.length, campanasVigentes[0]?.["intervaloCambio"], slugNormalizado]);
+    }, duracion);
+    return () => window.clearTimeout(timeout);
+  }, [campanasVigentes, indiceCampanaVisible]);
   const campanaBarraActiva = campanasVigentes.length
     ? campanasVigentes[indiceCampanaVisible % campanasVigentes.length]
     : null;
@@ -1167,12 +1171,11 @@ function CatalogoPublicoPage() {
             {campanaActiva ? (() => {
               const mensaje = typeof campanaBarraActiva?.["mensaje"] === "string" ? campanaBarraActiva["mensaje"] : "";
               const enlace = typeof campanaBarraActiva?.["enlace"] === "string" && /^https:\/\//i.test(campanaBarraActiva["enlace"]) ? campanaBarraActiva["enlace"] : "";
-              const intervaloCambio = Math.min(71, Math.max(7, Number(campanaBarraActiva?.["intervaloCambio"] ?? 12)));
-              const duracionEntradaSalida = Math.min(intervaloCambio / 2, typeof campanaBarraActiva?.["duracionAnimacion"] === "number" && Number.isFinite(campanaBarraActiva["duracionAnimacion"]) ? Math.min(5.5, Math.max(0.3, campanaBarraActiva["duracionAnimacion"])) : 1);
-              const pausaVisible = Math.min(60, Math.max(1, Number(campanaBarraActiva?.["pausaVisible"] ?? Math.max(1, intervaloCambio - 2 * duracionEntradaSalida))));
-              const cicloAnimacion = 2 * duracionEntradaSalida + pausaVisible;
-              const porcentajeEntrada = duracionEntradaSalida / cicloAnimacion * 100;
-              const porcentajeSalida = (duracionEntradaSalida + pausaVisible) / cicloAnimacion * 100;
+              const duracionCampana = Math.min(120, Math.max(4, Number(campanaBarraActiva?.["duracionCampana"] ?? campanaBarraActiva?.["intervaloCambio"] ?? 12)));
+              const pausaIngresoTexto = Math.min(duracionCampana - 1, Math.max(0, Number(campanaBarraActiva?.["pausaIngresoTexto"] ?? campanaBarraActiva?.["duracionAnimacion"] ?? 2)));
+              const porcentajeEntrada = (pausaIngresoTexto / duracionCampana) * 100;
+              const porcentajeTextoEntrada = Math.min(90, porcentajeEntrada + 6);
+              const porcentajeSalida = Math.max(porcentajeTextoEntrada + 1, 94);
               const contenido = (
                 <span className="relative z-10 flex min-h-9 items-center justify-center overflow-hidden px-3 text-center text-[9px] font-bold uppercase tracking-[.1em] text-white sm:text-xs sm:tracking-[.12em]">
                   {campanaBarraActiva?.["animacion"] !== false
@@ -1183,8 +1186,7 @@ function CatalogoPublicoPage() {
               return (
                 <div className="flex min-w-0 flex-1 items-center justify-center sm:absolute sm:inset-y-0 sm:left-1/2 sm:w-[min(62%,620px)] sm:-translate-x-1/2">
                   {campanaBarraActiva?.["animacion"] !== false ? (
-                    <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}' + porcentajeEntrada + '%{transform:translate3d(0,0,0);opacity:1}' + porcentajeSalida + '%{transform:translate3d(0,0,0);opacity:1}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia ' + cicloAnimacion + 's cubic-bezier(.22,1,.36,1) 0s 1 forwards}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}
-                    </style>
+                    <style>{'@keyframes catalogo-campana-secuencia{0%{transform:translate3d(0,120%,0);opacity:0}' + porcentajeEntrada + '%{transform:translate3d(0,120%,0);opacity:0}' + porcentajeTextoEntrada + '%{transform:translate3d(0,0,0);opacity:1}' + porcentajeSalida + '%{transform:translate3d(0,0,0);opacity:1}100%{transform:translate3d(0,-120%,0);opacity:0}}.catalogo-campana-texto{animation:catalogo-campana-secuencia ' + duracionCampana + 's cubic-bezier(.22,1,.36,1) 0s 1 forwards}@media(prefers-reduced-motion:reduce){.catalogo-campana-texto{animation:none!important;opacity:1!important;transform:none!important}}'}</style>
                   ) : null}
                   {enlace ? <a className="w-full" href={enlace} target="_blank" rel="noopener noreferrer">{contenido}</a> : contenido}
                 </div>
