@@ -196,11 +196,18 @@ export function ComunidadHispanoamerica() {
   const paisesComunidad = porPais.size;
   const activo = hover ?? fijado;
 
-  const chips = useMemo(
+  const atajos = useMemo(
     () =>
-      HISPANOS.map((p) => ({ id: p.id, nombre: nombreDe(p.id), n: porPais.get(p.id)?.length ?? 0 }))
-        .sort((a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre, "es")),
+      HISPANOS.filter((p) => (porPais.get(p.id)?.length ?? 0) > 0)
+        .map((p) => ({ id: p.id, nombre: nombreDe(p.id), n: porPais.get(p.id)?.length ?? 0 }))
+        .sort((x, y) => y.n - x.n || x.nombre.localeCompare(y.nombre, "es")),
     [porPais],
+  );
+
+  // Altura reservada para el país con más talleres: el panel nunca cambia de tamaño.
+  const maxTalleres = Math.min(
+    12,
+    Math.max(1, ...Array.from(porPais.values(), (lista) => lista.length)),
   );
 
   const cinta = useMemo<Taller[]>(
@@ -328,7 +335,10 @@ export function ComunidadHispanoamerica() {
           </svg>
         </div>
 
-        <div className="hm-info">
+        <div
+          className="hm-info"
+          style={{ "--f2": Math.ceil(maxTalleres / 2), "--f1": maxTalleres } as CSSProperties}
+        >
           <div className="hm-panel" aria-live="polite">
             {activo && infoActiva ? (
               <>
@@ -345,9 +355,9 @@ export function ComunidadHispanoamerica() {
                   <p className="hm-texto">Tradición joyera asociada: {infoActiva.tradicion}.</p>
                 )}
                 {talleresActivo.length > 0 ? (
-                  <ul className="hm-lista">
-                    {talleresActivo.map((t) => (
-                      <li key={t.id}>
+                  <ul className="hm-lista" key={activo}>
+                    {talleresActivo.map((t, k) => (
+                      <li key={t.id} style={{ "--k": k } as CSSProperties}>
                         <Logo taller={t} tamano="sm" />
                         <span>{t.nombre}</span>
                       </li>
@@ -382,28 +392,25 @@ export function ComunidadHispanoamerica() {
                   Pasa el cursor o toca un país para ver su tradición joyera y los talleres de la
                   comunidad.
                 </p>
+                {atajos.length > 0 && (
+                  <div className="hm-rapidos" role="group" aria-label="Países con talleres de la comunidad">
+                    {atajos.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className="hm-chip"
+                        data-comunidad="true"
+                        aria-pressed={fijado === c.id}
+                        onClick={() => alternar(c.id)}
+                        onKeyDown={teclado(c.id)}
+                      >
+                        {c.nombre} · {c.n}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </>
             )}
-          </div>
-
-          <div className="hm-chips" role="group" aria-label="Países de Hispanoamérica">
-            {chips.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className="hm-chip"
-                data-comunidad={c.n > 0 ? "true" : "false"}
-                aria-pressed={fijado === c.id}
-                onClick={() => alternar(c.id)}
-                onKeyDown={teclado(c.id)}
-                onPointerEnter={(e) => {
-                  if (e.pointerType === "mouse") setHover(c.id);
-                }}
-                onPointerLeave={() => setHover(null)}
-              >
-                {c.nombre}
-              </button>
-            ))}
           </div>
 
           <div className="hm-acciones">
@@ -514,18 +521,19 @@ const ESTILOS = `
 .hm-map[data-visible="true"] .hm-marca{animation:hm-entra 1s ease 1s both}
 .hm-map[data-visible="true"] .hm-comunidad .hm-glow{animation:hm-respira 5.5s ease-in-out 1.2s infinite}
 .hm-map[data-visible="true"] .hm-halo{animation:hm-halo 9s ease-in-out infinite}
+@keyframes hm-sube{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes hm-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes hm-respira{0%,100%{opacity:.12}50%{opacity:.3}}
 @keyframes hm-halo{0%,100%{opacity:.85}50%{opacity:1}}
 @keyframes hm-pulso{0%{transform:scale(.7);opacity:.8}70%{opacity:0}100%{transform:scale(3.6);opacity:0}}
 @media(max-width:639px){.hm-label{display:none}.hm-dots{stroke-width:3.5}}
 @media(prefers-reduced-motion:reduce){
-  .hm-pais,.hm-marca,.hm-glow,.hm-halo,.hm-pulso{animation:none!important}
+  .hm-pais,.hm-marca,.hm-glow,.hm-halo,.hm-pulso,.hm-lista li{animation:none!important}
   .hm-map[data-visible="false"] .hm-pais,.hm-map[data-visible="false"] .hm-marca{opacity:1}
   .hm-pulso{display:none}
 }
 .hm-info{grid-area:info;display:flex;flex-direction:column;gap:18px;min-width:0}
-.hm-panel{box-sizing:border-box;height:17.5rem;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(197,163,107,.28);border-radius:20px;padding:20px 22px;
+.hm-panel{box-sizing:border-box;height:calc(11.5rem + var(--f2,1)*2.9rem);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(197,163,107,.28);border-radius:20px;padding:20px 22px;
   background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));box-shadow:0 18px 40px rgba(0,0,0,.28)}
 .hm-badge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid rgba(244,239,228,.2);padding:4px 10px;
   font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,239,228,.72)}
@@ -534,11 +542,10 @@ const ESTILOS = `
 .hm-texto{margin:8px 0 0;overflow-wrap:anywhere;font-size:.9rem;line-height:1.6;color:rgba(244,239,228,.82)}
 .hm-suave{color:rgba(244,239,228,.6)}
 .hm-lista{list-style:none;margin:14px 0 0;padding:0 4px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 16px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(217,189,139,.45) transparent}
-.hm-lista li{display:flex;align-items:center;gap:12px;min-width:0;font-size:.9rem;font-weight:600;color:#fff}
+.hm-lista li{animation:hm-sube .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k,0)*70ms);display:flex;align-items:center;gap:12px;min-width:0;font-size:.9rem;font-weight:600;color:#fff}
 .hm-lista li span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hm-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-inline:-20px;padding-inline:20px}
-.hm-chips::-webkit-scrollbar{display:none}
-@media(min-width:640px){.hm-chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}}
+.hm-rapidos{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+@media(max-width:639px){.hm-panel{height:calc(11.5rem + var(--f1,1)*2.9rem)}}
 .hm-chip{flex:0 0 auto;border-radius:999px;border:1px solid rgba(244,239,228,.16);background:transparent;padding:7px 13px;
   font:500 12px Inter,ui-sans-serif,system-ui,sans-serif;color:rgba(244,239,228,.78);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
 .hm-chip:hover{border-color:rgba(217,189,139,.6);color:#fff}
