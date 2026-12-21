@@ -643,7 +643,7 @@ function InicioPublico() {
 
             <ul className="mt-[clamp(16px,1.8vw,28px)] space-y-[clamp(10px,1.05vw,16px)] text-[clamp(12px,.95vw,15px)] font-medium text-[#25323b]">
               <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Diseña y presenta joyas con <strong>AURUM RENDER</strong>.</span></li>
-              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Publica colecciones con <strong>AURUM STORES</strong>.</span></li>
+              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Publica colecciones con <strong>AURUM CATÁLOGO</strong>.</span></li>
               <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Gestiona clientes, cotizaciones, pedidos y herramientas técnicas.</span></li>
             </ul>
             <div className="mt-[clamp(18px,2vw,32px)] flex flex-col gap-3 sm:flex-row sm:flex-wrap">
