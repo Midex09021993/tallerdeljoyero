@@ -1090,7 +1090,7 @@ function InicioPublico() {
               </div>
             </div>
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-[.18em] text-white">Plataforma</h2>
+              <div className="text-xs font-bold uppercase tracking-[.18em] text-white">Plataforma</div>
               <ul className="mt-5 space-y-3.5 text-sm text-[#c0cdd2]">
                 <li><Link to="/herramientas-publicas" className="transition-colors hover:text-[#d9b76a]">Herramientas para joyeros</Link></li>
                 <li><Link to="/aurum-render-public" className="transition-colors hover:text-[#d9b76a]">Visor 3D</Link></li>
@@ -1098,7 +1098,7 @@ function InicioPublico() {
               </ul>
             </div>
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-[.18em] text-white">Recursos y contacto</h2>
+              <div className="text-xs font-bold uppercase tracking-[.18em] text-white">Recursos y contacto</div>
               <ul className="mt-5 space-y-3.5 text-sm text-[#c0cdd2]">
                 <li><Link to="/comunidad" className="transition-colors hover:text-[#d9b76a]">Comunidad</Link></li>
                 <li><Link to="/guias" className="transition-colors hover:text-[#d9b76a]">Guías técnicas</Link></li>
