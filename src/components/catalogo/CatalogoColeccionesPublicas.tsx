@@ -35,14 +35,14 @@ export function CatalogoColeccionesPublicas({
         </h2>
       </div>
       <div
-        className="group/colecciones relative mx-auto w-full max-w-[1320px]"
+        className="group/colecciones relative mx-auto w-full max-w-[1320px] px-3 sm:px-4"
         onMouseEnter={() => setControlesVisibles(true)}
         onMouseLeave={() => setControlesVisibles(false)}
         onTouchStart={() => setControlesVisibles(true)}
       >
         <div
           ref={carruselRef}
-          className="flex touch-pan-y gap-4 px-1 pb-3"
+          className="flex touch-pan-y gap-4 pb-3"
         >
           {Array.from({ length: 3 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage]) => (
             <Link
@@ -50,7 +50,7 @@ export function CatalogoColeccionesPublicas({
               key={copia + "-" + collectionSlug}
               to="/$slug/coleccion/$coleccion"
               params={{ slug, coleccion: collectionSlug }}
-              className="group min-w-0 flex-[0_0_84%] max-w-[340px] overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)] sm:flex-[0_0_48%] lg:flex-[0_0_32%] 2xl:flex-[0_0_24%]"
+              className="group min-w-0 flex-[0_0_84%] overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)] sm:flex-[0_0_48%] lg:flex-[0_0_calc((100%-48px)/4)]"
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                 {collectionImage ? (
@@ -63,7 +63,7 @@ export function CatalogoColeccionesPublicas({
                     responsive
                     loading="lazy"
                     decoding="async"
-                    sizes="(max-width: 639px) 84vw, (max-width: 1023px) 48vw, (max-width: 1535px) 32vw, 24vw"
+                    sizes="(max-width: 639px) 84vw, (max-width: 1023px) 48vw, 24vw"
                     className="size-full object-cover p-0 transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transform-none motion-reduce:transition-none"
                     onError={(event) => { event.currentTarget.style.display = "none"; }}
                   />
