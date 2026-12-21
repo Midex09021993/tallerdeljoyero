@@ -584,5 +584,8 @@ const ESTILOS = `
 .hm-item-pais{font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#64748b}
 @keyframes hm-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:639px){.hm-item{width:148px}.hm-logo-lg{width:140px;height:64px}.hm-strip-in{padding:44px 20px 52px}}
-@media(prefers-reduced-motion:reduce){.hm-track{animation:none}.hm-marquee{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.hm-grupo[aria-hidden="true"]{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .hm-track{animation-duration:calc(var(--dur,55s)*1.8)}
+  .hm-marquee{overflow-x:auto;scrollbar-width:thin;-webkit-mask-image:none;mask-image:none}
+}
 `;
