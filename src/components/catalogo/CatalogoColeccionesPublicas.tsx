@@ -17,7 +17,7 @@ export function CatalogoColeccionesPublicas({
   slug,
   colorColecciones,
 }: CatalogoColeccionesPublicasProps) {
-  const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1 });
+  const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1, startIndex: colecciones.length });
   const [controlesVisibles, setControlesVisibles] = useState(false);
 
   if (colecciones.length === 0) return null;
@@ -44,10 +44,10 @@ export function CatalogoColeccionesPublicas({
           ref={carruselRef}
           className="flex touch-pan-y gap-4 px-1 pb-3"
         >
-          {colecciones.map(([collectionSlug, collectionName, collectionImage]) => (
+          {Array.from({ length: 3 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage]) => (
             <Link
               data-collection-card
-              key={collectionSlug}
+              key={copia + "-" + collectionSlug}
               to="/$slug/coleccion/$coleccion"
               params={{ slug, coleccion: collectionSlug }}
               className="group min-w-0 flex-[0_0_84%] max-w-[340px] overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)] sm:flex-[0_0_48%] lg:flex-[0_0_32%] 2xl:flex-[0_0_24%]"
@@ -81,7 +81,7 @@ export function CatalogoColeccionesPublicas({
                 </div>
               </div>
             </Link>
-          ))}
+          ))).flat()}
         </div>
         {colecciones.length > 1 ? (
           <>
