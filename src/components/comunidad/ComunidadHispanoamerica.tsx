@@ -260,14 +260,9 @@ export function ComunidadHispanoamerica() {
       <style>{ESTILOS}</style>
       <div className="hm-wrap">
         <header className="hm-head">
-          <p className="hm-eyebrow">AURUM LAB · COMUNIDAD</p>
           <h2 id="comunidad-hispanoamerica-titulo" className="hm-titulo">
-            Tecnología joyera desde Sudamérica para <span>Hispanoamérica</span>.
+            Tecnología para el <span>mundo joyero</span>.
           </h2>
-          <p className="hm-sub">
-            Una plataforma desarrollada desde Sudamérica, pensada para el trabajo real de talleres y
-            joyeros de la región.
-          </p>
         </header>
 
         <div className="hm-map" data-visible={visible ? "true" : "false"}>
