@@ -206,7 +206,7 @@ function PlanesPublicos() {
 
 
 
-const palabrasHero = ["Renderizador 3D", "Catálogo", "Herramientas", "Ventas", "Inventario", "Diseño 3D", "Producción", "Clientes", "Cotizaciones", "Finanzas"] as const;
+const palabrasHero = ["Renderizado 3D", "Catálogo", "Herramientas", "Ventas", "Inventario", "Diseño 3D", "Producción", "Clientes", "Cotizaciones", "Finanzas"] as const;
 
 function InicioPublico() {
   const [palabraHeroIndex, setPalabraHeroIndex] = useState(0);
@@ -250,7 +250,6 @@ function InicioPublico() {
   const demo3DSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = window.setInterval(() => {
       setPalabraHeroIndex((current) => (current + 1) % palabrasHero.length);
     }, 2600);
