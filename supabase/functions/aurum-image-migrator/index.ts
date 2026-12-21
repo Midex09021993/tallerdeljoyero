@@ -258,6 +258,12 @@ Deno.serve(async (req: Request) => {
         .select("id,source_url,source_path,resource_type,source_bytes,status")
         .eq("job_id", jobId).eq("status", "pending").order("created_at").limit(1);
       if (error) throw error;
+      if (!data?.length) {
+        const { error: finishError } = await admin.from("aurum_image_migration_jobs")
+          .update({ status: "completed", finished_at: new Date().toISOString() })
+          .eq("id", jobId).eq("created_by", user.id).eq("status", "running");
+        if (finishError) throw finishError;
+      }
       return json({ ok: true, items: data ?? [] });
     }
 
