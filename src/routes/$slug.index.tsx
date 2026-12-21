@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, HeartHandshake, MessageCircle, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
+import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, Heart, HeartHandshake, MessageCircle, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
@@ -191,7 +191,8 @@ function CatalogoPublicoPage() {
   const { embed } = Route.useSearch();
   const slugNormalizado = slug.trim().toLowerCase();
   const slugReservado = RESERVED_SLUGS.has(slugNormalizado);
-  const loaderData = Route.useLoaderData();
+  const [meGustaActivo, setMeGustaActivo] = useState(false);
+  const [meGustaEnviando, setMeGustaEnviando] = useState(false);
   useEffect(() => {
     if (slugReservado || !Array.isArray(loaderData) || loaderData.length === 0) return;
     try {
@@ -207,10 +208,42 @@ function CatalogoPublicoPage() {
       } as never).then(({ error }) => {
         if (error) console.error("[Catálogo público] No se pudo registrar la visita:", error);
       });
+      setMeGustaActivo(window.localStorage.getItem("aurum-directorio-me-gusta:" + slugNormalizado) === "1");
     } catch (error) {
       console.error("[Catálogo público] No se pudo preparar el registro de visita:", error);
     }
   }, [slugNormalizado, slugReservado, loaderData]);
+
+  const registrarInteraccionCatalogo = async (tipo: "me_gusta" | "compartir") => {
+    let visitanteKey = window.localStorage.getItem("aurum-visitante-key");
+    if (!visitanteKey) {
+      visitanteKey = crypto.randomUUID();
+      window.localStorage.setItem("aurum-visitante-key", visitanteKey);
+    }
+    const { data, error } = await supabase.rpc("aurum_directorio_registrar_evento" as never, {
+      _slug: slugNormalizado,
+      _visitante_key: visitanteKey,
+      _tipo: tipo,
+    } as never);
+    if (error) throw error;
+    return data === true;
+  };
+
+  const darMeGustaCatalogo = async () => {
+    if (meGustaActivo || meGustaEnviando || !config) return;
+    setMeGustaEnviando(true);
+    try {
+      const registrado = await registrarInteraccionCatalogo("me_gusta");
+      if (registrado) {
+        setMeGustaActivo(true);
+        window.localStorage.setItem("aurum-directorio-me-gusta:" + slugNormalizado, "1");
+      }
+    } catch (error) {
+      console.error("[Catálogo público] No se pudo registrar el me gusta:", error);
+    } finally {
+      setMeGustaEnviando(false);
+    }
+  };
   const [categoria, setCategoria] = useState("Todos");
   const [filtrosCatalogoAbiertos, setFiltrosCatalogoAbiertos] = useState(false);
   const [busqueda, setBusqueda] = useState("");
@@ -824,31 +857,43 @@ function CatalogoPublicoPage() {
 
   const compartirCatalogo = async () => {
     const url = window.location.href;
-    const titulo = config?.nombre_publico
-      ? `Catálogo de ${config.nombre_publico}`
-      : "Catálogo de joyería";
-    const texto = `Descubre el showroom digital de ${config?.nombre_publico ?? "esta joyería"}.`;
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: titulo, text: texto, url });
-      } catch (shareError) {
-        if (shareError instanceof Error && shareError.name === "AbortError") return;
-        try {
-          await navigator.clipboard.writeText(url);
-          window.alert("Enlace del catálogo copiado.");
-        } catch {
-          window.prompt("Copia el enlace del catálogo:", url);
-        }
-      }
-      return;
-    }
+    const nombre = config?.nombre_publico ?? "esta joyería";
+    const titulo = `Catálogo de ${nombre}`;
+    const texto = [
+      `✨ ¡Bienvenidos a ${nombre}! ✨`,
+      "",
+      config?.descripcion_publica?.trim() || "Descubre nuestra colección de joyas y encuentra esa pieza especial que estabas buscando. 💎",
+      "",
+      "Hemos preparado nuestro catálogo digital para que puedas conocer nuestros diseños desde tu celular, de manera fácil y cómoda.",
+      "",
+      "🤍 Explora nuestras joyas aquí:",
+      "",
+      url,
+      "",
+      "¿Te gustó alguna pieza? Escríbenos y estaremos encantados de atenderte.",
+      "",
+      `${nombre} – El detalle que hace especial cada momento.`,
+    ].join("\\n");
 
     try {
-      await navigator.clipboard.writeText(url);
-      window.alert("Enlace del catálogo copiado.");
-    } catch {
-      window.prompt("Copia el enlace del catálogo:", url);
+      if (navigator.share) {
+        await navigator.share({ title: titulo, text: texto, url });
+      } else {
+        await navigator.clipboard.writeText(texto);
+        window.alert("Mensaje de catálogo copiado. Ya puedes compartirlo.");
+      }
+      await registrarInteraccionCatalogo("compartir");
+    } catch (shareError) {
+      if (shareError instanceof Error && shareError.name === "AbortError") return;
+      console.error("[Catálogo público] No se pudo compartir el catálogo:", shareError);
+      try {
+        await navigator.clipboard.writeText(texto);
+        window.alert("Mensaje de catálogo copiado. Ya puedes compartirlo.");
+        await registrarInteraccionCatalogo("compartir");
+      } catch (clipboardError) {
+        console.error("[Catálogo público] No se pudo copiar el mensaje:", clipboardError);
+        window.prompt("Copia el mensaje del catálogo:", texto);
+      }
     }
   };
 
@@ -959,6 +1004,7 @@ function CatalogoPublicoPage() {
             <p className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-baseline gap-[.32em] whitespace-nowrap text-[clamp(12px,.86vw,16px)] font-extrabold uppercase tracking-[.22em] sm:flex"><span className="font-black text-[#263746]">Showroom</span><span className="font-extrabold text-[#a88a50]">Digital</span></p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={() => void darMeGustaCatalogo()} disabled={meGustaActivo || meGustaEnviando} className="group inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent px-2.5 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#d65a72]/25 hover:bg-[#d65a72]/[0.05] disabled:cursor-default sm:h-11 sm:px-3" aria-label={meGustaActivo ? "Ya te gusta este catálogo" : "Me gusta este catálogo"} title={meGustaActivo ? "Gracias por tu apoyo" : "Me gusta"}><Heart className={meGustaActivo ? "size-[18px] fill-[#d65a72] stroke-[#d65a72]" : "size-[18px] stroke-[1.35] text-[#d65a72]"} /><span className="hidden sm:inline">{meGustaActivo ? "Te gusta" : "Me gusta"}</span></button>
             <button type="button" onClick={compartirCatalogo} className="group inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent px-3 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#b89a62]/35 hover:bg-[#b89a62]/[0.05] sm:h-11 sm:px-3.5" aria-label="Compartir catálogo"><Share2 className="size-[18px] stroke-[1.35] text-[#292724] transition-colors group-hover:text-[#927849]" /><span className="hidden sm:inline">Compartir</span></button>
             <button type="button" onClick={() => setCarritoAbierto(true)} className="group relative inline-flex h-10 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent px-3 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#b89a62]/35 hover:bg-[#b89a62]/[0.05] sm:h-11 sm:px-3.5" aria-label={"Carrito de compras, " + cantidadCarrito + " artículos"}><ShoppingBag className="size-[19px] stroke-[1.3] text-[#292724] transition-colors group-hover:text-[#927849]" /><span className="hidden sm:inline">Carrito</span>{cantidadCarrito > 0 ? <span className="absolute -right-0.5 -top-0.5 grid min-w-[17px] place-items-center rounded-full border border-[#fbfaf7] bg-[#263746] px-1 py-0.5 text-[9px] font-semibold leading-none text-white">{cantidadCarrito}</span> : null}</button>
           </div>
