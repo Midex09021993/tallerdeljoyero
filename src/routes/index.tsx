@@ -1002,15 +1002,20 @@ function InicioPublico() {
           </div>
 
           <div className="relative mx-auto w-full min-w-0 max-w-[690px]">
-            <img
-              src={catalogoShowcase}
-              alt="Vista del catálogo digital de AURUM CATÁLOGO con una colección de colgantes, coronas y joyas"
-              width="1536"
-              height="1024"
-              className="relative z-10 block h-auto max-h-[390px] w-full object-contain"
-              loading="lazy"
-              decoding="async"
-            />
+            <div className="relative overflow-hidden rounded-[1.5rem] border border-[#d9c99e] bg-[#17232d] p-1.5 shadow-[0_22px_60px_rgba(23,35,45,.16)]">
+              <video
+                className="relative z-10 block aspect-video max-h-[390px] w-full rounded-[1.1rem] bg-black object-contain"
+                poster={catalogoShowcase}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label="Demostración del catálogo digital de AURUM CATÁLOGO"
+              >
+                <source src="/videos/iPad-PRO-11-www.tallerdeljoyero.com---x8kvjpqv4gtr.webm" type="video/webm" />
+                Tu navegador no puede reproducir este video. Puedes abrir el catálogo desde el enlace de esta sección.
+              </video>
+            </div>
+            <p className="mt-3 text-center text-[10px] font-semibold uppercase tracking-[.18em] text-[#718096]">AURUM CATÁLOGO · DEMOSTRACIÓN</p>
           </div>
           <div className="mx-auto mt-8 max-w-[1440px] text-center">
             <Link to="/comparativa/aurum-vs-apps-de-gestion" className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#315b91] underline decoration-[#c5a45b] underline-offset-4 transition hover:text-[#987400]">
