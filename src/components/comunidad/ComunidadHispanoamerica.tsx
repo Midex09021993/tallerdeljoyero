@@ -132,6 +132,7 @@ export function ComunidadHispanoamerica() {
   const [visible, setVisible] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const [fijado, setFijado] = useState<string | null>(null);
+  const [carruselPausado, setCarruselPausado] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -458,6 +459,7 @@ export function ComunidadHispanoamerica() {
           </h3>
           <div
             className="hm-marquee"
+            data-pausa={carruselPausado ? "true" : "false"}
             role="region"
             aria-labelledby="hm-talleres-titulo"
             style={{ "--dur": `${Math.max(30, cinta.length * 5.5)}s` } as CSSProperties}
@@ -476,6 +478,14 @@ export function ComunidadHispanoamerica() {
               ))}
             </div>
           </div>
+          <button
+            type="button"
+            className="hm-pausa"
+            aria-pressed={carruselPausado}
+            onClick={() => setCarruselPausado((v) => !v)}
+          >
+            {carruselPausado ? "Reanudar animación" : "Pausar animación"}
+          </button>
         </div>
       </section>
     )}
@@ -664,8 +674,8 @@ const ESTILOS = `
 .hm-item-pais{font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#64748b}
 @keyframes hm-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:639px){.hm-item{width:148px}.hm-logo-lg{width:140px;height:64px}.hm-strip-in{padding:44px 20px 52px}}
-@media(prefers-reduced-motion:reduce){
-  .hm-track{animation-duration:calc(var(--dur,55s)*1.8)}
-  .hm-marquee{overflow-x:auto;scrollbar-width:thin;-webkit-mask-image:none;mask-image:none}
-}
+.hm-marquee[data-pausa="true"] .hm-track{animation-play-state:paused}
+.hm-pausa{display:block;margin:14px auto 0;border:0;background:none;padding:6px 10px;font:500 12px Inter,ui-sans-serif,system-ui,sans-serif;color:#64748b;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hm-pausa:hover{color:#334155}
+.hm-pausa:focus-visible{outline:2px solid #92734B;outline-offset:2px;border-radius:6px}
 `;
