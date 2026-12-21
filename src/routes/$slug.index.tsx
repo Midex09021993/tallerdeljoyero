@@ -192,6 +192,25 @@ function CatalogoPublicoPage() {
   const slugNormalizado = slug.trim().toLowerCase();
   const slugReservado = RESERVED_SLUGS.has(slugNormalizado);
   const loaderData = Route.useLoaderData();
+  useEffect(() => {
+    if (slugReservado || !Array.isArray(loaderData) || loaderData.length === 0) return;
+    try {
+      let visitanteKey = window.localStorage.getItem("aurum-visitante-key");
+      if (!visitanteKey) {
+        visitanteKey = crypto.randomUUID();
+        window.localStorage.setItem("aurum-visitante-key", visitanteKey);
+      }
+      void supabase.rpc("aurum_directorio_registrar_evento" as never, {
+        _slug: slugNormalizado,
+        _visitante_key: visitanteKey,
+        _tipo: "visita",
+      } as never).then(({ error }) => {
+        if (error) console.error("[Catálogo público] No se pudo registrar la visita:", error);
+      });
+    } catch (error) {
+      console.error("[Catálogo público] No se pudo preparar el registro de visita:", error);
+    }
+  }, [slugNormalizado, slugReservado, loaderData]);
   const [categoria, setCategoria] = useState("Todos");
   const [filtrosCatalogoAbiertos, setFiltrosCatalogoAbiertos] = useState(false);
   const [busqueda, setBusqueda] = useState("");
