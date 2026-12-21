@@ -89,9 +89,6 @@ function AurumImageMigratorPage() {
           const { data: sessionData } = await supabase.auth.getSession();
           const token = sessionData.session?.access_token;
           if (!token) throw new Error("La sesión expiró. Vuelve a iniciar sesión.");
-          const { data: urlData, error: urlError } = await supabase.functions.invoke("aurum-image-migrator", { body: {} });
-          if (urlError) throw urlError;
-          void urlData;
           const supabaseUrl = (import.meta.env as { VITE_SUPABASE_URL?: string }).VITE_SUPABASE_URL;
           const apiKey = (import.meta.env as { VITE_SUPABASE_PUBLISHABLE_KEY?: string }).VITE_SUPABASE_PUBLISHABLE_KEY;
           if (!supabaseUrl || !apiKey) throw new Error("Falta la configuración de Supabase.");
