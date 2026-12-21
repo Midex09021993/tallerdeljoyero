@@ -28,11 +28,11 @@ function esPCDeEscritorio() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Software para talleres de joyería: gestión y 3D | AURUM LAB" },
+      { title: "AURUM LAB | Software y herramientas digitales para joyerías" },
       {
         name: "description",
         content:
-          "Software para talleres de joyería: gestiona clientes y pedidos, calcula aleaciones y diseña joyas con CAD y renderizado 3D en AURUM LAB.",
+          "AURUM LAB reúne software de gestión para joyerías, renderizado 3D, catálogo digital, calculadoras técnicas y herramientas para talleres joyeros.",
       },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
       { name: "application-name", content: "AURUM LAB" },
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Software para talleres de joyería: gestión y 3D | AURUM LAB" },
       {
         property: "og:description",
-        content: "Software para talleres de joyería: gestión, calculadoras técnicas, diseño CAD y renderizado 3D profesional con AURUM LAB.",
+        content: "Software para joyerías con gestión de talleres, AURUM RENDER, catálogo digital y herramientas técnicas especializadas.",
       },
       { property: "og:image", content: "https://www.tallerdeljoyero.com/taller_del_joyero_web_cabello.webp" },
       { property: "og:image:alt", content: "AURUM LAB, plataforma digital para gestión y diseño 3D de joyería" },
@@ -60,12 +60,13 @@ export const Route = createFileRoute("/")({
 });
 
 const soluciones = [
-  { titulo: "AURUM RENDER", texto: "Diseño y presentación profesional de joyería en 3D.", icono: Gem, to: "/" as const, hash: "aurum-render" },
-  { titulo: "Herramientas técnicas", texto: "Calculadoras y recursos especializados para el trabajo joyero.", icono: Calculator, to: "/herramientas-publicas" as const },
-  { titulo: "Gestión de tu taller", texto: "Clientes, cotizaciones, pedidos, ventas y producción en un solo lugar.", icono: ChartNoAxesCombined, to: "/auth" as const },
-  { titulo: "Mi Nube y catálogo digital", texto: "Organiza tus archivos y presenta tus diseños y colecciones.", icono: Cloud, to: "/auth" as const },
-  { titulo: "AURUM TRANSFERS", texto: "Envía y recibe archivos de diseño de forma sencilla.", icono: Send, to: "/transfer" as const },
-  { titulo: "Aula de Formación", texto: "Cursos y laboratorios para aprender diseño y técnicas joyeras.", icono: GraduationCap, to: "/cursos-diseno-3d" as const },
+  { titulo: "AURUM RENDER", texto: "Diseño y visualización 3D de joyas con materiales, gemas e iluminación.", icono: Gem, to: "/" as const, hash: "aurum-render" },
+  { titulo: "AURUM STORES", texto: "Publica productos y colecciones en tu catálogo digital.", icono: Globe, to: "/aurum-catalogo" as const },
+  { titulo: "Gestión de tu taller", texto: "Clientes, cotizaciones, pedidos, ventas y producción.", icono: ChartNoAxesCombined, to: "/auth" as const },
+  { titulo: "Herramientas técnicas", texto: "Calculadoras y recursos especializados para joyería.", icono: Calculator, to: "/herramientas-publicas" as const },
+  { titulo: "Mi Nube y AURUM TRANSFER", texto: "Organiza y comparte archivos de diseño.", icono: Cloud, to: "/auth" as const },
+  { titulo: "Aula de Formación", texto: "Cursos y laboratorios de diseño CAD y manufactura joyera.", icono: GraduationCap, to: "/cursos-diseno-3d" as const },
+  { titulo: "Comunidad joyera", texto: "Conecta con talleres y profesionales del sector.", icono: UsersRound, to: "/comunidad" as const },
 ];
 
 
@@ -758,17 +759,17 @@ function InicioPublico() {
         <div className="mx-auto grid max-w-[1440px] items-center gap-[clamp(24px,3.2vw,48px)] px-[clamp(16px,3.2vw,48px)] pb-[clamp(40px,6vw,88px)] pt-[clamp(32px,4vw,60px)] lg:grid-cols-[.92fr_1.08fr] lg:gap-[clamp(20px,2.2vw,34px)]">
           <div className="aurum-hero-enter relative z-10 w-full max-w-[650px]">
             
-            <h1 className="mt-[clamp(12px,1.5vw,24px)] text-[clamp(2rem,3.45vw,3.8rem)] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d]">Gestiona tu taller de joyería y presenta <span className="mt-1 block text-[#00C2B5]">diseños en 3D.</span></h1>
+            <h1 className="mt-[clamp(12px,1.5vw,24px)] text-[clamp(2rem,3.45vw,3.8rem)] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d]">El ecosistema digital para <span className="mt-1 block text-[#00AFA5]">joyerías y talleres.</span></h1>
 
             <ul className="mt-[clamp(16px,1.8vw,28px)] space-y-[clamp(10px,1.05vw,16px)] text-[clamp(12px,.95vw,15px)] font-medium text-[#25323b]">
-              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-[clamp(19px,1.55vw,24px)] shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Calcula cuánto metal necesitas para cada pieza.</span></li>
-              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Presenta tus modelos con metales, gemas e iluminación en <strong>AURUM RENDER</strong>.</span></li>
-              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Organiza clientes, cotizaciones y pedidos.</span></li>
+              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Diseña y presenta joyas con <strong>AURUM RENDER</strong>.</span></li>
+              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Publica colecciones con <strong>AURUM STORES</strong>.</span></li>
+              <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Gestiona clientes, cotizaciones, pedidos y herramientas técnicas.</span></li>
             </ul>
             <div className="mt-[clamp(18px,2vw,32px)] flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <SolicitarDemo className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d4aa19] bg-[#f8c928] px-6 py-3 text-sm font-extrabold text-[#17232d] shadow-lg shadow-amber-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffdf65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] focus-visible:ring-offset-2" />
             </div>
-            <p className="mt-[clamp(9px,1vw,16px)] text-[clamp(10px,.75vw,12px)] text-slate-500">Conoce las herramientas y pide una demostración.</p>
+            
           </div>
 
           <AurumProductShowcase />
@@ -904,10 +905,7 @@ function InicioPublico() {
           <div className="grid items-start gap-9 lg:grid-cols-[.78fr_1.22fr] lg:gap-14 xl:gap-16">
             <div className="lg:sticky lg:top-24">
               <h2 id="herramientas-titulo" className="mt-4 max-w-xl text-3xl font-extrabold leading-[1.08] tracking-[-.035em] text-[#17232d] sm:text-4xl lg:text-[3.25rem]">Todo tu taller. <span className="text-[#b18a22]">Conectado.</span></h2>
-              <div className="mt-5 max-w-lg space-y-1">
-                <p className="text-base font-semibold leading-relaxed text-slate-700 sm:text-base"><span className="text-[#b58b22]">62%</span> de los consumidores ya han comprado joyería online.</p>
-                <p className="text-xs text-slate-500">Fuente: The Plumb Club · Estudio de mercado 2025</p>
-              </div>
+              <p className="mt-5 max-w-lg text-sm leading-6 text-slate-600 sm:text-base">Diseño 3D, catálogo, herramientas técnicas y gestión en un solo entorno.</p>
               <div className="relative mt-7 overflow-visible rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(23,35,45,.09)] sm:p-4">
                 <div className="relative isolate overflow-visible rounded-[18px] bg-[#101b24]">
                   <div className="aspect-[4/3] w-full rounded-[18px]" aria-hidden="true" />
@@ -931,14 +929,14 @@ function InicioPublico() {
                   <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#806000]">Soluciones integradas</p>
                   
                 </div>
-                <span className="hidden rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex">6 soluciones</span>
+                <span className="hidden rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-500 sm:inline-flex">7 pilares</span>
               </div>
               <div className="divide-y divide-slate-200">
                 {soluciones.map((solucion) => {
                   const IconoSolucion = solucion.icono;
                   return (
                     <div key={solucion.titulo} className="min-w-0">
-                      <Link to={solucion.titulo === "Mi Nube y catálogo digital" ? "/" : solucion.to} {...(solucion.titulo === "Mi Nube y catálogo digital" ? { hash: "catalogo-en-tu-web" } : "hash" in solucion ? { hash: solucion.hash } : {})} className="group flex min-w-0 items-center gap-4 py-5 transition-colors hover:bg-white/60 sm:py-6">
+                      <Link to={solucion.to} {...("hash" in solucion ? { hash: solucion.hash } : {})} className="group flex min-w-0 items-center gap-4 py-5 transition-colors hover:bg-white/60 sm:py-6">
                         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#e8e9ff] text-[#4f46e5] transition-colors group-hover:bg-[#dedfff] group-hover:text-[#3730a3]">
                           <IconoSolucion aria-hidden="true" className="size-5" />
                         </span>
@@ -1052,7 +1050,7 @@ function InicioPublico() {
             <div className="max-w-xl">
               <p className="inline-flex items-center gap-2 rounded-full border border-[#eadca8] bg-[#fff9df] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-[#876500]"><BookOpen className="size-3.5" /> Biblioteca práctica del oficio</p>
               <h2 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-[#17232d] sm:text-3xl lg:text-4xl">Aprende sobre joyería y materiales.</h2>
-              <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">Aprende sobre metales, gemas y técnicas de joyería con guías prácticas.</p>
+              <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">Guías prácticas sobre metales, gemas y técnicas del oficio.</p>
               <Link to="/guias" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#17232d] transition hover:border-[#d4aa19] hover:bg-[#fffbee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]">Explorar todas las guías <ArrowRight className="size-4" /></Link>
             </div>
             <article data-aurum-reveal className="group overflow-hidden rounded-[26px] border border-[#e5dfcf] bg-white shadow-[0_14px_45px_rgba(23,35,45,.07)] transition duration-300 hover:-translate-y-0.5 hover:border-[#d9bd70] hover:shadow-[0_22px_55px_rgba(23,35,45,.11)]">
@@ -1125,7 +1123,7 @@ function InicioPublico() {
             <div className="max-w-md lg:sticky lg:top-28">
               <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#987400]">Centro de ayuda · AURUM LAB</p>
               <h2 id="herramientas-faq-titulo" className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-[#17232d] sm:text-4xl">Preguntas<br className="hidden sm:block" /> frecuentes</h2>
-              <p className="mt-4 text-sm leading-7 text-slate-600">Resuelve tus dudas y aprende a utilizar las herramientas de AURUM LAB con nuestros tutoriales.</p>
+              <p className="mt-4 text-sm leading-7 text-slate-600">Respuestas rápidas para empezar a utilizar AURUM LAB.</p>
               <a href="https://youtu.be/vargkNo7DdU" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#344b8e] underline underline-offset-4 hover:text-[#987400]">Ver tutorial en YouTube <ArrowRight className="size-4" /></a>
               <p className="mt-5 text-sm text-slate-600">¿Tienes otra duda? <a href="mailto:noreply@tallerdeljoyero.com" className="font-semibold text-[#344b8e] underline underline-offset-2">Escríbenos</a> y te ayudamos.</p>
             </div>
