@@ -634,6 +634,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [frasePortada, setFrasePortada] = useState("");
   const [textoSuperiorPortada, setTextoSuperiorPortada] = useState("");
   const [campanasBarra, setCampanasBarra] = useState<CampanaBarra[]>([]);
+  const [duracionCampanaGlobal, setDuracionCampanaGlobal] = useState(12);
+  const [pausaIngresoTextoGlobal, setPausaIngresoTextoGlobal] = useState(2);
   const [nieveNavidad, setNieveNavidad] = useState(false);
   const [colorFondo, setColorFondo] = useState("#F3F5F7");
   const [colorTitulos, setColorTitulos] = useState("#19364D");
@@ -757,7 +759,11 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setColorCategorias(acentoGuardado);
       setColorColecciones(acentoGuardado);
       const campanasGuardadas = normalizarCampanaBarra(configResult.data?.campana_barra);
-      setCampanasBarra(campanasGuardadas.length ? campanasGuardadas : [{ ...CAMPANA_BARRA_INICIAL }]);
+      const duracionCompartida = campanasGuardadas[0]?.duracionCampana ?? 12;
+      const pausaCompartida = Math.min(duracionCompartida - 1, campanasGuardadas[0]?.pausaIngresoTexto ?? 2);
+      setDuracionCampanaGlobal(duracionCompartida);
+      setPausaIngresoTextoGlobal(pausaCompartida);
+      setCampanasBarra((campanasGuardadas.length ? campanasGuardadas : [{ ...CAMPANA_BARRA_INICIAL }]).map(item => ({ ...item, duracionCampana: duracionCompartida, pausaIngresoTexto: pausaCompartida })));
       // The showroom may use its own logo, independent from the workshop identity.
       setLogoUrl(configResult.data?.logo_url ?? identidadResult.data?.logo_url ?? null);
       setImagenesPortada(Array.isArray(configResult.data?.imagenes_portada) ? configResult.data.imagenes_portada.filter((url: unknown) => typeof url === "string").slice(0, 10) : []);
@@ -978,7 +984,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         descripcion: descripcion.trim() || null,
         frase_portada: frasePortada.trim() || null,
         texto_superior_portada: "SHOWROOM " + nombre.trim(),
-        campana_barra: campanasBarra.map(item => ({ ...item, duracionCampana: Math.min(120, Math.max(4, Number(item.duracionCampana) || 12)), pausaIngresoTexto: Math.min(Math.max(0, Number(item.duracionCampana) - 1), Math.max(0, Number(item.pausaIngresoTexto) || 0)) })),
+        campana_barra: campanasBarra.map(item => ({ ...item, duracionCampana: duracionCampanaGlobal, pausaIngresoTexto: pausaIngresoTextoGlobal })),
          nieve_navidad: nieveNavidad,
         color_fondo: colorFondo,
         color_titulos: colorTitulos,
@@ -1208,6 +1214,11 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <div><p className="text-sm font-semibold">Franja promocional dinámica</p><p className="mt-1 text-xs font-normal text-muted-foreground">Crea varias campañas. Cada una se despliega para editarla y se activa según sus fechas.</p></div>
               <button type="button" onClick={() => setCampanasBarra(actual => [...actual, { ...CAMPANA_BARRA_INICIAL, id: "campana-" + Date.now(), nombre: "Campaña " + (actual.length + 1), activa: true, mensaje: "" }])} disabled={campanasBarra.length >= 20} className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm disabled:opacity-50"><Plus className="size-4" /> Añadir campaña</button>
             </div>
+            <div className="grid gap-3 rounded-xl border border-primary/20 bg-background p-3 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-xs font-semibold">Duración de cada campaña (segundos)<span className="text-[10px] font-normal text-muted-foreground">El mismo tiempo total se aplica a todas las campañas, sin importar cuántas tengas.</span><input type="number" min={4} max={120} step={1} value={duracionCampanaGlobal} onChange={e => { const value = Math.min(120, Math.max(4, Number(e.target.value) || 4)); setDuracionCampanaGlobal(value); setPausaIngresoTextoGlobal(actual => Math.min(actual, value - 1)); }} className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+              <label className="grid gap-1.5 text-xs font-semibold">Pausa para ingreso del texto (segundos)<span className="text-[10px] font-normal text-muted-foreground">El mismo retraso inicial se aplica a todas las campañas.</span><input type="number" min={0} max={Math.min(30, duracionCampanaGlobal - 1)} step={0.5} value={pausaIngresoTextoGlobal} onChange={e => setPausaIngresoTextoGlobal(Math.min(duracionCampanaGlobal - 1, Math.max(0, Number(e.target.value) || 0)))} className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
+              <p className="text-[10px] text-muted-foreground sm:col-span-2">Estos dos tiempos son compartidos por todas las campañas. Cada campaña conserva sus propios colores, mensaje, enlace y fechas.</p>
+            </div>
             <label className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-3">
               <span><span className="block text-xs font-semibold">❄️ Nieve navideña</span><span className="mt-1 block text-[10px] text-muted-foreground">Copos suaves animados sobre todo el catálogo público.</span></span>
               <input type="checkbox" checked={nieveNavidad} onChange={event => setNieveNavidad(event.target.checked)} className="size-4 accent-gold" aria-label="Activar nieve navideña" />
@@ -1224,10 +1235,6 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 <div className="flex items-center justify-between gap-3">
                   <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={campana.activa} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, activa: e.target.checked } : item))} className="size-4 accent-gold" /> Campaña habilitada</label>
                   <button type="button" onClick={() => setCampanasBarra(actual => actual.filter((_, i) => i !== index))} className="rounded-lg px-2 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10">Eliminar</button>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="grid gap-1.5 text-xs font-semibold">Duración de la campaña (segundos)<span className="text-[10px] font-normal text-muted-foreground">Tiempo total que permanece esta campaña antes de pasar a la siguiente.</span><input type="number" min={4} max={120} step={1} value={campana.duracionCampana} onChange={e => { const value = Math.min(120, Math.max(4, Number(e.target.value) || 4)); setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, duracionCampana: value, pausaIngresoTexto: Math.min(item.pausaIngresoTexto, value - 1) } : item)); }} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
-                  <label className="grid gap-1.5 text-xs font-semibold">Pausa para ingreso del texto (segundos)<span className="text-[10px] font-normal text-muted-foreground">Tiempo inicial en el que se ve solo el color, antes de aparecer el mensaje.</span><input type="number" min={0} max={Math.min(30, campana.duracionCampana - 1)} step={0.5} value={campana.pausaIngresoTexto} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, pausaIngresoTexto: Math.min(item.duracionCampana - 1, Math.max(0, Number(e.target.value) || 0)) } : item))} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
                 </div>
                 <label className="grid gap-1.5 text-xs font-semibold">Nombre interno<input maxLength={60} value={campana.nombre} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, nombre: e.target.value } : item))} placeholder="Ej. Navidad 2026" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
                 <label className="grid gap-1.5 text-xs font-semibold">Mensaje de la franja<input maxLength={100} value={campana.mensaje} onChange={e => setCampanasBarra(actual => actual.map((item, i) => i === index ? { ...item, mensaje: e.target.value } : item))} placeholder="🎁 Regalo especial por tu compra" className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" /></label>
