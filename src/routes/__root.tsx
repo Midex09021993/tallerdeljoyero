@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Herramientas técnicas, render 3D, formación y gestión para talleres de joyería. AURUM LAB · Taller del Joyero." },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "AURUM LAB" },
-      { property: "og:locale", content: "es_ES" },
+      { property: "og:locale", content: "es" },
       { property: "og:image", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
       { property: "og:image:secure_url", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
       { property: "og:image:type", content: "image/png" },
