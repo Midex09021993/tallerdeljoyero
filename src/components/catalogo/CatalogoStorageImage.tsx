@@ -23,7 +23,7 @@ function transformedCatalogUrl(source: string, width: number, height: number, qu
     original.searchParams.set("height", String(Math.max(1, Math.round(height))));
     original.searchParams.set("resize", "cover");
     original.searchParams.set("quality", String(Math.min(90, Math.max(40, Math.round(quality)))));
-    original.searchParams.set("format", "origin");
+    original.searchParams.set("format", "webp");
     return original.toString();
   } catch {
     return source;
