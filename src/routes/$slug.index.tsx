@@ -757,7 +757,6 @@ function CatalogoPublicoPage() {
     let inicioScroll = track.scrollLeft;
     let destinoScroll = track.scrollLeft;
     let pausado = false;
-    let direccion: 1 | -1 = 1;
 
     const cards = () => Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]"));
     const pasoTarjeta = () => {
@@ -794,16 +793,14 @@ function CatalogoPublicoPage() {
       const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
       if (paso <= 0 || maxScroll <= 1) return;
 
-      let siguiente = track.scrollLeft + paso * direccion;
-      if (siguiente >= maxScroll - 2) {
-        direccion = -1;
-        siguiente = maxScroll;
-      } else if (siguiente <= 2 && direccion === -1) {
-        direccion = 1;
-        siguiente = 0;
+      // Carrusel circular: al llegar al final, vuelve al inicio y continúa avanzando.
+      if (track.scrollLeft >= maxScroll - 2) {
+        track.scrollLeft = 0;
+        inicioScroll = 0;
+      } else {
+        inicioScroll = track.scrollLeft;
       }
-      inicioScroll = track.scrollLeft;
-      destinoScroll = Math.max(0, Math.min(maxScroll, siguiente));
+      destinoScroll = Math.min(maxScroll, inicioScroll + paso);
       inicioAnimacion = 0;
       if (frame) window.cancelAnimationFrame(frame);
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -866,9 +863,16 @@ function CatalogoPublicoPage() {
       const nextIndex = (currentIndex + 1) % videos.length;
       const nextVideo = videos[nextIndex];
       const nextCard = cardsWithVideos[nextIndex];
+      const isWrapping = nextIndex === 0;
       const target = nextCard.offsetLeft - (track.clientWidth - nextCard.clientWidth) / 2;
-      track.scrollTo({ left: Math.max(0, target), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      pauseOthers(nextVideo);
+      if (isWrapping) {
+        // Reinicia el recorrido circular sin animar el retroceso por todas las tarjetas.
+        track.scrollLeft = 0;
+        pauseOthers(nextVideo);
+      } else {
+        track.scrollTo({ left: Math.max(0, target), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        pauseOthers(nextVideo);
+      }
     };
     videos.forEach((video) => {
       video.muted = true;
