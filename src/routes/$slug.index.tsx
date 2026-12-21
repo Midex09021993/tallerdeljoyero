@@ -822,8 +822,13 @@ function CatalogoPublicoPage() {
     };
     const reanudar = () => { pausado = false; };
     const alCambiarVisibilidad = () => {
-      if (document.hidden) pausar();
-      else reanudar();
+      if (document.hidden) {
+        pausar();
+        videos.forEach((video) => video.pause());
+      } else {
+        reanudar();
+        syncActiveVideo();
+      }
     };
 
     // Solo el vídeo de la tarjeta más cercana al centro puede reproducirse.
@@ -1375,7 +1380,7 @@ function CatalogoPublicoPage() {
                 const instagramMatch = imageUrl.match(/^https?:\/\/(?:www\.)?instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/i);
                 const instagramEmbedUrl = instagramMatch ? 'https://www.instagram.com/' + instagramMatch[1] + '/' + instagramMatch[2] + '/embed/?autoplay=1&muted=1' : null;
                 const esVideo = slide.tipo_media === "video" || /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(videoUrl);
-                const content = instagramEmbedUrl ? <iframe src={instagramEmbedUrl} title={slide.texto?.trim() || "Publicación de Instagram"} loading="lazy" className="h-full w-full border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /> : esVideo ? <><video src={videoUrl} {...(slide.url_imagen_externa?.trim() ? { poster: slide.url_imagen_externa.trim() } : {})} title={slide.texto?.trim() || "Video del catálogo"} autoPlay muted loop playsInline controls preload="metadata" className="h-full w-full object-cover" /><span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-70" />{slide.texto?.trim() ? <span className="pointer-events-none absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</> : <><img src={imageUrl} alt={slide.texto?.trim() || "Descubre más de esta joyería"} width={720} height={1280} loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</>;
+                const content = instagramEmbedUrl ? <iframe src={instagramEmbedUrl} title={slide.texto?.trim() || "Publicación de Instagram"} loading="lazy" className="h-full w-full border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /> : esVideo ? <><video src={videoUrl} {...(slide.url_imagen_externa?.trim() ? { poster: slide.url_imagen_externa.trim() } : {})} title={slide.texto?.trim() || "Video del catálogo"} muted playsInline controls preload="metadata" className="h-full w-full object-cover" /><span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-70" />{slide.texto?.trim() ? <span className="pointer-events-none absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</> : <><img src={imageUrl} alt={slide.texto?.trim() || "Descubre más de esta joyería"} width={720} height={1280} loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</>;
                 const className = "group relative block aspect-[9/16] w-[72%] max-w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl bg-[#eee7dc] ring-1 ring-[#1f1b18]/[.06] sm:max-w-none sm:w-[calc(33.333%-0.75rem)] lg:w-[calc(25%-0.75rem)]";
                 return slide.enlace_url?.trim() && !esVideo && !instagramEmbedUrl ? <a data-carousel-card key={imageUrl} href={slide.enlace_url} target={slide.nueva_pestana === false ? undefined : "_blank"} rel={slide.nueva_pestana === false ? undefined : "noopener noreferrer"} className={className}>{content}</a> : <div data-carousel-card key={imageUrl} className={className}>{content}</div>;
               })}
