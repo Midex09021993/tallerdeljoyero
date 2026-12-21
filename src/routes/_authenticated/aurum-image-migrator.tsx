@@ -43,6 +43,7 @@ function blobToWebp(source: Blob): Promise<Blob> {
 function AurumImageMigratorPage() {
   const [job, setJob] = useState<Job | null>(null);
   const [items, setItems] = useState<Item[]>([]);
+  const [itemCounts, setItemCounts] = useState({ applied: 0, pending: 0, failed: 0 });
   const [busy, setBusy] = useState(false);
   const [paused, setPaused] = useState(false);
   const [message, setMessage] = useState("Prepara un escaneo para conocer el estado de las imágenes del catálogo.");
@@ -58,13 +59,14 @@ function AurumImageMigratorPage() {
 
   async function scan() {
     if (busy) return;
-    setBusy(true); setError(""); setItems([]); setJob(null);
+    setBusy(true); setError(""); setItems([]); setItemCounts({ applied: 0, pending: 0, failed: 0 }); setJob(null);
     try {
       const created = await call({ action: "create_job" });
       const result = await call({ action: "scan", job_id: created.job.id });
       const status = await call({ action: "status", job_id: created.job.id });
       setJob(status.job as Job);
       setItems((status.items ?? []) as Item[]);
+      setItemCounts(status.item_counts ?? { applied: 0, pending: 0, failed: 0 });
       setMessage("Escaneo terminado. Se encontraron " + result.total_found + " referencias; " + result.total_eligible + " son candidatas a conversión.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo completar el escaneo.");
@@ -121,6 +123,7 @@ function AurumImageMigratorPage() {
       const status = await call({ action: "status", job_id: job.id });
       setJob(status.job as Job);
       setItems((status.items ?? []) as Item[]);
+      setItemCounts(status.item_counts ?? { applied: 0, pending: 0, failed: 0 });
       if (stopRef.current) {
         await call({ action: "pause", job_id: job.id });
         setPaused(true);
@@ -141,15 +144,16 @@ function AurumImageMigratorPage() {
       const status = await call({ action: "status", job_id: job.id });
       setJob(status.job as Job);
       setItems((status.items ?? []) as Item[]);
+      setItemCounts(status.item_counts ?? { applied: 0, pending: 0, failed: 0 });
       setMessage("Elementos reactivados para reintento: " + (result.retried ?? 0) + ".");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudieron reactivar los elementos.");
     } finally { setBusy(false); }
   }
 
-  const applied = items.filter((item) => item.status === "applied").length;
-  const pendingCount = items.filter((item) => item.status === "pending").length;
-  const failedCount = items.filter((item) => item.status === "failed").length;
+  const applied = itemCounts.applied;
+  const pendingCount = itemCounts.pending;
+  const failedCount = itemCounts.failed;
 
   return <AppShell titulo="AURUM IMAGE MIGRATOR" subtitulo="Optimización global de imágenes del catálogo">
     <div className="mx-auto max-w-6xl space-y-6">
@@ -164,7 +168,7 @@ function AurumImageMigratorPage() {
           {job && pendingCount > 0 && <button type="button" onClick={migrate} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold disabled:opacity-50"><Play className="size-4"/> {paused ? "Reanudar" : "Iniciar conversión"}</button>}
           {job && failedCount > 0 && <button type="button" onClick={retryFailed} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-2.5 text-sm font-semibold disabled:opacity-50"><RefreshCw className="size-4"/> Reintentar errores ({failedCount})</button>}
           {busy && <button type="button" onClick={pause} className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold"><Pause className="size-4"/> Pausar</button>}
-          <button type="button" onClick={() => { setJob(null); setItems([]); setError(""); setMessage("Prepara un escaneo para conocer el estado de las imágenes del catálogo."); }} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium disabled:opacity-50"><RefreshCw className="size-4"/> Limpiar vista</button>
+          <button type="button" onClick={() => { setJob(null); setItems([]); setItemCounts({ applied: 0, pending: 0, failed: 0 }); setError(""); setMessage("Prepara un escaneo para conocer el estado de las imágenes del catálogo."); }} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium disabled:opacity-50"><RefreshCw className="size-4"/> Limpiar vista</button>
         </div>
       </section>
       {error && <div role="alert" className="flex gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"><AlertCircle className="mt-0.5 size-5 shrink-0"/><span>{error}</span></div>}
