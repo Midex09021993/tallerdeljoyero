@@ -103,7 +103,13 @@ Deno.serve(async (req: Request) => {
       const { data: item, error: itemError } = await admin.from("aurum_image_migration_items")
         .select("id,job_id,participante_id,status").eq("id", itemId).eq("job_id", jobId).maybeSingle();
       if (itemError) throw itemError;
-      if (!item || !["pending", "failed", "processing"].includes(item.status)) return json({ error: "Elemento no disponible para conversión." }, 404);
+      if (!item || !item.participante_id || !["pending", "failed", "processing"].includes(item.status)) return json({ error: "Elemento no disponible para conversión." }, 404);
+      const { data: uploadJob, error: uploadJobError } = await admin.from("aurum_image_migration_jobs")
+        .select("id,created_by,status").eq("id", jobId).maybeSingle();
+      if (uploadJobError) throw uploadJobError;
+      if (!uploadJob || uploadJob.created_by !== user.id || !["ready", "running", "paused"].includes(uploadJob.status)) {
+        return json({ error: "Trabajo no disponible para carga." }, 403);
+      }
       const mime = req.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
       const bytes = new Uint8Array(await req.arrayBuffer());
       if (mime !== "image/webp" || bytes.length < 16 || bytes.length > 8 * 1024 * 1024 ||
@@ -178,6 +184,56 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, job_id: jobId, total_found: found, total_eligible: eligible, total_skipped: skipped });
     }
 
+    if (body.action === "pause" || body.action === "resume") {
+      const jobId = typeof body.job_id === "string" ? body.job_id : "";
+      const nextStatus = body.action === "pause" ? "paused" : "running";
+      const { data: job, error } = await admin.from("aurum_image_migration_jobs")
+        .update({ status: nextStatus, last_error: null })
+        .eq("id", jobId).eq("created_by", user.id)
+        .in("status", body.action === "pause" ? ["ready", "running"] : ["paused", "ready"])
+        .select("id,status").maybeSingle();
+      if (error) throw error;
+      if (!job) return json({ error: "No se pudo cambiar el estado del trabajo." }, 409);
+      return json({ ok: true, job });
+    }
+
+    if (body.action === "fail") {
+      const jobId = typeof body.job_id === "string" ? body.job_id : "";
+      const itemId = typeof body.item_id === "string" ? body.item_id : "";
+      const message = typeof body.error_message === "string" ? body.error_message.slice(0, 1000) : "Error de conversión.";
+      const { data: job, error: jobError } = await admin.from("aurum_image_migration_jobs")
+        .select("id,total_failed").eq("id", jobId).eq("created_by", user.id).maybeSingle();
+      if (jobError) throw jobError;
+      if (!job) return json({ error: "Trabajo no encontrado." }, 404);
+      const { data: item, error: itemError } = await admin.from("aurum_image_migration_items")
+        .select("id,attempts,status").eq("id", itemId).eq("job_id", jobId)
+        .in("status", ["pending", "processing", "verified"]).maybeSingle();
+      if (itemError) throw itemError;
+      if (!item) return json({ error: "Elemento no disponible para marcar como fallido." }, 409);
+      const { error: updateError } = await admin.from("aurum_image_migration_items").update({
+        status: "failed", attempts: (item.attempts ?? 0) + 1, error_message: message,
+      }).eq("id", itemId);
+      if (updateError) throw updateError;
+      const { error: countError } = await admin.from("aurum_image_migration_jobs")
+        .update({ total_failed: (job.total_failed ?? 0) + 1, last_error: message })
+        .eq("id", jobId).eq("created_by", user.id);
+      if (countError) throw countError;
+      return json({ ok: true, item_id: itemId, status: "failed" });
+    }
+
+    if (body.action === "retry_failed") {
+      const jobId = typeof body.job_id === "string" ? body.job_id : "";
+      const { data: job, error: jobError } = await admin.from("aurum_image_migration_jobs")
+        .select("id,created_by,status").eq("id", jobId).eq("created_by", user.id).maybeSingle();
+      if (jobError) throw jobError;
+      if (!job || !["ready", "paused", "running"].includes(job.status)) return json({ error: "Trabajo no disponible para reintentos." }, 409);
+      const { data, error } = await admin.from("aurum_image_migration_items")
+        .update({ status: "pending", error_message: null })
+        .eq("job_id", jobId).eq("status", "failed").lt("attempts", 3).select("id");
+      if (error) throw error;
+      return json({ ok: true, retried: data?.length ?? 0 });
+    }
+
     if (body.action === "status") {
       const jobId = typeof body.job_id === "string" ? body.job_id : "";
       const { data: job, error } = await admin.from("aurum_image_migration_jobs").select("*")
@@ -193,9 +249,14 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "pending") {
       const jobId = typeof body.job_id === "string" ? body.job_id : "";
+      const { data: job, error: jobError } = await admin.from("aurum_image_migration_jobs")
+        .select("id,status,created_by").eq("id", jobId).eq("created_by", user.id).maybeSingle();
+      if (jobError) throw jobError;
+      if (!job || !["ready", "running", "paused"].includes(job.status)) return json({ error: "Trabajo no disponible." }, 409);
+      if (job.status === "paused") return json({ ok: true, paused: true, items: [] });
       const { data, error } = await admin.from("aurum_image_migration_items")
         .select("id,source_url,source_path,resource_type,source_bytes,status")
-        .eq("job_id", jobId).eq("status", "pending").order("created_at").limit(5);
+        .eq("job_id", jobId).eq("status", "pending").order("created_at").limit(1);
       if (error) throw error;
       return json({ ok: true, items: data ?? [] });
     }
@@ -215,8 +276,11 @@ Deno.serve(async (req: Request) => {
         const gallery = Array.isArray(row?.galeria) ? [...row.galeria] : [];
         if (gallery[item.array_index] !== item.source_url) return json({ error: "La galería cambió desde el escaneo. Se conserva la imagen original." }, 409);
         gallery[item.array_index] = item.target_url;
-        const result = await admin.from(table).update({ galeria: gallery }).eq("id", item.resource_id).eq("participante_id", item.participante_id);
+        const result = await admin.from(table).update({ galeria: gallery })
+          .eq("id", item.resource_id).eq("participante_id", item.participante_id)
+          .eq("galeria", row.galeria).select("id").maybeSingle();
         updateError = result.error;
+        if (!updateError && !result.data) return json({ error: "La galería cambió durante la actualización. Se conserva la imagen original." }, 409);
       } else if (table === "catalogo_configuracion" && item.resource_field.startsWith("imagenes_portada:")) {
         const { data: row, error } = await admin.from(table).select("imagenes_portada").eq("id", item.resource_id).maybeSingle();
         if (error) throw error;
@@ -229,18 +293,32 @@ Deno.serve(async (req: Request) => {
           if (entry !== item.source_url) return json({ error: "La portada cambió desde el escaneo." }, 409);
           images[item.array_index] = item.target_url;
         }
-        const result = await admin.from(table).update({ imagenes_portada: images }).eq("id", item.resource_id).eq("participante_id", item.participante_id);
+        const result = await admin.from(table).update({ imagenes_portada: images })
+          .eq("id", item.resource_id).eq("participante_id", item.participante_id)
+          .eq("imagenes_portada", row.imagenes_portada).select("id").maybeSingle();
         updateError = result.error;
+        if (!updateError && !result.data) return json({ error: "Las portadas cambiaron durante la actualización. Se conserva la imagen original." }, 409);
       } else {
         const result = await admin.from(table).update({ [item.resource_field]: item.target_url })
-          .eq("id", item.resource_id).eq("participante_id", item.participante_id).eq(item.resource_field, item.source_url);
+          .eq("id", item.resource_id).eq("participante_id", item.participante_id)
+          .eq(item.resource_field, item.source_url).select("id").maybeSingle();
         updateError = result.error;
+        if (!updateError && !result.data) return json({ error: "La referencia cambió desde el escaneo. Se conserva la imagen original." }, 409);
       }
       if (updateError) throw updateError;
       const { error: markError } = await admin.from("aurum_image_migration_items").update({
         status: "applied", applied_at: new Date().toISOString(), error_message: null,
       }).eq("id", itemId).eq("status", "verified");
       if (markError) throw markError;
+      const { data: job, error: jobError } = await admin.from("aurum_image_migration_jobs")
+        .select("total_converted").eq("id", jobId).eq("created_by", user.id).maybeSingle();
+      if (jobError) throw jobError;
+      if (job) {
+        const { error: countError } = await admin.from("aurum_image_migration_jobs")
+          .update({ total_converted: (job.total_converted ?? 0) + 1, last_error: null })
+          .eq("id", jobId).eq("created_by", user.id);
+        if (countError) throw countError;
+      }
       return json({ ok: true, item_id: itemId, status: "applied" });
     }
 
