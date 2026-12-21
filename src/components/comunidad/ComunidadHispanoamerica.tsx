@@ -204,18 +204,33 @@ export function ComunidadHispanoamerica() {
     [porPais],
   );
 
-  // Altura reservada para el país con más talleres: el panel nunca cambia de tamaño.
-  const maxTalleres = Math.min(
-    12,
-    Math.max(1, ...Array.from(porPais.values(), (lista) => lista.length)),
-  );
-
   const cinta = useMemo<Taller[]>(
     () =>
       talleres.length === 0
         ? []
         : Array.from({ length: Math.ceil(8 / talleres.length) }, () => talleres).flat(),
     [talleres],
+  );
+
+  // Margen al salir del país: permite llegar con el cursor al panel sin que se reinicie.
+  const salidaRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelarSalida = () => {
+    if (salidaRef.current) clearTimeout(salidaRef.current);
+    salidaRef.current = null;
+  };
+  const entrar = (id: string) => {
+    cancelarSalida();
+    setHover(id);
+  };
+  const salir = () => {
+    cancelarSalida();
+    salidaRef.current = setTimeout(() => setHover(null), 250);
+  };
+  useEffect(
+    () => () => {
+      if (salidaRef.current) clearTimeout(salidaRef.current);
+    },
+    [],
   );
 
   const alternar = (id: string) => setFijado((actual) => (actual === id ? null : id));
@@ -322,9 +337,9 @@ export function ComunidadHispanoamerica() {
                   aria-label={etiqueta}
                   aria-pressed={fijado === p.id}
                   onPointerEnter={(e) => {
-                    if (e.pointerType === "mouse") setHover(p.id);
+                    if (e.pointerType === "mouse") entrar(p.id);
                   }}
-                  onPointerLeave={() => setHover(null)}
+                  onPointerLeave={salir}
                   onFocus={() => setHover(p.id)}
                   onBlur={() => setHover(null)}
                   onClick={() => alternar(p.id)}
@@ -335,11 +350,13 @@ export function ComunidadHispanoamerica() {
           </svg>
         </div>
 
-        <div
-          className="hm-info"
-          style={{ "--f2": Math.ceil(maxTalleres / 2), "--f1": maxTalleres } as CSSProperties}
-        >
-          <div className="hm-panel" aria-live="polite">
+        <div className="hm-info">
+          <div
+            className="hm-panel"
+            aria-live="polite"
+            onPointerEnter={cancelarSalida}
+            onPointerLeave={salir}
+          >
             {activo && infoActiva ? (
               <>
                 <span
@@ -355,14 +372,7 @@ export function ComunidadHispanoamerica() {
                   <p className="hm-texto">Tradición joyera asociada: {infoActiva.tradicion}.</p>
                 )}
                 {talleresActivo.length > 0 ? (
-                  <ul className="hm-lista" key={activo}>
-                    {talleresActivo.map((t, k) => (
-                      <li key={t.id} style={{ "--k": k } as CSSProperties}>
-                        <Logo taller={t} tamano="sm" />
-                        <span>{t.nombre}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <ListaTalleres key={activo} talleres={talleresActivo} />
                 ) : (
                   <p className="hm-texto hm-suave">
                     Todavía no hay talleres de {infoActiva.nombre} en la comunidad. ¿Tienes uno? Puedes
@@ -473,6 +483,67 @@ export function ComunidadHispanoamerica() {
   );
 }
 
+/**
+ * Lista de talleres de un país. Si no caben en el panel, suben solos en bucle
+ * (sin scroll manual); se pausan al pasar el cursor o al enfocar.
+ */
+function ListaTalleres({ talleres }: { talleres: Taller[] }) {
+  const viewport = useRef<HTMLDivElement | null>(null);
+  const lista = useRef<HTMLUListElement | null>(null);
+  const [alto, setAlto] = useState(0);
+  const [anima, setAnima] = useState(false);
+
+  useEffect(() => {
+    const v = viewport.current;
+    const l = lista.current;
+    if (!v || !l) return;
+    const medir = () => {
+      setAlto(l.offsetHeight);
+      setAnima(l.offsetHeight > v.clientHeight + 1);
+    };
+    medir();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(medir);
+    ro.observe(v);
+    ro.observe(l);
+    return () => ro.disconnect();
+  }, [talleres]);
+
+  const copias = anima ? [false, true] : [false];
+  return (
+    <div
+      ref={viewport}
+      className="hm-vp"
+      data-anima={anima ? "true" : "false"}
+      tabIndex={anima ? 0 : undefined}
+      role={anima ? "group" : undefined}
+      aria-label={anima ? "Talleres de la comunidad en este país" : undefined}
+    >
+      <div
+        className="hm-pista"
+        data-anima={anima ? "true" : "false"}
+        style={{ "--dur": `${Math.max(8, alto / 26)}s` } as CSSProperties}
+      >
+        {copias.map((duplicado) => (
+          <ul
+            key={String(duplicado)}
+            ref={duplicado ? undefined : lista}
+            className="hm-lista"
+            aria-hidden={duplicado || undefined}
+          >
+            {talleres.map((t, k) => (
+              <li key={t.id} style={{ "--k": k } as CSSProperties}>
+                <Logo taller={t} tamano="sm" />
+                <span>{t.nombre}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Logo({ taller, tamano }: { taller: Taller; tamano: "sm" | "lg" }) {
   const inicial = taller.nombre.trim().charAt(0).toUpperCase() || "A";
   return (
@@ -528,12 +599,15 @@ const ESTILOS = `
 @keyframes hm-pulso{0%{transform:scale(.7);opacity:.8}70%{opacity:0}100%{transform:scale(3.6);opacity:0}}
 @media(max-width:639px){.hm-label{display:none}.hm-dots{stroke-width:3.5}}
 @media(prefers-reduced-motion:reduce){
+  .hm-pista{animation:none!important}
+  .hm-info .hm-vp{overflow-y:auto!important;-webkit-mask-image:none!important;mask-image:none!important}
+  .hm-lista[aria-hidden="true"]{display:none}
   .hm-pais,.hm-marca,.hm-glow,.hm-halo,.hm-pulso,.hm-lista li{animation:none!important}
   .hm-map[data-visible="false"] .hm-pais,.hm-map[data-visible="false"] .hm-marca{opacity:1}
   .hm-pulso{display:none}
 }
 .hm-info{grid-area:info;display:flex;flex-direction:column;gap:18px;min-width:0}
-.hm-panel{box-sizing:border-box;height:calc(11.5rem + var(--f2,1)*2.9rem);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(197,163,107,.28);border-radius:20px;padding:20px 22px;
+.hm-panel{box-sizing:border-box;height:19rem;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(197,163,107,.28);border-radius:20px;padding:20px 22px;
   background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));box-shadow:0 18px 40px rgba(0,0,0,.28)}
 .hm-badge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid rgba(244,239,228,.2);padding:4px 10px;
   font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,239,228,.72)}
@@ -541,11 +615,17 @@ const ESTILOS = `
 .hm-pais-nombre{margin:12px 0 0;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:#fff}
 .hm-texto{margin:8px 0 0;overflow-wrap:anywhere;font-size:.9rem;line-height:1.6;color:rgba(244,239,228,.82)}
 .hm-suave{color:rgba(244,239,228,.6)}
-.hm-lista{list-style:none;margin:14px 0 0;padding:0 4px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 16px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(217,189,139,.45) transparent}
+.hm-vp{flex:1 1 auto;min-height:0;margin-top:14px;overflow:hidden;outline:none}
+.hm-vp[data-anima="true"]{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 88%,transparent 100%)}
+.hm-vp:focus-visible{box-shadow:0 0 0 2px rgba(242,223,174,.8);border-radius:10px}
+.hm-pista{display:flex;flex-direction:column}
+.hm-pista[data-anima="true"]{animation:hm-lista-sube var(--dur,14s) linear infinite;will-change:transform}
+.hm-vp:hover .hm-pista,.hm-vp:focus-within .hm-pista{animation-play-state:paused}
+.hm-lista{list-style:none;margin:0;padding:0 4px 12px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 16px}
+@keyframes hm-lista-sube{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 .hm-lista li{animation:hm-sube .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k,0)*70ms);display:flex;align-items:center;gap:12px;min-width:0;font-size:.9rem;font-weight:600;color:#fff}
 .hm-lista li span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-rapidos{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-@media(max-width:639px){.hm-panel{height:calc(11.5rem + var(--f1,1)*2.9rem)}}
 .hm-chip{flex:0 0 auto;border-radius:999px;border:1px solid rgba(244,239,228,.16);background:transparent;padding:7px 13px;
   font:500 12px Inter,ui-sans-serif,system-ui,sans-serif;color:rgba(244,239,228,.78);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
 .hm-chip:hover{border-color:rgba(217,189,139,.6);color:#fff}
