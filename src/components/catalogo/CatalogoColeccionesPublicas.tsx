@@ -50,7 +50,7 @@ export function CatalogoColeccionesPublicas({
               key={copia + "-" + collectionSlug}
               to="/$slug/coleccion/$coleccion"
               params={{ slug, coleccion: collectionSlug }}
-              className="group min-w-0 flex-[0_0_84%] overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)] sm:flex-[0_0_48%] lg:flex-[0_0_calc((100%-48px)/4)]"
+              className="group min-w-0 flex-[0_0_84%] overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)] sm:flex-[0_0_48%] lg:flex-[0_0_calc((100%_-_3rem)/4)]"
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                 {collectionImage ? (
