@@ -638,22 +638,16 @@ function CatalogoPublicoPage() {
   );
   useEffect(() => {
     const track = carruselCategoriasRef.current;
-    const total = productosPorCategoria.length;
-    if (!track || total < 2) return;
-    let frame = 0;
-    const centrarTarjeta = (card: HTMLElement, behavior: ScrollBehavior = "smooth") => {
-      track.scrollTo({
-        left: card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2,
-        behavior,
-      });
-    };
-    const detectarActiva = () => {
+    if (!track || productosPorCategoria.length < 2) return;
+    const centerActiveCard = () => {
       const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
-      const center = track.scrollLeft + track.clientWidth / 2;
-      let nearestIndex = -1;
+      const trackRect = track.getBoundingClientRect();
+      const center = trackRect.left + track.clientWidth / 2;
+      let nearestIndex = 0;
       let nearestDistance = Number.POSITIVE_INFINITY;
       cards.forEach((card, index) => {
-        const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center);
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center);
         if (distance < nearestDistance) {
           nearestDistance = distance;
           nearestIndex = index;
@@ -661,28 +655,26 @@ function CatalogoPublicoPage() {
       });
       const activeCard = cards[nearestIndex];
       if (!activeCard) return;
-      let renderIndex = Number(activeCard.dataset.categoryIndex);
-      if (!Number.isFinite(renderIndex)) return;
-      // Reubica cada vuelta en la secuencia central antes de agotar las copias.
-      // El mismo elemento conserva exactamente su posición visual; solo cambia su índice DOM.
-      if (renderIndex < total * 2 || renderIndex >= total * 3) {
-        renderIndex = renderIndex < total * 2 ? renderIndex + total : renderIndex - total;
-        const equivalentCard = track.querySelector<HTMLElement>('[data-category-index="' + renderIndex + '"]');
-        if (equivalentCard) centrarTarjeta(equivalentCard, "instant");
+      setIndiceCategoriaActiva(nearestIndex);
+      const rect = activeCard.getBoundingClientRect();
+      const correction = rect.left + rect.width / 2 - center;
+      if (Math.abs(correction) > 1) {
+        track.scrollTo({ left: track.scrollLeft + correction, behavior: "instant" });
       }
-      setIndiceCategoriaActiva(renderIndex);
     };
-    const initialFrame = window.requestAnimationFrame(() => {
-      const initialCard = track.querySelector<HTMLElement>('[data-category-index="' + total * 2 + '"]');
+    track.addEventListener("scrollend", centerActiveCard);
+    const frame = window.requestAnimationFrame(() => {
+      const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
+      const initialCard = cards[1];
       if (!initialCard) return;
-      centrarTarjeta(initialCard, "instant");
-      setIndiceCategoriaActiva(total * 2);
+      const trackRect = track.getBoundingClientRect();
+      const cardRect = initialCard.getBoundingClientRect();
+      track.scrollLeft += cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2);
+      setIndiceCategoriaActiva(1);
     });
-    track.addEventListener("scrollend", detectarActiva);
     return () => {
-      window.cancelAnimationFrame(initialFrame);
       window.cancelAnimationFrame(frame);
-      track.removeEventListener("scrollend", detectarActiva);
+      track.removeEventListener("scrollend", centerActiveCard);
     };
   }, [productosPorCategoria, slugNormalizado]);
   const { data: portadasColeccionesPublicas = [], isLoading: cargandoColeccionesPublicas } = useQuery({
@@ -1334,24 +1326,21 @@ function CatalogoPublicoPage() {
             <div
               ref={carruselCategoriasRef}
               className="snap-x snap-mandatory items-center gap-3 scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 lg:gap-6"
-              style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "max(5%, calc((100% - 460px) / 2))", paddingBlock: "30px 28px", scrollPaddingInline: "max(5%, calc((100% - 460px) / 2))", perspective: "1800px", transformStyle: "preserve-3d", WebkitOverflowScrolling: "touch" }}
-              onScroll={(event) => { const track = event.currentTarget; const center = track.scrollLeft + track.clientWidth / 2; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]")); let nearestIndex = 0; let nearestDistance = Number.POSITIVE_INFINITY; cards.forEach((card, index) => { const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center); if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; } }); setIndiceCategoriaActiva(Number(cards[nearestIndex]?.dataset.categoryIndex ?? 0)); }}
+              style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "max(5%, calc((100% - 460px) / 2))", paddingBlock: "30px 28px", scrollPaddingInline: "max(5%, calc((100% - 460px) / 2))", WebkitOverflowScrolling: "touch" }}
+              onScroll={(event) => { const track = event.currentTarget; const trackRect = track.getBoundingClientRect(); const center = trackRect.left + track.clientWidth / 2; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]")); let nearestIndex = 0; let nearestDistance = Number.POSITIVE_INFINITY; cards.forEach((card, index) => { const rect = card.getBoundingClientRect(); const distance = Math.abs(rect.left + rect.width / 2 - center); if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; } }); setIndiceCategoriaActiva(nearestIndex); }}
             >
-              {Array.from({ length: 5 }, (_, copia) => productosPorCategoria.map((producto, index) => {
-                const renderIndex = copia * productosPorCategoria.length + index;
-                return (
+              {productosPorCategoria.map((producto, index) => (
                 <Link
                   data-category-card
-                  data-category-index={renderIndex}
-                  key={copia + "-" + producto.categoria}
+                  data-category-index={index}
+                  key={producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
-                  search={embed ? { embed: true } : {}}
-                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] `}
-                  style={{ zIndex: renderIndex === indiceCategoriaActiva ? 100 : 50 - Math.abs(renderIndex - indiceCategoriaActiva), transform: renderIndex === indiceCategoriaActiva ? "translateZ(64px) scale(1.045)" : `translateZ(-${Math.min(150, Math.abs(renderIndex - indiceCategoriaActiva) * 48)}px) rotateY(${renderIndex < indiceCategoriaActiva ? "10deg" : "-10deg"}) scale(${Math.max(0.72, 0.91 - (Math.abs(renderIndex - indiceCategoriaActiva) - 1) * 0.08)})`, transformOrigin: "center center", boxShadow: renderIndex === indiceCategoriaActiva ? "0 22px 48px -30px rgba(126,99,48,.34), 0 5px 16px rgba(31,42,49,.07)" : "0 10px 24px -20px rgba(31,42,49,.16)", borderColor: renderIndex === indiceCategoriaActiva ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
+                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${index === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
+                  style={{ zIndex: index === indiceCategoriaActiva ? 100 : 50 - Math.abs(index - indiceCategoriaActiva), transform: index === indiceCategoriaActiva ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, Math.abs(index - indiceCategoriaActiva) * 22)}px) rotateY(${index < indiceCategoriaActiva ? "7deg" : "-7deg"}) scale(${Math.max(0.64, 0.86 - (Math.abs(index - indiceCategoriaActiva) - 1) * 0.09)})`, boxShadow: index === indiceCategoriaActiva ? "0 22px 48px -30px rgba(126,99,48,.34), 0 5px 16px rgba(31,42,49,.07)" : "0 10px 24px -20px rgba(31,42,49,.16)", borderColor: index === indiceCategoriaActiva ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
-                    {(portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen) ? <CatalogoStorageImage src={portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen || ""} alt={producto.categoria} width={460} height={460} loading="lazy" decoding="async" fetchPriority="low" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} quality={74} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
+                    {(portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen) ? <img src={portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen || undefined} alt={producto.categoria} loading="lazy" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
                   </div>
                   <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#101b1b]/70 via-[#182322]/24 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-5 sm:pb-6">
@@ -1361,15 +1350,14 @@ function CatalogoPublicoPage() {
                     </span>
                   </div>
                 </Link>
-                );
-              })).flat()}
+              ))}
             </div>
             {productos.length > 0 && new Set(productos.map((producto) => producto.categoria)).size > 1 ? (
               <>
                 <button
                   type="button"
                   aria-label="Categoría anterior"
-                  onClick={() => { const track = carruselCategoriasRef.current; const total = productosPorCategoria.length; if (!track || total < 2) return; const nextIndex = indiceCategoriaActiva - 1; const card = track.querySelector<HTMLElement>('[data-category-index="' + nextIndex + '"]'); if (card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva(nextIndex); } }}
+                  onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.max(0, indiceCategoriaActiva - 1) + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.max(0, index - 1)); } }}
                   className="pointer-events-auto absolute left-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-100 place-items-center rounded-full border border-[#b89a5b]/90 bg-[#b89a5b]/95 text-white opacity-100 shadow-[0_5px_18px_rgba(35,29,20,.2)] transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] sm:pointer-events-none sm:scale-90 sm:opacity-0 sm:group-hover/categorias:pointer-events-auto sm:group-hover/categorias:scale-100 sm:group-hover/categorias:opacity-100 sm:group-focus-within/categorias:pointer-events-auto sm:group-focus-within/categorias:scale-100 sm:group-focus-within/categorias:opacity-100 sm:left-2 md:left-[calc(50%-250px)] sm:size-10"
                 >
                   <ChevronLeft className="size-5" />
@@ -1377,7 +1365,7 @@ function CatalogoPublicoPage() {
                 <button
                   type="button"
                   aria-label="Siguiente categoría"
-                  onClick={() => { const track = carruselCategoriasRef.current; const total = productosPorCategoria.length; if (!track || total < 2) return; const nextIndex = indiceCategoriaActiva + 1; const card = track.querySelector<HTMLElement>("[data-category-index=\"" + nextIndex + "\"]"); if (card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva(nextIndex); } }}
+                  onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.min(productosPorCategoria.length - 1, indiceCategoriaActiva + 1) + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.min(productosPorCategoria.length - 1, index + 1)); } }}
                   className="pointer-events-auto absolute right-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-100 place-items-center rounded-full border border-[#b89a5b]/90 bg-[#b89a5b]/95 text-white opacity-100 shadow-[0_5px_18px_rgba(35,29,20,.2)] transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] sm:pointer-events-none sm:scale-90 sm:opacity-0 sm:group-hover/categorias:pointer-events-auto sm:group-hover/categorias:scale-100 sm:group-hover/categorias:opacity-100 sm:group-focus-within/categorias:pointer-events-auto sm:group-focus-within/categorias:scale-100 sm:group-focus-within/categorias:opacity-100 sm:right-2 md:right-[calc(50%-250px)] sm:size-10"
                 >
                   <ChevronRight className="size-5" />
