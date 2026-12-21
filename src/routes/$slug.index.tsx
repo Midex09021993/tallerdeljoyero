@@ -668,11 +668,6 @@ function CatalogoPublicoPage() {
         }
       }
       setIndiceCategoriaActiva(renderIndex);
-      const rect = activeCard.getBoundingClientRect();
-      const correction = rect.left + rect.width / 2 - center;
-      if (Math.abs(correction) > 1) {
-        track.scrollTo({ left: track.scrollLeft + correction, behavior: "instant" });
-      }
     };
     track.addEventListener("scrollend", centerActiveCard);
     const frame = window.requestAnimationFrame(() => {
@@ -1353,7 +1348,7 @@ function CatalogoPublicoPage() {
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
                   className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${renderIndex === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
-                  style={{ zIndex: index === indiceCategoriaActiva ? 100 : 50 - Math.abs(index - indiceCategoriaActiva), transform: index === indiceCategoriaActiva ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, Math.abs(index - indiceCategoriaActiva) * 22)}px) rotateY(${index < indiceCategoriaActiva ? "7deg" : "-7deg"}) scale(${Math.max(0.64, 0.86 - (Math.abs(index - indiceCategoriaActiva) - 1) * 0.09)})`, boxShadow: index === indiceCategoriaActiva ? "0 22px 48px -30px rgba(126,99,48,.34), 0 5px 16px rgba(31,42,49,.07)" : "0 10px 24px -20px rgba(31,42,49,.16)", borderColor: index === indiceCategoriaActiva ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
+                  style={{ zIndex: renderIndex === indiceCategoriaActiva ? 100 : 50 - Math.abs(renderIndex - indiceCategoriaActiva), transform: renderIndex === indiceCategoriaActiva ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, Math.abs(renderIndex - indiceCategoriaActiva) * 22)}px) rotateY(${renderIndex < indiceCategoriaActiva ? "7deg" : "-7deg"}) scale(${Math.max(0.64, 0.86 - (Math.abs(renderIndex - indiceCategoriaActiva) - 1) * 0.09)})`, boxShadow: renderIndex === indiceCategoriaActiva ? "0 22px 48px -30px rgba(126,99,48,.34), 0 5px 16px rgba(31,42,49,.07)" : "0 10px 24px -20px rgba(31,42,49,.16)", borderColor: renderIndex === indiceCategoriaActiva ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {(portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen) ? <img src={portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen || undefined} alt={producto.categoria} loading="lazy" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
@@ -1374,7 +1369,7 @@ function CatalogoPublicoPage() {
                 <button
                   type="button"
                   aria-label="Categoría anterior"
-                  onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + Math.max(0, indiceCategoriaActiva - 1) + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.max(0, index - 1)); } }}
+                  onClick={() => { const track = carruselCategoriasRef.current; const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + indiceCategoriaActiva - 1 + "\"]"); if (track && card) { const trackRect = track.getBoundingClientRect(); const cardRect = card.getBoundingClientRect(); track.scrollTo({ left: track.scrollLeft + cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2), behavior: "smooth" }); setIndiceCategoriaActiva((index) => Math.max(0, index - 1)); } }}
                   className="pointer-events-auto absolute left-1 top-1/2 z-[120] grid size-10 -translate-y-1/2 scale-100 place-items-center rounded-full border border-[#b89a5b]/90 bg-[#b89a5b]/95 text-white opacity-100 shadow-[0_5px_18px_rgba(35,29,20,.2)] transition-all duration-200 hover:border-[#a88745] hover:bg-white hover:text-[#8a6b36] sm:pointer-events-none sm:scale-90 sm:opacity-0 sm:group-hover/categorias:pointer-events-auto sm:group-hover/categorias:scale-100 sm:group-hover/categorias:opacity-100 sm:group-focus-within/categorias:pointer-events-auto sm:group-focus-within/categorias:scale-100 sm:group-focus-within/categorias:opacity-100 sm:left-2 md:left-[calc(50%-250px)] sm:size-10"
                 >
                   <ChevronLeft className="size-5" />
