@@ -25,6 +25,7 @@ import {
   Cloud,
   BrainCircuit,
   Images,
+  Video,
   Menu,
   X,
   LogOut,
@@ -71,7 +72,8 @@ type Seccion = {
     | "/tienda-admin"
     | "/marketplace-ofertas"
     | "/afiliados"
-    | "/pizarra";
+    | "/pizarra"
+    | "/aurum-meet";
   label: string;
   area?: string;
   roles?: Rol[];
@@ -107,6 +109,7 @@ const secciones: Seccion[] = [
   { to: "/catalogo", label: "Catálogo", icono: BookOpen, grupo: "comercial" },
   { to: "/cursos-formacion", label: "Cursos y formación", area: "Cursos y formación", icono: BookOpen, grupo: "aprendizaje" },
   { to: "/aula-formacion", label: "Aula de formación", roles: ["dueno", "gerente", "operario"], icono: GraduationCap, grupo: "aprendizaje" },
+  { to: "/aurum-meet", label: "AURUM MEET", roles: ["dueno", "gerente", "operario"], icono: Video, grupo: "aprendizaje" },
   { to: "/tienda-admin", label: "Tienda FADILAB", roles: ["dueno", "gerente"], icono: ShoppingBag, grupo: "administracion" },
   { to: "/marketplace-ofertas", label: "Ofertas marketplace", roles: ["dueno"], icono: Tag, grupo: "administracion" },
   { to: "/afiliados", label: "Afiliados", icono: Users, grupo: "administracion" },
@@ -272,6 +275,7 @@ function seccionesVisibles(
       s.to === "/agenda" ||
       s.to === "/afiliados" ||
       (s.to === "/aula-formacion" && (roles.includes("gerente") || roles.includes("operario") || roles.includes("dueno"))) ||
+      (s.to === "/aurum-meet" && (roles.includes("gerente") || roles.includes("operario") || roles.includes("dueno"))) ||
       (s.to === "/servicios-externos" && Boolean(modalidades?.serviciosExternosActivos)),
   );
   const perfil = secciones.filter((s) => s.to === "/perfil");
