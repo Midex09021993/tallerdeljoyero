@@ -1139,24 +1139,29 @@ function CatalogoPublicoPage() {
       <section id="inicio" className="relative z-30 h-[clamp(360px,calc(100svh-230px),620px)] w-full overflow-visible border-b border-[#1f1b1815] bg-[#17251f]">
         {imagenesPortada.length ? (
           <div className="group relative h-full min-h-0 w-full overflow-hidden bg-[#17251f]">
-            <img
+            <CatalogoStorageImage
               src={imagenesPortada[indicePortada]}
               alt=""
               aria-hidden="true"
-              width={2400}
-              height={1200}
+              width={1920}
+              height={1080}
+              responsive
+              sizes="100vw"
               draggable={false}
+              decoding="async"
               className="pointer-events-none absolute inset-0 size-full scale-110 object-cover object-center opacity-45 blur-2xl"
             />
-            <img
+            <CatalogoStorageImage
               draggable={false}
               onContextMenu={(event) => event.preventDefault()}
               onDragStart={(event) => event.preventDefault()}
               key={imagenesPortada[indicePortada]}
               src={imagenesPortada[indicePortada]}
               alt={"Portada panorámica de " + config.nombre_publico}
-              width={2400}
-              height={1200}
+              width={1920}
+              height={1080}
+              responsive
+              sizes="100vw"
               loading="eager"
               fetchPriority="high"
               decoding="async"
