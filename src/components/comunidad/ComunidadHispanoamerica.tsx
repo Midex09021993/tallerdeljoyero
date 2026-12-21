@@ -658,7 +658,7 @@ const ESTILOS = `
 .hm-clave-oro{background:#E4CB97}
 .hm-clave-azul{background:#4b6680}
 .hm-logo{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 auto;background:#fff;overflow:hidden}
-.hm-logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.hm-logo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;flex:0 0 auto}
 .hm-logo b{color:#17232d;font-weight:800}
 .hm-logo-sm{width:36px;height:36px;border-radius:10px;padding:3px}
 .hm-logo-lg{width:168px;height:76px;border-radius:14px;padding:8px;border:1px solid #e2e8f0}
