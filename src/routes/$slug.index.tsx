@@ -1340,6 +1340,12 @@ function CatalogoPublicoPage() {
             >
               {Array.from({ length: 5 }, (_, copia) => productosPorCategoria.map((producto, index) => {
                 const renderIndex = copia * productosPorCategoria.length + index;
+                const totalCategorias = productosPorCategoria.length;
+                const indiceActivoLogico = indiceCategoriaActiva % totalCategorias;
+                const distanciaDirecta = Math.abs(index - indiceActivoLogico);
+                const distanciaLogica = Math.min(distanciaDirecta, totalCategorias - distanciaDirecta);
+                const esActivaLogica = distanciaLogica === 0;
+                const ladoLogico = index < indiceActivoLogico ? -1 : 1;
                 return (
                 <Link
                   data-category-card
@@ -1348,7 +1354,7 @@ function CatalogoPublicoPage() {
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
                   className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${renderIndex === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
-                  style={{ zIndex: renderIndex === indiceCategoriaActiva ? 100 : 50 - Math.abs(renderIndex - indiceCategoriaActiva), transform: renderIndex === indiceCategoriaActiva ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, Math.abs(renderIndex - indiceCategoriaActiva) * 22)}px) rotateY(${renderIndex < indiceCategoriaActiva ? "7deg" : "-7deg"}) scale(${Math.max(0.64, 0.86 - (Math.abs(renderIndex - indiceCategoriaActiva) - 1) * 0.09)})`, boxShadow: renderIndex === indiceCategoriaActiva ? "0 22px 48px -30px rgba(126,99,48,.34), 0 5px 16px rgba(31,42,49,.07)" : "0 10px 24px -20px rgba(31,42,49,.16)", borderColor: renderIndex === indiceCategoriaActiva ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
+                  style={{ zIndex: esActivaLogica ? 100 : 50 - distanciaLogica, transform: esActivaLogica ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, distanciaLogica * 22)}px) rotateY(${ladoLogico * 7}deg) scale(${Math.max(0.64, 0.86 - Math.max(0, distanciaLogica - 1) * 0.09)})`, boxShadow: esActivaLogica ? "0 22px 48px -30px rgba(126,99,48,.34), 0 5px 16px rgba(31,42,49,.07)" : "0 10px 24px -20px rgba(31,42,49,.16)", borderColor: esActivaLogica ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
                     {(portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen) ? <img src={portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen || undefined} alt={producto.categoria} loading="lazy" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
