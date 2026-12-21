@@ -63,3 +63,6 @@ verify_jwt = true
 
 [functions.marketplace-pago-webhook]
 verify_jwt = false
+
+[functions.aurum-image-migrator]
+verify_jwt = false # El handler valida JWT y exige rol dueno.
