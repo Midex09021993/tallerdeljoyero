@@ -5,8 +5,8 @@ const faqs = [
   { q: "¿Necesito tener una página web para usar AURUM CATÁLOGO?", a: "No. Puedes comenzar con el catálogo público alojado en AURUM LAB y compartir su enlace con tus clientes." },
   { q: "¿Puedo compartir mi catálogo por WhatsApp?", a: "Sí. El catálogo público permite compartir el enlace y recibir consultas de clientes por los canales de contacto configurados." },
   { q: "¿En qué planes está incluido el catálogo?", a: "El catálogo público está disponible en los planes Emprendedor, Taller y Profesional." },
-  { q: "¿Puedo integrar el catálogo en mi página actual?", a: "Sí. La integración en tu web está incluida con los planes Taller (US$9/mes) y Profesional (US$24/mes). La configuración inicial cuesta US$35, en un solo pago. La habilitación se realizará progresivamente cuando la implementación técnica esté disponible." },
-  { q: "¿Puedo usar mi propio dominio?", a: "Sí. La modalidad con dominio propio será exclusiva del plan Profesional. Puedes contratar el dominio directamente con tu proveedor o solicitar que AURUM LAB gestione su compra por ti. El costo anual del dominio se informará antes de contratarlo y no tendrá una mensualidad adicional de AURUM LAB. La configuración inicial cuesta US$35, en un solo pago." },
+  { q: "¿Puedo integrar el catálogo en mi página actual?", a: "Sí. Puedes solicitar la instalación desde Catálogo si tienes el plan Taller (US$9/mes) o Profesional (US$24/mes). La configuración inicial cuesta US$35, en un solo pago. AURUM LAB revisará tu web, coordinará los accesos técnicos necesarios y realizará la instalación y las pruebas contigo. La fecha de entrega se confirma después de revisar el sitio." },
+  { q: "¿Puedo usar mi propio dominio?", a: "La modalidad de catálogo con dominio propio está en preparación y será exclusiva del plan Profesional. Cuando esté habilitada, podrás contratar el dominio directamente con tu proveedor o solicitar que AURUM LAB gestione su compra. El dominio tendrá su propio costo anual y no habrá una mensualidad adicional de AURUM LAB. La configuración inicial prevista es de US$35, en un solo pago." },
   { q: "¿El catálogo permite cobrar online?", a: "La disponibilidad de un catálogo público no implica que los pagos online estén habilitados. Consulta las funciones vigentes antes de ofrecer medios de pago." },
 ];
 
@@ -135,7 +135,7 @@ function AurumStoresPage() {
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En tu web</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Integra AURUM CATÁLOGO dentro de la web que ya tiene tu joyería y conserva su diseño e identidad. Está incluido en los planes Taller (US$9/mes) y Profesional (US$24/mes). La configuración inicial cuesta US$35, en un solo pago. La habilitación se realizará progresivamente cuando la implementación técnica esté disponible.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Solicita la instalación de AURUM CATÁLOGO dentro de la web que ya tiene tu joyería. Disponible para los planes Taller (US$9/mes) y Profesional (US$24/mes), con configuración inicial de US$35 en un solo pago. AURUM LAB revisará tu sitio, coordinará los accesos técnicos necesarios y realizará la instalación y las pruebas. La entrega se programa después de validar la web y sus requisitos.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Tu catálogo dentro de tu página actual.</li>
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Conserva la identidad visual de tu sitio.</li>
@@ -147,14 +147,14 @@ function AurumStoresPage() {
               <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F0EDE6] px-4 py-3">
                 <span aria-hidden="true" className="text-sm text-[#718096]">⌑</span>
                 <p className="min-w-0 truncate text-sm font-extrabold text-[#00A99E]">tujoyeria.com</p>
-                <span className="ml-auto shrink-0 rounded-full bg-[#F0E8DA] px-2.5 py-1 text-[10px] font-bold text-[#92734B]">Solo Profesional</span>
+                <span className="ml-auto shrink-0 rounded-full bg-[#F0E8DA] px-2.5 py-1 text-[10px] font-bold text-[#92734B]">Próximamente · Profesional</span>
               </div>
               <div className="mt-7 flex items-center gap-3">
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-[#F0E8DA] text-[#92734B]"><Globe2 className="size-5" aria-hidden="true" /></div>
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu dominio</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Tu catálogo funcionará con un dominio propio, como www.tujoyeria.com, conectado a la gestión de AURUM LAB. Esta modalidad será exclusiva del plan Profesional. Puedes contratar el dominio directamente con tu proveedor o solicitar que AURUM LAB gestione su compra por ti. En ambos casos, el dominio se paga según su tarifa anual vigente; te informaremos el costo antes de contratarlo. La configuración inicial cuesta US$35, en un solo pago; no hay una mensualidad adicional por el dominio.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Estamos preparando esta modalidad para que tu catálogo funcione con un dominio propio, como www.tujoyeria.com, conectado a la gestión de AURUM LAB. Será exclusiva del plan Profesional. La activaremos cuando terminemos de validar la configuración técnica de dominios y certificados. Por ahora, no solicites esta modalidad desde el formulario de integración en web existente. Cuando esté disponible, podrás contratar el dominio con tu proveedor o pedirnos que gestionemos su compra. El dominio tendrá un costo anual y la configuración inicial prevista será de US$35, en un solo pago, sin mensualidad adicional de AURUM LAB.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Exclusivo para el plan Profesional.</li>
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Dominio contratado y renovado por ti, con pago anual al proveedor.</li>
@@ -189,7 +189,7 @@ function AurumStoresPage() {
         </div>
         <div className="mt-10 rounded-2xl border border-[#C5A36B]/40 bg-[#F0E8DA] p-5 text-sm leading-6 text-[#293B4A] sm:p-6">
           <strong className="block text-[#182838]">Información importante</strong>
-          El catálogo público está disponible en los planes Emprendedor, Taller y Profesional. La integración en una web existente está incluida en los planes Taller (US$9/mes) y Profesional (US$24/mes), con una configuración inicial de US$35, por única vez. La modalidad con dominio propio será exclusiva del plan Profesional: el cliente contrata y paga su dominio directamente al proveedor, según el precio anual de renovación. La configuración inicial también tiene un único pago de US$35. Estas dos modalidades se habilitarán progresivamente cuando la implementación técnica esté disponible. La publicación de un catálogo no significa que los pagos online estén habilitados.
+          El catálogo público está disponible en los planes Emprendedor, Taller y Profesional. Puedes solicitar la instalación en una web existente con los planes Taller (US$9/mes) y Profesional (US$24/mes); la configuración inicial cuesta US$35, por única vez. AURUM LAB revisará el sitio y coordinará la instalación y las pruebas antes de confirmar la entrega. La modalidad con dominio propio será exclusiva del plan Profesional y continúa en preparación; todavía no está disponible para contratación. La publicación de un catálogo no significa que los pagos online estén habilitados.
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#293B4A]/[0.11] pt-8">
           <div><h2 className="text-xl font-extrabold">Empieza con tu catálogo digital.</h2><p className="mt-1 text-sm text-[#687887]">Disponible en AURUM LAB para planes Taller y Profesional.</p></div>
