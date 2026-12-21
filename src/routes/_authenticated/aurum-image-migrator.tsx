@@ -51,9 +51,32 @@ function AurumImageMigratorPage() {
   const stopRef = useRef(false);
 
   const call = useCallback(async (body: Record<string, unknown>) => {
+    const action = typeof body.action === "string" ? body.action : "desconocida";
     const { data, error: invokeError } = await supabase.functions.invoke("aurum-image-migrator", { body });
-    if (invokeError) throw invokeError;
-    if (data?.error) throw new Error(data.error);
+    if (invokeError) {
+      const context = (invokeError as { context?: Response }).context;
+      let detail = invokeError.message || "Error de comunicación con la Edge Function.";
+      let status = "";
+      if (context && typeof context.clone === "function") {
+        status = " HTTP " + context.status + ".";
+        try {
+          const payload = await context.clone().json() as { error?: unknown; message?: unknown };
+          const serverMessage = typeof payload.error === "string"
+            ? payload.error
+            : typeof payload.message === "string" ? payload.message : "";
+          if (serverMessage) detail = serverMessage;
+        } catch {
+          try {
+            const responseText = await context.clone().text();
+            if (responseText) detail = responseText.slice(0, 500);
+          } catch {
+            // Conserva el mensaje original del SDK si la respuesta no se puede leer.
+          }
+        }
+      }
+      throw new Error("AURUM IMAGE MIGRATOR · acción " + action + ":" + status + " " + detail);
+    }
+    if (data?.error) throw new Error("AURUM IMAGE MIGRATOR · acción " + action + ": " + data.error);
     return data;
   }, []);
 
@@ -102,8 +125,16 @@ function AurumImageMigratorPage() {
             headers: { Authorization: "Bearer " + token, apikey: apiKey, "Content-Type": "image/webp", "x-action": "upload", "x-job-id": job.id, "x-item-id": item.id },
             body: webp,
           });
-          const uploaded = await upload.json();
-          if (!upload.ok || !uploaded.ok) throw new Error(uploaded.error || "No se pudo guardar el WebP.");
+          const uploadText = await upload.text();
+          let uploaded: { ok?: boolean; error?: string } = {};
+          try {
+            uploaded = uploadText ? JSON.parse(uploadText) as { ok?: boolean; error?: string } : {};
+          } catch {
+            throw new Error("La carga WebP devolvió una respuesta no válida (HTTP " + upload.status + ").");
+          }
+          if (!upload.ok || !uploaded.ok) {
+            throw new Error("Carga WebP (HTTP " + upload.status + "): " + (uploaded.error || "No se pudo guardar el archivo."));
+          }
           await call({ action: "apply", job_id: job.id, item_id: item.id });
           converted += 1;
           setMessage("Convertidas y aplicadas: " + converted + ". Errores: " + failed + ".");
