@@ -665,12 +665,13 @@ function CatalogoPublicoPage() {
     track.addEventListener("scrollend", centerActiveCard);
     const frame = window.requestAnimationFrame(() => {
       const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
-      const initialCard = cards[1];
+      const initialIndex = Math.min(2, cards.length - 1);
+      const initialCard = cards[initialIndex];
       if (!initialCard) return;
       const trackRect = track.getBoundingClientRect();
       const cardRect = initialCard.getBoundingClientRect();
       track.scrollLeft += cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2);
-      setIndiceCategoriaActiva(1);
+      setIndiceCategoriaActiva(initialIndex);
     });
     return () => {
       window.cancelAnimationFrame(frame);
