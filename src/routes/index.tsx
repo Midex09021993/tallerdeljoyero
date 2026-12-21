@@ -124,10 +124,10 @@ function PlanesPublicos() {
       destacado: true, accion: "Acceder a la plataforma", href: "/auth" as const,
     },
     {
-      id: "empresarial", nombre: "Empresarial", precioMensual: null, gratis: false,
-      descripcion: "Para talleres con varias personas o sedes.",
-      funciones: ["Funciones para trabajar en equipo", "Gestión de varias sedes", "Recursos para cada taller", "Ayuda para elegir un plan"],
-      destacado: false, accion: "Consultar solución", href: "/auth" as const,
+      id: "empresarial", nombre: "Empresarial", precioMensual: 49, gratis: false,
+      descripcion: "Capacidad ilimitada para organizaciones, equipos y talleres con varias sedes.",
+      funciones: ["Todas las capacidades del plan sin límites", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio incluido sin costo mientras mantengas activo el plan", "Dominio gratis para los primeros 10 clientes Empresariales"],
+      destacado: false, accion: "Contratar plan Empresarial", href: "/auth" as const,
     },
   ];
   return (
