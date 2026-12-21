@@ -639,6 +639,8 @@ function InicioPublico() {
             
             <h1 className="mt-[clamp(12px,1.5vw,24px)] text-[clamp(2rem,3.45vw,3.8rem)] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d]">Sistema de <span key={palabraHero} className="aurum-hero-word mt-1 block min-h-[1.06em] text-[#b58b35]" aria-live="off">{palabraHero}</span> para tu joyería.</h1>
 
+            <p className="mt-4 max-w-[600px] text-[clamp(14px,1.05vw,17px)] leading-relaxed text-[#52616b]">Software integral de gestión, catálogo digital y renderizado 3D para joyerías. Todo lo que necesitas para diseñar, organizar y hacer crecer tu negocio.</p>
+
             <ul className="mt-[clamp(16px,1.8vw,28px)] space-y-[clamp(10px,1.05vw,16px)] text-[clamp(12px,.95vw,15px)] font-medium text-[#25323b]">
               <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Diseña y presenta joyas con <strong>AURUM RENDER</strong>.</span></li>
               <li className="flex items-start gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#fff4c4] text-[#9b7600]"><Check className="size-4" /></span><span>Publica colecciones con <strong>AURUM CATÁLOGO</strong>.</span></li>
