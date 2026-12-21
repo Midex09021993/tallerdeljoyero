@@ -163,7 +163,7 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(bitmap, -dimensiones.width / 2, -dimensiones.height / 2);
       ctx.restore();
-      const blob = await new Promise<Blob>((resolve, reject) => output.toBlob((value) => value ? resolve(value) : reject(new Error("No se pudo generar el WebP.")), "image/webp", 0.9));
+      const blob = await new Promise<Blob>((resolve, reject) => output.toBlob((value) => value ? resolve(value) : reject(new Error("No se pudo generar el WebP.")), "image/webp", 0.84));
       const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
       await onConfirm(new File([blob], base + "-" + formato.width + "x" + formato.height + ".webp", { type: "image/webp", lastModified: Date.now() }));
       setGuardando(false);
