@@ -41,10 +41,10 @@ export function CatalogoColeccionesPublicas({
         onTouchStart={() => setControlesVisibles(true)}
       >
         <div ref={carruselRef} className="overflow-hidden">
-          <div className="flex touch-pan-y gap-4 pb-1">
+          <div className="-ml-4 flex touch-pan-y pb-1">
             {Array.from({ length: 3 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage], index) => {
               return (
-                <div key={copia + "-" + collectionSlug} className="min-w-0 flex-[0_0_84%] sm:flex-[0_0_48%] lg:flex-[0_0_calc((100%_-_3rem)/4)]">
+                <div key={copia + "-" + collectionSlug} className="min-w-0 flex-[0_0_84%] pl-4 sm:flex-[0_0_50%] lg:flex-[0_0_25%]">
                   <Link
                     data-collection-card
                     to="/$slug/coleccion/$coleccion"
