@@ -6,11 +6,11 @@ export const Route = createFileRoute("/comunidad")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/comunidad" }],
     meta: [
-      { title: "Comunidad joyera: talleres y formación | AURUM LAB" },
-      { name: "description", content: "Conecta con talleres, joyerías y propuestas formativas de la comunidad de Taller del Joyero. Explora el directorio, la tienda 3D y los cursos de formación." },
+      { title: "Comunidad Aurum | Comunidad de joyeros y talleres | AURUM LAB" },
+      { name: "description", content: "Conoce Comunidad Aurum: un espacio para joyeros, talleres, diseñadores y profesionales del sector. Conecta, comparte conocimientos, descubre formación y recursos para impulsar tu trabajo." },
       { name: "robots", content: "index, follow" },
       { property: "og:title", content: "Comunidad joyera: talleres y formación | AURUM LAB" },
-      { property: "og:description", content: "Talleres, formación, recursos técnicos y modelos digitales para profesionales de la joyería." },
+      { property: "og:description", content: "Comunidad Aurum reúne a joyeros, talleres, diseñadores y profesionales para conectar, aprender y compartir recursos del sector." },
     ],
   }),
   component: ComunidadPage,
@@ -67,8 +67,18 @@ function ComunidadPage() {
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#ffe99b]/35 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#987400]">El universo AURUM LAB</p>
-          <h1 className="mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Conocimiento y conexiones para el oficio joyero.</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">Accede a recursos técnicos, encuentra profesionales y descubre herramientas y archivos digitales que acompañan el trabajo de tu taller.</p>
+          <h1 className="mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Comunidad Aurum</h1>
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">Comunidad Aurum es el espacio de encuentro de AURUM LAB para conectar a quienes diseñan, fabrican, enseñan y desarrollan negocios de joyería. Reúne talleres, joyerías, diseñadores CAD, estudiantes, docentes y proveedores vinculados al oficio.</p>
+          <div className="mt-7 grid max-w-4xl gap-4 sm:grid-cols-2">
+            <article className="rounded-2xl border border-slate-200 bg-white/85 p-5">
+              <h2 className="text-base font-bold">¿Quién puede unirse?</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Joyeros, propietarios de talleres, marcas, diseñadores CAD 3D, estudiantes, formadores y profesionales que aportan al ecosistema joyero.</p>
+            </article>
+            <article className="rounded-2xl border border-slate-200 bg-white/85 p-5">
+              <h2 className="text-base font-bold">Beneficios de la comunidad</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Descubre talleres y profesionales, accede a formación y recursos técnicos, explora diseños digitales y encuentra oportunidades para compartir conocimientos y dar visibilidad a tu trabajo.</p>
+            </article>
+          </div>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/cursos-diseno-3d" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#17232d] px-5 text-sm font-semibold text-white transition hover:bg-[#293b49]">Conocer el curso <ArrowRight className="size-4" /></Link>
             <Link to="/directorio" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-[#17232d] transition hover:border-[#d4aa19]">Encontrar talleres</Link>
