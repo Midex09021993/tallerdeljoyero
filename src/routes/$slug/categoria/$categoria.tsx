@@ -124,7 +124,7 @@ function CategoriaPublicaPage() {
               {menuAbierto ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
             <Link to="/$slug" params={{ slug: catalogoSlug }} search={embed ? { embed: true } : {}} aria-label={"Inicio de " + config.nombre_publico} className="flex min-w-0 items-center gap-2.5">
-              {config.logo_url && !logoError ? <img src={config.logo_url} alt="" onError={() => setLogoError(true)} className="h-8 max-w-[54px] object-contain sm:h-9 sm:max-w-[64px]" /> : null}
+              {config.logo_url && !logoError ? <CatalogoStorageImage src={config.logo_url} alt="" width={128} height={72} fit="contain" onError={() => setLogoError(true)} className="h-8 max-w-[54px] object-contain sm:h-9 sm:max-w-[64px]" /> : null}
               <span className="max-w-[190px] truncate font-display text-sm font-semibold text-[#234a38] sm:text-base">{config.nombre_publico}</span>
             </Link>
           </div>
