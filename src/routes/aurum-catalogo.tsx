@@ -97,7 +97,7 @@ function AurumStoresPage() {
           <div className="mx-auto mb-8 max-w-3xl text-center">
             <p className="text-xs font-extrabold uppercase tracking-[.22em] text-[#00A99E]">Tu joyería merece su propio espacio</p>
             <h2 id="formatos-title" className="mt-3 text-3xl font-black tracking-tight text-[#182838] sm:text-4xl">Una tienda digital. La dirección que mejor va con tu marca.</h2>
-            <p className="mt-3 text-base leading-7 text-[#687887]">Comparte tu catálogo desde AURUM LAB o intégralo en la página web que ya utiliza tu joyería.</p>
+            <p className="mt-3 text-base leading-7 text-[#687887]">Elige dónde quieres mostrar tu catálogo: en AURUM LAB, en tu web actual o con tu propio dominio.</p>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-3 lg:gap-6">
@@ -112,11 +112,11 @@ function AurumStoresPage() {
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En AURUM LAB</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Tu catálogo funciona sobre la plataforma de Taller del Joyero y tiene una dirección propia: tallerdeljoyero.com/tujoyeria.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Publica tus joyas en AURUM LAB y comparte tu catálogo con tus clientes.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Activación desde tu espacio AURUM LAB.</li>
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Productos, fotografías y colecciones en tu catálogo público.</li>
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Administra tu catálogo desde AURUM LAB.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Actívalo desde tu cuenta.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Muestra tus productos y colecciones.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Actualiza tu catálogo desde un solo lugar.</li>
               </ul>
               <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#293B4A]/[0.08] pt-5">
                 <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-semibold text-[#687887]">Planes</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Emprendedor</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Taller</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Profesional</span></div>
@@ -135,11 +135,11 @@ function AurumStoresPage() {
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En tu web</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Solicita la instalación de AURUM CATÁLOGO dentro de la web que ya tiene tu joyería. Disponible para los planes Taller (US$9/mes) y Profesional (US$24/mes), con configuración inicial de US$35 en un solo pago. AURUM LAB revisará tu sitio, coordinará los accesos técnicos necesarios y realizará la instalación y las pruebas. La entrega se programa después de validar la web y sus requisitos.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Mostramos tu catálogo dentro de la página web que ya tienes. Disponible en los planes Taller y Profesional. La instalación cuesta US$35 por única vez.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Tu catálogo dentro de tu página actual.</li>
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Conserva la identidad visual de tu sitio.</li>
-                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Administra tus productos y colecciones desde AURUM LAB.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Tu catálogo aparece dentro de tu web.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Mantiene el estilo de tu página.</li>
+                <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Gestiona tus productos desde AURUM LAB.</li>
               </ul>
 
             </article>
@@ -154,11 +154,11 @@ function AurumStoresPage() {
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu dominio</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Estamos preparando esta modalidad para que tu catálogo funcione con un dominio propio, como www.tujoyeria.com, conectado a la gestión de AURUM LAB. Estará disponible para el plan Profesional y tendrá un beneficio especial en Empresarial: los primeros 10 clientes de este plan (US$49/mes) recibirán el dominio sin costo mientras mantengan activa su suscripción. En Profesional, el dominio se contrata y renueva con el proveedor, con pago anual. La configuración inicial prevista para esta modalidad es de US$35, en un solo pago. La activaremos cuando terminemos de validar la configuración técnica de dominios y certificados. Por ahora, no solicites esta modalidad desde el formulario de integración en web existente.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Estamos preparando esta opción. Tu catálogo tendrá una dirección propia, como www.tujoyeria.com, y lo seguirás administrando desde AURUM LAB.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Plan Profesional: dominio contratado y renovado por ti, con pago anual al proveedor.</li>
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Plan Empresarial: dominio gratis para los primeros 10 clientes mientras mantengan activa su suscripción de US$49/mes.</li>
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Sin mensualidad adicional de AURUM LAB por usar tu dominio.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Profesional: tú contratas y renuevas tu dominio.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Empresarial: dominio incluido para los primeros 10 clientes.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Sin pago mensual adicional por usar tu dominio.</li>
               </ul>
 
             </article>
@@ -171,13 +171,13 @@ function AurumStoresPage() {
         <div className="mx-auto grid max-w-[1240px] gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:px-12">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#00A99E]">Pensado para el trabajo joyero</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight">Tu catálogo conectado a la gestión de tu taller.</h2>
+            <h2 className="mt-3 text-3xl font-black tracking-tight">Administra todo desde AURUM LAB.</h2>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="flex gap-3"><ShieldCheck className="mt-1 size-5 shrink-0 text-[#00A99E]" aria-hidden="true" /><div><h3 className="font-bold">Una gestión centralizada</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Organiza productos y colecciones desde AURUM LAB.</p></div></div>
             <div className="flex gap-3"><Gem className="mt-1 size-5 shrink-0 text-[#92734B]" aria-hidden="true" /><div><h3 className="font-bold">Presentación de tus joyas</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Da visibilidad a tus fotografías y piezas.</p></div></div>
             <div className="flex gap-3"><Cloud className="mt-1 size-5 shrink-0 text-[#182838]" aria-hidden="true" /><div><h3 className="font-bold">Un enlace para compartir</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Comparte el catálogo en tus canales digitales.</p></div></div>
-            <div className="flex gap-3"><Globe2 className="mt-1 size-5 shrink-0 text-[#00A99E]" aria-hidden="true" /><div><h3 className="font-bold">Opciones para crecer</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Integra tu catálogo en tu web y administra productos y colecciones desde un solo lugar.</p></div></div>
+            <div className="flex gap-3"><Globe2 className="mt-1 size-5 shrink-0 text-[#00A99E]" aria-hidden="true" /><div><h3 className="font-bold">Opciones para crecer</h3><p className="mt-1 text-sm leading-6 text-[#687887]">Elige cómo quieres compartir tu catálogo.</p></div></div>
           </div>
         </div>
       </section>
@@ -189,7 +189,7 @@ function AurumStoresPage() {
         </div>
         <div className="mt-10 rounded-2xl border border-[#C5A36B]/40 bg-[#F0E8DA] p-5 text-sm leading-6 text-[#293B4A] sm:p-6">
           <strong className="block text-[#182838]">Información importante</strong>
-          El catálogo público está disponible en los planes Emprendedor, Taller y Profesional. Puedes solicitar la instalación en una web existente con los planes Taller (US$9/mes) y Profesional (US$24/mes); la configuración inicial cuesta US$35, por única vez. AURUM LAB revisará el sitio y coordinará la instalación y las pruebas antes de confirmar la entrega. La modalidad con dominio propio continúa en preparación. En Profesional, el dominio tendrá costo anual a cargo del cliente; en Empresarial (US$49/mes), los primeros 10 clientes recibirán el dominio gratis mientras mantengan activa su suscripción. La publicación de un catálogo no significa que los pagos online estén habilitados.
+          El catálogo en AURUM LAB está disponible en Emprendedor, Taller y Profesional. La integración en una web existente está disponible en Taller y Profesional y tiene un costo único de US$35. La opción de dominio propio todavía está en preparación. La publicación del catálogo no habilita pagos online.
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#293B4A]/[0.11] pt-8">
           <div><h2 className="text-xl font-extrabold">Empieza con tu catálogo digital.</h2><p className="mt-1 text-sm text-[#687887]">Disponible en AURUM LAB para planes Taller y Profesional.</p></div>
