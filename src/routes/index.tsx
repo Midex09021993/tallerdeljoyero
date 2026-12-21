@@ -1002,8 +1002,7 @@ function InicioPublico() {
           </div>
 
           <div className="relative mx-auto w-full min-w-0 max-w-[690px]">
-            <div className="relative isolate overflow-hidden rounded-[1.75rem] border border-[#d8c99f]/75 bg-[#f8f7f3] shadow-[0_24px_70px_rgba(23,43,64,.13),0_3px_12px_rgba(23,43,64,.05)] ring-1 ring-white/80">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
+            <div className="relative isolate overflow-hidden rounded-[1.65rem]">
               <video
                 className="relative z-10 block aspect-video max-h-[390px] w-full origin-center scale-[1.2] bg-transparent object-contain"
                 poster={catalogoShowcase}
