@@ -1404,7 +1404,23 @@ function CatalogoPublicoPage() {
                   style={{ zIndex: esActivaLogica ? 100 : 50 - distanciaLogica, transform: esActivaLogica ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, distanciaLogica * 22)}px) rotateY(${ladoLogico * 7}deg) scale(${Math.max(0.64, 0.86 - Math.max(0, distanciaLogica - 1) * 0.09)})`, boxShadow: "none", borderColor: esActivaLogica ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
-                    {(portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen) ? <img src={portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen || undefined} alt={producto.categoria} loading="lazy" className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]" style={{ objectPosition: "50% 50%" }} /> : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
+                    {(portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen) ? (
+                      <CatalogoStorageImage
+                        src={portadasCategoriasPorSlug.get(normalizarSlugCategoria(producto.categoria)) || producto.imagen || ""}
+                        alt={producto.categoria}
+                        width={920}
+                        height={920}
+                        quality={78}
+                        responsive
+                        fit="cover"
+                        sizes="(max-width: 768px) 90vw, 460px"
+                        loading={Math.abs(renderIndex - indiceCategoriaActiva) <= 2 ? "eager" : "lazy"}
+                        fetchPriority={renderIndex === indiceCategoriaActiva ? "high" : "auto"}
+                        decoding="async"
+                        className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]"
+                        style={{ objectPosition: "50% 50%" }}
+                      />
+                    ) : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
                   </div>
                   <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#101b1b]/70 via-[#182322]/24 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-5 sm:pb-6">
