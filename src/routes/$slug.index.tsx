@@ -494,7 +494,9 @@ function CatalogoPublicoPage() {
       imagenes_portada: config.imagenes_portada,
       intervalo_portada_segundos: config.intervalo_portada_segundos,
     } : undefined,
-    initialDataUpdatedAt: 0,
+    // El loader ya obtuvo esta configuración en la misma navegación; considérala fresca
+    // durante staleTime para evitar repetir inmediatamente el RPC al hidratar el catálogo.
+    initialDataUpdatedAt: Date.now(),
     queryFn: async () => {
       const { data, error } = await supabase.rpc("obtener_configuracion_portada_publica", { _slug: slugNormalizado });
       if (error) {
