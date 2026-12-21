@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Gem } from "lucide-react";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
@@ -16,27 +17,14 @@ export function CatalogoColeccionesPublicas({
   slug,
   colorColecciones,
 }: CatalogoColeccionesPublicasProps) {
-  const carruselRef = useRef<HTMLDivElement>(null);
+  const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1 });
   const [controlesVisibles, setControlesVisibles] = useState(false);
 
   if (colecciones.length === 0) return null;
 
   const desplazar = (direccion: -1 | 1) => {
-    const track = carruselRef.current;
-    if (!track) return;
-    const anchoTarjeta = track.querySelector<HTMLElement>("[data-collection-card]")?.getBoundingClientRect().width ?? 280;
-    const paso = anchoTarjeta + 16;
-    const maximo = Math.max(0, track.scrollWidth - track.clientWidth);
-    const destino = track.scrollLeft + direccion * paso;
-
-    // Navegación circular: al superar un extremo, continúa desde el opuesto.
-    if (direccion > 0 && destino >= maximo - 2) {
-      track.scrollTo({ left: 0, behavior: "smooth" });
-    } else if (direccion < 0 && destino <= 2) {
-      track.scrollTo({ left: maximo, behavior: "smooth" });
-    } else {
-      track.scrollTo({ left: Math.max(0, Math.min(maximo, destino)), behavior: "smooth" });
-    }
+    if (direccion < 0) carruselApi?.scrollPrev();
+    else carruselApi?.scrollNext();
   };
 
   return (
@@ -54,7 +42,7 @@ export function CatalogoColeccionesPublicas({
       >
         <div
           ref={carruselRef}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex touch-pan-y gap-4 px-1 pb-3"
         >
           {colecciones.map(([collectionSlug, collectionName, collectionImage]) => (
             <Link
@@ -62,7 +50,7 @@ export function CatalogoColeccionesPublicas({
               key={collectionSlug}
               to="/$slug/coleccion/$coleccion"
               params={{ slug, coleccion: collectionSlug }}
-              className="group min-w-0 w-[84%] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)] sm:w-[48%] lg:w-[32%] 2xl:w-[24%]"
+              className="group min-w-0 flex-[0_0_84%] max-w-[340px] overflow-hidden rounded-2xl bg-[#f7f4ef] shadow-[0_14px_38px_rgba(24,40,56,.10)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(24,40,56,.16)] sm:flex-[0_0_48%] lg:flex-[0_0_32%] 2xl:flex-[0_0_24%]"
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
                 {collectionImage ? (
