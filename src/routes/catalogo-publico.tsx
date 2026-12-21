@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Building2, BookOpen, Search, ArrowRight, Award, Medal, Trophy, Sparkles, Crown } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, BookOpen, Search, ArrowRight, Award, Medal, Trophy, Sparkles, Crown, Eye, Heart, Share2, Star } from "lucide-react";
 import { supabasePublic } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/catalogo-publico")({
@@ -42,7 +42,14 @@ export type EntradaPublica = {
   ranking_diamond_position?: number | null;
 };
 
+type MetricaDirectorio = { participante_id: string; vistas: number; me_gusta: number; compartidos: number; valoraciones: number };
+
 export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPublica[] }) {
+  const queryClient = useQueryClient();
+  const [meGustaEnviando, setMeGustaEnviando] = useState<Set<string>>(() => new Set());
+  const [meGustaMarcados, setMeGustaMarcados] = useState<Set<string>>(() => {
+    try { return new Set(JSON.parse(window.localStorage.getItem("aurum-directorio-me-gusta") || "[]") as string[]); } catch { return new Set(); }
+  });
   const [busqueda, setBusqueda] = useState("");
   const [filtro, setFiltro] = useState<"talleres" | "cursos">("talleres");
   const { data = [], isLoading, isError, refetch } = useQuery({
@@ -56,6 +63,37 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
     staleTime: 60_000,
     retry: 1,
   });
+  const { data: metricas = [] } = useQuery({
+    queryKey: ["aurum-directorio-metricas"],
+    queryFn: async () => {
+      const { data, error } = await (supabasePublic as any).rpc("aurum_directorio_metricas_publicas");
+      if (error) throw error;
+      return (data ?? []) as MetricaDirectorio[];
+    },
+    staleTime: 30_000,
+    retry: 1,
+  });
+  const metricasPorParticipante = useMemo(() => new Map(metricas.map((item) => [item.participante_id, item])), [metricas]);
+  const registrarMeGusta = async (participanteId: string, slug: string) => {
+    if (meGustaMarcados.has(participanteId) || meGustaEnviando.has(participanteId)) return;
+    setMeGustaEnviando((actual) => new Set(actual).add(participanteId));
+    try {
+      let visitanteKey = window.localStorage.getItem("aurum-visitante-key");
+      if (!visitanteKey) { visitanteKey = crypto.randomUUID(); window.localStorage.setItem("aurum-visitante-key", visitanteKey); }
+      const { data, error } = await (supabasePublic as any).rpc("aurum_directorio_registrar_evento", { _slug: slug, _visitante_key: visitanteKey, _tipo: "me_gusta" });
+      if (error) throw error;
+      if (data === true) {
+        const siguiente = new Set(meGustaMarcados).add(participanteId);
+        setMeGustaMarcados(siguiente);
+        window.localStorage.setItem("aurum-directorio-me-gusta", JSON.stringify([...siguiente]));
+      }
+      await queryClient.invalidateQueries({ queryKey: ["aurum-directorio-metricas"] });
+    } catch (error) {
+      console.error("[Directorio] No se pudo registrar el me gusta:", error);
+    } finally {
+      setMeGustaEnviando((actual) => { const siguiente = new Set(actual); siguiente.delete(participanteId); return siguiente; });
+    }
+  };
   const entradas = useMemo(() => {
     const q = busqueda.trim().toLocaleLowerCase("es");
     return data.filter((item) => {
@@ -147,6 +185,19 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
               {count !== null ? <span>{count} {count === 1 ? "producto" : "productos"}</span> : <span>Propuesta formativa</span>}
               {website && /^https?:\/\//i.test(website) ? <a href={website} target="_blank" rel="noopener noreferrer" className="truncate text-[#987400] hover:underline">Sitio web</a> : <span>{esCurso ? "Curso" : "Perfil público"}</span>}
             </div>
+            {!esCurso && (() => {
+              const stats = metricasPorParticipante.get(item.participante_id);
+              const vistas = Number(stats?.vistas ?? 0);
+              const meGusta = Number(stats?.me_gusta ?? 0);
+              const compartidos = Number(stats?.compartidos ?? 0);
+              const valoraciones = Number(stats?.valoraciones ?? 0);
+              return <div className="mt-4 grid grid-cols-4 gap-1.5 rounded-xl border border-slate-200 bg-[#fbfaf7] p-2.5" aria-label="Estadísticas públicas del catálogo">
+                <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Eye className="size-4 text-slate-500"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{vistas.toLocaleString("es-PE")}</span><span className="text-[9px] text-slate-500">Vistas</span></div>
+                <button type="button" disabled={!item.slug || meGustaMarcados.has(item.participante_id) || meGustaEnviando.has(item.participante_id)} onClick={() => item.slug && void registrarMeGusta(item.participante_id, item.slug)} aria-label={meGustaMarcados.has(item.participante_id) ? "Ya diste me gusta" : "Dar me gusta"} className="flex min-w-0 flex-col items-center gap-1 rounded-lg text-center transition hover:bg-white disabled:cursor-default"><Heart className={meGustaMarcados.has(item.participante_id) ? "size-4 fill-[#d65a72] text-[#d65a72]" : "size-4 text-[#d65a72]"}/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{meGusta.toLocaleString("es-PE")}</span><span className="text-[9px] text-slate-500">Me gusta</span></button>
+                <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Share2 className="size-4 text-[#987400]"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{compartidos.toLocaleString("es-PE")}</span><span className="text-[9px] text-slate-500">Compartidos</span></div>
+                <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Star className="size-4 text-[#b99a50]"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{valoraciones.toLocaleString("es-PE")}</span><span className="text-[9px] text-slate-500">Valoraciones</span></div>
+              </div>;
+            })()}
             <div className="mt-auto border-t border-slate-200 pt-5">
               {href ? <Link to={href as never} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></Link> : <span className="inline-flex items-center gap-2 text-xs text-slate-500"><Building2 className="size-3.5 shrink-0"/> Perfil público · catálogo no publicado</span>}
             </div>
