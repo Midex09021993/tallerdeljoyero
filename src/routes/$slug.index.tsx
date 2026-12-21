@@ -1497,7 +1497,7 @@ function CatalogoPublicoPage() {
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-5 sm:pb-6">
                     <span className="relative inline-flex max-w-[90%] items-center justify-center overflow-hidden rounded-full border border-[#d8c18b]/55 bg-[#172b2a]/78 px-6 py-2.5 text-center shadow-[0_5px_18px_rgba(12,25,24,.16)] backdrop-blur-lg">
                       <span aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#f3dfaa]/90 to-transparent" />
-                      <h3 className="relative font-display text-lg font-semibold uppercase tracking-[0.14em] text-white sm:text-xl sm:tracking-[0.16em]" style={{ fontFamily: "var(--font-display-family)", textShadow: "0 1px 2px rgba(0,0,0,.35)" }}>{producto.categoria}</h3>
+                      <span className="relative font-display text-lg font-semibold uppercase tracking-[0.14em] text-white sm:text-xl sm:tracking-[0.16em]" style={{ fontFamily: "var(--font-display-family)", textShadow: "0 1px 2px rgba(0,0,0,.35)" }}>{producto.categoria}</span>
                     </span>
                   </div>
                 </Link>
