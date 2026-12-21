@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AgendaDemoRouteImport } from './routes/agenda-demo'
+import { Route as AurumCatalogoRouteImport } from './routes/aurum-catalogo'
 import { Route as AurumDiamondLabRouteImport } from './routes/aurum-diamond-lab'
 import { Route as AurumRenderPublicRouteImport } from './routes/aurum-render-public'
 import { Route as AurumStoresRouteImport } from './routes/aurum-stores'
@@ -37,6 +38,7 @@ import { Route as AuthenticatedAfiliadosRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
 import { Route as AuthenticatedAulaComandosRouteImport } from './routes/_authenticated/aula-comandos'
 import { Route as AuthenticatedAulaFormacionRouteImport } from './routes/_authenticated/aula-formacion'
+import { Route as AuthenticatedAurumImageMigratorRouteImport } from './routes/_authenticated/aurum-image-migrator'
 import { Route as AuthenticatedAurumIntelligenceRouteImport } from './routes/_authenticated/aurum-intelligence'
 import { Route as AuthenticatedAurumRenderRouteImport } from './routes/_authenticated/aurum-render'
 import { Route as AuthenticatedAurumRenderPluginRouteImport } from './routes/_authenticated/aurum-render-plugin'
@@ -72,6 +74,7 @@ import { Route as AuthenticatedTiendaAdminRouteImport } from './routes/_authenti
 import { Route as AuthenticatedVectorizadorLaserRouteImport } from './routes/_authenticated/vectorizador-laser'
 import { Route as AuthenticatedVentasRouteImport } from './routes/_authenticated/ventas'
 import { Route as CCodigoRouteImport } from './routes/c/$codigo'
+import { Route as ComparativaAurumVsAppsDeGestionRouteImport } from './routes/comparativa.aurum-vs-apps-de-gestion'
 import { Route as FormacionSlugRouteImport } from './routes/formacion.$slug'
 import { Route as GuiasSlugRouteImport } from './routes/guias.$slug'
 import { Route as HerramientasPublicasHerramientaRouteImport } from './routes/herramientas-publicas/$herramienta'
@@ -80,6 +83,7 @@ import { Route as RCodigoRouteImport } from './routes/r.$codigo'
 import { Route as TransferIndexRouteImport } from './routes/transfer.index'
 import { Route as TransferTokenRouteImport } from './routes/transfer/$token'
 import { Route as VTokenRouteImport } from './routes/v.$token'
+import { Route as SlugCategoriaCategoriaRouteImport } from './routes/$slug/categoria/$categoria'
 import { Route as SlugColeccionColeccionRouteImport } from './routes/$slug/coleccion/$coleccion'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedContratosIndexRouteImport } from './routes/_authenticated/contratos.index'
@@ -116,19 +120,24 @@ const AgendaDemoRoute = AgendaDemoRouteImport.update({
   path: '/agenda-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AurumCatalogoRoute = AurumCatalogoRouteImport.update({
+  id: '/aurum-catalogo',
+  path: '/aurum-catalogo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AurumDiamondLabRoute = AurumDiamondLabRouteImport.update({
   id: '/aurum-diamond-lab',
   path: '/aurum-diamond-lab',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AurumStoresRoute = AurumStoresRouteImport.update({
-  id: '/aurum-stores',
-  path: '/aurum-stores',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AurumRenderPublicRoute = AurumRenderPublicRouteImport.update({
   id: '/aurum-render-public',
   path: '/aurum-render-public',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AurumStoresRoute = AurumStoresRouteImport.update({
+  id: '/aurum-stores',
+  path: '/aurum-stores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -237,6 +246,12 @@ const AuthenticatedAulaFormacionRoute =
   AuthenticatedAulaFormacionRouteImport.update({
     id: '/aula-formacion',
     path: '/aula-formacion',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAurumImageMigratorRoute =
+  AuthenticatedAurumImageMigratorRouteImport.update({
+    id: '/aurum-image-migrator',
+    path: '/aurum-image-migrator',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAurumIntelligenceRoute =
@@ -429,6 +444,12 @@ const CCodigoRoute = CCodigoRouteImport.update({
   path: '/c/$codigo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComparativaAurumVsAppsDeGestionRoute =
+  ComparativaAurumVsAppsDeGestionRouteImport.update({
+    id: '/comparativa/aurum-vs-apps-de-gestion',
+    path: '/comparativa/aurum-vs-apps-de-gestion',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const FormacionSlugRoute = FormacionSlugRouteImport.update({
   id: '/formacion/$slug',
   path: '/formacion/$slug',
@@ -469,6 +490,11 @@ const VTokenRoute = VTokenRouteImport.update({
   id: '/v/$token',
   path: '/v/$token',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SlugCategoriaCategoriaRoute = SlugCategoriaCategoriaRouteImport.update({
+  id: '/categoria/$categoria',
+  path: '/categoria/$categoria',
+  getParentRoute: () => SlugRoute,
 } as any)
 const SlugColeccionColeccionRoute = SlugColeccionColeccionRouteImport.update({
   id: '/coleccion/$coleccion',
@@ -563,6 +589,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRouteWithChildren
   '/agenda-demo': typeof AgendaDemoRoute
+  '/aurum-catalogo': typeof AurumCatalogoRoute
   '/aurum-diamond-lab': typeof AurumDiamondLabRoute
   '/aurum-render-public': typeof AurumRenderPublicRoute
   '/aurum-stores': typeof AurumStoresRoute
@@ -586,6 +613,7 @@ export interface FileRoutesByFullPath {
   '/agenda': typeof AuthenticatedAgendaRoute
   '/aula-comandos': typeof AuthenticatedAulaComandosRoute
   '/aula-formacion': typeof AuthenticatedAulaFormacionRoute
+  '/aurum-image-migrator': typeof AuthenticatedAurumImageMigratorRoute
   '/aurum-intelligence': typeof AuthenticatedAurumIntelligenceRoute
   '/aurum-render': typeof AuthenticatedAurumRenderRoute
   '/aurum-render-plugin': typeof AuthenticatedAurumRenderPluginRoute
@@ -621,6 +649,7 @@ export interface FileRoutesByFullPath {
   '/vectorizador-laser': typeof AuthenticatedVectorizadorLaserRoute
   '/ventas': typeof AuthenticatedVentasRouteWithChildren
   '/c/$codigo': typeof CCodigoRouteWithChildren
+  '/comparativa/aurum-vs-apps-de-gestion': typeof ComparativaAurumVsAppsDeGestionRoute
   '/formacion/$slug': typeof FormacionSlugRoute
   '/guias/$slug': typeof GuiasSlugRoute
   '/herramientas-publicas/$herramienta': typeof HerramientasPublicasHerramientaRoute
@@ -630,6 +659,7 @@ export interface FileRoutesByFullPath {
   '/v/$token': typeof VTokenRoute
   '/$slug/': typeof SlugIndexRoute
   '/transfer/': typeof TransferIndexRoute
+  '/$slug/categoria/$categoria': typeof SlugCategoriaCategoriaRoute
   '/$slug/coleccion/$coleccion': typeof SlugColeccionColeccionRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/contratos/$id': typeof AuthenticatedContratosIdRoute
@@ -650,8 +680,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agenda-demo': typeof AgendaDemoRoute
+  '/aurum-catalogo': typeof AurumCatalogoRoute
   '/aurum-diamond-lab': typeof AurumDiamondLabRoute
   '/aurum-render-public': typeof AurumRenderPublicRoute
+  '/aurum-stores': typeof AurumStoresRoute
   '/auth': typeof AuthRoute
   '/catalogo-publico': typeof CatalogoPublicoRoute
   '/cliente': typeof ClienteRoute
@@ -672,6 +704,7 @@ export interface FileRoutesByTo {
   '/agenda': typeof AuthenticatedAgendaRoute
   '/aula-comandos': typeof AuthenticatedAulaComandosRoute
   '/aula-formacion': typeof AuthenticatedAulaFormacionRoute
+  '/aurum-image-migrator': typeof AuthenticatedAurumImageMigratorRoute
   '/aurum-intelligence': typeof AuthenticatedAurumIntelligenceRoute
   '/aurum-render': typeof AuthenticatedAurumRenderRoute
   '/aurum-render-plugin': typeof AuthenticatedAurumRenderPluginRoute
@@ -705,6 +738,7 @@ export interface FileRoutesByTo {
   '/vectorizador-laser': typeof AuthenticatedVectorizadorLaserRoute
   '/ventas': typeof AuthenticatedVentasRouteWithChildren
   '/c/$codigo': typeof CCodigoRouteWithChildren
+  '/comparativa/aurum-vs-apps-de-gestion': typeof ComparativaAurumVsAppsDeGestionRoute
   '/formacion/$slug': typeof FormacionSlugRoute
   '/guias/$slug': typeof GuiasSlugRoute
   '/herramientas-publicas/$herramienta': typeof HerramientasPublicasHerramientaRoute
@@ -714,6 +748,7 @@ export interface FileRoutesByTo {
   '/v/$token': typeof VTokenRoute
   '/$slug': typeof SlugIndexRoute
   '/transfer': typeof TransferIndexRoute
+  '/$slug/categoria/$categoria': typeof SlugCategoriaCategoriaRoute
   '/$slug/coleccion/$coleccion': typeof SlugColeccionColeccionRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/contratos/$id': typeof AuthenticatedContratosIdRoute
@@ -737,8 +772,10 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/$slug': typeof SlugRouteWithChildren
   '/agenda-demo': typeof AgendaDemoRoute
+  '/aurum-catalogo': typeof AurumCatalogoRoute
   '/aurum-diamond-lab': typeof AurumDiamondLabRoute
   '/aurum-render-public': typeof AurumRenderPublicRoute
+  '/aurum-stores': typeof AurumStoresRoute
   '/auth': typeof AuthRoute
   '/catalogo-publico': typeof CatalogoPublicoRoute
   '/cliente': typeof ClienteRoute
@@ -759,6 +796,7 @@ export interface FileRoutesById {
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
   '/_authenticated/aula-comandos': typeof AuthenticatedAulaComandosRoute
   '/_authenticated/aula-formacion': typeof AuthenticatedAulaFormacionRoute
+  '/_authenticated/aurum-image-migrator': typeof AuthenticatedAurumImageMigratorRoute
   '/_authenticated/aurum-intelligence': typeof AuthenticatedAurumIntelligenceRoute
   '/_authenticated/aurum-render': typeof AuthenticatedAurumRenderRoute
   '/_authenticated/aurum-render-plugin': typeof AuthenticatedAurumRenderPluginRoute
@@ -794,6 +832,7 @@ export interface FileRoutesById {
   '/_authenticated/vectorizador-laser': typeof AuthenticatedVectorizadorLaserRoute
   '/_authenticated/ventas': typeof AuthenticatedVentasRouteWithChildren
   '/c/$codigo': typeof CCodigoRouteWithChildren
+  '/comparativa/aurum-vs-apps-de-gestion': typeof ComparativaAurumVsAppsDeGestionRoute
   '/formacion/$slug': typeof FormacionSlugRoute
   '/guias/$slug': typeof GuiasSlugRoute
   '/herramientas-publicas/$herramienta': typeof HerramientasPublicasHerramientaRoute
@@ -803,6 +842,7 @@ export interface FileRoutesById {
   '/v/$token': typeof VTokenRoute
   '/$slug/': typeof SlugIndexRoute
   '/transfer/': typeof TransferIndexRoute
+  '/$slug/categoria/$categoria': typeof SlugCategoriaCategoriaRoute
   '/$slug/coleccion/$coleccion': typeof SlugColeccionColeccionRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/contratos/$id': typeof AuthenticatedContratosIdRoute
@@ -826,8 +866,10 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/agenda-demo'
+    | '/aurum-catalogo'
     | '/aurum-diamond-lab'
     | '/aurum-render-public'
+    | '/aurum-stores'
     | '/auth'
     | '/catalogo-publico'
     | '/cliente'
@@ -848,6 +890,7 @@ export interface FileRouteTypes {
     | '/agenda'
     | '/aula-comandos'
     | '/aula-formacion'
+    | '/aurum-image-migrator'
     | '/aurum-intelligence'
     | '/aurum-render'
     | '/aurum-render-plugin'
@@ -883,6 +926,7 @@ export interface FileRouteTypes {
     | '/vectorizador-laser'
     | '/ventas'
     | '/c/$codigo'
+    | '/comparativa/aurum-vs-apps-de-gestion'
     | '/formacion/$slug'
     | '/guias/$slug'
     | '/herramientas-publicas/$herramienta'
@@ -892,6 +936,7 @@ export interface FileRouteTypes {
     | '/v/$token'
     | '/$slug/'
     | '/transfer/'
+    | '/$slug/categoria/$categoria'
     | '/$slug/coleccion/$coleccion'
     | '/.lovable/oauth/consent'
     | '/contratos/$id'
@@ -912,8 +957,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/agenda-demo'
+    | '/aurum-catalogo'
     | '/aurum-diamond-lab'
     | '/aurum-render-public'
+    | '/aurum-stores'
     | '/auth'
     | '/catalogo-publico'
     | '/cliente'
@@ -934,6 +981,7 @@ export interface FileRouteTypes {
     | '/agenda'
     | '/aula-comandos'
     | '/aula-formacion'
+    | '/aurum-image-migrator'
     | '/aurum-intelligence'
     | '/aurum-render'
     | '/aurum-render-plugin'
@@ -967,6 +1015,7 @@ export interface FileRouteTypes {
     | '/vectorizador-laser'
     | '/ventas'
     | '/c/$codigo'
+    | '/comparativa/aurum-vs-apps-de-gestion'
     | '/formacion/$slug'
     | '/guias/$slug'
     | '/herramientas-publicas/$herramienta'
@@ -976,6 +1025,7 @@ export interface FileRouteTypes {
     | '/v/$token'
     | '/$slug'
     | '/transfer'
+    | '/$slug/categoria/$categoria'
     | '/$slug/coleccion/$coleccion'
     | '/.lovable/oauth/consent'
     | '/contratos/$id'
@@ -998,8 +1048,10 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/$slug'
     | '/agenda-demo'
+    | '/aurum-catalogo'
     | '/aurum-diamond-lab'
     | '/aurum-render-public'
+    | '/aurum-stores'
     | '/auth'
     | '/catalogo-publico'
     | '/cliente'
@@ -1020,6 +1072,7 @@ export interface FileRouteTypes {
     | '/_authenticated/agenda'
     | '/_authenticated/aula-comandos'
     | '/_authenticated/aula-formacion'
+    | '/_authenticated/aurum-image-migrator'
     | '/_authenticated/aurum-intelligence'
     | '/_authenticated/aurum-render'
     | '/_authenticated/aurum-render-plugin'
@@ -1055,6 +1108,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vectorizador-laser'
     | '/_authenticated/ventas'
     | '/c/$codigo'
+    | '/comparativa/aurum-vs-apps-de-gestion'
     | '/formacion/$slug'
     | '/guias/$slug'
     | '/herramientas-publicas/$herramienta'
@@ -1064,6 +1118,7 @@ export interface FileRouteTypes {
     | '/v/$token'
     | '/$slug/'
     | '/transfer/'
+    | '/$slug/categoria/$categoria'
     | '/$slug/coleccion/$coleccion'
     | '/.lovable/oauth/consent'
     | '/_authenticated/contratos/$id'
@@ -1087,6 +1142,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   SlugRoute: typeof SlugRouteWithChildren
   AgendaDemoRoute: typeof AgendaDemoRoute
+  AurumCatalogoRoute: typeof AurumCatalogoRoute
   AurumDiamondLabRoute: typeof AurumDiamondLabRoute
   AurumRenderPublicRoute: typeof AurumRenderPublicRoute
   AurumStoresRoute: typeof AurumStoresRoute
@@ -1106,6 +1162,7 @@ export interface RootRouteChildren {
   TiendaRoute: typeof TiendaRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   CCodigoRoute: typeof CCodigoRouteWithChildren
+  ComparativaAurumVsAppsDeGestionRoute: typeof ComparativaAurumVsAppsDeGestionRoute
   FormacionSlugRoute: typeof FormacionSlugRoute
   JoyaTokenRoute: typeof JoyaTokenRoute
   RCodigoRoute: typeof RCodigoRoute
@@ -1148,6 +1205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AgendaDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aurum-catalogo': {
+      id: '/aurum-catalogo'
+      path: '/aurum-catalogo'
+      fullPath: '/aurum-catalogo'
+      preLoaderRoute: typeof AurumCatalogoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/aurum-diamond-lab': {
       id: '/aurum-diamond-lab'
       path: '/aurum-diamond-lab'
@@ -1155,18 +1219,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AurumDiamondLabRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/aurum-stores': {
-    id: '/aurum-stores'
-    path: '/aurum-stores'
-    fullPath: '/aurum-stores'
-    preLoaderRoute: typeof AurumStoresRouteImport
-    parentRoute: typeof rootRouteImport
-  }
-  '/aurum-render-public': {
+    '/aurum-render-public': {
       id: '/aurum-render-public'
       path: '/aurum-render-public'
       fullPath: '/aurum-render-public'
       preLoaderRoute: typeof AurumRenderPublicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aurum-stores': {
+      id: '/aurum-stores'
+      path: '/aurum-stores'
+      fullPath: '/aurum-stores'
+      preLoaderRoute: typeof AurumStoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1314,6 +1378,13 @@ declare module '@tanstack/react-router' {
       path: '/aula-formacion'
       fullPath: '/aula-formacion'
       preLoaderRoute: typeof AuthenticatedAulaFormacionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/aurum-image-migrator': {
+      id: '/_authenticated/aurum-image-migrator'
+      path: '/aurum-image-migrator'
+      fullPath: '/aurum-image-migrator'
+      preLoaderRoute: typeof AuthenticatedAurumImageMigratorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/aurum-intelligence': {
@@ -1561,6 +1632,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CCodigoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/comparativa/aurum-vs-apps-de-gestion': {
+      id: '/comparativa/aurum-vs-apps-de-gestion'
+      path: '/comparativa/aurum-vs-apps-de-gestion'
+      fullPath: '/comparativa/aurum-vs-apps-de-gestion'
+      preLoaderRoute: typeof ComparativaAurumVsAppsDeGestionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/formacion/$slug': {
       id: '/formacion/$slug'
       path: '/formacion/$slug'
@@ -1616,6 +1694,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/v/$token'
       preLoaderRoute: typeof VTokenRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/$slug/categoria/$categoria': {
+      id: '/$slug/categoria/$categoria'
+      path: '/categoria/$categoria'
+      fullPath: '/$slug/categoria/$categoria'
+      preLoaderRoute: typeof SlugCategoriaCategoriaRouteImport
+      parentRoute: typeof SlugRoute
     }
     '/$slug/coleccion/$coleccion': {
       id: '/$slug/coleccion/$coleccion'
@@ -1779,6 +1864,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
   AuthenticatedAulaComandosRoute: typeof AuthenticatedAulaComandosRoute
   AuthenticatedAulaFormacionRoute: typeof AuthenticatedAulaFormacionRoute
+  AuthenticatedAurumImageMigratorRoute: typeof AuthenticatedAurumImageMigratorRoute
   AuthenticatedAurumIntelligenceRoute: typeof AuthenticatedAurumIntelligenceRoute
   AuthenticatedAurumRenderRoute: typeof AuthenticatedAurumRenderRoute
   AuthenticatedAurumRenderPluginRoute: typeof AuthenticatedAurumRenderPluginRoute
@@ -1824,6 +1910,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
   AuthenticatedAulaComandosRoute: AuthenticatedAulaComandosRoute,
   AuthenticatedAulaFormacionRoute: AuthenticatedAulaFormacionRoute,
+  AuthenticatedAurumImageMigratorRoute: AuthenticatedAurumImageMigratorRoute,
   AuthenticatedAurumIntelligenceRoute: AuthenticatedAurumIntelligenceRoute,
   AuthenticatedAurumRenderRoute: AuthenticatedAurumRenderRoute,
   AuthenticatedAurumRenderPluginRoute: AuthenticatedAurumRenderPluginRoute,
@@ -1871,12 +1958,14 @@ const AuthenticatedRouteRouteWithChildren =
 interface SlugRouteChildren {
   SlugProductoRoute: typeof SlugProductoRoute
   SlugIndexRoute: typeof SlugIndexRoute
+  SlugCategoriaCategoriaRoute: typeof SlugCategoriaCategoriaRoute
   SlugColeccionColeccionRoute: typeof SlugColeccionColeccionRoute
 }
 
 const SlugRouteChildren: SlugRouteChildren = {
   SlugProductoRoute: SlugProductoRoute,
   SlugIndexRoute: SlugIndexRoute,
+  SlugCategoriaCategoriaRoute: SlugCategoriaCategoriaRoute,
   SlugColeccionColeccionRoute: SlugColeccionColeccionRoute,
 }
 
@@ -1919,6 +2008,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   SlugRoute: SlugRouteWithChildren,
   AgendaDemoRoute: AgendaDemoRoute,
+  AurumCatalogoRoute: AurumCatalogoRoute,
   AurumDiamondLabRoute: AurumDiamondLabRoute,
   AurumRenderPublicRoute: AurumRenderPublicRoute,
   AurumStoresRoute: AurumStoresRoute,
@@ -1939,6 +2029,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   CCodigoRoute: CCodigoRouteWithChildren,
+  ComparativaAurumVsAppsDeGestionRoute: ComparativaAurumVsAppsDeGestionRoute,
   FormacionSlugRoute: FormacionSlugRoute,
   JoyaTokenRoute: JoyaTokenRoute,
   RCodigoRoute: RCodigoRoute,
