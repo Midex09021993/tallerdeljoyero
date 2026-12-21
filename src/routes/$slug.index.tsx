@@ -439,6 +439,30 @@ function CatalogoPublicoPage() {
     return enlacesCarruselData?.length ? enlacesCarruselData : enlacesDelLoader;
   }, [enlacesCarruselData, rows]);
 
+  const moverEnlaceCarrusel = (direccion: -1 | 1) => {
+    const track = carruselEnlacesRef.current;
+    if (!track) return;
+    const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]"));
+    if (cards.length < 2) return;
+    const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+    const current = cards.reduce((best, card, index) => {
+      const rect = card.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - center);
+      return distance < best.distance ? { index, distance } : best;
+    }, { index: 0, distance: Number.POSITIVE_INFINITY }).index;
+    const next = (current + direccion + cards.length) % cards.length;
+    const card = cards[next];
+    const target = direccion > 0 && next === 0
+      ? 0
+      : direccion < 0 && next === cards.length - 1
+        ? track.scrollWidth - track.clientWidth
+        : track.scrollLeft + card.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    setIndiceCarrusel(next);
+    track.scrollTo({ left: Math.max(0, Math.min(track.scrollWidth - track.clientWidth, target)), behavior: "smooth" });
+  };
+  const enlaceAnteriorHandlers = usePressAndHold(() => moverEnlaceCarrusel(-1));
+  const enlaceSiguienteHandlers = usePressAndHold(() => moverEnlaceCarrusel(1));
+
   const { data: redesSocialesPublicas = { instagram: null, tiktok: null, youtube: null, facebook: null, pinterest: null } } = useQuery({
     queryKey: ["catalogo-redes-sociales-publicas", slugNormalizado],
     enabled: !slugReservado,
@@ -862,7 +886,14 @@ function CatalogoPublicoPage() {
       videos.forEach((video) => {
         if (video !== active) {
           video.pause();
-          video.preload = "none";
+          const card = video.closest<HTMLElement>("[data-carousel-card]");
+          const trackRect = track.getBoundingClientRect();
+          const cardRect = card?.getBoundingClientRect();
+          const distance = cardRect
+            ? Math.abs(cardRect.left + cardRect.width / 2 - (trackRect.left + trackRect.width / 2))
+            : Number.POSITIVE_INFINITY;
+          // Mantener metadatos de las tarjetas cercanas listos sin descargar todos los vídeos.
+          video.preload = distance <= track.clientWidth * 1.25 ? "metadata" : "none";
         }
       });
       if (active && !document.hidden) {
@@ -1416,7 +1447,7 @@ function CatalogoPublicoPage() {
           <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-8 sm:py-10">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div><p className="text-[9px] font-bold uppercase tracking-[.24em] text-[#8a6b36]">Descubre más</p><h2 className="mt-1 font-display text-2xl text-[#30271e]">Un mundo por explorar</h2></div>
-              {enlacesCarruselPublicos.length > 1 ? <div className="flex gap-2"><button type="button" onClick={() => { const track = carruselEnlacesRef.current; if (!track) return; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]")); if (!cards.length) return; const center = track.getBoundingClientRect().left + track.clientWidth / 2; const current = cards.reduce((best, card, index) => { const rect = card.getBoundingClientRect(); const distance = Math.abs(rect.left + rect.width / 2 - center); return distance < best.distance ? { index, distance } : best; }, { index: 0, distance: Number.POSITIVE_INFINITY }).index; const next = (current - 1 + cards.length) % cards.length; setIndiceCarrusel(next); const target = next === cards.length - 1 ? track.scrollWidth - track.clientWidth : Math.max(0, track.scrollLeft + cards[next].getBoundingClientRect().left - track.getBoundingClientRect().left); track.scrollTo({ left: target, behavior: "smooth" }); }} aria-label="Imagen anterior" className="grid size-9 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white shadow-sm transition-colors hover:border-[#a88745] hover:bg-[#a88745]"><ChevronLeft className="size-4" /></button><button type="button" onClick={() => { const track = carruselEnlacesRef.current; if (!track) return; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-carousel-card]")); if (!cards.length) return; const center = track.getBoundingClientRect().left + track.clientWidth / 2; const current = cards.reduce((best, card, index) => { const rect = card.getBoundingClientRect(); const distance = Math.abs(rect.left + rect.width / 2 - center); return distance < best.distance ? { index, distance } : best; }, { index: 0, distance: Number.POSITIVE_INFINITY }).index; const next = (current + 1) % cards.length; setIndiceCarrusel(next); const target = next === 0 ? 0 : Math.min(track.scrollWidth - track.clientWidth, Math.max(0, track.scrollLeft + cards[next].getBoundingClientRect().left - track.getBoundingClientRect().left)); track.scrollTo({ left: target, behavior: "smooth" }); }} aria-label="Imagen siguiente" className="grid size-9 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white shadow-sm transition-colors hover:border-[#a88745] hover:bg-[#a88745]"><ChevronRight className="size-4" /></button></div> : null}
+              {enlacesCarruselPublicos.length > 1 ? <div className="flex gap-2"><button type="button" {...enlaceAnteriorHandlers} aria-label="Imagen anterior" className="grid size-12 place-items-center rounded-full border border-[#f4e5bd]/90 bg-gradient-to-br from-[#cdb477] via-[#ad8e4e] to-[#806333] text-white shadow-[0_8px_20px_rgba(35,29,20,.22),inset_0_1px_0_rgba(255,255,255,.45)] transition-all duration-200 hover:scale-105 hover:border-[#fff0c9] hover:from-[#e0ca91] hover:via-[#b99a5a] hover:to-[#927340] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c9ad70]/35"><ChevronLeft className="size-6 stroke-[2.2]" /></button><button type="button" {...enlaceSiguienteHandlers} aria-label="Imagen siguiente" className="grid size-9 place-items-center rounded-full border border-[#b89a5b] bg-[#b89a5b] text-white shadow-sm transition-colors hover:border-[#a88745] hover:bg-[#a88745]"><ChevronRight className="size-6 stroke-[2.2]" /></button></div> : null}
             </div>
             <div ref={carruselEnlacesRef} className="mx-auto flex w-full items-stretch gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {enlacesCarruselPublicos.map((slide, index) => {
@@ -1425,7 +1456,7 @@ function CatalogoPublicoPage() {
                 const instagramMatch = imageUrl.match(/^https?:\/\/(?:www\.)?instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/i);
                 const instagramEmbedUrl = instagramMatch ? 'https://www.instagram.com/' + instagramMatch[1] + '/' + instagramMatch[2] + '/embed/?autoplay=1&muted=1' : null;
                 const esVideo = slide.tipo_media === "video" || /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(videoUrl);
-                const content = instagramEmbedUrl ? <iframe src={instagramEmbedUrl} title={slide.texto?.trim() || "Publicación de Instagram"} loading="lazy" className="h-full w-full border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /> : esVideo ? <><video src={videoUrl} {...(slide.url_imagen_externa?.trim() ? { poster: slide.url_imagen_externa.trim() } : {})} title={slide.texto?.trim() || "Video del catálogo"} muted playsInline controls preload="none" className="h-full w-full object-cover" /><span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-70" />{slide.texto?.trim() ? <span className="pointer-events-none absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</> : <><img src={imageUrl} alt={slide.texto?.trim() || "Descubre más de esta joyería"} width={720} height={1280} loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</>;
+                const content = instagramEmbedUrl ? <iframe src={instagramEmbedUrl} title={slide.texto?.trim() || "Publicación de Instagram"} loading="lazy" className="h-full w-full border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen /> : esVideo ? <><video src={videoUrl} {...(slide.url_imagen_externa?.trim() ? { poster: slide.url_imagen_externa.trim() } : {})} title={slide.texto?.trim() || "Video del catálogo"} muted playsInline controls preload="metadata" className="h-full w-full object-cover" /><span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-70" />{slide.texto?.trim() ? <span className="pointer-events-none absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</> : <><img src={imageUrl} alt={slide.texto?.trim() || "Descubre más de esta joyería"} width={720} height={1280} loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />{slide.texto?.trim() ? <span className="absolute inset-x-4 bottom-4 text-sm font-semibold text-white drop-shadow">{slide.texto}</span> : null}</>;
                 const className = "group relative block aspect-[9/16] w-[72%] max-w-[260px] shrink-0 snap-start overflow-hidden rounded-2xl bg-[#eee7dc] ring-1 ring-[#1f1b18]/[.06] sm:max-w-none sm:w-[calc(33.333%-0.75rem)] lg:w-[calc(25%-0.75rem)]";
                 return slide.enlace_url?.trim() && !esVideo && !instagramEmbedUrl ? <a data-carousel-card key={imageUrl} href={slide.enlace_url} target={slide.nueva_pestana === false ? undefined : "_blank"} rel={slide.nueva_pestana === false ? undefined : "noopener noreferrer"} className={className}>{content}</a> : <div data-carousel-card key={imageUrl} className={className}>{content}</div>;
               })}
