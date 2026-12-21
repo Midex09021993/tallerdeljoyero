@@ -15,7 +15,6 @@ const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((
 import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
 import catalogoShowcase from "@/assets/Collage de joyería premium en tonos dorados-1.webp";
-const heroTallerConnected = "/taller_del_joyero_web_cabello.webp";
 
 
 
@@ -788,7 +787,17 @@ function InicioPublico() {
               <div className="relative mt-7 overflow-visible rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(23,35,45,.09)] sm:p-4">
                 <div className="relative isolate overflow-visible rounded-[18px] bg-[#101b24]">
                   <div className="aspect-[4/3] w-full rounded-[18px]" aria-hidden="true" />
-                  <img src={heroTallerConnected} alt="Profesional mostrando AURUM LAB en una tablet" width={1200} height={900} className="pointer-events-none absolute inset-0 z-10 h-full w-full max-w-full object-contain object-center" loading="lazy" decoding="async" />
+                  <img
+                    src="/taller_del_joyero_web_cabello-1024.webp"
+                    srcSet="/taller_del_joyero_web_cabello-480.webp 480w, /taller_del_joyero_web_cabello-768.webp 768w, /taller_del_joyero_web_cabello-1024.webp 1024w"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 60vw, 520px"
+                    alt="Profesional mostrando AURUM LAB en una tablet"
+                    width={1024}
+                    height={1024}
+                    className="pointer-events-none absolute inset-0 z-10 h-full w-full max-w-full object-contain object-center"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <div className="absolute inset-x-0 bottom-0 z-20 rounded-b-[18px] bg-gradient-to-t from-[#0b141d]/90 via-[#0b141d]/45 to-transparent p-4 sm:p-5">
                     <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#e8c968]">Ecosistema digital</p>
                     <p className="mt-1 text-sm font-semibold text-white sm:text-base">Del diseño a la organización del taller</p>
