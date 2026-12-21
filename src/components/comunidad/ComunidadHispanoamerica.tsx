@@ -460,6 +460,7 @@ const ESTILOS = `
   grid-template-areas:"head" "map" "info" "logos"}
 @media(min-width:960px){.hm-wrap{padding:96px 48px;gap:24px 64px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   grid-template-areas:"map head" "map info" "logos logos";align-items:center}}
+.hm-info,.hm-head{min-width:0}
 .hm-head{grid-area:head}
 .hm-eyebrow{margin:0;font-size:10px;font-weight:700;letter-spacing:.24em;color:#D9BD8B}
 .hm-titulo{margin:14px 0 0;font-size:clamp(1.9rem,4.4vw,3.1rem);line-height:1.06;font-weight:800;letter-spacing:-.035em;color:#fbf8f1}
@@ -498,16 +499,17 @@ const ESTILOS = `
   .hm-pulso{display:none}
 }
 .hm-info{grid-area:info;display:flex;flex-direction:column;gap:18px;min-width:0}
-.hm-panel{min-height:176px;border:1px solid rgba(197,163,107,.28);border-radius:20px;padding:20px 22px;
+.hm-panel{box-sizing:border-box;height:17.5rem;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(197,163,107,.28);border-radius:20px;padding:20px 22px;
   background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));box-shadow:0 18px 40px rgba(0,0,0,.28)}
 .hm-badge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid rgba(244,239,228,.2);padding:4px 10px;
   font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,239,228,.72)}
 .hm-badge[data-comunidad="true"]{border-color:rgba(217,189,139,.55);color:#F2DFAE}
 .hm-pais-nombre{margin:12px 0 0;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:#fff}
-.hm-texto{margin:8px 0 0;font-size:.9rem;line-height:1.6;color:rgba(244,239,228,.82)}
+.hm-texto{margin:8px 0 0;overflow-wrap:anywhere;font-size:.9rem;line-height:1.6;color:rgba(244,239,228,.82)}
 .hm-suave{color:rgba(244,239,228,.6)}
-.hm-lista{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
-.hm-lista li{display:flex;align-items:center;gap:12px;font-size:.9rem;font-weight:600;color:#fff}
+.hm-lista{list-style:none;margin:14px 0 0;padding:0 4px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 16px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(217,189,139,.45) transparent}
+.hm-lista li{display:flex;align-items:center;gap:12px;min-width:0;font-size:.9rem;font-weight:600;color:#fff}
+.hm-lista li span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-inline:-20px;padding-inline:20px}
 .hm-chips::-webkit-scrollbar{display:none}
 @media(min-width:640px){.hm-chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}}
