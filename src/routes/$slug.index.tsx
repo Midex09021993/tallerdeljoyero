@@ -135,6 +135,7 @@ type CatalogoRow = {
   mostrar_ficha_tecnica: boolean;
   coleccion_slug: string | null;
   coleccion_nombre: string | null;
+  opciones_compra?: Array<{ id: string; nombre: string; tipo: "seleccion" | "texto" | "medida"; opciones?: string[]; unidad?: string; obligatoria?: boolean }> | null;
   coleccion_imagen_portada_url?: string | null;
 };
 
@@ -637,7 +638,7 @@ function CatalogoPublicoPage() {
     return () => window.clearTimeout(timeout);
   }, [campanaBarraActiva, indiceCampanaVisible]);
   useEffect(() => { setLogoError(false); }, [slugNormalizado, config?.logo_url]);
-  const mensajePedido = "Hola, quisiera solicitar este pedido a " + (config?.nombre_publico ?? "") + ":\n\n" + carrito.map((x) => x.cantidad + " x " + x.nombre + " (" + x.codigo + ")" + (x.talla ? " — Talla americana US " + x.talla : "") + (x.tipoEnvio ? " — " + (x.tipoEnvio === "rapido" ? "Envío rápido" : x.tipoEnvio === "fabricacion" ? "Hecho a pedido" : "Entrega por confirmar") + (x.fechaEntregaDesde && x.fechaEntregaHasta ? " (" + x.plazoEntrega + ", llegada estimada " + x.fechaEntregaDesde + " a " + x.fechaEntregaHasta + ")" : " (" + (x.plazoEntrega ?? "Por confirmar") + ")") : "") + (x.precio != null ? " — " + formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : " — precio por confirmar")).join("\n") + "\n\n" + (carritoConPrecio ? "Total referencial: " + formatPrice(totalCarrito, carrito[0]?.moneda ?? "PEN") : "Por favor, confirmen los precios finales.");
+  const mensajePedido = "Hola, quisiera solicitar este pedido a " + (config?.nombre_publico ?? "") + ":\n\n" + carrito.map((x) => x.cantidad + " x " + x.nombre + " (" + x.codigo + ")" + (x.talla ? " — Talla americana US " + x.talla : "") + (Object.values(x.opciones ?? {}).some(Boolean) ? " — Opciones: " + Object.entries(x.opciones ?? {}).filter(([,valor]) => Boolean(valor)).map(([id,valor]) => id + ": " + valor).join(", ") : "") + (x.tipoEnvio ? " — " + (x.tipoEnvio === "rapido" ? "Envío rápido" : x.tipoEnvio === "fabricacion" ? "Hecho a pedido" : "Entrega por confirmar") + (x.fechaEntregaDesde && x.fechaEntregaHasta ? " (" + x.plazoEntrega + ", llegada estimada " + x.fechaEntregaDesde + " a " + x.fechaEntregaHasta + ")" : " (" + (x.plazoEntrega ?? "Por confirmar") + ")") : "") + (x.precio != null ? " — " + formatPrice(x.precio * x.cantidad, x.moneda ?? "PEN") : " — precio por confirmar")).join("\n") + "\n\n" + (carritoConPrecio ? "Total referencial: " + formatPrice(totalCarrito, carrito[0]?.moneda ?? "PEN") : "Por favor, confirmen los precios finales.");
   const productos = useMemo<Producto[]>(() => rows
     .filter((row) => row.producto_id && row.codigo && row.nombre && row.categoria)
     .map((row) => ({
