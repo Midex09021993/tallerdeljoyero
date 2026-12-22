@@ -20,6 +20,7 @@ async function sincronizarPlanTaller(input: {
   estado: string;
   productId: string | null;
   renovo: boolean;
+  env: PaddleEnv;
 }) {
   const { userId, participanteId } = input;
   if (typeof userId !== "string" || typeof participanteId !== "string" || !UUID.test(userId) || !UUID.test(participanteId)) {
@@ -27,6 +28,14 @@ async function sincronizarPlanTaller(input: {
     return;
   }
   const db = await admin();
+  if (input.env === "sandbox") {
+    // Con pagos reales en marcha, un pago de prueba nunca cambia el plan de un taller.
+    const { count, error: liveError } = await db.from("subscriptions").select("id", { count: "exact", head: true }).eq("environment", "live");
+    if (liveError || (count ?? 0) > 0) {
+      console.log("[pagos] evento de prueba: no se cambia el plan porque ya hay pagos reales");
+      return;
+    }
+  }
   const [{ data: cuenta }, { data: perfil }] = await Promise.all([
     db.from("participante_cuentas").select("id").eq("user_id", userId).eq("participante_id", participanteId).eq("estado", "activo").limit(1).maybeSingle(),
     db.from("profiles").select("id").eq("id", userId).eq("participante_id", participanteId).maybeSingle(),
@@ -96,7 +105,7 @@ async function handleSubscriptionCreated(data: any, env: PaddleEnv) {
   if (error) throw new Error(`No se pudo guardar la suscripción: ${error.message}`);
   await sincronizarPlanTaller({
     userId, participanteId: data.customData?.participanteId, evento: "creada",
-    estado: data.status, productId: ids.productId, renovo: false,
+    estado: data.status, productId: ids.productId, renovo: false, env,
   });
 }
 
@@ -133,7 +142,7 @@ async function handleSubscriptionUpdated(data: any, env: PaddleEnv) {
   );
   await sincronizarPlanTaller({
     userId: previa.user_id, participanteId: data.customData?.participanteId, evento: "actualizada",
-    estado: data.status, productId: ids?.productId ?? null, renovo,
+    estado: data.status, productId: ids?.productId ?? null, renovo, env,
   });
 }
 
@@ -150,7 +159,7 @@ async function handleSubscriptionCanceled(data: any, env: PaddleEnv) {
   if (!fila) return;
   await sincronizarPlanTaller({
     userId: fila.user_id, participanteId: data.customData?.participanteId, evento: "cancelada",
-    estado: "canceled", productId: null, renovo: false,
+    estado: "canceled", productId: null, renovo: false, env,
   });
 }
 

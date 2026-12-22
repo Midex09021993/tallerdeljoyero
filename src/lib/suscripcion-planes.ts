@@ -47,7 +47,8 @@ export function decidirPlanTaller(input: {
   } else {
     if (!planSuscripcion || !ESTADOS_VIGENTES.includes(estado)) return null;
     const esReduccion = rangoPlan(planSuscripcion) < rangoPlan(planActual);
-    if (evento === "actualizada" && esReduccion && !renovo) return null;
+    // Una compra nueva nunca rebaja un plan superior ya asignado; una reducción espera a la renovación.
+    if (esReduccion && (evento === "creada" || !renovo)) return null;
     destino = planSuscripcion;
   }
   return destino === planActual ? null : destino;

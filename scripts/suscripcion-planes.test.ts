@@ -9,6 +9,8 @@ describe("Reglas de suscripción AURUM LAB", () => {
 
   test("al pagar, el plan se activa de inmediato", () => {
     expect(decidirPlanTaller({ evento: "creada", estado: "active", planActual: "emprendedor", planSuscripcion: "taller", renovo: false })).toBe("taller");
+    // Una compra nueva no rebaja un plan superior ya asignado al taller.
+    expect(decidirPlanTaller({ evento: "creada", estado: "active", planActual: "empresarial", planSuscripcion: "taller", renovo: false })).toBeNull();
   });
 
   test("la mejora aplica al instante", () => {
