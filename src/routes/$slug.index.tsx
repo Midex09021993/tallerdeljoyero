@@ -1698,8 +1698,23 @@ function CatalogoPublicoPage() {
           {config.direccion_contacto ? <a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(config.direccion_contacto)} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-6 sm:py-8 sm:pl-8"><span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#c8ae77]/55 bg-white/[.04] text-[#d4bc86] transition-colors group-hover:border-[#e0c991] group-hover:bg-white/[.08]"><Pin className="size-[18px] stroke-[1.35]" /></span><span className="min-w-0"><span className="block text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">Visítanos</span><span className="mt-1 block break-words text-sm text-[#203447]">{config.direccion_contacto}</span><span className="mt-1 block text-[10px] font-medium text-[#9b8150]">Ver ubicación ↗</span></span></a> : null}
         </div>
         {config.mapa_google_url && config.mapa_google_url.startsWith("https://www.google.com/maps/embed?") ? (
-          <div className="w-full border-t border-[#b89a62]/20">
-            <iframe title={"Ubicación de " + config.nombre_publico} src={config.mapa_google_url} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="h-[260px] w-full border-0 sm:h-[340px]" />
+          <div className="border-t border-[#b89a62]/15 bg-[#fbfaf7] px-5 py-12 sm:px-8 sm:py-16">
+            <div className="mx-auto max-w-5xl">
+              <div className="mb-6 flex flex-col items-center text-center">
+                <span className="text-[9px] font-semibold uppercase tracking-[.28em] text-[#a58a55]">Será un placer recibirte</span>
+                <h2 className="mt-2 font-display text-3xl text-[#203447] sm:text-4xl">Encuéntranos</h2>
+                {config.direccion_contacto ? <p className="mt-2 max-w-xl text-xs leading-6 text-[#77736d] sm:text-sm">{config.direccion_contacto}</p> : null}
+                <span className="mt-4 h-px w-12 bg-[#b89a62]/70" />
+              </div>
+              <div className="overflow-hidden rounded-[22px] border border-[#d8c9a8]/70 bg-white p-1.5 shadow-[0_18px_50px_-28px_rgba(45,38,25,0.28)] sm:p-2">
+                <div className="overflow-hidden rounded-[16px]">
+                  <iframe title={"Ubicación de " + config.nombre_publico} src={config.mapa_google_url} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="h-[250px] w-full border-0 sm:h-[330px]" />
+                </div>
+              </div>
+              <div className="mt-4 flex justify-center">
+                <a href={config.mapa_google_url.replace("/embed?", "/?")} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#cbb98f]/70 bg-white px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#76613a] shadow-sm transition hover:border-[#9b8150] hover:bg-[#f8f4e9]">Abrir en Google Maps <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
           </div>
         ) : null}
       </section>
