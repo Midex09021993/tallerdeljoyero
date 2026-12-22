@@ -122,6 +122,8 @@ function CotizacionesPage() {
   const [solicitudesCatalogo, setSolicitudesCatalogo] = useState<SolicitudCatalogo[]>([]);
   const [solicitudEnConversion, setSolicitudEnConversion] = useState<SolicitudCatalogo | null>(null);
   const [actualizandoSolicitudId, setActualizandoSolicitudId] = useState<string | null>(null);
+  const [eliminandoSolicitudId, setEliminandoSolicitudId] = useState<string | null>(null);
+  const [solicitudPorEliminar, setSolicitudPorEliminar] = useState<SolicitudCatalogo | null>(null);
   const [errorSolicitud, setErrorSolicitud] = useState("");
   const [errorCargaCotizaciones, setErrorCargaCotizaciones] = useState("");
   const [reintentoCargaCotizaciones, setReintentoCargaCotizaciones] = useState(0);
@@ -390,6 +392,32 @@ function CotizacionesPage() {
     setActualizandoSolicitudId(null);
   }
 
+  async function eliminarSolicitudCatalogo(solicitud: SolicitudCatalogo) {
+    if (!sesion?.esDueno || eliminandoSolicitudId) return;
+    const participantesConAcceso = (sesion.participantes ?? []).map((participante) => participante.id);
+    if (!participantesConAcceso.includes(solicitud.participante_id)) {
+      setErrorSolicitud("No tienes acceso para eliminar esta solicitud.");
+      return;
+    }
+
+    setEliminandoSolicitudId(solicitud.id);
+    setErrorSolicitud("");
+    try {
+      const { error } = await supabase
+        .from("catalogo_solicitudes_cotizacion")
+        .delete()
+        .eq("id", solicitud.id)
+        .eq("participante_id", solicitud.participante_id);
+      if (error) throw error;
+      setSolicitudesCatalogo((actuales) => actuales.filter((item) => item.id !== solicitud.id));
+      setSolicitudPorEliminar(null);
+    } catch (error) {
+      setErrorSolicitud(error instanceof Error ? error.message : "No se pudo eliminar la solicitud del catálogo.");
+    } finally {
+      setEliminandoSolicitudId(null);
+    }
+  }
+
   async function eliminarCotizacion(cotizacion: Cotizacion) {
     if (!sesion?.esDueno || eliminandoId) return;
 
@@ -590,6 +618,18 @@ function CotizacionesPage() {
                       <button type="button" onClick={() => prepararCotizacionDesdeSolicitud(solicitud)} className="rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-gold/15">Crear cotización</button>
                     </> : null}
                     {solicitud.cotizacion_id ? <Link to="/cotizaciones/$id" params={{ id: solicitud.cotizacion_id }} className="rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-xs font-semibold">Ver cotización</Link> : null}
+                    {sesion?.esDueno ? (
+                      <button
+                        type="button"
+                        title={eliminandoSolicitudId === solicitud.id ? "Eliminando…" : "Eliminar solicitud"}
+                        aria-label={eliminandoSolicitudId === solicitud.id ? "Eliminando solicitud" : `Eliminar solicitud de ${solicitud.nombre_cliente}`}
+                        disabled={eliminandoSolicitudId !== null}
+                        onClick={() => { setErrorSolicitud(""); setSolicitudPorEliminar(solicitud); }}
+                        className="inline-flex size-9 items-center justify-center rounded-lg border border-danger/20 text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    ) : null}
                   </div>
                 </article>
               ))}
@@ -602,6 +642,29 @@ function CotizacionesPage() {
             </div>
           )}
         </section>
+        <AlertDialog open={solicitudPorEliminar !== null} onOpenChange={(open) => {
+          if (!open && !eliminandoSolicitudId) setSolicitudPorEliminar(null);
+        }}>
+          <AlertDialogContent className="mx-4 max-w-sm rounded-2xl">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Eliminar solicitud del catálogo</AlertDialogTitle>
+              <AlertDialogDescription>
+                ¿Deseas eliminar definitivamente la solicitud de "{solicitudPorEliminar?.nombre_cliente}"?
+                <span className="mt-2 block font-medium text-destructive">Esta acción no se puede deshacer.</span>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={eliminandoSolicitudId !== null}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={!solicitudPorEliminar || eliminandoSolicitudId !== null}
+                onClick={() => { if (solicitudPorEliminar) void eliminarSolicitudCatalogo(solicitudPorEliminar); }}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {eliminandoSolicitudId ? "Eliminando..." : "Eliminar solicitud"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         <section id="lista-cotizaciones" className="scroll-mt-6 overflow-hidden rounded-2xl border border-gold/15 bg-card shadow-[0_18px_50px_-35px_rgba(0,0,0,.28)]">
           <div className="flex flex-col gap-4 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
