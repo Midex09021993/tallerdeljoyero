@@ -16,10 +16,11 @@ export const Route = createFileRoute("/$slug/")({
   loader: async ({ params }) => {
     const slug = params.slug.trim().toLowerCase();
     if (RESERVED_SLUGS.has(slug)) return [];
-    const [catalogResult, contactResult, portadaResult] = await Promise.all([
+    const [catalogResult, contactResult, portadaResult, mapaResult] = await Promise.all([
       supabase.rpc("obtener_catalogo_publico", { _slug: slug }),
       supabase.rpc("obtener_contacto_catalogo_publico", { _slug: slug }),
       supabase.rpc("obtener_configuracion_portada_publica", { _slug: slug }),
+      supabase.rpc("obtener_mapa_catalogo_publico", { _slug: slug }),
     ]);
     if (catalogResult.error) {
       console.error("[Catálogo público] No se pudo obtener el perfil para SEO:", catalogResult.error);
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/$slug/")({
     const rows = (catalogResult.data ?? []) as CatalogoRow[];
     const contactRaw = Array.isArray(contactResult.data) ? contactResult.data[0] : contactResult.data;
     const contact = contactRaw && typeof contactRaw === "object" ? contactRaw as Record<string, unknown> : {};
+    const mapaGoogleUrl = !mapaResult.error && typeof mapaResult.data === 'string' ? mapaResult.data : null;
     const portadaRaw = Array.isArray(portadaResult.data) ? portadaResult.data[0] : portadaResult.data;
     const portada = !portadaResult.error && portadaRaw && typeof portadaRaw === "object"
       ? portadaRaw as Record<string, unknown>
@@ -42,6 +44,7 @@ export const Route = createFileRoute("/$slug/")({
       telefono_contacto: typeof contact["telefono_contacto"] === "string" ? contact["telefono_contacto"] as string : null,
       email_contacto: typeof contact["email_contacto"] === "string" ? contact["email_contacto"] as string : null,
       direccion_contacto: typeof contact["direccion_contacto"] === "string" ? contact["direccion_contacto"] as string : null,
+      mapa_google_url: mapaGoogleUrl,
     }));
   },
   head: ({ params, loaderData }) => {
@@ -102,6 +105,7 @@ type CatalogoRow = {
   telefono_contacto?: string | null;
   email_contacto?: string | null;
   direccion_contacto?: string | null;
+  mapa_google_url?: string | null;
   redes_sociales?: { instagram?: string | null; tiktok?: string | null; youtube?: string | null; facebook?: string | null; pinterest?: string | null } | null;
   enlaces_carrusel?: { imagen_url: string; url_imagen_externa?: string | null; enlace_url?: string | null; texto?: string | null; nueva_pestana?: boolean; tipo_media?: "imagen" | "video" }[] | null;
   frase_portada: string | null;
@@ -384,10 +388,11 @@ function CatalogoPublicoPage() {
     enabled: !slugReservado,
     initialData: loaderData,
     queryFn: async () => {
-      const [catalogoResult, textoSuperiorResult, contactoResult] = await Promise.all([
+      const [catalogoResult, textoSuperiorResult, contactoResult, mapaResult] = await Promise.all([
         supabase.rpc("obtener_catalogo_publico", { _slug: slugNormalizado }),
         supabase.rpc("obtener_texto_superior_portada_publica", { _slug: slugNormalizado }),
         supabase.rpc("obtener_contacto_catalogo_publico", { _slug: slugNormalizado }),
+        supabase.rpc("obtener_mapa_catalogo_publico", { _slug: slugNormalizado }),
       ]);
       if (catalogoResult.error) throw catalogoResult.error;
       const productosCatalogo = (catalogoResult.data ?? []) as CatalogoRow[];
@@ -396,6 +401,7 @@ function CatalogoPublicoPage() {
       const textoSuperiorPortada = textoSuperiorRow && typeof textoSuperiorRow === "object" && typeof (textoSuperiorRow as Record<string, unknown>)['texto_superior_portada'] === "string"
         ? ((textoSuperiorRow as Record<string, unknown>)['texto_superior_portada'] as string)
         : null;
+      const mapaGoogleUrl = !mapaResult.error && typeof mapaResult.data === 'string' ? mapaResult.data : null;
       const rawContacto = contactoResult.error ? null : contactoResult.data;
       const contactoCandidate = Array.isArray(rawContacto) ? rawContacto[0] : rawContacto;
       const contacto = contactoCandidate && typeof contactoCandidate === "object" ? contactoCandidate as Record<string, unknown> : {};
@@ -405,6 +411,7 @@ function CatalogoPublicoPage() {
         telefono_contacto: typeof contacto['telefono_contacto'] === "string" ? contacto['telefono_contacto'] : null,
         email_contacto: typeof contacto['email_contacto'] === "string" ? contacto['email_contacto'] : null,
         direccion_contacto: typeof contacto['direccion_contacto'] === "string" ? contacto['direccion_contacto'] : null,
+        mapa_google_url: mapaGoogleUrl,
       })) as CatalogoRow[];
     },
     // El catálogo público cambia poco; reduce refetches al volver a la pestaña.
@@ -1747,6 +1754,7 @@ function CatalogoPublicoPage() {
               </ul>
             </nav>
           </div>
+          {config.mapa_google_url && /^https:\/\/www\.google\.com\/maps\/embed\?/.test(config.mapa_google_url) ? <section className="mt-9 grid gap-3"><h2 className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Ubicación y cómo llegar</h2>{config.direccion_contacto ? <p className="text-xs text-[#686761]">{config.direccion_contacto}</p> : null}<div className="overflow-hidden rounded-2xl border border-[#b89a62]/30 bg-white shadow-sm"><iframe title={"Ubicación de " + config.nombre_publico} src={config.mapa_google_url} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="h-[280px] w-full border-0 sm:h-[360px]" /></div><a href={config.mapa_google_url.replace("/embed?", "/?")} target="_blank" rel="noopener noreferrer" className="w-fit text-xs font-semibold text-[#203447] underline decoration-[#b89a62] underline-offset-4">Abrir ubicación en Google Maps ↗</a></section> : null}
           <div className="mt-10 flex flex-col gap-5 border-t border-[#b89a62]/25 pt-5 text-[10px] text-[#77736d] sm:flex-row sm:items-center sm:justify-between">
             <span>© {new Date().getFullYear()} {config.nombre_publico}. Todos los derechos reservados.</span>
             <div className="flex flex-col items-start gap-3 sm:items-end">
