@@ -1386,6 +1386,7 @@ export type Database = {
           imagenes_portada: NonNullable<Json>
           intervalo_portada_segundos: number
           logo_url: string | null
+          mapa_google_url: string | null
           nieve_navidad: boolean
           nombre_publico: string
           participante_id: string
@@ -1418,6 +1419,7 @@ export type Database = {
           imagenes_portada?: NonNullable<Json>
           intervalo_portada_segundos?: number
           logo_url?: string | null
+          mapa_google_url?: string | null
           nieve_navidad?: boolean
           nombre_publico: string
           participante_id: string
@@ -1449,6 +1451,7 @@ export type Database = {
           imagenes_portada?: NonNullable<Json>
           intervalo_portada_segundos?: number
           logo_url?: string | null
+          mapa_google_url?: string | null
           nieve_navidad?: boolean
           nombre_publico?: string
           participante_id?: string
@@ -1538,6 +1541,57 @@ export type Database = {
           },
         ]
       }
+      catalogo_intenciones_pedido: {
+        Row: {
+          cantidad_productos: number
+          catalogo_slug: string
+          created_at: string
+          estado: string
+          id: string
+          items: NonNullable<Json>
+          moneda: string | null
+          origen: string
+          participante_id: string
+          total_referencial: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cantidad_productos: number
+          catalogo_slug: string
+          created_at?: string
+          estado?: string
+          id?: string
+          items: NonNullable<Json>
+          moneda?: string | null
+          origen?: string
+          participante_id: string
+          total_referencial?: number | null
+          updated_at?: string
+        }
+        Update: {
+          cantidad_productos?: number
+          catalogo_slug?: string
+          created_at?: string
+          estado?: string
+          id?: string
+          items?: NonNullable<Json>
+          moneda?: string | null
+          origen?: string
+          participante_id?: string
+          total_referencial?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalogo_intenciones_pedido_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catalogo_productos: {
         Row: {
           acabado: string | null
@@ -1559,7 +1613,7 @@ export type Database = {
           mostrar_precio: boolean
           nombre: string
           notas_internas: string | null
-          opciones_compra: Json
+          opciones_compra: NonNullable<Json>
           orden: number
           participante_id: string
           peso_gramos: number | null
@@ -1594,7 +1648,7 @@ export type Database = {
           mostrar_precio?: boolean
           nombre: string
           notas_internas?: string | null
-          opciones_compra?: Json
+          opciones_compra?: NonNullable<Json>
           orden?: number
           participante_id: string
           peso_gramos?: number | null
@@ -1628,7 +1682,7 @@ export type Database = {
           mostrar_precio?: boolean
           nombre?: string
           notas_internas?: string | null
-          opciones_compra?: Json
+          opciones_compra?: NonNullable<Json>
           orden?: number
           participante_id?: string
           peso_gramos?: number | null
@@ -6280,6 +6334,10 @@ export type Database = {
         Args: { _slug: string; _tipo: string; _visitante_key: string }
         Returns: boolean
       }
+      aurum_directorio_toggle_me_gusta: {
+        Args: { _slug: string; _visitante_key: string }
+        Returns: boolean
+      }
       aurum_emitir_actividad_comunidad: {
         Args: {
           _dedupe_key?: string
@@ -6494,6 +6552,7 @@ export type Database = {
         Returns: string
       }
       es_admin: { Args: { _user_id: string }; Returns: boolean }
+      es_dueno_fadilab: { Args: { _user_id: string }; Returns: boolean }
       es_interno: { Args: { _user_id: string }; Returns: boolean }
       formacion_es_docente: {
         Args: { _participante_id: string }
@@ -6716,10 +6775,6 @@ export type Database = {
         Args: { _slug: string }
         Returns: Json
       }
-      obtener_mapa_catalogo_publico: {
-        Args: { _slug: string }
-        Returns: string
-      }
       obtener_directorio_comunidad_publica: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6809,6 +6864,10 @@ export type Database = {
           color_titulos: string
         }[]
       }
+      obtener_mapa_catalogo_publico: {
+        Args: { _slug: string }
+        Returns: string
+      }
       obtener_marketplace_archivos_publico: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6838,6 +6897,13 @@ export type Database = {
           nombre_archivo: string
           precio_pagado: number
           titulo: string
+        }[]
+      }
+      obtener_opciones_compra_catalogo_publico: {
+        Args: { _slug: string }
+        Returns: {
+          opciones_compra: Json
+          producto_id: string
         }[]
       }
       obtener_paleta_catalogo_publico: {
@@ -6992,6 +7058,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      registrar_intencion_pedido_catalogo: {
+        Args: { _catalogo_slug: string; _items: Json }
+        Returns: string
       }
       registrar_movimiento_produccion: {
         Args: {
