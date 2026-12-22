@@ -1064,7 +1064,7 @@ function InicioPublico() {
 
       <footer id="contacto" className="border-t border-[#b89a58]/25 bg-[#10262d] text-[#d7e0e3]">
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:px-12">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr] lg:gap-16">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1fr_1fr] lg:gap-12">
             <div className="max-w-md">
               <Link to="/" className="inline-flex items-center gap-3 text-white transition-opacity hover:opacity-85" aria-label="AURUM LAB, inicio">
                 <img
@@ -1108,8 +1108,16 @@ function InicioPublico() {
                 <li><Link to="/comunidad" className="transition-colors hover:text-[#d9b76a]">Comunidad</Link></li>
                 <li><Link to="/guias" className="transition-colors hover:text-[#d9b76a]">Guías técnicas</Link></li>
                 <li><a href="mailto:noreply@tallerdeljoyero.com" className="transition-colors hover:text-[#d9b76a]">Escríbenos</a></li>
-                <li><a href="#planes" className="transition-colors hover:text-[#d9b76a]">Planes</a></li>
+                <li><Link to="/precios" className="transition-colors hover:text-[#d9b76a]">Planes y precios</Link></li>
                 <li><Link to="/comparativa/aurum-vs-apps-de-gestion" className="transition-colors hover:text-[#d9b76a]">AURUM vs apps de gestión</Link></li>
+              </ul>
+            </div>
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[.18em] text-white">Información legal</div>
+              <ul className="mt-5 space-y-3.5 text-sm text-[#c0cdd2]">
+                <li><Link to="/privacidad" className="transition-colors hover:text-[#d9b76a]">Política de privacidad</Link></li>
+                <li><Link to="/terminos" className="transition-colors hover:text-[#d9b76a]">Condiciones de servicio</Link></li>
+                <li><Link to="/reembolsos" className="transition-colors hover:text-[#d9b76a]">Política de reembolsos</Link></li>
               </ul>
             </div>
           </div>
