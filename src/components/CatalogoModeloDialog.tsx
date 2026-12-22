@@ -48,6 +48,7 @@ export type CatalogoProductoEditor = {
   ficha_tecnica_url: string | null;
   mostrar_precio: boolean;
   mostrar_ficha_tecnica: boolean;
+  opciones_compra?: OpcionCompra[] | null;
 };
 
 type Props = {
@@ -62,6 +63,8 @@ type Props = {
   initialProject?: ProyectoNubeInicial | null;
   initialPdf?: { nombre: string; ruta: string } | null;
 };
+
+type OpcionCompra = { id: string; nombre: string; tipo: "seleccion" | "texto" | "medida"; opciones: string[]; unidad: string; obligatoria: boolean };
 
 const CATEGORIAS_PREDETERMINADAS = ["Anillos", "Aretes", "Collares", "Pulseras", "Dijes", "Broches", "Sets / Conjuntos", "Otros"] as const;
 
@@ -126,6 +129,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
     tecnica: "", acabado: "", disponibilidad: "Consultar", tiempo_fabricacion_dias: "",
     ficha_tecnica_url: "", notas_internas: "", mostrar_precio: true, mostrar_ficha_tecnica: true,
   });
+  const [opcionesCompra, setOpcionesCompra] = useState<OpcionCompra[]>([]);
   const [subcategoria, setSubcategoria] = useState("");
   const [subcategorias, setSubcategorias] = useState<Array<{ id: string; nombre: string; activo: boolean }>>([]);
   const [cargandoSubcategorias, setCargandoSubcategorias] = useState(false);
@@ -193,6 +197,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
       mostrar_ficha_tecnica: producto?.mostrar_ficha_tecnica ?? true,
     });
     const partesCategoria = (producto?.categoria ?? "").split(" / ");
+    setOpcionesCompra(Array.isArray(producto?.opciones_compra) ? producto.opciones_compra.filter((opcion) => opcion && typeof opcion.id === "string" && typeof opcion.nombre === "string") : []);
     setSubcategoria(partesCategoria.length > 1 ? partesCategoria.slice(1).join(" / ") : "");
     setCarpetaSubida(producto?.id ?? "");
     setProgresoSubida(0);
@@ -516,6 +521,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
         notas_internas: form.notas_internas.trim() || null,
         mostrar_precio: form.mostrar_precio,
         mostrar_ficha_tecnica: form.mostrar_ficha_tecnica,
+        opciones_compra: opcionesCompra.map((opcion) => ({ ...opcion, nombre: opcion.nombre.trim(), opciones: opcion.opciones.map((valor) => valor.trim()).filter(Boolean) })).filter((opcion) => opcion.nombre),
       };
 
       const productoIdActual = producto?.id ?? productoCreadoId;
@@ -728,6 +734,18 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
           ) : null}
 
 
+
+          <section className="grid gap-3 rounded-2xl border border-gold/30 bg-gold/5 p-4">
+            <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-gold">Opciones de compra</p><p className="mt-1 text-xs text-muted-foreground">Configura solo lo que el cliente debe elegir para esta pieza.</p></div><button type="button" onClick={() => setOpcionesCompra(actual => [...actual, { id: crypto.randomUUID(), nombre: "", tipo: "seleccion", opciones: [], unidad: "mm", obligatoria: true }])} className="rounded-xl border border-gold/40 bg-background px-3 py-2 text-xs font-semibold">Añadir opción</button></div>
+            {opcionesCompra.length ? opcionesCompra.map((opcion, index) => <div key={opcion.id} className="grid gap-2 rounded-xl border border-border bg-background p-3 sm:grid-cols-2">
+              <label className="grid gap-1 text-xs font-semibold">Nombre<input value={opcion.nombre} onChange={e => setOpcionesCompra(actual => actual.map((item,i) => i === index ? {...item,nombre:e.target.value} : item))} className={input} placeholder="Ej. Longitud" /></label>
+              <label className="grid gap-1 text-xs font-semibold">Control<select value={opcion.tipo} onChange={e => setOpcionesCompra(actual => actual.map((item,i) => i === index ? {...item,tipo:e.target.value as OpcionCompra["tipo"]} : item))} className={input}><option value="seleccion">Lista de opciones</option><option value="texto">Texto libre</option><option value="medida">Medida numérica</option></select></label>
+              {opcion.tipo === "seleccion" ? <label className="grid gap-1 text-xs font-semibold sm:col-span-2">Alternativas (una por línea)<textarea rows={2} value={opcion.opciones.join("\n")} onChange={e => setOpcionesCompra(actual => actual.map((item,i) => i === index ? {...item,opciones:e.target.value.split("\n")} : item))} className="rounded-xl border border-border bg-background px-3 py-2 text-sm font-normal" placeholder={"18 cm\n20 cm\n22 cm"} /></label> : null}
+              {opcion.tipo === "medida" ? <label className="grid gap-1 text-xs font-semibold">Unidad<input value={opcion.unidad} onChange={e => setOpcionesCompra(actual => actual.map((item,i) => i === index ? {...item,unidad:e.target.value} : item))} className={input} placeholder="mm, cm..." /></label> : null}
+              <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={opcion.obligatoria} onChange={e => setOpcionesCompra(actual => actual.map((item,i) => i === index ? {...item,obligatoria:e.target.checked} : item))} /> Obligatoria</label>
+              <div className="flex justify-end"><button type="button" onClick={() => setOpcionesCompra(actual => actual.filter((_,i) => i !== index))} className="text-xs font-semibold text-destructive">Eliminar opción</button></div>
+            </div>) : <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">Sin opciones adicionales. El cliente podrá añadir la pieza directamente.</p>}
+          </section>
 
           <section className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-gold">Descripción y publicación</p></div>
