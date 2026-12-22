@@ -176,6 +176,7 @@ type LineaCarrito = {
   moneda?: string;
   imagen?: string | null;
   talla?: string | null;
+  opciones?: Record<string, string>;
   tipoEnvio?: string;
   plazoEntrega?: string;
   fechaEntregaDesde?: string;
@@ -185,6 +186,7 @@ type LineaCarrito = {
 function mismaLineaCarrito(a: LineaCarrito, b: LineaCarrito) {
   return a.id === b.id
     && (a.talla ?? "") === (b.talla ?? "")
+    && JSON.stringify(Object.keys(a.opciones ?? {}).sort().map((id) => [id, a.opciones?.[id]])) === JSON.stringify(Object.keys(b.opciones ?? {}).sort().map((id) => [id, b.opciones?.[id]]))
     && (a.tipoEnvio ?? "consultar") === (b.tipoEnvio ?? "consultar");
 }
 
@@ -357,7 +359,7 @@ function CatalogoPublicoPage() {
     const nuevaLinea: LineaCarrito = {
       id: p.id, slug: p.slug, codigo: p.codigo, nombre: p.nombre,
       precio: p.mostrarPrecio ? p.precioDesde : null, moneda: p.moneda,
-      imagen: p.imagen, cantidad: 1, talla: null, tipoEnvio,
+      imagen: p.imagen, cantidad: 1, talla: null, opciones: {}, tipoEnvio,
       plazoEntrega: tipoEnvio === "fabricacion"
         ? (p.tiempoFabricacionDias && p.tiempoFabricacionDias > 0 ? "Fabricación: " + p.tiempoFabricacionDias + " días hábiles; entrega por coordinar" : "Fabricación y entrega por confirmar")
         : tipoEnvio === "rapido" ? "Entrega por coordinar con el taller" : "Por confirmar",
