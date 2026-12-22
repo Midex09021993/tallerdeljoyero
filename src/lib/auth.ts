@@ -111,6 +111,19 @@ export function useSesion(enabled = true) {
         participantes = (data ?? []) as Sesion["participantes"];
       }
 
+      // El dueño vinculado a FADILAB supervisa todos los participantes activos
+      // del ecosistema. La lectura ampliada está protegida también por RLS.
+      const esDuenoFadilab = listaRoles.includes("dueno") &&
+        participantes.some((p) => p.nombre.trim().toLocaleLowerCase("es") === "fadilab");
+      if (esDuenoFadilab) {
+        const { data, error } = await supabase.from("ecosistema_participantes")
+          .select("id, nombre, ciudad, sede_id")
+          .eq("estado", "activo")
+          .order("nombre");
+        if (error) throw error;
+        participantes = (data ?? []) as Sesion["participantes"];
+      }
+
       // Si todavía no existe cuenta explícita en participante_cuentas, usamos
       // temporalmente profiles.participante_id y luego profiles.sede_id para
       // resolver el participante canónico. Esto evita perder la identidad visual
