@@ -12,8 +12,8 @@ type Copo = {
   sprite: number;
 };
 
-const FPS_INTERVALO = 1000 / 30;
-const DPR_MAXIMO = 1.25;
+const FPS_INTERVALO = 1000 / 24;
+const DPR_MAXIMO = 1;
 const RADIOS_SPRITE = [2.5, 3, 3.5, 4.5, 5.5, 6.5];
 
 function crearSprites(): HTMLCanvasElement[] {
@@ -68,7 +68,7 @@ export function CatalogoNieve() {
 
   useEffect(() => {
     const canvas = ref.current;
-    const ctx = canvas?.getContext("2d", { alpha: true, desynchronized: true });
+    const ctx = canvas?.getContext("2d", { alpha: true });
     if (!canvas || !ctx) return;
 
     let ancho = 0;
@@ -127,7 +127,7 @@ export function CatalogoNieve() {
       canvas.style.height = `${alto}px`;
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
 
-      const cantidadBase = ancho < 480 ? 34 : ancho < 700 ? 48 : 88;
+      const cantidadBase = ancho < 480 ? 18 : ancho < 700 ? 28 : 48;
       const cantidad = movimientoReducido ? Math.max(16, Math.round(cantidadBase * 0.7)) : cantidadBase;
       copos = Array.from({ length: cantidad }, () => ({
         x: Math.random() * ancho,
