@@ -561,6 +561,10 @@ function CatalogoPublicoPage() {
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_acento ?? "") ? colorTitulosRow?.color_acento ?? "#668A9C" : "#668A9C";
   const colorColecciones = colorCategorias;
   const config = rows[0] ?? null;
+  const coordenadasMapa = config?.mapa_google_url?.match(/!2m2!1d(-?\\d+(?:\\.\\d+)?)!2d(-?\\d+(?:\\.\\d+)?)/);
+  const destinoGoogleMaps = coordenadasMapa
+    ? `${coordenadasMapa[1]},${coordenadasMapa[2]}`
+    : config?.direccion_contacto || config?.nombre_publico || slugNormalizado;
   // La portada se consulta de forma independiente para que no dependa de que
   // existan productos publicados ni de que el RPC del catálogo devuelva filas.
   const { data: portadaPublica } = useQuery({
@@ -1706,7 +1710,7 @@ function CatalogoPublicoPage() {
               </div>
             </div>
             <div className="mt-4 flex justify-center">
-              <a href={"https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(config.direccion_contacto || config.nombre_publico)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#cbb98f]/70 bg-white px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#76613a] shadow-sm transition hover:border-[#9b8150] hover:bg-[#f8f4e9]">Cómo llegar <span aria-hidden="true">↗</span></a>
+              <a href={"https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destinoGoogleMaps)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#cbb98f]/70 bg-white px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#76613a] shadow-sm transition hover:border-[#9b8150] hover:bg-[#f8f4e9]">Cómo llegar <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </section>
