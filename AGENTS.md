@@ -24,3 +24,7 @@
 ## Navigation
 
 - Desktop nav dropdowns use `src/components/nav/NavDropdown.tsx` (hover bridge + 150 ms cancelable close, click, keyboard, Escape/outside/route close). Why: one consistent, robust pattern instead of ad-hoc mouseleave handlers.
+
+## Pagos
+
+- Suscripciones con Lovable Payments: catálogo y reglas puras en `src/lib/suscripcion-planes.ts`, servidor en `src/lib/paddle.server.ts` y `src/lib/payments.functions.ts`, avisos del proveedor en `src/routes/api/public/payments/webhook.ts` (firma verificada). Solo el webhook cambia `plan_comercial` del taller, tras comprobar que el usuario pertenece a él. Why: el navegador nunca decide el plan.

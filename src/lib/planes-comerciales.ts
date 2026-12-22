@@ -31,7 +31,7 @@ export const PLANES_COMERCIALES: readonly PlanComercial[] = [
   {
     id: "taller",
     nombre: "Taller",
-    precioEtiqueta: "S/ 29 al mes",
+    precioEtiqueta: "US$ 9 al mes",
     estadoComercial: "pago",
     enfoque: "Acceso a las herramientas de gestión, diseño y trabajo de la plataforma con capacidades de uso del plan Taller.",
     capacidadesRelacionadas: ["Clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo"],
@@ -40,7 +40,7 @@ export const PLANES_COMERCIALES: readonly PlanComercial[] = [
   {
     id: "profesional",
     nombre: "Profesional",
-    precioEtiqueta: "S/ 79 al mes",
+    precioEtiqueta: "US$ 24 al mes",
     estadoComercial: "pago",
     enfoque: "Incluye las mismas herramientas que Taller, con mayores capacidades de uso y límites más amplios.",
     capacidadesRelacionadas: ["Clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo"],

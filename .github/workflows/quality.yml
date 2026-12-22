@@ -35,7 +35,7 @@ jobs:
         run: bun test scripts/aurum-stores-dns-txt.test.ts
 
       - name: AURI assistant regression tests
-        run: bun test scripts/auri-interno.test.ts scripts/auri-tts.test.ts scripts/auri-public-rate-limit.test.ts
+        run: bun test scripts/auri-interno.test.ts scripts/auri-tts.test.ts scripts/auri-public-rate-limit.test.ts scripts/suscripcion-planes.test.ts
       - name: AURUM Transfer public rate limit tests
         run: bun test scripts/aurum-transfer-rate-limit.test.ts
       - name: AURUM Transfer authenticated import rate limit tests

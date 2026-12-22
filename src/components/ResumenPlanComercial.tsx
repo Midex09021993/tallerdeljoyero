@@ -5,6 +5,7 @@ import { Gauge, Package, Sparkles, Cloud, FolderOpen, ChevronDown } from "lucide
 import { supabase } from "@/integrations/supabase/client";
 import { obtenerPlanComercial } from "@/lib/planes-comerciales";
 import { useSesion } from "@/lib/auth";
+import { SuscripcionPlan } from "@/components/SuscripcionPlan";
 
 type Cuota = {
   plan_id: string;
@@ -248,6 +249,7 @@ export function ResumenPlanComercial() {
         </div>
         <div className="mt-3 flex items-center justify-between gap-3 text-xs text-[#66645e]"><span>Carpetas compartidas contigo</span><span className="font-semibold tabular-nums">{nube.carpetasCompartidas} · {formatoBytes(nube.bytesCompartidos)} accesibles</span></div>
       </div>
+      <SuscripcionPlan />
       </div>}
     </section>
   );

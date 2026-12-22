@@ -20,3 +20,8 @@
 
 ## AURI interno (correcciones de la auditoría del commit 618772aa)
 - [ ] Aplicar los 10 puntos de la auditoría (privacidad hacia Gemini, sesión verificada, lógica compartida sin contexto MCP falso, pruebas)
+
+## Pagos y suscripciones
+- [x] Planes Taller, Profesional y Empresarial creados (mensual y anual, USD)
+- [x] Checkout, estado de suscripción y cambio de plan en la tarjeta «Suscripción y consumo»
+- [ ] Prueba manual de un pago de prueba (la ventana de pago no se puede automatizar)

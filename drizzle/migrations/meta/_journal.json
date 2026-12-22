@@ -29,6 +29,13 @@
       "when": 1795026037850,
       "tag": "0003_reforzar_codigo_seguimiento_cotizaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797972254847,
+      "tag": "0004_create_subscriptions",
+      "breakpoints": true
     }
   ]
 }
