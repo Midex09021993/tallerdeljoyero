@@ -62,6 +62,7 @@ type CatalogoRow = {
   ficha_tecnica_url: string | null;
   mostrar_precio: boolean;
   mostrar_ficha_tecnica: boolean;
+  opciones_compra?: Array<{ id: string; nombre: string; tipo: "seleccion" | "texto" | "medida"; opciones?: string[]; unidad?: string; obligatoria?: boolean }> | null;
 };
 
 export function CatalogoProductoPublicoPage() {
@@ -94,7 +95,7 @@ export function CatalogoProductoPublicoPage() {
   const [errorSolicitud, setErrorSolicitud] = useState("");
   const [formSolicitud, setFormSolicitud] = useState({ nombre: "", telefono: "", cantidad: 1, mensaje: "" });
   const [compraAbierta, setCompraAbierta] = useState(false);
-  const [tallaSeleccionada, setTallaSeleccionada] = useState("");
+  const [opcionesSeleccionadas, setOpcionesSeleccionadas] = useState<Record<string, string>>({});
   const [tipoEnvio, setTipoEnvio] = useState<"rapido" | "fabricacion" | "consultar">("consultar");
   const [anadidoAlCarrito, setAnadidoAlCarrito] = useState(false);
   const [errorCarrito, setErrorCarrito] = useState("");
@@ -137,11 +138,11 @@ export function CatalogoProductoPublicoPage() {
 
   const agregarProductoAlCarrito = () => {
     if (!item?.producto_id || !config) return;
-    const tallaElegida = esAnillo
-      ? tallaSeleccionada.trim() || (item.talla && TALLAS_AMERICANAS.includes(item.talla as typeof TALLAS_AMERICANAS[number]) ? item.talla : "")
-      : "";
-    if (esAnillo && !tallaElegida) {
-      setErrorCarrito("Indica o selecciona la talla para fabricar el anillo.");
+    const opciones = Array.isArray(item.opciones_compra) ? item.opciones_compra : [];
+    const selecciones = Object.fromEntries(opciones.map((opcion) => [opcion.id, (opcionesSeleccionadas[opcion.id] ?? "").trim()]));
+    const faltante = opciones.find((opcion) => opcion.obligatoria && !selecciones[opcion.id]);
+    if (faltante) {
+      setErrorCarrito("Completa la opción obligatoria: " + faltante.nombre + ".");
       return;
     }
     try {
@@ -149,17 +150,18 @@ export function CatalogoProductoPublicoPage() {
       const raw = window.localStorage.getItem(key);
       const guardado = raw ? JSON.parse(raw) : [];
       const actual = Array.isArray(guardado) ? guardado.filter((x) => x && typeof x.id === "string" && Number.isInteger(x.cantidad) && x.cantidad > 0) : [];
-      const tallaFinal = tallaElegida.trim();
-      const existente = actual.find((x) => x.id === item.producto_id && (x.talla ?? "") === tallaFinal && (x.tipoEnvio ?? "consultar") === tipoEnvio);
+      const opcionesKey = JSON.stringify(Object.keys(selecciones).sort().map((id) => [id, selecciones[id]]));
+      const existente = actual.find((x) => x.id === item.producto_id && JSON.stringify(Object.keys(x.opciones ?? {}).sort().map((id) => [id, x.opciones[id]])) === opcionesKey && (x.tipoEnvio ?? "consultar") === tipoEnvio);
       const linea = {
         id: item.producto_id,
         slug: item.producto_slug ?? productoSlug,
         codigo: item.codigo,
-        nombre: item.nombre + (tallaFinal ? " · Talla " + tallaFinal : ""),
+        nombre: item.nombre,
         precio: item.mostrar_precio && item.precio_desde != null ? item.precio_desde : null,
         moneda: item.moneda ?? "PEN",
         imagen: item.imagen_principal_url ?? undefined,
-        talla: tallaFinal || null,
+        talla: null,
+        opciones: selecciones,
         tipoEnvio,
         plazoEntrega: tipoEnvio === "fabricacion" ? (diasFabricacion ? "Fabricación: " + diasFabricacion + " días hábiles; entrega por coordinar" : "Fabricación y entrega por confirmar") : tipoEnvio === "rapido" ? "Entrega por coordinar con el taller" : "Por confirmar",
         cantidad: 1,
@@ -310,9 +312,9 @@ export function CatalogoProductoPublicoPage() {
               <>
                 <div className="px-5 pt-5"><div className="flex h-48 items-center justify-center overflow-hidden rounded-sm bg-[#f7f7f7]">{item.imagen_principal_url ? <img draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={item.imagen_principal_url} alt={item.nombre} width={640} height={384} className="h-full w-full object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <Box className="size-10 text-[#8a6b36]" />}</div>{imagenes.length > 1 ? <div className="mt-3 flex justify-center gap-2">{imagenes.slice(0, 6).map((url, i) => <span key={url + i} className={"size-1.5 rounded-full " + (i === 0 ? "bg-[#242321]" : "bg-[#c9c6c2]")} />)}</div> : null}<h3 className="mt-5 font-display text-xl leading-snug">{item.nombre}</h3><p className="mt-2 text-lg font-semibold">{precio}</p><div className="my-5 border-t border-[#dedbd7]" /></div>
                 <div className="px-5 pb-5">
-                  {esAnillo ? <div><label htmlFor="talla-joya" className="mb-2 block text-sm text-[#625b54]">Talla americana (US)</label><select id="talla-joya" value={tallaSeleccionada || (item.talla && TALLAS_AMERICANAS.includes(item.talla as typeof TALLAS_AMERICANAS[number]) ? item.talla : "")} onChange={(e) => setTallaSeleccionada(e.target.value)} className="h-11 w-full border border-[#d6d3cf] bg-white px-4 text-sm outline-none focus:border-[#8a6b36]"><option value="">Selecciona una talla</option>{TALLAS_AMERICANAS.map((talla) => <option key={talla} value={talla}>{talla}</option>)}</select><p className="mt-2 text-xs text-[#746b62]">Tallas de referencia: US 3 a US 13, en medios números. Confirma con el taller si necesitas una medida especial.</p></div> : null}
+                  {Array.isArray(item.opciones_compra) ? item.opciones_compra.map((opcion) => <div key={opcion.id} className="mb-4"><label htmlFor={"opcion-"+opcion.id} className="mb-2 block text-sm text-[#625b54]">{opcion.nombre}{opcion.obligatoria ? " · Obligatoria" : " · Opcional"}</label>{opcion.tipo === "seleccion" ? <select id={"opcion-"+opcion.id} value={opcionesSeleccionadas[opcion.id] ?? ""} onChange={(e) => setOpcionesSeleccionadas(actual => ({...actual,[opcion.id]:e.target.value}))} className="h-11 w-full border border-[#d6d3cf] bg-white px-4 text-sm outline-none focus:border-[#8a6b36]"><option value="">Seleccionar</option>{(opcion.opciones ?? []).map((valor) => <option key={valor} value={valor}>{valor}</option>)}</select> : <input id={"opcion-"+opcion.id} type={opcion.tipo === "medida" ? "number" : "text"} min={opcion.tipo === "medida" ? "0" : undefined} step={opcion.tipo === "medida" ? "any" : undefined} value={opcionesSeleccionadas[opcion.id] ?? ""} onChange={(e) => setOpcionesSeleccionadas(actual => ({...actual,[opcion.id]:e.target.value}))} placeholder={opcion.tipo === "medida" ? "Indica la medida" : "Escribe tu preferencia"} className="h-11 w-full border border-[#d6d3cf] bg-white px-4 text-sm outline-none focus:border-[#8a6b36]" />}{opcion.tipo === "medida" && opcion.unidad ? <p className="mt-1 text-xs text-[#746b62]">Unidad: {opcion.unidad}</p> : null}</div>) : null}
                   <div className="mt-5"><p className="mb-3 text-sm font-medium">Tipo de preparación y entrega</p><div className="space-y-2">{puedeEnvioRapido ? <button type="button" onClick={() => setTipoEnvio("rapido")} className={"w-full border p-3 text-left " + (tipoEnvio === "rapido" ? "border-[#8a6b36] bg-[#f7f4ef]" : "border-[#e2dfdb]")}><span className="flex items-center justify-between text-sm font-semibold">Envío rápido</span><span className="mt-1 block text-xs text-[#746b62]">Entrega y transporte por coordinar con el taller.</span></button> : null}{puedeFabricacion ? <button type="button" onClick={() => setTipoEnvio("fabricacion")} className={"w-full border p-3 text-left " + (tipoEnvio === "fabricacion" ? "border-[#8a6b36] bg-[#f7f4ef]" : "border-[#e2dfdb]")}><span className="flex items-center justify-between text-sm font-semibold">Hecho a pedido <span className="text-xs text-[#746b62]">{diasFabricacion ? diasFabricacion + " días hábiles" : "Plazo por confirmar"}</span></span><span className="mt-1 block text-xs text-[#746b62]">Tiempo de fabricación configurado por el taller; transporte por coordinar.</span></button> : null}{esDisponible ? <p className="rounded-lg bg-[#f7f3ea] p-3 text-xs leading-5 text-[#746b62]">Esta pieza figura disponible. El taller confirmará la preparación y la fecha de entrega.</p> : null}{esPorEncargo ? <p className="text-xs text-[#746b62]">Esta pieza se prepara a pedido; el plazo es orientativo y lo confirmará el taller.</p> : null}{requiereConfirmacionEntrega ? <p className="rounded-lg bg-[#f7f3ea] p-3 text-xs leading-5 text-[#746b62]">El taller debe confirmar la disponibilidad y la modalidad de entrega antes de indicar una fecha.</p> : null}{esNoDisponible ? <p className="text-xs text-[#746b62]">El taller ha marcado esta pieza como no disponible.</p> : null}</div></div>
-                  <div className="mt-4 space-y-4 border-y border-[#dedbd7] py-4 text-sm"><div className="flex items-start gap-3"><Truck className="mt-0.5 size-5 shrink-0 text-[#746b62]" /><p className="text-xs leading-5 text-[#746b62]">{tipoEnvio === "fabricacion" ? (diasFabricacion ? "Tiempo de fabricación estimado: " + diasFabricacion + " días hábiles. El transporte y la fecha final de entrega se coordinan con el taller." : "El taller confirmará el tiempo de fabricación, el transporte y la fecha de entrega.") : tipoEnvio === "rapido" ? "La pieza figura disponible. El taller coordinará la preparación, el transporte y la fecha de entrega." : "La disponibilidad, modalidad y fecha de entrega quedan pendientes de confirmación del taller."}</p></div><div className="flex items-start gap-3"><Ruler className="mt-0.5 size-5 shrink-0 text-[#746b62]" /><p>{esAnillo ? "La talla seleccionada y la modalidad de preparación se guardarán en tu carrito." : "La modalidad de preparación se guardará en tu carrito."}</p></div></div>
+                  <div className="mt-4 space-y-4 border-y border-[#dedbd7] py-4 text-sm"><div className="flex items-start gap-3"><Truck className="mt-0.5 size-5 shrink-0 text-[#746b62]" /><p className="text-xs leading-5 text-[#746b62]">{tipoEnvio === "fabricacion" ? (diasFabricacion ? "Tiempo de fabricación estimado: " + diasFabricacion + " días hábiles. El transporte y la fecha final de entrega se coordinan con el taller." : "El taller confirmará el tiempo de fabricación, el transporte y la fecha de entrega.") : tipoEnvio === "rapido" ? "La pieza figura disponible. El taller coordinará la preparación, el transporte y la fecha de entrega." : "La disponibilidad, modalidad y fecha de entrega quedan pendientes de confirmación del taller."}</p></div><div className="flex items-start gap-3"><Ruler className="mt-0.5 size-5 shrink-0 text-[#746b62]" /><p>{"Las opciones seleccionadas y la modalidad de preparación se guardarán en tu carrito."}</p></div></div>
                   {errorCarrito ? <p className="mt-3 text-xs text-red-600">{errorCarrito}</p> : null}<button type="button" onClick={agregarProductoAlCarrito} className="mt-5 w-full rounded-xl border border-[#d8c49b] bg-[#f7f3ea] px-5 py-4 text-xs font-bold uppercase tracking-[.12em] text-[#3b3328] transition hover:bg-[#efe6d5]">Añadir al carrito</button><p className="mt-3 text-center text-xs leading-5 text-[#746b62]">El carrito no realiza cobros. El taller confirmará precio final, disponibilidad y entrega.</p>
                 </div>
               </>
