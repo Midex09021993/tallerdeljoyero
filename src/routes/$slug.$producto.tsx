@@ -162,6 +162,7 @@ export function CatalogoProductoPublicoPage() {
         imagen: item.imagen_principal_url ?? undefined,
         talla: null,
         opciones: selecciones,
+        opcionesNombres: Object.fromEntries(opciones.map((opcion) => [opcion.id, opcion.nombre])),
         tipoEnvio,
         plazoEntrega: tipoEnvio === "fabricacion" ? (diasFabricacion ? "Fabricación: " + diasFabricacion + " días hábiles; entrega por coordinar" : "Fabricación y entrega por confirmar") : tipoEnvio === "rapido" ? "Entrega por coordinar con el taller" : "Por confirmar",
         cantidad: 1,
