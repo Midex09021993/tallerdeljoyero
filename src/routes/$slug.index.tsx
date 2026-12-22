@@ -1763,7 +1763,6 @@ function CatalogoPublicoPage() {
                 <li><a href="#preguntas-frecuentes" className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Preguntas frecuentes</a></li>
                 {config.telefono_contacto ? <li><a href={"tel:" + config.telefono_contacto.replace(/[^+\d]/g, "")} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Contacto telefónico</a></li> : null}
                 {config.email_contacto ? <li><a href={"mailto:" + config.email_contacto} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Correo electrónico</a></li> : null}
-                {whatsappHref ? <li><a href={whatsappHref} target="_blank" rel="noreferrer" className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Atención por WhatsApp ↗</a></li> : null}
               </ul>
             </nav>
           </div>
