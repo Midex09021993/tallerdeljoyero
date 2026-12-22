@@ -185,7 +185,7 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
       // Preset adaptativo: prioriza calidad fotográfica y limita el peso
       // de los archivos que se guardan en el catálogo.
       const calidades = [0.86, 0.82, 0.78, 0.74, 0.70];
-      let blob = await exportarWebP(calidades[0]);
+      let blob = await exportarWebP(calidades[0] ?? 0.86);
       for (const calidad of calidades.slice(1)) {
         if (blob.size <= 1.5 * 1024 * 1024) break;
         blob = await exportarWebP(calidad);
