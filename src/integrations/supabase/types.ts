@@ -1559,6 +1559,7 @@ export type Database = {
           mostrar_precio: boolean
           nombre: string
           notas_internas: string | null
+          opciones_compra: Json
           orden: number
           participante_id: string
           peso_gramos: number | null
@@ -1593,6 +1594,7 @@ export type Database = {
           mostrar_precio?: boolean
           nombre: string
           notas_internas?: string | null
+          opciones_compra?: Json
           orden?: number
           participante_id: string
           peso_gramos?: number | null
