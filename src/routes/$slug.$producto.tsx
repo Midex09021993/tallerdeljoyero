@@ -129,8 +129,6 @@ export function CatalogoProductoPublicoPage() {
   const esNoDisponible = disponibilidadNormalizada === "no disponible";
   const esPorEncargo = disponibilidadNormalizada === "por encargo" || disponibilidadNormalizada === "a pedido";
   const esDisponible = disponibilidadNormalizada === "disponible";
-  const categoriaNormalizada = (item?.categoria ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("es");
-  const esAnillo = /\b(anillo|anillos|ring|rings)\b/.test(categoriaNormalizada);
   const puedeEnvioRapido = false;
   const puedeFabricacion = esPorEncargo;
   const requiereConfirmacionEntrega = !esDisponible && !esPorEncargo && !esNoDisponible;
