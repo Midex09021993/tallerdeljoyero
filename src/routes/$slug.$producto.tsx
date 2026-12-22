@@ -107,7 +107,7 @@ export function CatalogoProductoPublicoPage() {
   const [enviando, setEnviando] = useState(false);
   const [enviada, setEnviada] = useState(false);
   const [errorSolicitud, setErrorSolicitud] = useState("");
-  const [formSolicitud, setFormSolicitud] = useState({ nombre: "", telefono: "", email: "", cantidad: 1, mensaje: "" });
+  const [formSolicitud, setFormSolicitud] = useState({ nombre: "", telefono: "", cantidad: 1, mensaje: "" });
   const [compraAbierta, setCompraAbierta] = useState(false);
   const [tallaSeleccionada, setTallaSeleccionada] = useState("");
   const [tipoEnvio, setTipoEnvio] = useState<"rapido" | "fabricacion">("rapido");
@@ -296,14 +296,14 @@ export function CatalogoProductoPublicoPage() {
                   <form onSubmit={async (event) => {
                     event.preventDefault(); setEnviando(true); setErrorSolicitud("");
                     try {
-                      const { error: rpcError } = await supabase.rpc("registrar_solicitud_catalogo", { _catalogo_slug: slug, _producto_slug: productoSlug, _nombre: formSolicitud.nombre, _telefono: formSolicitud.telefono || null, _email: formSolicitud.email || null, _cantidad: formSolicitud.cantidad, _mensaje: formSolicitud.mensaje || null });
+                      const { error: rpcError } = await supabase.rpc("registrar_solicitud_catalogo", { _catalogo_slug: slug, _producto_slug: productoSlug, _nombre: formSolicitud.nombre, _telefono: formSolicitud.telefono || null, _email: null, _cantidad: formSolicitud.cantidad, _mensaje: formSolicitud.mensaje || null });
                       if (rpcError) throw rpcError;
                       setEnviada(true);
                     } catch (error) { setErrorSolicitud(error instanceof Error ? error.message : "No se pudo enviar la solicitud."); }
                     finally { setEnviando(false); }
                   }} className="mt-6 grid gap-3">
                     <input required value={formSolicitud.nombre} onChange={(e) => setFormSolicitud({ ...formSolicitud, nombre: e.target.value })} placeholder="Nombre" className="h-11 rounded-xl border border-[#1f1b1820] bg-white px-3 text-sm outline-none focus:border-[#8a6b36]" />
-                    <div className="grid gap-3 sm:grid-cols-2"><input value={formSolicitud.telefono} onChange={(e) => setFormSolicitud({ ...formSolicitud, telefono: e.target.value })} placeholder="WhatsApp / teléfono" className="h-11 rounded-xl border border-[#1f1b1820] bg-white px-3 text-sm" /><input type="email" value={formSolicitud.email} onChange={(e) => setFormSolicitud({ ...formSolicitud, email: e.target.value })} placeholder="Correo electrónico" className="h-11 rounded-xl border border-[#1f1b1820] bg-white px-3 text-sm" /></div>
+                    <input value={formSolicitud.telefono} onChange={(e) => setFormSolicitud({ ...formSolicitud, telefono: e.target.value })} placeholder="WhatsApp / teléfono" inputMode="tel" className="h-11 rounded-xl border border-[#1f1b1820] bg-white px-3 text-sm" />
                     <div className="grid gap-3 sm:grid-cols-[100px_1fr]"><input type="number" min="1" value={formSolicitud.cantidad} onChange={(e) => setFormSolicitud({ ...formSolicitud, cantidad: Number(e.target.value) || 1 })} className="h-11 rounded-xl border border-[#1f1b1820] bg-white px-3 text-sm" /><textarea value={formSolicitud.mensaje} onChange={(e) => setFormSolicitud({ ...formSolicitud, mensaje: e.target.value })} placeholder="Cuéntanos qué necesitas: talla, acabado, piedra, grabado o alguna personalización..." rows={3} className="rounded-xl border border-[#1f1b1820] bg-white px-3 py-2 text-sm" /></div>
                     {errorSolicitud ? <p className="text-xs text-red-600">{errorSolicitud}</p> : null}
                     <button disabled={enviando} className="mt-2 rounded-xl bg-[#1f1b18] px-4 py-3 text-xs font-semibold text-white disabled:opacity-50">{enviando ? "Enviando…" : "Enviar solicitud"}</button>
