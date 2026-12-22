@@ -145,8 +145,13 @@ function CotizacionesPage() {
   const [form, setForm] = useState({ cliente_id: "", descuento: 0, moneda: "PEN", fecha_vencimiento: fechaVencimientoPorDefecto(), notas_cliente: "", notas_internas: "", tasaImpuesto: 18 });
 
   const cargar = async () => {
-    const participanteIdActual = sesion?.participante?.id;
-    setCargandoSolicitudes(Boolean(participanteIdActual));
+    const participantesConAcceso = esDueno
+      ? (sesion?.participantes ?? []).filter((participante) =>
+          sedeFiltro === TODAS_LAS_SEDES || participante.sede_id === sedeFiltro,
+        )
+      : sesion?.participante ? [sesion.participante] : [];
+    const participanteIdsConAcceso = participantesConAcceso.map((participante) => participante.id);
+    setCargandoSolicitudes(participanteIdsConAcceso.length > 0);
     const [{ data: q, error: qError }, { data: s, error: sedesError }, { data: identidadData }, solicitudesResult] = await Promise.all([
       supabase.from("cotizaciones").select("id,numero,version,estado,fecha_emision,fecha_vencimiento,moneda,subtotal,descuento,impuestos,total,cliente_id,sede_id,participante_id,cliente:clientes!cotizaciones_cliente_id_fkey(nombre)").order("created_at", { ascending: false }),
       supabase.from("sedes").select("id,nombre").eq("activa", true).order("nombre"),
@@ -174,10 +179,10 @@ function CotizacionesPage() {
               .order("updated_at", { ascending: false }).limit(1).maybeSingle()
           : { data: null };
       })(),
-      participanteIdActual
+      participanteIdsConAcceso.length
         ? supabase.from("catalogo_solicitudes_cotizacion")
             .select("id,participante_id,producto_id,nombre_cliente,telefono,email,cantidad,mensaje,estado,cotizacion_id,created_at,producto:catalogo_productos!catalogo_solicitudes_cotizacion_producto_id_fkey(nombre,slug,precio_desde,moneda,metal_principal,piedras,medidas,talla,descripcion)")
-            .eq("participante_id", participanteIdActual)
+            .in("participante_id", participanteIdsConAcceso)
             .order("created_at", { ascending: false })
             .limit(100)
         : Promise.resolve({ data: [], error: null }),
@@ -209,7 +214,7 @@ function CotizacionesPage() {
 
   useEffect(() => {
     if (puedeGestionarCotizaciones) void cargar();
-  }, [puedeGestionarCotizaciones, sesion?.participante?.id, esDueno, sedeFiltro, reintentoCargaCotizaciones]);
+  }, [puedeGestionarCotizaciones, sesion?.participante?.id, sesion?.participantes, esDueno, sedeFiltro, reintentoCargaCotizaciones]);
 
   // Cambiar de sede invalida la selección de cliente anterior para no mezclar talleres.
   useEffect(() => {
@@ -364,13 +369,18 @@ function CotizacionesPage() {
   }
 
   async function marcarSolicitudContactada(solicitud: SolicitudCatalogo) {
-    if (!sesion?.participante?.id || actualizandoSolicitudId) return;
+    const participantesConAcceso = esDueno
+      ? (sesion?.participantes ?? []).filter((participante) =>
+          sedeFiltro === TODAS_LAS_SEDES || participante.sede_id === sedeFiltro,
+        )
+      : sesion?.participante ? [sesion.participante] : [];
+    if (!participantesConAcceso.some((participante) => participante.id === solicitud.participante_id) || actualizandoSolicitudId) return;
     setActualizandoSolicitudId(solicitud.id);
     setErrorSolicitud("");
     const { error } = await supabase.from("catalogo_solicitudes_cotizacion")
       .update({ estado: "contactada", updated_at: new Date().toISOString() })
       .eq("id", solicitud.id)
-      .eq("participante_id", sesion.participante.id)
+      .eq("participante_id", solicitud.participante_id)
       .is("cotizacion_id", null);
     if (error) {
       setErrorSolicitud("No se pudo actualizar el estado de la solicitud. Comprueba los permisos de Supabase.");
