@@ -561,7 +561,7 @@ function CatalogoPublicoPage() {
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_acento ?? "") ? colorTitulosRow?.color_acento ?? "#668A9C" : "#668A9C";
   const colorColecciones = colorCategorias;
   const config = rows[0] ?? null;
-  const coordenadasMapa = config?.mapa_google_url?.match(/!2m2!1d(-?\\d+(?:\\.\\d+)?)!2d(-?\\d+(?:\\.\\d+)?)/);
+  const coordenadasMapa = config?.mapa_google_url?.match(/!2m2!1d(-?\d+(?:\.\d+)?)!2d(-?\d+(?:\.\d+)?)/);
   const destinoGoogleMaps = coordenadasMapa
     ? `${coordenadasMapa[1]},${coordenadasMapa[2]}`
     : config?.direccion_contacto || config?.nombre_publico || slugNormalizado;
