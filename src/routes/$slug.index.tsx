@@ -1697,6 +1697,11 @@ function CatalogoPublicoPage() {
           {config.email_contacto ? <a href={"mailto:" + config.email_contacto} className="group flex items-center gap-4 border-b border-white/12 py-6 sm:border-b-0 sm:border-r sm:border-white/15 sm:px-8 sm:py-8"><span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#c8ae77]/55 bg-white/[.04] text-[#d4bc86] transition-colors group-hover:border-[#e0c991] group-hover:bg-white/[.08]"><Share2 className="size-[18px] stroke-[1.35]" /></span><span className="min-w-0"><span className="block text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">Escríbenos</span><span className="mt-1 block break-words text-sm text-[#203447]">{config.email_contacto}</span></span></a> : null}
           {config.direccion_contacto ? <a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(config.direccion_contacto)} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-6 sm:py-8 sm:pl-8"><span className="grid size-11 shrink-0 place-items-center rounded-full border border-[#c8ae77]/55 bg-white/[.04] text-[#d4bc86] transition-colors group-hover:border-[#e0c991] group-hover:bg-white/[.08]"><Pin className="size-[18px] stroke-[1.35]" /></span><span className="min-w-0"><span className="block text-[9px] font-semibold uppercase tracking-[.22em] text-[#9b8150]">Visítanos</span><span className="mt-1 block break-words text-sm text-[#203447]">{config.direccion_contacto}</span><span className="mt-1 block text-[10px] font-medium text-[#9b8150]">Ver ubicación ↗</span></span></a> : null}
         </div>
+        {config.mapa_google_url && config.mapa_google_url.startsWith("https://www.google.com/maps/embed?") ? (
+          <div className="w-full border-t border-[#b89a62]/20">
+            <iframe title={"Ubicación de " + config.nombre_publico} src={config.mapa_google_url} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="h-[260px] w-full border-0 sm:h-[340px]" />
+          </div>
+        ) : null}
       </section>
       {!embed ? (
       <section aria-labelledby="catalogo-valoracion-titulo" className="border-y border-[#b89a62]/20 bg-[#fffefa] px-5 py-12 sm:py-16">
