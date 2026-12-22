@@ -319,6 +319,7 @@ function CatalogoPublicoPage() {
   const carruselEnlacesRef = useRef<HTMLDivElement>(null);
   const [indiceCategoriaActiva, setIndiceCategoriaActiva] = useState(0);
   const [portadaVisible, setPortadaVisible] = useState(true);
+  const [imagenesPortadaFallidas, setImagenesPortadaFallidas] = useState<string[]>([]);
   const [logoError, setLogoError] = useState(false);
   useEffect(() => {
     try {
@@ -829,6 +830,23 @@ function CatalogoPublicoPage() {
       ? imagenesIniciales.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url)).slice(0, 10)
       : [];
   }, [portadaPublica?.imagenes_portada, config?.imagenes_portada]);
+  const imagenesPortadaDisponibles = useMemo(
+    () => imagenesPortada.filter((url) => !imagenesPortadaFallidas.includes(url)),
+    [imagenesPortada, imagenesPortadaFallidas],
+  );
+  const imagenPortadaActiva = imagenesPortadaDisponibles.length
+    ? imagenesPortadaDisponibles[indicePortada % imagenesPortadaDisponibles.length]
+    : null;
+  const registrarErrorImagenPortada = (url: string) => {
+    setImagenesPortadaFallidas((actuales) => actuales.includes(url) ? actuales : [...actuales, url]);
+    setIndicePortada(0);
+    setPortadaVisible(true);
+  };
+  useEffect(() => {
+    setImagenesPortadaFallidas([]);
+    setIndicePortada(0);
+    setPortadaVisible(true);
+  }, [imagenesPortada]);
   useEffect(() => {
     const track = carruselEnlacesRef.current;
     if (!track || enlacesCarruselPublicos.length < 2) return;
@@ -1060,18 +1078,20 @@ function CatalogoPublicoPage() {
     };
   }, [enlacesCarruselPublicos]);
   useEffect(() => {
-    setIndicePortada(0);
-    if (imagenesPortada.length < 2) return;
+    if (imagenesPortadaDisponibles.length < 2) return;
     const intervalo = Math.min(30, Math.max(2, Number(portadaPublica?.intervalo_portada_segundos ?? config?.intervalo_portada_segundos ?? 5)));
-    const timer = window.setInterval(() => {
+    let timer = 0;
+    const avanzarPortada = () => {
       setPortadaVisible(false);
-      window.setTimeout(() => {
-        setIndicePortada(actual => (actual + 1) % imagenesPortada.length);
+      timer = window.setTimeout(() => {
+        setIndicePortada((actual) => (actual + 1) % imagenesPortadaDisponibles.length);
         setPortadaVisible(true);
+        timer = window.setTimeout(avanzarPortada, intervalo * 1000);
       }, 280);
-    }, intervalo * 1000);
-    return () => window.clearInterval(timer);
-  }, [imagenesPortada, portadaPublica?.intervalo_portada_segundos, config?.intervalo_portada_segundos]);
+    };
+    timer = window.setTimeout(avanzarPortada, intervalo * 1000);
+    return () => window.clearTimeout(timer);
+  }, [imagenesPortadaDisponibles, portadaPublica?.intervalo_portada_segundos, config?.intervalo_portada_segundos]);
 
   const whatsappHref = config?.whatsapp
     ? `https://wa.me/${config.whatsapp.replace(/\D/g, "")}`
@@ -1322,10 +1342,10 @@ function CatalogoPublicoPage() {
       ) : null}
 
       <section id="inicio" className="relative z-30 h-[clamp(360px,calc(100svh-230px),620px)] w-full overflow-visible border-b border-[#1f1b1815] bg-[#17251f]">
-        {imagenesPortada.length ? (
+        {imagenPortadaActiva ? (
           <div className="group relative h-full min-h-0 w-full overflow-hidden bg-[#17251f]">
             <CatalogoStorageImage
-              src={imagenesPortada[indicePortada]}
+              src={imagenPortadaActiva}
               alt=""
               aria-hidden="true"
               width={1920}
@@ -1340,8 +1360,8 @@ function CatalogoPublicoPage() {
               draggable={false}
               onContextMenu={(event) => event.preventDefault()}
               onDragStart={(event) => event.preventDefault()}
-              key={imagenesPortada[indicePortada]}
-              src={imagenesPortada[indicePortada]}
+              key={imagenPortadaActiva}
+              src={imagenPortadaActiva}
               alt={"Portada panorámica de " + config.nombre_publico}
               width={1920}
               height={1080}
@@ -1351,7 +1371,7 @@ function CatalogoPublicoPage() {
               fetchPriority="high"
               decoding="async"
               className={"absolute inset-0 size-full object-cover object-center will-change-transform transition-[opacity,transform] duration-1000 ease-in-out " + (portadaVisible ? "opacity-100" : "opacity-0")}
-              onError={(event) => { event.currentTarget.style.display = "none"; }}
+              onError={() => registrarErrorImagenPortada(imagenPortadaActiva)}
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101b18]/65 via-[#101b18]/32 to-[#101b18]/10" />
             <div className="relative z-10 flex h-full w-full items-center px-[clamp(14px,4.5vw,86px)] pb-[clamp(72px,10vh,116px)] pt-[clamp(12px,2vw,32px)]">
