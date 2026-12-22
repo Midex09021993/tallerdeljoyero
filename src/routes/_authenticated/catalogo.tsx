@@ -629,6 +629,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [telefonoContacto, setTelefonoContacto] = useState("");
   const [emailContacto, setEmailContacto] = useState("");
   const [direccionContacto, setDireccionContacto] = useState("");
+  const [mapaGoogleUrl, setMapaGoogleUrl] = useState("");
   const [redesSociales, setRedesSociales] = useState({ instagram: "", tiktok: "", youtube: "", facebook: "", pinterest: "" });
   const [descripcion, setDescripcion] = useState("");
   const [frasePortada, setFrasePortada] = useState("");
@@ -735,7 +736,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, color_fondo, color_titulos, color_categorias, color_colecciones").eq("participante_id", participanteId).maybeSingle(),
+      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, color_fondo, color_titulos, color_categorias, color_colecciones").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       if (configResult.error) {
@@ -746,6 +747,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setTelefonoContacto(configResult.data?.telefono_contacto ?? "");
       setEmailContacto(configResult.data?.email_contacto ?? "");
       setDireccionContacto(configResult.data?.direccion_contacto ?? "");
+      setMapaGoogleUrl(configResult.data?.mapa_google_url ?? "");
       const redesValue = configResult.data?.redes_sociales;
       const redes = redesValue && typeof redesValue === "object" && !Array.isArray(redesValue) ? redesValue as Record<string, string | null | undefined> : {};
       setRedesSociales({ instagram: redes["instagram"] ?? "", tiktok: redes["tiktok"] ?? "", youtube: redes["youtube"] ?? "", facebook: redes["facebook"] ?? "", pinterest: redes["pinterest"] ?? "" });
@@ -994,6 +996,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         telefono_contacto: telefonoContacto.trim() || null,
         email_contacto: emailContacto.trim() || null,
         direccion_contacto: direccionContacto.trim() || null,
+        mapa_google_url: mapaGoogleUrl.trim() || null,
         redes_sociales: Object.fromEntries(Object.entries(redesSociales).map(([key, value]) => [key, value.trim() || null])),
         logo_url: logoUrl,
         imagenes_portada: imagenesPortada,
@@ -1148,6 +1151,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <label className="grid gap-1.5 text-xs font-semibold">Teléfono de contacto<input type="tel" value={telefonoContacto} onChange={e => setTelefonoContacto(e.target.value)} placeholder="+51 999 999 999" className="h-10 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
               <label className="grid gap-1.5 text-xs font-semibold">Correo electrónico<input type="email" value={emailContacto} onChange={e => setEmailContacto(e.target.value)} placeholder="ventas@tujoyeria.com" className="h-10 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
               <label className="grid gap-1.5 text-xs font-semibold">Dirección física<textarea rows={2} value={direccionContacto} onChange={e => setDireccionContacto(e.target.value)} placeholder="Dirección, distrito, ciudad" className="rounded-xl border border-input bg-card px-3.5 py-3 text-sm font-normal text-foreground outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
+              <label className="grid gap-1.5 text-xs font-semibold">Mapa de Google Maps (opcional)<textarea rows={3} value={mapaGoogleUrl} onChange={e => setMapaGoogleUrl(e.target.value)} placeholder="Pega aquí el enlace src del iframe de Google Maps" className="rounded-xl border border-input bg-card px-3.5 py-3 text-sm font-normal text-foreground outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /><span className="text-[11px] font-normal text-muted-foreground">En Google Maps: Compartir → Insertar un mapa → copia el enlace que aparece dentro de src=… No pegues el HTML completo.</span></label>
             </div>
           </details>
           <details className="group rounded-2xl border border-border bg-card shadow-card transition-colors hover:border-gold/50 sm:col-span-2">
