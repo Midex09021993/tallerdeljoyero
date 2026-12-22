@@ -1752,9 +1752,18 @@ function CatalogoPublicoPage() {
                 {config.email_contacto ? <li><a href={"mailto:" + config.email_contacto} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Correo electrónico</a></li> : null}
                 {whatsappHref ? <li><a href={whatsappHref} target="_blank" rel="noreferrer" className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Atención por WhatsApp ↗</a></li> : null}
               </ul>
-            </nav>
+              {config.mapa_google_url && config.mapa_google_url.startsWith("https://www.google.com/maps/embed?") ? (
+                <section className="mt-7 grid gap-2.5">
+                  <h3 className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Ubicación y cómo llegar</h3>
+                  {config.direccion_contacto ? <p className="text-xs leading-5 text-[#686761]">{config.direccion_contacto}</p> : null}
+                  <div className="overflow-hidden rounded-xl border border-[#b89a62]/30 bg-white shadow-sm">
+                    <iframe title={"Ubicación de " + config.nombre_publico} src={config.mapa_google_url} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="h-[230px] w-full border-0 sm:h-[210px]" />
+                  </div>
+                  <a href={config.mapa_google_url.replace("/embed?", "/?")} target="_blank" rel="noopener noreferrer" className="w-fit text-xs font-semibold text-[#203447] underline decoration-[#b89a62] underline-offset-4">Abrir ubicación en Google Maps ↗</a>
+                </section>
+              ) : null}
+                        </nav>
           </div>
-          {config.mapa_google_url && /^https:\/\/www\.google\.com\/maps\/embed\?/.test(config.mapa_google_url) ? <section className="mt-9 grid gap-3"><h2 className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Ubicación y cómo llegar</h2>{config.direccion_contacto ? <p className="text-xs text-[#686761]">{config.direccion_contacto}</p> : null}<div className="overflow-hidden rounded-2xl border border-[#b89a62]/30 bg-white shadow-sm"><iframe title={"Ubicación de " + config.nombre_publico} src={config.mapa_google_url} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="h-[280px] w-full border-0 sm:h-[360px]" /></div><a href={config.mapa_google_url.replace("/embed?", "/?")} target="_blank" rel="noopener noreferrer" className="w-fit text-xs font-semibold text-[#203447] underline decoration-[#b89a62] underline-offset-4">Abrir ubicación en Google Maps ↗</a></section> : null}
           <div className="mt-10 flex flex-col gap-5 border-t border-[#b89a62]/25 pt-5 text-[10px] text-[#77736d] sm:flex-row sm:items-center sm:justify-between">
             <span>© {new Date().getFullYear()} {config.nombre_publico}. Todos los derechos reservados.</span>
             <div className="flex flex-col items-start gap-3 sm:items-end">
