@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
-function LegalLayout({ eyebrow, title, updated, intro, children }: { eyebrow: string; title: string; updated: string; intro: string; children: React.ReactNode }) {
+function LegalLayout({ eyebrow, title, updated, intro, children }: { eyebrow: string; title: string; updated: string; intro: string; children: ReactNode }) {
   return (
     <main className="min-h-screen bg-[#f7f7f5] text-[#17232d]">
       <header className="border-b border-[#d9d2c2] bg-white">
