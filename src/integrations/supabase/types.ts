@@ -6716,6 +6716,10 @@ export type Database = {
         Args: { _slug: string }
         Returns: Json
       }
+      obtener_mapa_catalogo_publico: {
+        Args: { _slug: string }
+        Returns: string
+      }
       obtener_directorio_comunidad_publica: {
         Args: Record<PropertyKey, never>
         Returns: {
