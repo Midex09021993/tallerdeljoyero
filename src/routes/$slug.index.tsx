@@ -1706,7 +1706,7 @@ function CatalogoPublicoPage() {
               </div>
             </div>
             <div className="mt-4 flex justify-center">
-              <a href={config.mapa_google_url.replace("/embed?", "/?")} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#cbb98f]/70 bg-white px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#76613a] shadow-sm transition hover:border-[#9b8150] hover:bg-[#f8f4e9]">Abrir en Google Maps <span aria-hidden="true">↗</span></a>
+              <a href={"https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(config.direccion_contacto || config.nombre_publico)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#cbb98f]/70 bg-white px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#76613a] shadow-sm transition hover:border-[#9b8150] hover:bg-[#f8f4e9]">Cómo llegar <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </section>
