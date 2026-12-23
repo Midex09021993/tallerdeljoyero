@@ -169,7 +169,7 @@ const paginas = {
   "aurum-ai-3d": {
     titulo: "AURUM AI 3D: generador de esculturas orgánicas desde imagen",
     metaTitulo: "AURUM AI 3D | Generador de esculturas 3D desde imagen",
-    descripcion: "Convierte una imagen de referencia en una escultura 3D con procesamiento local en el navegador. Crea rostros, manos, figuras, animales, flores y relieves.",
+    descripcion: "Convierte una imagen en una escultura 3D y descarga el STL. Gratis, sin registro y procesado en tu navegador. Prueba rostros, figuras o relieves.",
     contenido: "AURUM AI 3D incorpora una reconstrucción local de imagen a 3D basada en TripoSR. Está orientado a esculturas orgánicas y formas artísticas, no a diseños de joyería con piedras o engastes. La geometría obtenida debe revisarse en un programa CAD antes de fabricar.",
     palabrasClave: ["AURUM AI 3D", "escultura 3D", "imagen a STL", "rostros 3D", "manos 3D", "relieves", "modelado orgánico"],
     id: "aurum-ai-3d",
@@ -235,7 +235,7 @@ export const Route = createFileRoute("/herramientas-publicas/$herramienta")({
               name: pagina.titulo,
               description: pagina.descripcion,
               applicationCategory: "UtilitiesApplication",
-              applicationSubCategory: "Calculadora de metalurgia para joyería",
+              applicationSubCategory: pagina.id === "aurum-ai-3d" ? "Generador de modelos 3D desde imagen" : "Calculadora de metalurgia para joyería",
               operatingSystem: "Web",
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "PEN" },

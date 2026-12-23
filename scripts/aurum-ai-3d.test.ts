@@ -1,0 +1,73 @@
+import { describe, expect, test } from "bun:test";
+import { quitarFondo } from "../src/lib/aurum-ai-3d/fondo";
+import { analizarMalla, conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
+
+const LADO = 40;
+function campo(esferas: [number, number, number, number][]) {
+  const datos = new Float32Array(LADO ** 3);
+  for (let z = 0; z < LADO; z += 1)
+    for (let y = 0; y < LADO; y += 1)
+      for (let x = 0; x < LADO; x += 1)
+        for (const [cx, cy, cz, r] of esferas) {
+          const i = x + y * LADO + z * LADO * LADO;
+          datos[i] = Math.max(datos[i]!, 25 + (r - Math.hypot(x - cx, y - cy, z - cz)) * 10);
+        }
+  return datos;
+}
+
+describe("AURUM AI 3D: malla", () => {
+  test("el STL solo contiene los triángulos reales", () => {
+    const malla = extraerSuperficie(campo([[20, 20, 20, 10]]), LADO, 25)!;
+    const stl = exportarSTL(malla, 25);
+    const triangulos = stl.getUint32(80, true);
+    expect(triangulos).toBe(malla.getIndex()!.count / 3);
+    expect(triangulos).toBeLessThan(20_000);
+    expect(stl.byteLength).toBe(84 + triangulos * 50);
+  });
+
+  test("queda cerrada aunque toque el borde y tiene el tamaño pedido", () => {
+    const malla = extraerSuperficie(campo([[0, 20, 20, 12]]), LADO, 25)!;
+    const informe = analizarMalla(conservarCuerpoPrincipal(malla).geometria, 30);
+    expect(informe.aristasAbiertas).toBe(0);
+    expect(Math.max(informe.ancho, informe.alto, informe.fondo)).toBeCloseTo(30, 4);
+  });
+
+  test("el volumen de una esfera es correcto", () => {
+    const informe = analizarMalla(extraerSuperficie(campo([[20, 20, 20, 10]]), LADO, 25)!, 20);
+    expect(Math.abs(informe.volumenMm3 / ((4 / 3) * Math.PI * 1000) - 1)).toBeLessThan(0.05);
+  });
+
+  test("elimina los fragmentos flotantes", () => {
+    const malla = extraerSuperficie(campo([[14, 20, 20, 9], [33, 20, 20, 3]]), LADO, 25)!;
+    const { geometria, fragmentosEliminados } = conservarCuerpoPrincipal(malla);
+    expect(fragmentosEliminados).toBe(1);
+    expect(analizarMalla(geometria, 18).alto).toBeCloseTo(18, 0);
+  });
+
+  test("devuelve null si no hay superficie", () => {
+    expect(extraerSuperficie(new Float32Array(LADO ** 3), LADO, 25)).toBeNull();
+  });
+
+  test("quita la extensión del nombre", () => {
+    expect(nombreBase("flor.final.jpg")).toBe("flor.final");
+    expect(nombreBase(undefined)).toBe("escultura");
+  });
+});
+
+describe("AURUM AI 3D: fondo", () => {
+  function imagen(fondo: number[], objeto: number[]) {
+    const datos = new Uint8ClampedArray(10 * 10 * 4);
+    for (let y = 0; y < 10; y += 1)
+      for (let x = 0; x < 10; x += 1) datos.set(x >= 3 && x < 7 && y >= 3 && y < 7 ? objeto : fondo, (y * 10 + x) * 4);
+    return datos;
+  }
+
+  test("quita fondos claros y oscuros", () => {
+    expect(quitarFondo(imagen([250, 250, 250, 255], [180, 140, 40, 255]), 10, 10, 38)).toBe(0.16);
+    expect(quitarFondo(imagen([10, 10, 12, 255], [180, 140, 40, 255]), 10, 10, 38)).toBe(0.16);
+  });
+
+  test("respeta una imagen que ya es transparente", () => {
+    expect(quitarFondo(imagen([0, 0, 0, 0], [0, 0, 0, 255]), 10, 10, 38)).toBe(0.16);
+  });
+});
