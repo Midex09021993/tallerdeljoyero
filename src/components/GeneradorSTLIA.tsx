@@ -423,12 +423,27 @@ export function GeneradorSTLIA() {
     let worker: Worker | null = null;
     try {
       const source = new STLLoader().parse(await generatedSTL.arrayBuffer());
+      // STLLoader aporta normales planas por triángulo. Si se conservan,
+      // mergeVertices considera distinta cada normal y no suelda vértices
+      // geométricamente coincidentes entre caras: el suavizado queda aislado
+      // por triángulo y la superficie acaba pareciendo una nube de puntos.
+      // Para reconstruir la conectividad, soldamos exclusivamente por posición.
+      source.deleteAttribute("normal");
+      source.deleteAttribute("uv");
+      source.deleteAttribute("color");
       const mergeModule = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
       const merged = mergeModule.mergeVertices(source, 1e-5);
       source.dispose();
       const position = merged.getAttribute("position");
       const index = merged.getIndex();
-      if (!index || position.count < 4) { merged.dispose(); throw new Error("La malla no tiene una topología indexada válida."); }
+      if (!index || position.count < 4 || index.count < 12) { merged.dispose(); throw new Error("La malla no tiene una topología indexada válida."); }
+      // Exigir conectividad real: al menos un vértice debe pertenecer a más
+      // de una cara. Evita exportar una colección de triángulos desconectados.
+      const uniqueVertexCount = position.count;
+      if (index.count / 3 < 4 || uniqueVertexCount >= index.count * 0.9) {
+        merged.dispose();
+        throw new Error("La malla no tiene suficientes vértices compartidos. Se conserva el STL original.");
+      }
       const positions = new Float32Array(position.array);
       const indices = new Uint32Array(index.array);
       merged.dispose();
