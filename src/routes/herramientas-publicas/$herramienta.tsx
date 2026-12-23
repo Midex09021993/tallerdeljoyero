@@ -7,6 +7,7 @@ import { ConversorTallasAnillo } from "@/components/ConversorTallasAnillo";
 import { CalculadoraPesoGemas } from "@/components/CalculadoraPesoGemas";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { CalculadoraYeso } from "@/components/CalculadoraYesoAgua";
+import { GeneradorSTLIA } from "@/components/GeneradorSTLIA";
 
 const guiasOroRelacionadas: ReadonlyArray<readonly [string, string]> = [
   ["calcular-oro-fino-18k-14k-9k", "Oro fino en 18K, 14K y 9K"],
@@ -165,6 +166,35 @@ const paginas = {
       { pregunta: "¿La estimación sirve para cualquier tipo de gema?", respuesta: "La herramienta ofrece materiales y formas configurados. La precisión depende de que el material, la gravedad específica y los parámetros de talla representen la piedra real; confirma el peso con una balanza cuando sea necesario." }
     ]
   },
+  "aurum-ai-3d": {
+    titulo: "AURUM AI 3D: generador de esculturas orgánicas desde imagen",
+    metaTitulo: "AURUM AI 3D | Generador de esculturas 3D desde imagen",
+    descripcion: "Convierte una imagen de referencia en una escultura 3D con procesamiento local en el navegador. Crea rostros, manos, figuras, animales, flores y relieves.",
+    contenido: "AURUM AI 3D incorpora una reconstrucción local de imagen a 3D basada en TripoSR. Está orientado a esculturas orgánicas y formas artísticas, no a diseños de joyería con piedras o engastes. La geometría obtenida debe revisarse en un programa CAD antes de fabricar.",
+    palabrasClave: ["AURUM AI 3D", "escultura 3D", "imagen a STL", "rostros 3D", "manos 3D", "relieves", "modelado orgánico"],
+    id: "aurum-ai-3d",
+    secciones: [
+      {
+        titulo: "Qué puedes crear con AURUM AI 3D",
+        parrafos: [
+          "El flujo está pensado para rostros humanos, perfiles, manos, cuerpos, figuras, animales, flores, hojas, relieves y formas abstractas.",
+          "La reconstrucción depende de la imagen de entrada y no equivale a un modelado CAD paramétrico. Revisa proporciones, espesores y continuidad de la superficie antes de utilizar el archivo."
+        ]
+      },
+      {
+        titulo: "Requisitos y preparación de la imagen",
+        parrafos: [
+          "El modo local requiere un navegador compatible con WebGPU, como una versión actualizada de Chrome o Edge, y descarga los modelos de reconstrucción la primera vez.",
+          "Utiliza una imagen nítida, centrada y con el sujeto claramente separado del fondo. Define la dimensión mayor en milímetros para establecer la escala de exportación STL."
+        ]
+      }
+    ],
+    preguntas: [
+      { pregunta: "¿AURUM AI 3D genera joyas con diamantes o engastes?", respuesta: "No. Esta herramienta está orientada a esculturas orgánicas, figuras, relieves y formas artísticas; no está diseñada para crear engastes ni alojamientos para piedras." },
+      { pregunta: "¿La imagen se envía a un servicio externo?", respuesta: "La reconstrucción del modo Imagen se procesa localmente en el navegador. El navegador descarga los archivos del modelo desde Hugging Face." },
+      { pregunta: "¿El STL está listo para fabricar?", respuesta: "No necesariamente. La escala se establece durante la exportación, pero debes comprobar espesores, cierre de malla, continuidad y posibles defectos en tu software CAD." }
+    ]
+  },
 } as const;
 type HerramientaSlug = keyof typeof paginas;
 
@@ -319,6 +349,7 @@ function HerramientaPublicaPage() {
             {pagina.id === "tallas" ? <ConversorTallasAnillo /> : null}
             {pagina.id === "peso" ? <VisorPesoJoyeria compacto modoPublico /> : null}
             {pagina.id === "gemas" ? <CalculadoraPesoGemas /> : null}
+            {pagina.id === "aurum-ai-3d" ? <GeneradorSTLIA /> : null}
           </div>
         </section>
 
