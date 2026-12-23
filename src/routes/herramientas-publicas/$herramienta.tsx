@@ -170,7 +170,6 @@ const paginas = {
     titulo: "AURUM AI 3D: generador de esculturas orgánicas desde imagen",
     metaTitulo: "AURUM AI 3D | Generador de esculturas 3D desde imagen",
     descripcion: "Convierte una imagen de referencia en una escultura 3D con procesamiento local en el navegador. Crea rostros, manos, figuras, animales, flores y relieves.",
-    contenido: "AURUM AI 3D incorpora una reconstrucción local de imagen a 3D basada en TripoSR. Está orientado a esculturas orgánicas y formas artísticas, no a diseños de joyería con piedras o engastes. La geometría obtenida debe revisarse en un programa CAD antes de fabricar.",
     palabrasClave: ["AURUM AI 3D", "escultura 3D", "imagen a STL", "rostros 3D", "manos 3D", "relieves", "modelado orgánico"],
     id: "aurum-ai-3d",
     secciones: [
