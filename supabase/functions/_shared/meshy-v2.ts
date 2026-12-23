@@ -157,7 +157,7 @@ export async function createMeshyTextTask(input: MeshyTextInput) {
       should_texture: true,
       texture_model: MESHY_TEXTURE_MODEL,
       enable_pbr: true,
-      target_formats: ["glb"],
+      target_formats: ["glb", "stl"],
     },
   });
 }
@@ -174,7 +174,7 @@ export async function createMeshyImageTask(input: MeshyImageInput) {
       should_texture: true,
       texture_model: MESHY_TEXTURE_MODEL,
       enable_pbr: true,
-      target_formats: ["glb"],
+      target_formats: ["glb", "stl"],
     },
   });
 }
