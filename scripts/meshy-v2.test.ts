@@ -24,7 +24,7 @@ const acceptedTask = {
 };
 
 describe("Meshy API v2 adapter", () => {
-  test("creates a textured text task with the supported model pair and GLB output", async () => {
+  test("creates a textured text task with the supported model pair and GLB plus STL outputs", async () => {
     let requestUrl = "";
     let requestBody: Record<string, unknown> = {};
     const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -45,7 +45,7 @@ describe("Meshy API v2 adapter", () => {
     expect(requestUrl).toBe(`${MESHY_API_BASE}/text-to-3d`);
     expect(requestBody.ai_model).toBe("meshy-7.5");
     expect(requestBody.texture_model).toBe("meshy-7");
-    expect(requestBody.target_formats).toEqual(["glb"]);
+    expect(requestBody.target_formats).toEqual(["glb", "stl"]);
     expect(result.task.id).toBe(acceptedTask.id);
     expect(result.retryAfterSeconds).toBe(7);
   });
