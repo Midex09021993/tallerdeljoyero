@@ -322,6 +322,7 @@ export function GeneradorSTLIA() {
   const [refining, setRefining] = useState(false);
   const [refineProgress, setRefineProgress] = useState(0);
   const [refineWorker, setRefineWorker] = useState<Worker | null>(null);
+  const [cancelRefine, setCancelRefine] = useState<(() => void) | null>(null);
   const [dimensionMm, setDimensionMm] = useState(25);
   const [modo, setModo] = useState<"imagen" | "texto">("imagen");
   const [instruccionCAD, setInstruccionCAD] = useState("Crea una escultura orgánica 3D a partir de esta descripción. Puede representar un rostro humano, una mano, una figura, un animal, una flor, una hoja, un relieve o una forma abstracta. Construye una geometría sólida, continua y coherente, con superficies limpias, volúmenes bien definidos y sin partes flotantes. No incluyas joyas, anillos, diamantes, piedras, engastes ni alojamientos para gemas. Usa milímetros, define una dimensión total de 25 mm y exporta una malla STL cerrada.");
@@ -434,6 +435,7 @@ export function GeneradorSTLIA() {
       setRefineWorker(worker);
       const result = await new Promise<{ positions: ArrayBuffer; indices: ArrayBuffer }>((resolve, reject) => {
         const active = worker!;
+        setCancelRefine(() => () => reject(new Error("Refinamiento cancelado por el usuario.")));
         active.onmessage = (event: MessageEvent<{ type: string; progress?: number; positions?: ArrayBuffer; indices?: ArrayBuffer; message?: string }>) => {
           if (event.data.type === "progress") { const p = event.data.progress ?? 0; setRefineProgress(p); setMessage("Refinando geometría en segundo plano… " + p + "%"); }
           else if (event.data.type === "done" && event.data.positions && event.data.indices) resolve({ positions: event.data.positions, indices: event.data.indices });
@@ -455,11 +457,11 @@ export function GeneradorSTLIA() {
       refined.dispose(); material.dispose();
       setRefineProgress(100); setMessage("Refinamiento terminado. La versión original permanece intacta.");
     } catch (error) { setMessage(error instanceof Error ? "No se pudo refinar la malla: " + error.message : "No se pudo refinar la malla."); }
-    finally { worker?.terminate(); setRefineWorker(null); setRefining(false); }
+    finally { worker?.terminate(); setRefineWorker(null); setCancelRefine(null); setRefining(false); }
   };
 
   const cancelRefinement = () => {
-    refineWorker?.terminate(); setRefineWorker(null); setRefining(false); setRefineProgress(0);
+    refineWorker?.terminate(); cancelRefine?.(); setRefineWorker(null); setCancelRefine(null); setRefining(false); setRefineProgress(0);
     setMessage("Refinamiento detenido. La versión original permanece intacta.");
   };
 
