@@ -168,7 +168,6 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
               </div>
               <div className="flex flex-col items-center justify-center"><p className="w-full border-t border-current/30 pt-4 text-[8px] tracking-[0.16em] opacity-70">JOYAS · DISEÑO · MOMENTOS ESPECIALES</p><p className="mt-2 max-w-full break-all text-[7px] opacity-60">{safeUrl.replace(/^https?:\/\//, "")}</p></div>
             </div>
-            <p className="max-w-[260px] text-center text-[10px] text-muted-foreground">El código conserva margen blanco de seguridad y alto nivel de corrección para facilitar su lectura.</p>
             <a href={safeUrl || "#"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold"><ExternalLink className="size-3.5"/> Abrir catálogo público</a>
           </div>
         </div>
