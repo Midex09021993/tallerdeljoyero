@@ -169,7 +169,7 @@ const paginas = {
   "aurum-ai-3d": {
     titulo: "AURUM AI 3D: generador de esculturas orgánicas desde imagen",
     metaTitulo: "AURUM AI 3D | Generador de esculturas 3D desde imagen",
-    descripcion: "Convierte una imagen de referencia en una escultura 3D con procesamiento local en el navegador. Crea rostros, manos, figuras, animales, flores y relieves.",
+    descripcion: "Convierte una imagen en una escultura 3D y descarga el STL. Gratis, sin registro y procesado en tu navegador. Prueba rostros, figuras o relieves.",
     palabrasClave: ["AURUM AI 3D", "escultura 3D", "imagen a STL", "rostros 3D", "manos 3D", "relieves", "modelado orgánico"],
     id: "aurum-ai-3d",
     secciones: [
@@ -234,7 +234,7 @@ export const Route = createFileRoute("/herramientas-publicas/$herramienta")({
               name: pagina.titulo,
               description: pagina.descripcion,
               applicationCategory: "UtilitiesApplication",
-              applicationSubCategory: "Calculadora de metalurgia para joyería",
+              applicationSubCategory: pagina.id === "aurum-ai-3d" ? "Generador de modelos 3D desde imagen" : "Calculadora de metalurgia para joyería",
               operatingSystem: "Web",
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "PEN" },
@@ -323,7 +323,7 @@ function HerramientaPublicaPage() {
   }
 
   const Icono = pagina.id === "oro" ? Coins : pagina.id === "peso" ? Scale : pagina.id === "yeso" ? FlaskConical : pagina.id === "tallas" ? Ruler : pagina.id === "gemas" ? CircleDot : Sparkles;
-  const guiaSlug = pagina.guiaSlug;
+  const guiaSlug = "guiaSlug" in pagina ? pagina.guiaSlug : undefined;
 
   return (
     <main className="min-h-screen bg-[#fffefa] text-[#17232d]">
@@ -338,7 +338,7 @@ function HerramientaPublicaPage() {
           <div className="flex items-center gap-3 text-[#987400]"><span className="grid size-11 place-items-center rounded-xl border border-[#e5c04a]/60 bg-[#fff4c4]"><Icono className="size-5" /></span><p className="text-[10px] font-bold uppercase tracking-[.22em]">Herramienta gratuita para joyeros</p></div>
           <h1 className={pagina.id === "oro" ? "mt-3 max-w-4xl font-display text-3xl italic leading-tight sm:text-4xl" : "mt-5 max-w-4xl font-display text-3xl italic leading-tight sm:text-5xl"}>{pagina.titulo}</h1>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">{pagina.descripcion}</p>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">{pagina.contenido}</p>
+          {"contenido" in pagina ? <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">{pagina.contenido}</p> : null}
         </section>
 
         <section aria-label={pagina.titulo} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-6">

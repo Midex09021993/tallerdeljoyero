@@ -291,7 +291,9 @@ function CatalogoPage() {
       ]);
       if (configResult.error) throw configResult.error;
       return {
-        ...configResult.data,
+        nombre_publico: configResult.data?.nombre_publico ?? null,
+        slug: configResult.data?.slug ?? null,
+        visible: configResult.data?.visible ?? null,
         logo_url: configResult.data?.logo_url ?? identidadResult.data?.logo_url ?? null,
       };
     },
