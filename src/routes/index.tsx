@@ -1118,7 +1118,13 @@ function InicioPublico() {
                 <li><Link to="/privacidad" className="transition-colors hover:text-[#d9b76a]">Política de privacidad</Link></li>
                 <li><Link to="/terminos" className="transition-colors hover:text-[#d9b76a]">Condiciones de servicio</Link></li>
                 <li><Link to="/reembolsos" className="transition-colors hover:text-[#d9b76a]">Política de reembolsos</Link></li>
-                <li><Link to="/libro-reclamaciones" className="transition-colors hover:text-[#d9b76a]">Libro de reclamaciones</Link></li>
+                <li>
+                  <Link to="/libro-reclamaciones" aria-label="Abrir Libro de Reclamaciones" className="group inline-flex items-center gap-3 rounded-xl border border-[#c5a36b]/30 bg-white/[.06] px-3 py-2.5 text-white transition hover:border-[#d9b76a]/70 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d9b76a]">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#c5a36b]/15 text-[#e2c47d]"><BookOpen aria-hidden="true" className="size-5" /></span>
+                    <span className="text-[11px] font-bold uppercase tracking-[.12em]">Libro de Reclamaciones</span>
+                    <ArrowRight aria-hidden="true" className="size-4 text-[#d9b76a] transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
                 <li><a href="tel:+51948727973" className="transition-colors hover:text-[#d9b76a]">+51 948 727 973</a></li>
                 <li><span>FADILAB E.I.R.L. · RUC 20612717789</span></li>
               </ul>
