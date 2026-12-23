@@ -12,7 +12,7 @@ type Props = {
 };
 
 type Style = "midnight" | "ivory";
-type Format = "business" | "10x15" | "a6" | "a5";
+type Format = "business" | "10x15" | "a5" | "a4";
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -51,7 +51,7 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
     return () => { cancelled = true; };
   }, [open, publicUrl]);
 
-  const dimensions = ({ business: { width: "90mm", height: "50mm", label: "9 × 5 cm · Tarjeta de visita", ratio: "9 / 5" }, "10x15": { width: "100mm", height: "150mm", label: "10 × 15 cm · Mostrador", ratio: "2 / 3" }, a6: { width: "105mm", height: "148mm", label: "A6 · 10,5 × 14,8 cm", ratio: "105 / 148" }, a5: { width: "148mm", height: "210mm", label: "A5 · 14,8 × 21 cm", ratio: "148 / 210" } })[format];
+  const dimensions = ({ business: { width: "90mm", height: "50mm", label: "9 × 5 cm · Tarjeta de visita", ratio: "9 / 5" }, "10x15": { width: "100mm", height: "150mm", label: "10 × 15 cm · Mostrador", ratio: "2 / 3" }, a5: { width: "148mm", height: "210mm", label: "A5 · 14,8 × 21 cm", ratio: "148 / 210" }, a4: { width: "210mm", height: "297mm", label: "A4 · 21 × 29,7 cm", ratio: "210 / 297" } })[format];
   const displayName = businessName.trim() || "Nuestra joyería";
   const safeUrl = useMemo(() => {
     try { return new URL(publicUrl).toString(); } catch { return ""; }
@@ -141,8 +141,8 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
               <select value={format} onChange={(event) => setFormat(event.target.value as Format)} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal">
                 <option value="business">9 × 5 cm · Tarjeta de visita</option>
                 <option value="10x15">10 × 15 cm · Tarjeta de mostrador</option>
-                <option value="a6">A6 · 10,5 × 14,8 cm</option>
                 <option value="a5">A5 · 14,8 × 21 cm</option>
+                <option value="a4">A4 · 21 × 29,7 cm</option>
               </select>
             </label>
             <div className="rounded-xl border border-border bg-muted/40 p-3">
