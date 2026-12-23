@@ -3,7 +3,7 @@ import { parseAurumInput, convertAurumToGlb } from "../model-loader";
 import { normalizeAurumModel } from "../model-normalizer";
 import type { IAurumGeometryContract } from "./module-contracts";
 
-export type AurumImportFormat = "stl" | "obj" | "glb" | "fbx" | "3dm";
+export type AurumImportFormat = "stl" | "obj" | "glb" | "fbx" | "3dm" | "3mf";
 
 export interface AurumImportRequest {
   readonly file: File;
@@ -73,7 +73,7 @@ export function disposeAurumImportSourceGeometry(
   return released.size;
 }
 
-const SUPPORTED_FORMATS = new Set<AurumImportFormat>(["stl", "obj", "glb", "fbx", "3dm"]);
+const SUPPORTED_FORMATS = new Set<AurumImportFormat>(["stl", "obj", "glb", "fbx", "3dm", "3mf"]);
 
 /**
  * AURUM IMPORT CORE.
@@ -120,14 +120,14 @@ export function createAurumImportPlugin(): AurumImportPlugin {
       const progress = (message: string) => request.onProgress?.(message);
 
       throwIfAborted();
-      progress(format === "3dm" ? "Leyendo archivo 3DM..." : "Leyendo archivo...");
+      progress(format === "3dm" ? "Leyendo archivo 3DM..." : format === "3mf" ? "Leyendo archivo 3MF..." : "Leyendo archivo...");
       const sourceObject = await parseAurumInput(file, format, fallbackMaterial);
       try {
         throwIfAborted();
         stage("source-decoded", { sourceFormat: format, sourceObjects: countObjects(sourceObject) });
 
       // Rhino uses Z-up; the established AURUM scene uses Y-up.
-      if (format === "3dm") {
+      if (format === "3dm" || format === "3mf") {
         sourceObject.rotation.x = -Math.PI / 2;
         sourceObject.updateMatrixWorld(true);
       }
