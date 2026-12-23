@@ -43,7 +43,16 @@ scope.onmessage = (event: MessageEvent<SmoothRequest>) => {
   for (let iteration = 0; iteration < event.data.iterations; iteration += 1) {
     pass(0.5);
     pass(-0.53);
-    scope.postMessage({ type: "progress", progress: Math.round(((iteration + 1) / event.data.iterations) * 85) });
+    const progress = Math.round(((iteration + 1) / event.data.iterations) * 100);
+    // Enviar una copia de la malla en hitos progresivos. El worker conserva
+    // sus buffers y la interfaz puede actualizar el visor sin esperar al final.
+    if ((iteration + 1) % 2 === 0 || iteration === event.data.iterations - 1) {
+      const preview = current.slice();
+      scope.postMessage(
+        { type: "preview", progress, positions: preview.buffer },
+        [preview.buffer],
+      );
+    }
   }
   scope.postMessage(
     { type: "done", positions: current.buffer, indices: indices.buffer },
