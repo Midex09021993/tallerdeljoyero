@@ -43,6 +43,15 @@ function safeTask(task: {
   };
 }
 
+function metadataMatches(generationType: string, stored: unknown, requested: JsonObject): boolean {
+  if (!isObject(stored)) return false;
+  if (generationType === "text_to_3d") {
+    return stored.prompt === requested.prompt;
+  }
+  return stored.image_path === requested.image_path &&
+    stored.image_url === requested.image_url;
+}
+
 function validateMetadata(generationType: string, value: unknown): JsonObject | string {
   if (!isObject(value)) return "Los datos de entrada de la generación no son válidos.";
 
@@ -184,7 +193,7 @@ Deno.serve(async (req) => {
     // Return a prior task only to the same user and for the same generation request.
     const { data: existing, error: existingError } = await ai
       .from("tasks")
-      .select("id, user_id, status, generation_type, quality_code, credits_requested, credits_reserved, created_at")
+      .select("id, user_id, status, generation_type, quality_code, credits_requested, credits_reserved, request_metadata, created_at")
       .eq("participante_id", participanteId)
       .eq("idempotency_key", idempotencyKey)
       .maybeSingle();
@@ -193,7 +202,11 @@ Deno.serve(async (req) => {
       if (existing.user_id !== authData.user.id) {
         return json({ error: "La clave de idempotencia ya está siendo utilizada." }, 409);
       }
-      if (existing.generation_type !== generationType || existing.quality_code !== qualityCode) {
+      if (
+        existing.generation_type !== generationType ||
+        existing.quality_code !== qualityCode ||
+        !metadataMatches(generationType, existing.request_metadata, requestMetadata)
+      ) {
         return json({ error: "La clave ya corresponde a una solicitud diferente." }, 409);
       }
       return json({ task: safeTask(existing), reused: true });
@@ -253,28 +266,25 @@ Deno.serve(async (req) => {
 
     const { data: task, error: taskError } = await ai
       .from("tasks")
-      .select("id, user_id, status, generation_type, quality_code, credits_requested, credits_reserved, created_at")
+      .select("id, user_id, status, generation_type, quality_code, credits_requested, credits_reserved, request_metadata, created_at")
       .eq("id", taskId)
       .eq("participante_id", participanteId)
       .maybeSingle();
     if (taskError || !task) {
-      // The reservation RPC is transactional, but this read happens after it commits.
-      // Release the reservation if the task cannot be returned to the caller.
-      const { error: releaseError } = await ai.rpc("release_task", {
-        p_task_id: taskId,
-        p_final_status: "failed",
-        p_error_message: "No se pudo recuperar la tarea después de reservar los créditos.",
-      });
-      if (releaseError) {
-        console.error("[aurum-ai-create] reservation release failed", releaseError.code ?? "unknown");
-      }
+      // reserve_task_credits may return an existing task during a concurrent
+      // idempotent request. Releasing here could therefore cancel another
+      // request's valid reservation; leave reconciliation to a safe retry.
       console.error("[aurum-ai-create] reserved task could not be read", taskError?.code ?? "not_found");
-      return json({ error: "No se pudo recuperar la tarea. La reserva se liberó si la operación de recuperación fue posible." }, 500);
+      return json({ error: "No se pudo recuperar la tarea. Reintenta con la misma clave de solicitud." }, 500);
     }
     if (task.user_id !== authData.user.id) {
       return json({ error: "La clave de idempotencia ya está siendo utilizada." }, 409);
     }
-    if (task.generation_type !== generationType || task.quality_code !== qualityCode) {
+    if (
+      task.generation_type !== generationType ||
+      task.quality_code !== qualityCode ||
+      !metadataMatches(generationType, task.request_metadata, requestMetadata)
+    ) {
       return json({ error: "La clave ya corresponde a una solicitud diferente." }, 409);
     }
 
