@@ -1,0 +1,167 @@
+import { useEffect, useMemo, useState } from "react";
+import { Download, Printer, QrCode, Copy, Check, ExternalLink } from "lucide-react";
+import * as QRCode from "qrcode";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  publicUrl: string;
+  businessName: string;
+};
+
+type Style = "midnight" | "ivory";
+type Format = "10x15" | "a6";
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[char] ?? char));
+
+export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessName }: Props) {
+  const [style, setStyle] = useState<Style>("midnight");
+  const [format, setFormat] = useState<Format>("10x15");
+  const [message, setMessage] = useState("Descubre nuestra colección");
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [qrSvg, setQrSvg] = useState("");
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!open || !publicUrl) return;
+    let cancelled = false;
+    setError("");
+    const options = {
+      errorCorrectionLevel: "H" as const,
+      margin: 4,
+      width: 900,
+      color: { dark: "#142838", light: "#FFFFFF" },
+    };
+    void Promise.all([
+      QRCode.toDataURL(publicUrl, options),
+      QRCode.toString(publicUrl, { ...options, type: "svg" }),
+    ]).then(([png, svg]) => {
+      if (!cancelled) {
+        setQrDataUrl(png);
+        setQrSvg(svg);
+      }
+    }).catch(() => {
+      if (!cancelled) setError("No se pudo generar el código QR. Vuelve a intentarlo.");
+    });
+    return () => { cancelled = true; };
+  }, [open, publicUrl]);
+
+  const dimensions = format === "10x15" ? { width: "100mm", height: "150mm", label: "10 × 15 cm" } : { width: "105mm", height: "148mm", label: "A6 · 10,5 × 14,8 cm" };
+  const displayName = businessName.trim() || "Nuestra joyería";
+  const safeUrl = useMemo(() => {
+    try { return new URL(publicUrl).toString(); } catch { return ""; }
+  }, [publicUrl]);
+
+  function descargar(data: string, filename: string, mime: string) {
+    const blob = new Blob([data], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function copiarEnlace() {
+    try {
+      await navigator.clipboard.writeText(safeUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setError("No se pudo copiar el enlace. Puedes copiarlo desde la dirección pública.");
+    }
+  }
+
+  function imprimirTarjeta() {
+    if (!qrDataUrl || !safeUrl) return;
+    const midnight = style === "midnight";
+    const background = midnight ? "#172b3a" : "#f7f3e9";
+    const foreground = midnight ? "#f5ead1" : "#26333b";
+    const gold = midnight ? "#d7bd83" : "#a88b4e";
+    const subtitle = midnight ? "#e8e0d2" : "#687078";
+    const width = format === "10x15" ? "100mm" : "105mm";
+    const height = format === "10x15" ? "150mm" : "148mm";
+    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tarjeta QR - ${escapeHtml(displayName)}</title><style>
+      @page{size:${width} ${height};margin:0}
+      *{box-sizing:border-box}html,body{margin:0;padding:0;width:${width};height:${height};font-family:Arial,Helvetica,sans-serif}
+      body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .card{width:${width};height:${height};background:${background};color:${foreground};display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:10mm 8mm 8mm;overflow:hidden}
+      .brand{font-family:Georgia,serif;font-size:19pt;line-height:1.12;font-weight:600;color:${gold};max-width:100%;overflow-wrap:anywhere}
+      .eyebrow{font-size:7pt;letter-spacing:3px;text-transform:uppercase;margin-top:3mm;color:${subtitle}}
+      .message{font-family:Georgia,serif;font-size:17pt;line-height:1.2;max-width:82mm;margin:6mm 0 5mm}
+      .qr-wrap{background:#fff;padding:4mm;border-radius:2mm;width:53mm;height:53mm;display:flex;align-items:center;justify-content:center}
+      .qr{width:100%;height:100%;object-fit:contain}
+      .scan{font-size:8pt;letter-spacing:2px;font-weight:700;color:${gold};margin-top:5mm}
+      .footer{font-size:7pt;letter-spacing:1.5px;color:${subtitle};border-top:0.3mm solid ${gold};padding-top:4mm;width:75mm}
+      .url{font-size:6pt;color:${subtitle};margin-top:2mm;max-width:80mm;overflow-wrap:anywhere}
+      @media screen{body{background:#ddd;display:flex;justify-content:center;padding:12px}.card{box-shadow:0 4px 24px #0003}}
+    </style></head><body><main class="card"><header><div class="brand">${escapeHtml(displayName)}</div><div class="eyebrow">Catálogo digital</div></header><section><div class="message">${escapeHtml(message.trim() || "Descubre nuestra colección")}</div><div class="qr-wrap"><img class="qr" src="${qrDataUrl}" alt="Código QR del catálogo"></div><div class="scan">ESCANEA Y DESCUBRE</div></section><footer><div class="footer">JOYAS · DISEÑO · MOMENTOS ESPECIALES</div><div class="url">${escapeHtml(safeUrl)}</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),350);</script></body></html>`;
+    const printWindow = window.open("", "_blank", "noopener,noreferrer");
+    if (!printWindow) {
+      setError("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo de nuevo.");
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[92dvh] max-w-4xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><QrCode className="size-5 text-gold" /> Tarjeta QR de tu catálogo</DialogTitle>
+          <DialogDescription>Una pieza elegante para tu mostrador, tus empaques y tus clientes.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.85fr)]">
+          <div className="grid gap-4">
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setStyle("midnight")} aria-pressed={style === "midnight"} className={`rounded-xl border px-3 py-2 text-xs font-semibold ${style === "midnight" ? "border-gold bg-gold/10" : "border-border"}`}>Azul noche · Oro</button>
+              <button type="button" onClick={() => setStyle("ivory")} aria-pressed={style === "ivory"} className={`rounded-xl border px-3 py-2 text-xs font-semibold ${style === "ivory" ? "border-gold bg-gold/10" : "border-border"}`}>Marfil · Oro</button>
+            </div>
+            <label className="grid gap-1.5 text-xs font-semibold">Mensaje de la tarjeta
+              <input value={message} onChange={(event) => setMessage(event.target.value.slice(0, 64))} maxLength={64} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal" />
+            </label>
+            <label className="grid gap-1.5 text-xs font-semibold">Tamaño de impresión
+              <select value={format} onChange={(event) => setFormat(event.target.value as Format)} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal">
+                <option value="10x15">10 × 15 cm · Tarjeta de mostrador</option>
+                <option value="a6">A6 · 10,5 × 14,8 cm</option>
+              </select>
+            </label>
+            <div className="rounded-xl border border-border bg-muted/40 p-3">
+              <p className="text-[11px] font-semibold">Enlace permanente del catálogo</p>
+              <p className="mt-1 break-all text-xs text-muted-foreground">{safeUrl || "Configura primero la URL pública del catálogo."}</p>
+              <button type="button" onClick={() => void copiarEnlace()} disabled={!safeUrl} className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-gold disabled:opacity-50">{copied ? <Check className="size-3.5"/> : <Copy className="size-3.5"/>}{copied ? "Enlace copiado" : "Copiar enlace"}</button>
+            </div>
+            {error ? <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">{error}</p> : null}
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button type="button" disabled={!qrDataUrl} onClick={imprimirTarjeta} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-semibold text-gold-foreground disabled:opacity-50"><Printer className="size-4"/> Imprimir / Guardar PDF</button>
+              <button type="button" disabled={!qrSvg} onClick={() => descargar(qrSvg, "qr-catalogo.svg", "image/svg+xml")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-xs font-semibold disabled:opacity-50"><Download className="size-4"/> Descargar QR SVG</button>
+            </div>
+            <button type="button" disabled={!qrDataUrl} onClick={() => descargar(qrDataUrl.split(",")[1] ?? "", "qr-catalogo.png", "image/png")} className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground disabled:opacity-50"><Download className="size-3.5"/> Descargar QR PNG</button>
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <p className="text-xs font-semibold text-muted-foreground">Vista previa · {dimensions.label}</p>
+            <div className={`flex aspect-[2/3] w-full max-w-[260px] flex-col items-center justify-between rounded-xl px-5 py-6 text-center shadow-lg ${style === "midnight" ? "bg-[#172b3a] text-[#f5ead1]" : "border border-[#e4dccb] bg-[#f7f3e9] text-[#26333b]"}`}>
+              <div><p className={`font-serif text-xl font-semibold ${style === "midnight" ? "text-[#d7bd83]" : "text-[#a88b4e]"}`}>{displayName}</p><p className="mt-1 text-[9px] uppercase tracking-[0.28em] opacity-70">Catálogo digital</p></div>
+              <div className="flex flex-col items-center">
+                <p className="mb-4 font-serif text-lg leading-tight">{message || "Descubre nuestra colección"}</p>
+                <div className="rounded-lg bg-white p-2.5">{qrDataUrl ? <img src={qrDataUrl} alt="Código QR del catálogo" className="size-32" /> : <div className="flex size-32 items-center justify-center text-xs text-slate-500">Generando QR…</div>}</div>
+                <p className={`mt-3 text-[9px] font-bold tracking-[0.2em] ${style === "midnight" ? "text-[#d7bd83]" : "text-[#a88b4e]"}`}>ESCANEA Y DESCUBRE</p>
+              </div>
+              <p className="border-t border-current/30 pt-3 text-[8px] tracking-widest opacity-70">JOYAS · DISEÑO · MOMENTOS ESPECIALES</p>
+            </div>
+            <p className="max-w-[260px] text-center text-[10px] text-muted-foreground">El código conserva margen blanco de seguridad y alto nivel de corrección para facilitar su lectura.</p>
+            <a href={safeUrl || "#"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold"><ExternalLink className="size-3.5"/> Abrir catálogo público</a>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
