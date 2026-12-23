@@ -580,6 +580,263 @@ export type Database = {
         }
         Relationships: []
       }
+      aurum_ai_credit_lots: {
+        Row: {
+          created_at: string
+          credits_consumed: number
+          credits_granted: number
+          credits_reserved: number
+          expires_at: string | null
+          id: string
+          reference_id: string | null
+          source: string
+          wallet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credits_consumed?: number
+          credits_granted: number
+          credits_reserved?: number
+          expires_at?: string | null
+          id?: string
+          reference_id?: string | null
+          source: string
+          wallet_id: string
+        }
+        Update: {
+          created_at?: string
+          credits_consumed?: number
+          credits_granted?: number
+          credits_reserved?: number
+          expires_at?: string | null
+          id?: string
+          reference_id?: string | null
+          source?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_ai_credit_lots_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_ai_wallets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_ai_packages: {
+        Row: {
+          active: boolean
+          created_at: string
+          credits: number
+          id: string
+          name: string
+          price_usd: number
+          validity_days: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          credits: number
+          id?: string
+          name: string
+          price_usd: number
+          validity_days: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          credits?: number
+          id?: string
+          name?: string
+          price_usd?: number
+          validity_days?: number
+        }
+        Relationships: []
+      }
+      aurum_ai_provider_usage: {
+        Row: {
+          cost_usd: number | null
+          created_at: string
+          id: string
+          provider: string
+          provider_credits: number
+          provider_model: string | null
+          task_id: string | null
+          usage_metadata: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          cost_usd?: number | null
+          created_at?: string
+          id?: string
+          provider?: string
+          provider_credits?: number
+          provider_model?: string | null
+          task_id?: string | null
+          usage_metadata?: NonNullable<Json>
+        }
+        Update: {
+          cost_usd?: number | null
+          created_at?: string
+          id?: string
+          provider?: string
+          provider_credits?: number
+          provider_model?: string | null
+          task_id?: string | null
+          usage_metadata?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_ai_provider_usage_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_ai_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_ai_tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          credits_charged: number
+          credits_reserved: number
+          error_code: string | null
+          generation_type: string
+          id: string
+          participante_id: string
+          provider: string
+          provider_task_id: string | null
+          result_metadata: NonNullable<Json>
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          credits_charged?: number
+          credits_reserved?: number
+          error_code?: string | null
+          generation_type: string
+          id?: string
+          participante_id: string
+          provider?: string
+          provider_task_id?: string | null
+          result_metadata?: NonNullable<Json>
+          status?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          credits_charged?: number
+          credits_reserved?: number
+          error_code?: string | null
+          generation_type?: string
+          id?: string
+          participante_id?: string
+          provider?: string
+          provider_task_id?: string | null
+          result_metadata?: NonNullable<Json>
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_ai_tasks_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_ai_transactions: {
+        Row: {
+          created_at: string
+          credits: number
+          description: string | null
+          id: string
+          idempotency_key: string | null
+          lot_id: string | null
+          task_id: string | null
+          transaction_type: string
+          wallet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credits: number
+          description?: string | null
+          id?: string
+          idempotency_key?: string | null
+          lot_id?: string | null
+          task_id?: string | null
+          transaction_type: string
+          wallet_id: string
+        }
+        Update: {
+          created_at?: string
+          credits?: number
+          description?: string | null
+          id?: string
+          idempotency_key?: string | null
+          lot_id?: string | null
+          task_id?: string | null
+          transaction_type?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_ai_transactions_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_ai_credit_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aurum_ai_transactions_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_ai_wallets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_ai_wallets: {
+        Row: {
+          created_at: string
+          id: string
+          participante_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          participante_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          participante_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_ai_wallets_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: true
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aurum_analytics_events: {
         Row: {
           created_at: string
