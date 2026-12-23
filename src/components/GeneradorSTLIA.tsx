@@ -4,6 +4,7 @@ import * as ort from "onnxruntime-web/webgpu";
 import * as THREE from "three";
 import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
+import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { registrarEvento } from "@/lib/analytics";
@@ -51,6 +52,68 @@ async function readModelWithProgress(
 }
 
 type Stage = "idle" | "loading" | "preparing" | "generating" | "meshing" | "done" | "error";
+
+function smoothTaubinGeometry(source: THREE.BufferGeometry, iterations = 8) {
+  const geometry = mergeVertices(source.clone(), 1e-5);
+  const position = geometry.getAttribute("position");
+  const index = geometry.getIndex();
+  if (!index || position.count < 4) {
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  const neighbors = Array.from({ length: position.count }, () => new Set<number>());
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+    neighbors[a]!.add(b); neighbors[a]!.add(c);
+    neighbors[b]!.add(a); neighbors[b]!.add(c);
+    neighbors[c]!.add(a); neighbors[c]!.add(b);
+  }
+
+  const original = new Float32Array(position.array);
+  let current = new Float32Array(original);
+  let next = new Float32Array(original.length);
+  const pass = (input: Float32Array, factor: number) => {
+    for (let vertex = 0; vertex < position.count; vertex += 1) {
+      const adjacent = neighbors[vertex]!;
+      const offset = vertex * 3;
+      if (adjacent.size === 0) {
+        next[offset] = input[offset]!;
+        next[offset + 1] = input[offset + 1]!;
+        next[offset + 2] = input[offset + 2]!;
+        continue;
+      }
+      let x = 0, y = 0, z = 0;
+      for (const neighbor of adjacent) {
+        const n = neighbor * 3;
+        x += input[n]!;
+        y += input[n + 1]!;
+        z += input[n + 2]!;
+      }
+      const count = adjacent.size;
+      next[offset] = input[offset]! + factor * (x / count - input[offset]!);
+      next[offset + 1] = input[offset + 1]! + factor * (y / count - input[offset + 1]!);
+      next[offset + 2] = input[offset + 2]! + factor * (z / count - input[offset + 2]!);
+    }
+    const swap = current;
+    current = next;
+    next = swap;
+  };
+
+  // Taubin: suaviza ruido alternando contracción y expansión para limitar
+  // la pérdida de volumen frente a un Laplaciano convencional.
+  for (let iteration = 0; iteration < iterations; iteration += 1) {
+    pass(current, 0.5);
+    pass(current, -0.53);
+  }
+  position.array.set(current);
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 
 function prepareImage(image: HTMLImageElement): ort.Tensor {
   const canvas = document.createElement("canvas");
@@ -318,6 +381,8 @@ export function GeneradorSTLIA() {
   const [stage, setStage] = useState<Stage>("idle");
   const [message, setMessage] = useState("La imagen se procesa en tu navegador; no se envía a un servicio de generación.");
   const [generatedSTL, setGeneratedSTL] = useState<File | null>(null);
+  const [refinedSTL, setRefinedSTL] = useState<File | null>(null);
+  const [refining, setRefining] = useState(false);
   const [dimensionMm, setDimensionMm] = useState(25);
   const [modo, setModo] = useState<"imagen" | "texto">("imagen");
   const [instruccionCAD, setInstruccionCAD] = useState("Crea una escultura orgánica 3D a partir de esta descripción. Puede representar un rostro humano, una mano, una figura, un animal, una flor, una hoja, un relieve o una forma abstracta. Construye una geometría sólida, continua y coherente, con superficies limpias, volúmenes bien definidos y sin partes flotantes. No incluyas joyas, anillos, diamantes, piedras, engastes ni alojamientos para gemas. Usa milímetros, define una dimensión total de 25 mm y exporta una malla STL cerrada.");
@@ -350,7 +415,7 @@ export function GeneradorSTLIA() {
     if (!["image/png", "image/jpeg", "image/webp"].includes(next.type)) { setMessage("Usa una imagen PNG, JPG o WebP."); return; }
     if (next.size > 15 * 1024 * 1024) { setMessage("La imagen debe pesar 15 MB o menos."); return; }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setGeneratedSTL(null); setStage("idle");
+    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setGeneratedSTL(null); setRefinedSTL(null); setStage("idle");
     setMessage("Imagen cargada. Para mejores resultados, usa un diseño centrado y fondo transparente.");
   }, [previewUrl]);
 
@@ -358,6 +423,7 @@ export function GeneradorSTLIA() {
     if (!previewUrl) return;
     registrarEvento("tool_started", { tool_id: "stl", mode: "image" });
     setGeneratedSTL(null);
+    setRefinedSTL(null);
     setStage("loading");
     try {
       const image = new Image();
@@ -405,12 +471,36 @@ export function GeneradorSTLIA() {
     }
   };
 
-  const downloadSTL = () => {
-    if (!generatedSTL) return;
-    const url = URL.createObjectURL(generatedSTL);
+  const refineSculpture = async () => {
+    if (!generatedSTL || refining) return;
+    setRefining(true);
+    setMessage("Aplicando suavizado Taubin y recalculando normales. La versión original se conserva…");
+    try {
+      const source = new STLLoader().parse(await generatedSTL.arrayBuffer());
+      const refined = smoothTaubinGeometry(source, 8);
+      source.dispose();
+      const material = new THREE.MeshStandardMaterial({ color: 0xc9c4b8, metalness: 0, roughness: 0.82 });
+      const mesh = new THREE.Mesh(refined, material);
+      const data = new STLExporter().parse(mesh, { binary: true });
+      const blob = new Blob([data], { type: "model/stl" });
+      const baseName = generatedSTL.name.replace(/\\.stl$/i, "");
+      setRefinedSTL(new File([blob], baseName + "-refinada.stl", { type: "model/stl" }));
+      refined.dispose();
+      material.dispose();
+      setMessage("Refinamiento aplicado. La versión original permanece disponible para comparar.");
+    } catch (error) {
+      setMessage(error instanceof Error ? "No se pudo refinar la malla: " + error.message : "No se pudo refinar la malla.");
+    } finally {
+      setRefining(false);
+    }
+  };
+
+  const downloadFile = (target: File | null) => {
+    if (!target) return;
+    const url = URL.createObjectURL(target);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = generatedSTL.name;
+    anchor.download = target.name;
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -444,14 +534,18 @@ export function GeneradorSTLIA() {
             </button>
           </div>
           <div className="min-h-64 overflow-hidden rounded-xl border border-white/10 bg-[#171815]">
-            {generatedSTL ? <div className="min-w-0 p-2 sm:p-3"><VisorPesoJoyeria compacto archivoInicial={generatedSTL} /></div> : <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-6 text-center text-white/45"><Sparkles className="size-8 text-[#d8bd7b]/70" /><p className="max-w-xs text-sm">Aquí aparecerá la vista previa del STL usando el Visualizador y peso 3D existente.</p></div>}
+            {generatedSTL ? <div className="min-w-0 p-2 sm:p-3"><VisorPesoJoyeria key={(refinedSTL ?? generatedSTL).name} compacto archivoInicial={refinedSTL ?? generatedSTL} /></div> : <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-6 text-center text-white/45"><Sparkles className="size-8 text-[#d8bd7b]/70" /><p className="max-w-xs text-sm">Aquí aparecerá la vista previa del STL usando el Visualizador y peso 3D existente.</p></div>}
           </div>
         </div>
         <div className="mt-4 flex items-start gap-3 rounded-xl border border-white/10 bg-white/[.025] p-3 text-sm text-white/65" role="status" aria-live="polite">
           {busy ? <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-[#d8bd7b]" /> : <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#d8bd7b]" />}
           <span>{message}</span>
         </div>
-        {stage === "done" && <button type="button" onClick={downloadSTL} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d8bd7b]/35 px-4 py-3 text-sm font-semibold text-[#e4ce94] transition hover:bg-[#d8bd7b]/10"><Download className="size-4" /> Descargar STL binario</button>}
+        {stage === "done" && <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={refineSculpture} disabled={refining} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] disabled:opacity-50"><Sparkles className={refining ? "size-4 animate-pulse" : "size-4"} /> {refining ? "Refinando…" : refinedSTL ? "Volver a refinar original" : "Refinar escultura"}</button>
+          <button type="button" onClick={() => downloadFile(generatedSTL)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white/75"><Download className="size-4" /> Descargar original</button>
+          {refinedSTL && <button type="button" onClick={() => downloadFile(refinedSTL)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d8bd7b]/35 px-4 py-3 text-sm font-semibold text-[#e4ce94]"><Download className="size-4" /> Descargar refinada</button>}
+        </div>}
         {stage === "error" && <button type="button" onClick={() => { setStage("idle"); setMessage("Corrige el problema indicado e inténtalo de nuevo."); }} className="ml-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm text-white/75"><RotateCcw className="size-4" /> Volver a intentar</button>}
         </> : <div className="mt-5 space-y-4">
           <div className="rounded-xl border border-amber-300/20 bg-amber-300/[.06] p-4 text-sm leading-6 text-white/75">
