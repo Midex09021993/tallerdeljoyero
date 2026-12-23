@@ -430,14 +430,14 @@ export function PublicCatalogViewer({ modelUrl, modelName, materialId, gemId, on
           catch { return "modelo.glb"; }
         })();
         const extension = sourceName.split(".").pop()?.toLowerCase() || "glb";
-        const supportedExtension = ["glb", "gltf", "3dm", "obj", "stl", "fbx"].includes(extension) ? extension : "glb";
+        const supportedExtension = ["glb", "gltf", "3dm", "obj", "stl", "fbx", "3mf"].includes(extension) ? extension : "glb";
         parseStartedAt = performance.now();
         model = await parseAurumInput(new File([blob], sourceName.includes(".") ? sourceName : `${sourceName}.${supportedExtension}`, { type: blob.type || "application/octet-stream" }), supportedExtension, fallbackMaterial);
         if (perfEnabled) console.info("[PUBLIC VIEWER PERF] Interpretación del modelo", { durationMs: Math.round(performance.now() - parseStartedAt), format: supportedExtension });
         if (!model) throw new Error("No se pudo interpretar la geometría del modelo 3D.");
-        // Match AurumRender's Rhino Z-up -> Three.js Y-up correction for direct 3DM imports.
+        // Rhino and 3MF use Z-up; convert both into Aurum Render's Y-up scene.
         // GLB/GLTF and other formats keep their authored orientation.
-        if (supportedExtension === "3dm") {
+        if (supportedExtension === "3dm" || supportedExtension === "3mf") {
           model.rotation.x = -Math.PI / 2;
           model.updateMatrixWorld(true);
         }
