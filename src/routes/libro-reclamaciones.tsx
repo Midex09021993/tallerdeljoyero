@@ -5,7 +5,7 @@ import { supabasePublic } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/libro-reclamaciones")({
   head: () => ({ meta: [
     { title: "Libro de Reclamaciones | AURUM LAB" },
-    { name: "description", content: "Presenta una queja o reclamo sobre los servicios de AURUM LAB, operado por FADILAB E.I.R.L." },
+    { name: "description", content: "Presenta una queja o reclamo sobre los servicios de AURUM LAB." },
     { name: "robots", content: "index, follow" },
   ] }),
   component: LibroReclamacionesPage,
@@ -65,11 +65,7 @@ function LibroReclamacionesPage() {
       <p className="text-[10px] font-bold uppercase tracking-[.24em] text-[#9a7833]">Atención al consumidor</p>
       <h1 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">Libro de Reclamaciones</h1>
       <p className="mt-5 text-sm leading-7 text-[#59666c]">Conforme a la normativa peruana de protección al consumidor. Completa este formulario para registrar una queja o reclamo relacionado con los servicios de AURUM LAB.</p>
-      <div className="mt-7 rounded-2xl border border-[#e3ded3] bg-white p-5 text-sm leading-6 text-[#526067]">
-        <p className="font-bold text-[#17232d]">FADILAB E.I.R.L. · RUC 20612717789</p>
-        <p>Teléfono: +51 948 727 973</p><p>Correo: fabricaciondigital@hotmail.com</p>
-        <p className="mt-2 text-xs">Un reclamo expresa disconformidad relacionada con el servicio; una queja expresa malestar respecto de la atención al público. El registro no limita el ejercicio de otros derechos.</p>
-      </div>
+      <p className="mt-5 text-xs leading-5 text-[#68747a]">Un reclamo expresa disconformidad relacionada con el servicio; una queja expresa malestar respecto de la atención al público. El registro no limita el ejercicio de otros derechos.</p>
       <form onSubmit={enviar} className="mt-7 space-y-5 rounded-2xl border border-[#e3ded3] bg-white p-5 shadow-sm sm:p-7">
         <fieldset><legend className="text-sm font-bold">Tipo de comunicación</legend><div className="mt-3 flex flex-wrap gap-5 text-sm"><label className="flex items-center gap-2"><input type="radio" name="tipo" checked={tipo==="reclamo"} onChange={()=>setTipo("reclamo")}/> Reclamo</label><label className="flex items-center gap-2"><input type="radio" name="tipo" checked={tipo==="queja"} onChange={()=>setTipo("queja")}/> Queja</label></div></fieldset>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -86,7 +82,6 @@ function LibroReclamacionesPage() {
         {mensaje && <div role="status" className="rounded-xl bg-[#f7f3e8] p-3 text-sm text-[#5e4a1b]">{mensaje}{codigo && <p className="mt-2 font-bold">Constancia: {codigo}</p>}</div>}
         <button type="submit" disabled={enviando} className="w-full rounded-xl bg-[#c6a45d] px-5 py-3 text-sm font-bold text-[#17232d] transition hover:bg-[#dec27e] disabled:opacity-60">{enviando ? "Registrando..." : "Enviar reclamación"}</button>
       </form>
-      <p className="mt-5 text-xs leading-5 text-[#68747a]">FADILAB E.I.R.L. atenderá la comunicación dentro de los plazos previstos por la normativa vigente. Para consultas: fabricaciondigital@hotmail.com · +51 948 727 973.</p>
     </section>
     <footer className="border-t border-[#d9d2c2] bg-white"><nav className="mx-auto flex max-w-4xl flex-wrap gap-5 px-5 py-6 text-xs text-[#756b5b]"><Link to="/privacidad">Privacidad</Link><Link to="/terminos">Términos</Link><Link to="/reembolsos">Reembolsos</Link><Link to="/">Inicio</Link></nav></footer>
   </main>;
