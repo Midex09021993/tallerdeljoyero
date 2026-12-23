@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, BookOpen, Search, ArrowRight, Award, Medal, Trophy, Sparkles, Crown, Eye, Heart, Share2, Star } from "lucide-react";
+import { Building2, BookOpen, Search, ArrowRight, Award, Medal, Trophy, Sparkles, Crown, Eye, Heart, Share2, Star, X, Copy, MessageCircle } from "lucide-react";
 import { supabasePublic } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/catalogo-publico")({
@@ -47,6 +47,8 @@ type MetricaDirectorio = { participante_id: string; vistas: number; me_gusta: nu
 export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPublica[] }) {
   const queryClient = useQueryClient();
   const [meGustaEnviando, setMeGustaEnviando] = useState<Set<string>>(() => new Set());
+  const [compartirItem, setCompartirItem] = useState<EntradaPublica | null>(null);
+  const [enlaceCopiado, setEnlaceCopiado] = useState(false);
   const [meGustaMarcados, setMeGustaMarcados] = useState<Set<string>>(() => new Set());
   useEffect(() => {
     try { setMeGustaMarcados(new Set(JSON.parse(window.localStorage.getItem("aurum-directorio-me-gusta") || "[]") as string[])); } catch { setMeGustaMarcados(new Set()); }
@@ -95,40 +97,48 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       setMeGustaEnviando((actual) => { const siguiente = new Set(actual); siguiente.delete(participanteId); return siguiente; });
     }
   };
+  const urlCompartir = (item: EntradaPublica) => {
+    if (!item.slug) return "";
+    const ruta = item.tipo === "curso" ? "/formacion/" : "/";
+    return window.location.origin + ruta + encodeURIComponent(item.slug);
+  };
+  const mensajeCompartir = (item: EntradaPublica) => {
+    const nombre = item.tipo === "curso"
+      ? item.formacion_titulo?.trim() || item.nombre
+      : item.identidad_nombre?.trim() || item.nombre;
+    const descripcion = (item.tipo === "curso" ? item.formacion_descripcion : item.descripcion)?.trim();
+    const url = urlCompartir(item);
+    return [
+      item.tipo === "curso" ? "📚 ¡Descubre esta formación!" : "💎 ¡Descubre el showroom digital de " + nombre + "!",
+      nombre,
+      descripcion || (item.tipo === "curso" ? "Conoce esta propuesta de formación para la comunidad joyera." : "Explora nuestras joyas y colecciones y encuentra esa pieza especial."),
+      "Conoce más aquí:",
+      url,
+      "¡Gracias por compartir! ✨",
+    ].join("\n");
+  };
   const registrarCompartido = async (item: EntradaPublica) => {
     if (!item.slug) return;
     try {
-      const nombre = item.identidad_nombre?.trim() || item.nombre;
-      const url = window.location.origin + "/" + encodeURIComponent(item.slug);
-      const descripcion = item.descripcion?.trim();
-      const mensaje = [
-        "✨ ¡Bienvenidos a " + nombre + "! ✨",
-        "",
-        descripcion || "Descubre nuestra colección de joyas y encuentra esa pieza especial que estabas buscando. 💎",
-        "",
-        "Hemos preparado nuestro catálogo digital para que puedas conocer nuestros diseños desde tu celular, de manera fácil y cómoda.",
-        "",
-        "🤍 Explora nuestras joyas aquí:",
-        "",
-        url,
-        "",
-        "¿Te gustó alguna pieza? Escríbenos y estaremos encantados de atenderte.",
-        "",
-        nombre + " – El detalle que hace especial cada momento."
-      ].join("\n");
-      if (navigator.share) {
-        await navigator.share({ title: "✨ " + nombre + " | Catálogo digital", text: mensaje });
-      } else {
-        await navigator.clipboard.writeText(mensaje);
-      }
       let visitanteKey = window.localStorage.getItem("aurum-visitante-key");
       if (!visitanteKey) { visitanteKey = crypto.randomUUID(); window.localStorage.setItem("aurum-visitante-key", visitanteKey); }
       const { error } = await (supabasePublic as any).rpc("aurum_directorio_registrar_evento", { _slug: item.slug, _visitante_key: visitanteKey, _tipo: "compartir" });
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["aurum-directorio-metricas"] });
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return;
-      console.error("[Directorio] No se pudo compartir el catálogo:", error);
+      console.error("[Directorio] No se pudo registrar el compartido:", error);
+    }
+  };
+  const copiarEnlaceCompartido = async () => {
+    if (!compartirItem) return;
+    try {
+      await navigator.clipboard.writeText(urlCompartir(compartirItem));
+      setEnlaceCopiado(true);
+      await registrarCompartido(compartirItem);
+      window.setTimeout(() => setEnlaceCopiado(false), 2200);
+    } catch (error) {
+      console.error("[Directorio] No se pudo copiar el enlace:", error);
+      window.prompt("Copia el enlace del catálogo:", urlCompartir(compartirItem));
     }
   };
   const entradas = useMemo(() => {
@@ -231,7 +241,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
               return <div className="mt-4 grid grid-cols-4 gap-1.5 rounded-xl border border-slate-200 bg-[#fbfaf7] p-2.5" aria-label="Estadísticas públicas del catálogo">
                 <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Eye className="size-4 text-slate-500"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{vistas.toLocaleString("es-PE")}</span><span className="block min-h-[12px] whitespace-nowrap text-[9px] font-medium leading-3 text-slate-500">Vistas</span></div>
                 <button type="button" disabled={!item.slug || meGustaMarcados.has(item.participante_id) || meGustaEnviando.has(item.participante_id)} onClick={() => item.slug && void registrarMeGusta(item.participante_id, item.slug)} aria-label={meGustaMarcados.has(item.participante_id) ? "Ya diste me gusta" : "Dar me gusta"} className="flex min-w-0 flex-col items-center gap-1 rounded-lg text-center transition hover:bg-white disabled:cursor-default"><Heart className={meGustaMarcados.has(item.participante_id) ? "size-4 fill-[#d65a72] text-[#d65a72]" : "size-4 text-[#d65a72]"}/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{meGusta.toLocaleString("es-PE")}</span><span className="block min-h-[12px] whitespace-nowrap text-[9px] font-medium leading-3 text-slate-500">Me gusta</span></button>
-                <button type="button" disabled={!item.slug} onClick={() => item.slug && void registrarCompartido(item)} aria-label="Compartir catálogo" className="flex min-w-0 flex-col items-center gap-1 rounded-lg text-center transition hover:bg-white disabled:cursor-default"><Share2 className="size-4 text-[#987400]"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{compartidos.toLocaleString("es-PE")}</span><span className="block min-h-[12px] whitespace-nowrap text-[9px] font-medium leading-3 text-slate-500">Compartidos</span></button>
+                <button type="button" disabled={!item.slug} onClick={() => { setEnlaceCopiado(false); setCompartirItem(item); }} aria-label="Compartir catálogo" className="flex min-w-0 flex-col items-center gap-1 rounded-lg text-center transition hover:bg-white disabled:cursor-default"><Share2 className="size-4 text-[#987400]"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{compartidos.toLocaleString("es-PE")}</span><span className="block min-h-[12px] whitespace-nowrap text-[9px] font-medium leading-3 text-slate-500">Compartidos</span></button>
                 <div className="flex min-w-0 flex-col items-center gap-1 text-center"><Star className="size-4 text-[#b99a50]"/><span className="text-xs font-semibold tabular-nums text-[#17232d]">{valoraciones.toLocaleString("es-PE")}</span><span className="block min-h-[12px] whitespace-nowrap text-[9px] font-medium leading-3 text-slate-500">Valoraciones</span></div>
               </div>;
             })()}
@@ -241,6 +251,36 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
           </div>
         </article>;      })}</div>}
     </section>
+    {compartirItem && compartirItem.slug ? (() => {
+      const nombre = compartirItem.tipo === "curso"
+        ? compartirItem.formacion_titulo?.trim() || compartirItem.nombre
+        : compartirItem.identidad_nombre?.trim() || compartirItem.nombre;
+      const url = urlCompartir(compartirItem);
+      const whatsappHref = "https://wa.me/?text=" + encodeURIComponent(mensajeCompartir(compartirItem));
+      return <div className="fixed inset-0 z-[180] flex items-center justify-center bg-[#17251f]/45 px-4 py-6 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCompartirItem(null); }}>
+        <section role="dialog" aria-modal="true" aria-labelledby="compartir-directorio-titulo" className="w-full max-w-md rounded-[26px] border border-[#b89a62]/30 bg-[#fffefa] p-5 text-[#292724] shadow-[0_24px_80px_rgba(0,0,0,.22)] sm:p-7">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#9b8150]">{compartirItem.tipo === "curso" ? "Comparte esta formación" : "Comparte nuestro showroom"}</p>
+              <h2 id="compartir-directorio-titulo" className="mt-1 font-display text-2xl text-[#203447]">{compartirItem.tipo === "curso" ? "Invita a conocer " : "Invita a descubrir "}{nombre}</h2>
+              <p className="mt-2 text-sm leading-6 text-[#77736d]">{compartirItem.tipo === "curso" ? "Envía esta propuesta formativa a tus colegas." : "Envía el catálogo a tus amigos y familiares."}</p>
+            </div>
+            <button type="button" onClick={() => setCompartirItem(null)} aria-label="Cerrar compartir" className="grid size-9 shrink-0 place-items-center rounded-full border border-[#b89a62]/25 hover:bg-[#f6f4ef]"><X className="size-4" /></button>
+          </div>
+          <div className="mt-5 rounded-2xl border border-[#e7dfd1] bg-[#f8f6f1] p-3.5">
+            <p className="text-[9px] font-bold uppercase tracking-[.18em] text-[#9b8150]">{compartirItem.tipo === "curso" ? "Enlace de la formación" : "Enlace del catálogo"}</p>
+            <p className="mt-1 break-all text-sm font-medium text-[#263746]">{url}</p>
+          </div>
+          <button type="button" onClick={() => void copiarEnlaceCompartido()} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#b89a62]/40 bg-white px-4 py-3 text-sm font-semibold text-[#263746] transition hover:bg-[#f8f6f1]">
+            <Copy className="size-4" /> {enlaceCopiado ? "¡Enlace copiado!" : "Copiar enlace"}
+          </button>
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" onClick={() => { void registrarCompartido(compartirItem); setCompartirItem(null); }} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#168653] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#116d43]">
+            <MessageCircle className="size-4" /> Compartir por WhatsApp
+          </a>
+          <p className="mt-3 text-center text-[10px] leading-5 text-[#8a8174]">El mensaje incluye el nombre y el enlace directo {compartirItem.tipo === "curso" ? "a la formación." : "al showroom."}</p>
+        </section>
+      </div>;
+    })() : null}
     <section className="border-y border-slate-200 bg-[#17232d] text-white"><div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 sm:px-8 sm:py-14 lg:flex-row lg:items-center lg:justify-between"><div className="max-w-2xl"><p className="text-[10px] font-bold uppercase tracking-[.28em] text-[#f8c928]">Crece con AURUM LAB</p><h2 className="mt-3 font-display text-3xl leading-tight tracking-tight sm:text-4xl">Tu oficio merece ser descubierto.</h2><p className="mt-3 max-w-xl text-sm leading-7 text-slate-300">Presenta tu taller, comparte tu catálogo y acerca tus creaciones a más personas de la comunidad joyera.</p></div><Link to="/auth" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full bg-[#f8c928] px-6 py-3 text-xs font-bold text-[#17232d] transition hover:bg-[#ffe36b]">Acceder a AURUM LAB <ArrowRight className="size-4" /></Link></div></section>
     <footer className="border-t border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-7 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8"><span className="font-semibold uppercase tracking-[.18em]">AURUM LAB <span className="mx-2 text-[#b99a62]">·</span> Comunidad joyera</span><Link to="/auth" className="inline-flex items-center gap-2 font-semibold text-slate-600 hover:text-[#987400]">Acceso al ecosistema <ArrowRight className="size-3.5" /></Link></div></footer>
   </main>;
