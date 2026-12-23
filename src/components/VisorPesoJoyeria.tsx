@@ -233,14 +233,14 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
             );
             let geo = new STLLoader().parse(buffer);
             if (modoEscultura) {
-              // Un STL repite los vértices: soldarlos evita el aspecto facetado.
-              const { mergeVertices } = await import(
+              // Suaviza las superficies curvas y conserva vivas las aristas del canto.
+              const { toCreasedNormals } = await import(
                 "three/examples/jsm/utils/BufferGeometryUtils.js"
               );
-              geo.deleteAttribute("normal");
-              geo = mergeVertices(geo, 1e-5);
+              geo = toCreasedNormals(geo, Math.PI / 3);
+            } else {
+              geo.computeVertexNormals();
             }
-            geo.computeVertexNormals();
             objeto = new THREE.Mesh(geo, material);
           } else if (ext === "obj") {
             const { OBJLoader } = await import(

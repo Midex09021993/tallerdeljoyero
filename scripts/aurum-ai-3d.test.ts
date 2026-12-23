@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { pesoGramos, repararMalla, revisarMalla, soldar } from "../src/lib/aurum-ai-3d/calidad";
 import { quitarFondo } from "../src/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen } from "../src/lib/aurum-ai-3d/muestreo";
+import { generarRelieve } from "../src/lib/aurum-ai-3d/relieve";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
 
 const LADO = 40;
@@ -159,5 +160,37 @@ describe("AURUM AI 3D: control de calidad y reparación", () => {
     dos.setAttribute("position", new THREE.Float32BufferAttribute([...a, ...b], 3));
     expect(revisarMalla(soldar(dos)).piezas).toBe(2);
     expect(revisarMalla(repararMalla(dos)).piezas).toBe(2);
+  });
+});
+
+describe("AURUM AI 3D: relieve", () => {
+  const opciones = { tamanoMm: 30, relieveMm: 3, baseMm: 1, volumen: 0.7, detalle: 0.5, invertir: false };
+  function disco(extra: (x: number, y: number) => boolean = () => false) {
+    const rgba = new Uint8ClampedArray(64 * 64 * 4);
+    for (let y = 0; y < 64; y += 1)
+      for (let x = 0; x < 64; x += 1) {
+        if (Math.hypot(x - 31.5, y - 31.5) < 24 || extra(x, y)) rgba.set([200, 180 + (x % 7) * 8, 160, 255], (y * 64 + x) * 4);
+      }
+    return rgba;
+  }
+
+  test("es una pieza cerrada, de una sola parte y con las medidas pedidas", () => {
+    const informe = revisarMalla(generarRelieve(disco(), 64, 64, opciones));
+    expect(informe.valida).toBe(true);
+    expect(informe.piezas).toBe(1);
+    expect(informe.ancho).toBeGreaterThan(28.5);
+    expect(informe.ancho).toBeLessThanOrEqual(30.001);
+    expect(informe.fondo).toBeCloseTo(4, 3);
+  });
+
+  test("sigue siendo válida con contactos en diagonal y motas sueltas", () => {
+    const rgba = disco((x, y) => (x < 8 && y < 8 && (x + y) % 2 === 0) || (x === 60 && y === 60));
+    const informe = revisarMalla(generarRelieve(rgba, 64, 64, opciones));
+    expect(informe.valida).toBe(true);
+    expect(informe.piezas).toBe(1);
+  });
+
+  test("avisa si no hay objeto", () => {
+    expect(() => generarRelieve(new Uint8ClampedArray(16 * 16 * 4), 16, 16, opciones)).toThrow();
   });
 });
