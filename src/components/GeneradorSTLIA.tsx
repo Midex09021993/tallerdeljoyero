@@ -538,7 +538,7 @@ export function GeneradorSTLIA() {
             </button>
           </div>
           <div className="min-h-64 overflow-hidden rounded-xl border border-white/10 bg-[#171815]">
-            {generatedSTL ? <div className="min-w-0 p-2 sm:p-3"><VisorPesoJoyeria key={(refinedSTL ?? generatedSTL).name} compacto archivoInicial={refinedSTL ?? generatedSTL} /></div> : <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-6 text-center text-white/45"><Sparkles className="size-8 text-[#d8bd7b]/70" /><p className="max-w-xs text-sm">Aquí aparecerá la vista previa del STL usando el Visualizador y peso 3D existente.</p></div>}
+            {generatedSTL ? <div className="min-w-0 p-2 sm:p-3"><VisorPesoJoyeria key={(refinedSTL ?? generatedSTL).name} compacto modoEscultura archivoInicial={refinedSTL ?? generatedSTL} /></div> : <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 p-6 text-center text-white/45"><Sparkles className="size-8 text-[#d8bd7b]/70" /><p className="max-w-xs text-sm">Aquí aparecerá la vista previa de tu escultura 3D.</p></div>}
           </div>
         </div>
         <div className="mt-4 flex items-start gap-3 rounded-xl border border-white/10 bg-white/[.025] p-3 text-sm text-white/65" role="status" aria-live="polite">
