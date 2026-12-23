@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { registrarEvento } from "@/lib/analytics";
 
