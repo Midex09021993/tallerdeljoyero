@@ -62,7 +62,7 @@ function num(valor: number, decimales = 2) {
 /* Componente                                                          */
 /* ------------------------------------------------------------------ */
 
-export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, archivoOrigen = null, modoPublico = false }: { compacto?: boolean; archivoInicial?: File | null; archivoOrigen?: { ruta: string; proyecto: string } | null; modoPublico?: boolean }) {
+export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, archivoOrigen = null, modoPublico = false, modoEscultura = false }: { compacto?: boolean; archivoInicial?: File | null; archivoOrigen?: { ruta: string; proyecto: string } | null; modoPublico?: boolean; modoEscultura?: boolean }) {
   const contenedor = useRef<HTMLDivElement>(null);
   const inputArchivo = useRef<HTMLInputElement>(null);
   const api = useRef<{
@@ -487,7 +487,7 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
 
   return (
     <div className={`space-y-5 ${compacto ? "p-1" : "p-5 sm:p-6 lg:p-8"}`}>
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+      {!modoEscultura && <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <Boxes className="size-4 text-gold-deep" aria-hidden="true" />
@@ -505,9 +505,9 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
             {nombreArchivo}
           </span>
         ) : null}
-      </div>
+      </div>}
 
-      {analisisPendiente ? (
+      {!modoEscultura && analisisPendiente ? (
         <div className="mb-3 rounded-2xl border border-gold/35 bg-accent/30 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -520,7 +520,7 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
         </div>
       ) : null}
 
-      {nombreArchivo ? (
+      {!modoEscultura && nombreArchivo ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/25 bg-accent/20 px-4 py-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold">Guardar cálculo de peso</p>
@@ -636,6 +636,7 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
         </div>
       </div>
 
+      {!modoEscultura && <>
       {/* Carga + unidad */}
       <div className={`grid gap-3 ${compacto ? "grid-cols-1" : "sm:grid-cols-2"}`}>
         <div className="space-y-2">
@@ -882,6 +883,7 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
         Los archivos se procesan solo en tu navegador: no se guardan en el servidor y se
         eliminan al cerrar o recargar la página.
       </p>
+      </>}
     </div>
   );
 }
