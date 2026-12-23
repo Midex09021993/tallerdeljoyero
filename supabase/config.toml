@@ -64,5 +64,8 @@ verify_jwt = true
 [functions.marketplace-pago-webhook]
 verify_jwt = false
 
+[functions.aurum-ai-create]
+verify_jwt = true # El handler vuelve a validar la sesión con auth.getUser().
+
 [functions.aurum-image-migrator]
 verify_jwt = false # El handler valida JWT y exige rol dueno.
