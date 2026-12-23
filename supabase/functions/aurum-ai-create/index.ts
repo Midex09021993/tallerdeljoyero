@@ -258,11 +258,24 @@ Deno.serve(async (req) => {
       .eq("participante_id", participanteId)
       .maybeSingle();
     if (taskError || !task) {
+      // The reservation RPC is transactional, but this read happens after it commits.
+      // Release the reservation if the task cannot be returned to the caller.
+      const { error: releaseError } = await ai.rpc("release_task", {
+        p_task_id: taskId,
+        p_final_status: "failed",
+        p_error_message: "No se pudo recuperar la tarea después de reservar los créditos.",
+      });
+      if (releaseError) {
+        console.error("[aurum-ai-create] reservation release failed", releaseError.code ?? "unknown");
+      }
       console.error("[aurum-ai-create] reserved task could not be read", taskError?.code ?? "not_found");
-      return json({ error: "La tarea se reservó, pero no se pudo recuperar su estado. Contacta con soporte antes de reintentar." }, 500);
+      return json({ error: "No se pudo recuperar la tarea. La reserva se liberó si la operación de recuperación fue posible." }, 500);
     }
     if (task.user_id !== authData.user.id) {
       return json({ error: "La clave de idempotencia ya está siendo utilizada." }, 409);
+    }
+    if (task.generation_type !== generationType || task.quality_code !== qualityCode) {
+      return json({ error: "La clave ya corresponde a una solicitud diferente." }, 409);
     }
 
     return json({ task: safeTask(task), reused: false }, 201);
