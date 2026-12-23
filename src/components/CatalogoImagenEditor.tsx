@@ -165,34 +165,48 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
       ctx.restore();
       // Priorizar detalle fotográfico: empezar con calidad alta y reducir solo
       // cuando el archivo resultante supera el umbral de peso del catálogo.
-      const exportarWebP = (quality: number) =>
+      const exportar = (mime: "image/webp" | "image/jpeg", quality: number) =>
         new Promise<Blob>((resolve, reject) => {
           output.toBlob(
             (value) => {
               if (!value) {
-                reject(new Error("No se pudo generar la imagen WebP."));
-              } else if (value.type !== "image/webp") {
-                reject(new Error("Este navegador no pudo codificar WebP. Prueba con una versión actualizada."));
+                reject(new Error("No se pudo preparar la fotografía. Prueba con otra imagen."));
+              } else if (value.type !== mime) {
+                reject(new Error("Este navegador no admite la codificación de este formato."));
               } else {
                 resolve(value);
               }
             },
-            "image/webp",
+            mime,
             quality,
           );
         });
 
-      // Preset adaptativo: prioriza calidad fotográfica y limita el peso
-      // de los archivos que se guardan en el catálogo.
+      // Algunos navegadores móviles pueden mostrar WebP, pero no codificarlo
+      // desde canvas. En ese caso se genera JPEG optimizado como alternativa.
+      let mime: "image/webp" | "image/jpeg" = "image/webp";
+      let extension = "webp";
       const calidades = [0.86, 0.82, 0.78, 0.74, 0.70];
-      let blob = await exportarWebP(calidades[0] ?? 0.86);
-      for (const calidad of calidades.slice(1)) {
-        if (blob.size <= 1.5 * 1024 * 1024) break;
-        blob = await exportarWebP(calidad);
+      let blob: Blob;
+      try {
+        blob = await exportar("image/webp", calidades[0] ?? 0.86);
+        for (const calidad of calidades.slice(1)) {
+          if (blob.size <= 1.5 * 1024 * 1024) break;
+          blob = await exportar("image/webp", calidad);
+        }
+      } catch {
+        mime = "image/jpeg";
+        extension = "jpg";
+        const calidadesJpeg = [0.88, 0.84, 0.80, 0.76, 0.72];
+        blob = await exportar("image/jpeg", calidadesJpeg[0] ?? 0.88);
+        for (const calidad of calidadesJpeg.slice(1)) {
+          if (blob.size <= 1.5 * 1024 * 1024) break;
+          blob = await exportar("image/jpeg", calidad);
+        }
       }
 
-      const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
-      await onConfirm(new File([blob], base + "-" + formato.width + "x" + formato.height + ".webp", { type: "image/webp", lastModified: Date.now() }));
+      const base = file.name.replace(/\\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
+      await onConfirm(new File([blob], base + "-" + formato.width + "x" + formato.height + "." + extension, { type: mime, lastModified: Date.now() }));
       setGuardando(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo preparar la fotografía.");
@@ -217,7 +231,7 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
               ))}
             </div>
             <p className="text-[11px] text-muted-foreground">{formatoActual.help} · {formatoActual.width} × {formatoActual.height} px</p>
-            <p className="text-[10px] text-muted-foreground">Salida automática WebP · calidad adaptativa · objetivo máximo 1,5 MB cuando la imagen lo permite. La fotografía original no se modifica.</p>
+            <p className="text-[10px] text-muted-foreground">Salida WebP optimizada cuando está disponible; si el navegador no puede codificarla, se usa JPEG optimizado. Objetivo máximo 1,5 MB cuando la imagen lo permite. La fotografía original no se modifica.</p>
           </section>
           <div className="mx-auto w-full max-w-[620px]">
             <canvas
@@ -254,7 +268,7 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
           {error ? <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">{error}</p> : null}
           <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-border bg-background/95 pt-3 backdrop-blur sm:flex-row sm:justify-end">
             <button type="button" onClick={onCancel} disabled={guardando} className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold">Cancelar</button>
-            <button type="button" onClick={() => void confirmar()} disabled={!dimensiones || guardando} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-semibold text-gold-foreground disabled:opacity-50"><Check className="size-4" />{guardando ? "Preparando WebP…" : "Usar esta fotografía"}</button>
+            <button type="button" onClick={() => void confirmar()} disabled={!dimensiones || guardando} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-semibold text-gold-foreground disabled:opacity-50"><Check className="size-4" />{guardando ? "Preparando fotografía…" : "Usar esta fotografía"}</button>
           </div>
         </div>
       </div>
