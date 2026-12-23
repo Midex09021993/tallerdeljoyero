@@ -419,7 +419,7 @@ export function GeneradorSTLIA() {
   const refineSculpture = async () => {
     if (!generatedSTL || refining) return;
     setRefining(true); setRefineProgress(0);
-    setMessage("Preparando la malla para refinarla en segundo plano…");
+    setMessage("Preparando tres etapas de refinamiento progresivo. Puedes detener el proceso cuando quieras…");
     let worker: Worker | null = null;
     try {
       const source = new STLLoader().parse(await generatedSTL.arrayBuffer());
@@ -467,7 +467,7 @@ export function GeneradorSTLIA() {
           previewGeometry.dispose();
           previewMaterial.dispose();
           setRefineProgress(progress);
-          setMessage("Mejorando la superficie en tiempo real… etapa " + progress + "%");
+          setMessage("Refinamiento multietapa en directo… " + progress + "%");
         };
         active.onmessage = (event: MessageEvent<{ type: string; progress?: number; positions?: ArrayBuffer; indices?: ArrayBuffer; message?: string }>) => {
           if (event.data.type === "preview" && event.data.positions) {
@@ -477,7 +477,7 @@ export function GeneradorSTLIA() {
           } else if (event.data.type === "error") reject(new Error(event.data.message || "No se pudo refinar la malla."));
         };
         active.onerror = () => reject(new Error("Falló el worker. La versión original se conserva."));
-        active.postMessage({ positions: positions.buffer, indices: indices.buffer, iterations: 12 }, [positions.buffer, indices.buffer]);
+        active.postMessage({ positions: positions.buffer, indices: indices.buffer, iterations: 48 }, [positions.buffer, indices.buffer]);
       });
       setRefineProgress(90);
       const refined = new THREE.BufferGeometry();
@@ -490,7 +490,7 @@ export function GeneradorSTLIA() {
       const baseName = generatedSTL.name.replace(/\\.stl$/i, "");
       setRefinedSTL(new File([blob], baseName + "-refinada.stl", { type: "model/stl" }));
       refined.dispose(); material.dispose();
-      setRefineProgress(100); setMessage("Refinamiento progresivo terminado. La versión original permanece intacta.");
+      setRefineProgress(100); setMessage("Las tres etapas de refinamiento terminaron. La versión original permanece intacta.");
     } catch (error) { setMessage(error instanceof Error ? "No se pudo refinar la malla: " + error.message : "No se pudo refinar la malla."); }
     finally { worker?.terminate(); setRefineWorker(null); setCancelRefine(null); setRefining(false); }
   };
@@ -546,7 +546,7 @@ export function GeneradorSTLIA() {
           {busy ? <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-[#d8bd7b]" /> : <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#d8bd7b]" />}
           <span>{message}</span>
         </div>
-        {refining && <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d8bd7b] transition-all" style={{ width: refineProgress + "%" }} /></div>}
+        {refining && <div className="space-y-1.5"><div className="flex items-center justify-between text-xs text-white/65"><span>{refineProgress < 34 ? "Etapa 1 · Limpieza de superficie" : refineProgress < 67 ? "Etapa 2 · Estabilización de volumen" : "Etapa 3 · Acabado escultórico"}</span><span>{refineProgress}%</span></div><div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d8bd7b] transition-all" style={{ width: refineProgress + "%" }} /></div></div>}
         {stage === "done" && <div className="flex flex-wrap gap-2">
           <button type="button" onClick={refining ? cancelRefinement : refineSculpture} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f]"><Sparkles className={refining ? "size-4 animate-pulse" : "size-4"} /> {refining ? "Detener refinamiento" : refinedSTL ? "Volver a refinar original" : "Refinar escultura"}</button>
           <button type="button" onClick={() => downloadFile(generatedSTL)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white/75"><Download className="size-4" /> Descargar original</button>
