@@ -29,6 +29,8 @@ function LibroReclamacionesPage() {
     }
     setEnviando(true);
     try {
+      // La migración declara esta función; los tipos generados se actualizan cuando se aplica.
+      // @ts-expect-error Mantener el formulario compilable mientras los tipos generados no incluyen la función.
       const { data, error } = await supabasePublic.rpc("registrar_reclamacion", {
         p_tipo: tipo,
         p_nombre: form.nombre.trim(),
@@ -41,6 +43,7 @@ function LibroReclamacionesPage() {
         p_pedido: form.pedido.trim() || null,
       });
       if (error) throw error;
+      if (typeof data !== "string" || !data) throw new Error("Constancia no recibida");
       setCodigo(data);
       setMensaje("Tu registro fue recibido. Guarda el código de constancia.");
       setForm({ nombre: "", documento: "", email: "", telefono: "", domicilio: "", servicio: "", detalle: "", pedido: "" });
