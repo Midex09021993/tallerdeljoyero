@@ -183,7 +183,7 @@ const paginas = {
       {
         titulo: "Requisitos y preparación de la imagen",
         parrafos: [
-          "El modo local requiere un navegador compatible con WebGPU, como una versión actualizada de Chrome o Edge, y descarga los modelos de reconstrucción la primera vez.",
+          "El modo Relieve o medalla crea una pieza con la espalda plana y funciona sin WebGPU. El modo Imagen a escultura 3D requiere un navegador compatible con WebGPU, como una versión actualizada de Chrome o Edge, y descarga los modelos de reconstrucción la primera vez.",
           "Utiliza una imagen nítida, centrada y con el sujeto claramente separado del fondo. Define la dimensión mayor en milímetros para establecer la escala de exportación STL."
         ]
       }
