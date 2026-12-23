@@ -91,17 +91,18 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
       @page{size:${width} ${height};margin:0}
       *{box-sizing:border-box}html,body{margin:0;padding:0;width:${width};height:${height};font-family:Arial,Helvetica,sans-serif}
       body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-      .card{width:${width};height:${height};background:${background};color:${foreground};display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:10mm 8mm 8mm;overflow:hidden}
-      .brand{font-family:Georgia,serif;font-size:19pt;line-height:1.12;font-weight:600;color:${gold};max-width:100%;overflow-wrap:anywhere}
-      .eyebrow{font-size:7pt;letter-spacing:3px;text-transform:uppercase;margin-top:3mm;color:${subtitle}}
-      .message{font-family:Georgia,serif;font-size:17pt;line-height:1.2;max-width:82mm;margin:6mm 0 5mm}
-      .qr-wrap{background:#fff;padding:4mm;border-radius:2mm;width:53mm;height:53mm;display:flex;align-items:center;justify-content:center}
+      .card{width:${width};height:${height};background:radial-gradient(ellipse at 50% 42%,${midnight ? "#20394b" : "#fffdf7"} 0%,${background} 72%);color:${foreground};display:grid;grid-template-rows:1fr auto 1fr;align-items:center;text-align:center;padding:10mm 8mm 8mm;overflow:hidden}
+      .brand-block,.footer-block{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+      .brand{font-family:Georgia,serif;font-size:20pt;line-height:1.08;font-weight:600;letter-spacing:.2px;color:${gold};max-width:100%;overflow-wrap:anywhere}
+      .eyebrow{font-size:6.5pt;letter-spacing:3.2px;text-transform:uppercase;margin-top:3mm;color:${subtitle}}
+      .message{font-family:Georgia,serif;font-size:16pt;line-height:1.2;max-width:82mm;margin:0 auto 6mm}
+      .qr-wrap{background:#fff;padding:4mm;border-radius:3mm;width:55mm;height:55mm;display:flex;align-items:center;justify-content:center;box-shadow:0 1.5mm 5mm #00000012}
       .qr{width:100%;height:100%;object-fit:contain}
-      .scan{font-size:8pt;letter-spacing:2px;font-weight:700;color:${gold};margin-top:5mm}
-      .footer{font-size:7pt;letter-spacing:1.5px;color:${subtitle};border-top:0.3mm solid ${gold};padding-top:4mm;width:75mm}
-      .url{font-size:6pt;color:${subtitle};margin-top:2mm;max-width:80mm;overflow-wrap:anywhere}
+      .scan{font-size:7.5pt;letter-spacing:2.2px;font-weight:700;color:${gold};margin-top:5mm}
+      .footer{font-size:6.5pt;letter-spacing:1.35px;color:${subtitle};border-top:0.25mm solid ${gold};padding-top:4mm;width:75mm}
+      .url{font-size:5.8pt;color:${subtitle};margin-top:2.5mm;max-width:80mm;overflow-wrap:anywhere}
       @media screen{body{background:#ddd;display:flex;justify-content:center;padding:12px}.card{box-shadow:0 4px 24px #0003}}
-    </style></head><body><main class="card"><header><div class="brand">${escapeHtml(displayName)}</div><div class="eyebrow">Catálogo digital</div></header><section><div class="message">${escapeHtml(message.trim() || "Descubre nuestra colección")}</div><div class="qr-wrap"><img class="qr" src="${qrDataUrl}" alt="Código QR del catálogo"></div><div class="scan">ESCANEA Y DESCUBRE</div></section><footer><div class="footer">JOYAS · DISEÑO · MOMENTOS ESPECIALES</div><div class="url">${escapeHtml(safeUrl)}</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),350);</script></body></html>`;
+    </style></head><body><main class="card"><header class="brand-block"><div class="brand">${escapeHtml(displayName)}</div><div class="eyebrow">CATÁLOGO DIGITAL</div></header><section><div class="message">${escapeHtml(message.trim() || "Descubre nuestra colección")}</div><div class="qr-wrap"><img class="qr" src="${qrDataUrl}" alt="Código QR del catálogo"></div><div class="scan">ESCANEA Y DESCUBRE</div></section><footer class="footer-block"><div class="footer">JOYAS · DISEÑO · MOMENTOS ESPECIALES</div><div class="url">${escapeHtml(safeUrl)}</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),350);</script></body></html>`;
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       setError("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo de nuevo.");
@@ -148,14 +149,14 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
           </div>
           <div className="flex flex-col items-center gap-2">
             <p className="text-xs font-semibold text-muted-foreground">Vista previa · {dimensions.label}</p>
-            <div className={`flex aspect-[2/3] w-full max-w-[260px] flex-col items-center justify-between rounded-xl px-5 py-6 text-center shadow-lg ${style === "midnight" ? "bg-[#172b3a] text-[#f5ead1]" : "border border-[#e4dccb] bg-[#f7f3e9] text-[#26333b]"}`}>
-              <div><p className={`font-serif text-xl font-semibold ${style === "midnight" ? "text-[#d7bd83]" : "text-[#a88b4e]"}`}>{displayName}</p><p className="mt-1 text-[9px] uppercase tracking-[0.28em] opacity-70">Catálogo digital</p></div>
-              <div className="flex flex-col items-center">
-                <p className="mb-4 font-serif text-lg leading-tight">{message || "Descubre nuestra colección"}</p>
-                <div className="rounded-lg bg-white p-2.5">{qrDataUrl ? <img src={qrDataUrl} alt="Código QR del catálogo" className="size-32" /> : <div className="flex size-32 items-center justify-center text-xs text-slate-500">Generando QR…</div>}</div>
-                <p className={`mt-3 text-[9px] font-bold tracking-[0.2em] ${style === "midnight" ? "text-[#d7bd83]" : "text-[#a88b4e]"}`}>ESCANEA Y DESCUBRE</p>
+            <div className={`grid aspect-[2/3] w-full max-w-[260px] grid-rows-[1fr_auto_1fr] items-center rounded-xl px-5 py-6 text-center shadow-xl ring-1 ring-black/5 ${style === "midnight" ? "bg-[radial-gradient(ellipse_at_50%_42%,#20394b_0%,#172b3a_72%)] text-[#f5ead1]" : "border border-[#e4dccb] bg-[radial-gradient(ellipse_at_50%_42%,#fffdf7_0%,#f7f3e9_72%)] text-[#26333b]"}`}>
+              <div className="flex flex-col items-center justify-center"><p className={`font-serif text-xl font-semibold tracking-tight ${style === "midnight" ? "text-[#d7bd83]" : "text-[#a88b4e]"}`}>{displayName}</p><p className="mt-2 text-[8px] uppercase tracking-[0.32em] opacity-70">Catálogo digital</p></div>
+              <div className="flex flex-col items-center justify-center">
+                <p className="mb-5 max-w-[210px] font-serif text-lg leading-tight">{message || "Descubre nuestra colección"}</p>
+                <div className="rounded-xl bg-white p-2.5 shadow-md shadow-black/10">{qrDataUrl ? <img src={qrDataUrl} alt="Código QR del catálogo" className="size-32" /> : <div className="flex size-32 items-center justify-center text-xs text-slate-500">Generando QR…</div>}</div>
+                <p className={`mt-4 text-[9px] font-bold tracking-[0.22em] ${style === "midnight" ? "text-[#d7bd83]" : "text-[#a88b4e]"}`}>ESCANEA Y DESCUBRE</p>
               </div>
-              <p className="border-t border-current/30 pt-3 text-[8px] tracking-widest opacity-70">JOYAS · DISEÑO · MOMENTOS ESPECIALES</p>
+              <div className="flex flex-col items-center justify-center"><p className="w-full border-t border-current/30 pt-4 text-[8px] tracking-[0.16em] opacity-70">JOYAS · DISEÑO · MOMENTOS ESPECIALES</p><p className="mt-2 max-w-full break-all text-[7px] opacity-60">{safeUrl.replace(/^https?:\/\//, "")}</p></div>
             </div>
             <p className="max-w-[260px] text-center text-[10px] text-muted-foreground">El código conserva margen blanco de seguridad y alto nivel de corrección para facilitar su lectura.</p>
             <a href={safeUrl || "#"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold"><ExternalLink className="size-3.5"/> Abrir catálogo público</a>
