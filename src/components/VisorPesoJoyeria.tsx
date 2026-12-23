@@ -162,8 +162,8 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
       const controles = new OrbitControls(camara, render.domElement);
       controles.enableDamping = true;
       controles.enablePan = true;
-      controles.autoRotate = true;
-      controles.autoRotateSpeed = 1.1;
+      controles.autoRotate = !modoEscultura;
+      controles.autoRotateSpeed = modoEscultura ? 0 : 1.1;
 
       let modelo: import("three").Object3D | null = null;
       const material = new THREE.MeshStandardMaterial({
