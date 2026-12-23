@@ -102,7 +102,7 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
       .url{font-size:6pt;color:${subtitle};margin-top:2mm;max-width:80mm;overflow-wrap:anywhere}
       @media screen{body{background:#ddd;display:flex;justify-content:center;padding:12px}.card{box-shadow:0 4px 24px #0003}}
     </style></head><body><main class="card"><header><div class="brand">${escapeHtml(displayName)}</div><div class="eyebrow">Catálogo digital</div></header><section><div class="message">${escapeHtml(message.trim() || "Descubre nuestra colección")}</div><div class="qr-wrap"><img class="qr" src="${qrDataUrl}" alt="Código QR del catálogo"></div><div class="scan">ESCANEA Y DESCUBRE</div></section><footer><div class="footer">JOYAS · DISEÑO · MOMENTOS ESPECIALES</div><div class="url">${escapeHtml(safeUrl)}</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),350);</script></body></html>`;
-    const printWindow = window.open("", "_blank", "noopener,noreferrer");
+    const printWindow = window.open("", "_blank");
     if (!printWindow) {
       setError("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo de nuevo.");
       return;
@@ -144,7 +144,7 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
               <button type="button" disabled={!qrDataUrl} onClick={imprimirTarjeta} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-semibold text-gold-foreground disabled:opacity-50"><Printer className="size-4"/> Imprimir / Guardar PDF</button>
               <button type="button" disabled={!qrSvg} onClick={() => descargar(qrSvg, "qr-catalogo.svg", "image/svg+xml")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-xs font-semibold disabled:opacity-50"><Download className="size-4"/> Descargar QR SVG</button>
             </div>
-            <button type="button" disabled={!qrDataUrl} onClick={() => descargar(qrDataUrl.split(",")[1] ?? "", "qr-catalogo.png", "image/png")} className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground disabled:opacity-50"><Download className="size-3.5"/> Descargar QR PNG</button>
+            <button type="button" disabled={!qrDataUrl} onClick={() => { const anchor = document.createElement("a"); anchor.href = qrDataUrl; anchor.download = "qr-catalogo.png"; document.body.appendChild(anchor); anchor.click(); anchor.remove(); }} className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground disabled:opacity-50"><Download className="size-3.5"/> Descargar QR PNG</button>
           </div>
           <div className="flex flex-col items-center gap-2">
             <p className="text-xs font-semibold text-muted-foreground">Vista previa · {dimensions.label}</p>
