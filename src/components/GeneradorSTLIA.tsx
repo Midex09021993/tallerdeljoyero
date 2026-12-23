@@ -4,6 +4,7 @@ import * as ort from "onnxruntime-web/webgpu";
 import * as THREE from "three";
 import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { registrarEvento } from "@/lib/analytics";
 
@@ -379,15 +380,21 @@ export function GeneradorSTLIA() {
       }
       const factorEscala = dimensionMm / dimensionMaxima;
       result.scale(factorEscala, factorEscala, factorEscala);
-      result.computeBoundingBox();
-      const material = new THREE.MeshStandardMaterial();
-      const exportMesh = new THREE.Mesh(result, material);
+
+      // Marching Cubes entrega triángulos con vértices duplicados. Unificarlos
+      // permite calcular normales compartidas y evita el aspecto facetado plano.
+      const weldedGeometry = mergeVertices(result, 1e-5);
+      result.dispose();
+      weldedGeometry.computeVertexNormals();
+      weldedGeometry.computeBoundingBox();
+      const material = new THREE.MeshStandardMaterial({ color: 0xc9c4b8, metalness: 0, roughness: 0.82 });
+      const exportMesh = new THREE.Mesh(weldedGeometry, material);
       const data = new STLExporter().parse(exportMesh, { binary: true });
       const blob = new Blob([data], { type: "model/stl" });
       const baseName = file?.name.replace(/\\.[^.]+$/, "") || "escultura-generada";
       const outputFile = new File([blob], `${baseName}.stl`, { type: "model/stl" });
       material.dispose();
-      result.dispose();
+      weldedGeometry.dispose();
       setGeneratedSTL(outputFile);
       setStage("done");
       registrarEvento("tool_completed", { tool_id: "stl", mode: "image" });
