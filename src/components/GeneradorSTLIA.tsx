@@ -6,11 +6,12 @@ import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { registrarEvento } from "@/lib/analytics";
 import { borrarModeloGuardado, descargarModelo } from "@/lib/aurum-ai-3d/descarga";
 import { quitarFondo } from "@/lib/aurum-ai-3d/fondo";
+import { muestrearVolumen, RADIO } from "@/lib/aurum-ai-3d/muestreo";
 import { analizarMalla, conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "@/lib/aurum-ai-3d/malla";
 
 const MODEL_BASE = "https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/main/";
-const GRID = 80;
-const BATCH = 2048;
+const CELDAS = 80;
+const LOTE = 8192;
 const UMBRAL = 25;
 const LADO_MAXIMO_IMAGEN = 1024;
 const MB_MODELO = 485;
@@ -83,8 +84,8 @@ function prepareImage(source: HTMLCanvasElement): ort.Tensor {
 function samplePlane(plane: Float32Array, channel: number, x: number, y: number): number {
   // El decodificador espera coordenadas normalizadas a [-1, 1]; la rejilla
   // geométrica se consulta dentro del radio original de TripoSR (0.87).
-  const nx = Math.max(-1, Math.min(1, x / 0.87));
-  const ny = Math.max(-1, Math.min(1, y / 0.87));
+  const nx = Math.max(-1, Math.min(1, x / RADIO));
+  const ny = Math.max(-1, Math.min(1, y / RADIO));
   const fx = Math.max(0, Math.min(63, ((nx + 1) * 64 - 1) / 2));
   const fy = Math.max(0, Math.min(63, ((ny + 1) * 64 - 1) / 2));
   const x0 = Math.floor(fx), y0 = Math.floor(fy);
@@ -101,7 +102,7 @@ function comprobarCancelado(signal: AbortSignal) {
   if (signal.aborted) throw new DOMException("Generación cancelada.", "AbortError");
 }
 
-async function reconstruct(source: HTMLCanvasElement, report: Report, signal: AbortSignal) {
+async function reconstruct(source: HTMLCanvasElement, factor: number, report: Report, signal: AbortSignal) {
   report("loading", "Comprobando WebGPU…");
   if (!("gpu" in navigator)) throw new Error("Este navegador no ofrece WebGPU. Prueba Chrome o Edge actualizado en un equipo compatible.");
   const adapter = await (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu?.requestAdapter();
@@ -154,63 +155,58 @@ async function reconstruct(source: HTMLCanvasElement, report: Report, signal: Ab
     const planesTensor = encoded[outputName];
     if (!planesTensor) throw new Error("El modelo no devolvió los planos 3D esperados.");
     const planes = planesTensor.data as Float32Array;
-    const count = GRID * GRID * GRID;
-    const density = new Float32Array(count);
-    for (let start = 0; start < count; start += BATCH) {
+    const planoXY = planes.subarray(0, 40 * 4096);
+    const planoXZ = planes.subarray(40 * 4096, 80 * 4096);
+    const planoYZ = planes.subarray(80 * 4096, 120 * 4096);
+
+    const sesion = decoderSession;
+    const decoderInputName = sesion.inputNames[0];
+    const densityName = sesion.outputNames.find((name) => name.toLowerCase().includes("density")) ?? sesion.outputNames[0];
+    if (!decoderInputName || !densityName) throw new Error("El decodificador no tiene entradas o salidas válidas.");
+
+    const consultar = async (puntos: Float32Array) => {
       comprobarCancelado(signal);
-      const avance = (start / count) * 100;
-      report("generating", `Calculando el volumen: ${Math.round(avance)} %`, avance);
-      const end = Math.min(count, start + BATCH);
-      const features = new Float32Array((end - start) * 120);
-      for (let p = start; p < end; p += 1) {
-        const x = (p % GRID) / (GRID - 1) * 1.74 - 0.87;
-        const y = (Math.floor(p / GRID) % GRID) / (GRID - 1) * 1.74 - 0.87;
-        const z = Math.floor(p / (GRID * GRID)) / (GRID - 1) * 1.74 - 0.87;
-        const row = (p - start) * 120;
+      const n = puntos.length / 3;
+      const features = new Float32Array(n * 120);
+      for (let p = 0; p < n; p += 1) {
+        const x = puntos[p * 3]!, y = puntos[p * 3 + 1]!, z = puntos[p * 3 + 2]!;
+        const row = p * 120;
         for (let c = 0; c < 40; c += 1) {
-          features[row + c] = samplePlane(planes, c, x, y);
-          features[row + 40 + c] = samplePlane(planes.subarray(40 * 4096, 80 * 4096), c, x, z);
-          features[row + 80 + c] = samplePlane(planes.subarray(80 * 4096, 120 * 4096), c, y, z);
+          features[row + c] = samplePlane(planoXY, c, x, y);
+          features[row + 40 + c] = samplePlane(planoXZ, c, x, z);
+          features[row + 80 + c] = samplePlane(planoYZ, c, y, z);
         }
       }
-      const decoderInputName = decoderSession.inputNames[0];
-      if (!decoderInputName) throw new Error("El decodificador no tiene una entrada válida.");
-      const decoded = await decoderSession.run({
-        [decoderInputName]: new ort.Tensor("float32", features, [end - start, 120]),
-      });
-      const densityName = decoderSession.outputNames.find((name) => name.toLowerCase().includes("density")) ?? decoderSession.outputNames[0];
-      if (!densityName) throw new Error("El decodificador no devolvió una salida de densidad.");
+      const decoded = await sesion.run({ [decoderInputName]: new ort.Tensor("float32", features, [n, 120]) });
       const densityTensor = decoded[densityName];
       if (!densityTensor) throw new Error("El decodificador no devolvió densidad.");
-      const d = densityTensor.data as Float32Array;
-      density.set(d, start);
-    }
-    for (let i = 0; i < density.length; i += 1) {
-      if (!Number.isFinite(density[i]!)) throw new Error("El modelo devolvió valores de densidad no válidos.");
-    }
+      return densityTensor.data as Float32Array;
+    };
 
-    // Se intenta la resolución nativa y, si supera el límite de triángulos, se reduce.
+    const { campo, lado, nivel } = await muestrearVolumen(consultar, {
+      celdas: CELDAS,
+      factor,
+      umbral: UMBRAL,
+      lote: LOTE,
+      alAvanzar: (fraccion) => report("generating", `Calculando el volumen: ${Math.round(fraccion * 100)} %`, fraccion * 100),
+    });
+
     report("meshing", "Extrayendo y limpiando la superficie 3D…");
-    for (const gridSize of [GRID, 64, 48]) {
-      const field = gridSize === GRID ? density : new Float32Array(gridSize * gridSize * gridSize);
-      if (gridSize !== GRID) {
-        const origen = (n: number) => Math.round(n * (GRID - 1) / (gridSize - 1));
-        for (let z = 0; z < gridSize; z += 1) {
-          for (let y = 0; y < gridSize; y += 1) {
-            for (let x = 0; x < gridSize; x += 1) {
-              field[x + y * gridSize + z * gridSize * gridSize] =
-                density[origen(x) + origen(y) * GRID + origen(z) * GRID * GRID]!;
-            }
-          }
-        }
-      }
-      const surface = extraerSuperficie(field, gridSize, UMBRAL);
-      if (!surface) continue;
-      const limpia = conservarCuerpoPrincipal(surface);
-      surface.dispose();
-      return limpia;
+    let surface = extraerSuperficie(campo, lado, nivel);
+    // Si la superficie supera el límite de triángulos, se toma un punto de cada dos.
+    if (!surface && factor > 1) {
+      const mitad = (lado + 1) >> 1;
+      const reducido = new Float32Array(mitad ** 3);
+      for (let z = 0; z < mitad; z += 1)
+        for (let y = 0; y < mitad; y += 1)
+          for (let x = 0; x < mitad; x += 1)
+            reducido[x + y * mitad + z * mitad * mitad] = campo[2 * x + 2 * y * lado + 2 * z * lado * lado]!;
+      surface = extraerSuperficie(reducido, mitad, nivel);
     }
-    throw new Error("No se encontró una superficie utilizable. Prueba una imagen con el objeto más aislado y revisa la vista del recorte.");
+    if (!surface) throw new Error("No se encontró una superficie utilizable. Prueba una imagen con el objeto más aislado y revisa la vista del recorte.");
+    const limpia = conservarCuerpoPrincipal(surface);
+    surface.dispose();
+    return limpia;
   } finally {
     await triplaneSession?.release();
     await decoderSession?.release();
@@ -230,6 +226,7 @@ export function GeneradorSTLIA() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [recorte, setRecorte] = useState<{ canvas: HTMLCanvasElement; url: string } | null>(null);
   const [recorteFallido, setRecorteFallido] = useState(false);
+  const [detalle, setDetalle] = useState(2);
   const [tolerancia, setTolerancia] = useState(38);
   const [stage, setStage] = useState<Stage>("idle");
   const [progress, setProgress] = useState<number | null>(null);
@@ -319,11 +316,13 @@ export function GeneradorSTLIA() {
     setMalla(null);
     setStage("loading");
     try {
-      const { geometria: result, fragmentosEliminados } = await reconstruct(recorte.canvas, (nextStage, nextMessage, nextProgress) => {
+      const { geometria: result, fragmentosEliminados } = await reconstruct(recorte.canvas, detalle, (nextStage, nextMessage, nextProgress) => {
         setStage(nextStage); setMessage(nextMessage); setProgress(nextProgress ?? null);
       }, controller.signal);
       // TripoSR usa Z-up; el visor y los STL de AURUM LAB trabajan con Y-up.
       result.rotateX(-Math.PI / 2);
+      // La cara que muestra la foto apunta a +X: se gira hacia la cámara (+Z).
+      result.rotateY(-Math.PI / 2);
       result.center();
       contadorRef.current += 1;
       setMalla({ id: contadorRef.current, nombre: nombreBase(file?.name), original: result, refinada: null, fragmentosEliminados });
@@ -364,7 +363,8 @@ export function GeneradorSTLIA() {
         cancelRefineRef.current = () => reject(new DOMException("Refinamiento cancelado.", "AbortError"));
         worker.onmessage = (event: MessageEvent<{ type: string; progress?: number; positions?: ArrayBuffer }>) => {
           if (event.data.type === "preview" && event.data.positions) {
-            aplicar(event.data.positions);
+            // En mallas grandes, redibujar cada etapa bloquearía la pantalla.
+            if (topologia.length < 450_000) aplicar(event.data.positions);
             setProgress(event.data.progress ?? 0);
             setMessage("Refinamiento multietapa en directo… " + (event.data.progress ?? 0) + "%");
           } else if (event.data.type === "done" && event.data.positions) resolve(event.data.positions);
@@ -431,6 +431,12 @@ export function GeneradorSTLIA() {
               <label htmlFor="stl-tolerancia" className="mt-3 block text-xs text-white/60">Limpieza de fondo: {tolerancia}</label>
               <input id="stl-tolerancia" type="range" min={5} max={100} value={tolerancia} disabled={busy} onChange={(event) => setTolerancia(Number(event.target.value))} className="w-full accent-[#d8bd7b]" />
             </div>}
+            <label htmlFor="stl-detalle" className="mt-4 block text-sm font-medium text-white/80">Detalle del STL</label>
+            <select id="stl-detalle" value={detalle} disabled={busy} onChange={(event) => setDetalle(Number(event.target.value))} className="mt-2 h-11 w-full rounded-xl border border-white/15 bg-[#11120f] px-3 text-sm text-white">
+              <option value={1}>Borrador (rápido)</option>
+              <option value={2}>Alto (recomendado)</option>
+              <option value={3}>Máximo (más lento y pesado)</option>
+            </select>
             <label htmlFor="stl-dimension-mm" className="mt-4 flex items-center gap-2 text-sm font-medium text-white/80"><Ruler className="size-4 text-[#d8bd7b]" /> Dimensión mayor del modelo (mm)</label>
             <div className="mt-2 flex items-center gap-3">
               <input id="stl-dimension-mm" type="number" min={1} max={200} step={0.5} value={dimensionTexto} disabled={busy} aria-invalid={!dimensionValida} onChange={(event) => cambiarDimension(event.target.value)} className="h-11 w-full rounded-xl border border-white/15 bg-black/25 px-3 text-sm text-white outline-none focus:border-[#d8bd7b] disabled:opacity-50" aria-describedby="stl-dimension-help" />

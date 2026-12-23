@@ -3,7 +3,7 @@ import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-const MAX_TRIANGULOS = 450_000;
+const MAX_TRIANGULOS = 1_200_000;
 // MarchingCubes no recorre los bordes de la rejilla. Este margen vacío evita que
 // una superficie que llega al límite quede abierta.
 const MARGEN = 2;
@@ -18,7 +18,9 @@ export function extraerSuperficie(
   umbral: number,
 ): THREE.BufferGeometry | null {
   const total = lado + MARGEN * 2;
-  const campo = new Float32Array(total * total * total);
+  let vacio = 0;
+  for (let i = 0; i < densidad.length; i += 1) vacio = Math.min(vacio, densidad[i]!);
+  const campo = new Float32Array(total * total * total).fill(vacio);
   for (let z = 0; z < lado; z += 1) {
     for (let y = 0; y < lado; y += 1) {
       const origen = z * lado * lado + y * lado;

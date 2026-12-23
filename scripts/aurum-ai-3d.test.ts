@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { quitarFondo } from "../src/lib/aurum-ai-3d/fondo";
+import { muestrearVolumen } from "../src/lib/aurum-ai-3d/muestreo";
 import { analizarMalla, conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
 
 const LADO = 40;
@@ -51,6 +52,40 @@ describe("AURUM AI 3D: malla", () => {
   test("quita la extensión del nombre", () => {
     expect(nombreBase("flor.final.jpg")).toBe("flor.final");
     expect(nombreBase(undefined)).toBe("escultura");
+  });
+});
+
+describe("AURUM AI 3D: muestreo", () => {
+  // Densidad exponencial, como la de TripoSR: una esfera de radio 0,5.
+  const esfera = async (puntos: Float32Array) => {
+    const d = new Float32Array(puntos.length / 3);
+    for (let i = 0; i < d.length; i += 1) {
+      d[i] = 25 * Math.exp(150 * (0.5 - Math.hypot(puntos[i * 3]!, puntos[i * 3 + 1]!, puntos[i * 3 + 2]!)));
+    }
+    return d;
+  };
+
+  test("la pasada fina da una superficie precisa y cerrada calculando menos puntos", async () => {
+    let evaluados = 0;
+    const { campo, lado, nivel } = await muestrearVolumen(
+      async (p) => { evaluados += p.length / 3; return esfera(p); },
+      { celdas: 40, factor: 2, umbral: 25, lote: 4096 },
+    );
+    expect(lado).toBe(81);
+    expect(evaluados).toBeLessThan(lado ** 3 * 0.6);
+    const malla = extraerSuperficie(campo, lado, nivel)!;
+    const informe = analizarMalla(malla, 10);
+    expect(informe.aristasAbiertas).toBe(0);
+    // Radio medido en las unidades de la malla (rejilla normalizada a [-1, 1]).
+    malla.center();
+    const posicion = malla.getAttribute("position");
+    let minimo = Infinity, maximo = 0;
+    for (let i = 0; i < posicion.count; i += 1) {
+      const r = Math.hypot(posicion.getX(i), posicion.getY(i), posicion.getZ(i));
+      minimo = Math.min(minimo, r);
+      maximo = Math.max(maximo, r);
+    }
+    expect((maximo - minimo) / maximo).toBeLessThan(0.02);
   });
 });
 
