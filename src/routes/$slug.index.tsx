@@ -716,12 +716,17 @@ function CatalogoPublicoPage() {
     }
     return Array.from(porCategoria.values());
   }, [productos]);
-  const copiasCarruselCategorias = 5;
+  const copiasCarruselCategorias = productosPorCategoria.length > 3 ? 5 : 1;
   const moverCategoria = (direccion: -1 | 1) => {
     const track = carruselCategoriasRef.current;
-    const targetIndex = indiceCategoriaActiva + direccion;
-    const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]");
-    if (!track || !card) return;
+    const total = productosPorCategoria.length;
+    if (!track || total < 2) return;
+    const indiceActual = indiceCategoriaActiva % total;
+    const targetLogico = indiceActual + direccion;
+    const targetIndex = copiasCarruselCategorias > 1
+      ? indiceCategoriaActiva + direccion
+      : Math.max(0, Math.min(total - 1, targetLogico));
+    const card = track.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]");
     if (!card) return;
     const trackRect = track.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
@@ -786,7 +791,9 @@ function CatalogoPublicoPage() {
     const frame = window.requestAnimationFrame(() => {
       const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
       const total = productosPorCategoria.length;
-      const initialIndex = total * 2 + Math.min(2, total - 1);
+      const initialIndex = copiasCarruselCategorias > 1
+        ? total * 2 + Math.min(2, total - 1)
+        : Math.floor(total / 2);
       const initialCard = cards[initialIndex];
       if (!initialCard) return;
       const trackRect = track.getBoundingClientRect();
