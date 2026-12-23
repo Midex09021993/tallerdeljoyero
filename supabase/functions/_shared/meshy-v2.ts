@@ -55,7 +55,7 @@ export class MeshyApiError extends Error {
 
 function requireApiKey(value: string): string {
   const key = value.trim();
-  if (!key || key.length > 512 || /\\s/.test(key)) {
+  if (!key || key.length > 512 || /\s/.test(key)) {
     throw new Error("MESHY_API_KEY no está configurada correctamente.");
   }
   return key;
