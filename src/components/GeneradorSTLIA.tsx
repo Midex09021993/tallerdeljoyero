@@ -186,16 +186,18 @@ async function reconstruct(image: HTMLImageElement, report: (stage: Stage, messa
   report("preparing", "Descarga completa. Preparando la imagen localmente…");
   const input = prepareImage(image);
   report("generating", "La GPU está reconstruyendo la forma 3D. Puede tardar varios minutos…");
-  const triplaneSession = await ort.InferenceSession.create(graph, {
-    executionProviders: ["webgpu"],
-    externalData: [{ path: "triplane_q8.onnx.data", data: new Uint8Array(weights) }],
-    graphOptimizationLevel: "all",
-  });
-  const decoderSession = await ort.InferenceSession.create(decoder, {
-    executionProviders: ["webgpu"],
-    graphOptimizationLevel: "all",
-  });
+  let triplaneSession: ort.InferenceSession | null = null;
+  let decoderSession: ort.InferenceSession | null = null;
   try {
+    triplaneSession = await ort.InferenceSession.create(graph, {
+      executionProviders: ["webgpu"],
+      externalData: [{ path: "triplane_q8.onnx.data", data: new Uint8Array(weights) }],
+      graphOptimizationLevel: "all",
+    });
+    decoderSession = await ort.InferenceSession.create(decoder, {
+      executionProviders: ["webgpu"],
+      graphOptimizationLevel: "all",
+    });
     const inputName = triplaneSession.inputNames[0];
     const outputName = triplaneSession.outputNames[0];
     if (!inputName || !outputName) throw new Error("El modelo de reconstrucción no contiene entradas o salidas válidas.");
@@ -303,13 +305,10 @@ async function reconstruct(image: HTMLImageElement, report: (stage: Stage, messa
       report("meshing", "Malla extraída a resolución adaptativa de " + finalGrid + "³ (" + finalTriangleCount.toLocaleString("es-PE") + " triángulos).");
     }
     geometry.computeVertexNormals();
-    triplaneSession.release();
-    decoderSession.release();
     return geometry;
-  } catch (error) {
-    triplaneSession.release();
-    decoderSession.release();
-    throw error;
+  } finally {
+    triplaneSession?.release();
+    decoderSession?.release();
   }
 }
 
