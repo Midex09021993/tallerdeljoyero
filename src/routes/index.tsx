@@ -1025,7 +1025,7 @@ function InicioPublico() {
               <h2 id="herramientas-faq-titulo" className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-[#17232d] sm:text-4xl">Preguntas<br className="hidden sm:block" /> frecuentes</h2>
               <p className="mt-4 text-sm leading-7 text-slate-600">Respuestas rápidas para empezar a utilizar AURUM LAB.</p>
               <a href="https://youtu.be/vargkNo7DdU" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#344b8e] underline underline-offset-4 hover:text-[#987400]">Ver tutorial en YouTube <ArrowRight className="size-4" /></a>
-              <p className="mt-5 text-sm text-slate-600">¿Tienes otra duda? <a href="mailto:noreply@tallerdeljoyero.com" className="font-semibold text-[#344b8e] underline underline-offset-2">Escríbenos</a> y te ayudamos.</p>
+              <p className="mt-5 text-sm text-slate-600">¿Tienes otra duda? <a href="mailto:fabricaciondigital@hotmail.com" className="font-semibold text-[#344b8e] underline underline-offset-2">Escríbenos</a> y te ayudamos.</p>
             </div>
             <div className="divide-y divide-[#d7dce5] border-y border-[#d7dce5]">
               <details className="group py-5">
@@ -1081,8 +1081,8 @@ function InicioPublico() {
                 </span>
               </Link>
               <p className="mt-5 max-w-sm text-sm leading-6 text-[#c0cdd2]">Herramientas digitales para diseñar, visualizar y gestionar mejor tu negocio de joyería.</p>
-              <a href="mailto:noreply@tallerdeljoyero.com" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#d9b76a]">
-                noreply@tallerdeljoyero.com <ArrowRight aria-hidden="true" className="size-4" />
+              <a href="mailto:fabricaciondigital@hotmail.com" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#d9b76a]">
+                fabricaciondigital@hotmail.com <ArrowRight aria-hidden="true" className="size-4" />
               </a>
               <div className="mt-6 flex items-center gap-3">
                 <span className="text-[10px] font-bold uppercase tracking-[.18em] text-[#8299a2]">Síguenos</span>
@@ -1107,7 +1107,7 @@ function InicioPublico() {
               <ul className="mt-5 space-y-3.5 text-sm text-[#c0cdd2]">
                 <li><Link to="/comunidad" className="transition-colors hover:text-[#d9b76a]">Comunidad</Link></li>
                 <li><Link to="/guias" className="transition-colors hover:text-[#d9b76a]">Guías técnicas</Link></li>
-                <li><a href="mailto:noreply@tallerdeljoyero.com" className="transition-colors hover:text-[#d9b76a]">Escríbenos</a></li>
+                <li><a href="mailto:fabricaciondigital@hotmail.com" className="transition-colors hover:text-[#d9b76a]">Escríbenos</a></li>
                 <li><Link to="/precios" className="transition-colors hover:text-[#d9b76a]">Planes y precios</Link></li>
                 <li><Link to="/comparativa/aurum-vs-apps-de-gestion" className="transition-colors hover:text-[#d9b76a]">AURUM vs apps de gestión</Link></li>
               </ul>
@@ -1118,6 +1118,9 @@ function InicioPublico() {
                 <li><Link to="/privacidad" className="transition-colors hover:text-[#d9b76a]">Política de privacidad</Link></li>
                 <li><Link to="/terminos" className="transition-colors hover:text-[#d9b76a]">Condiciones de servicio</Link></li>
                 <li><Link to="/reembolsos" className="transition-colors hover:text-[#d9b76a]">Política de reembolsos</Link></li>
+                <li><Link to="/libro-reclamaciones" className="transition-colors hover:text-[#d9b76a]">Libro de reclamaciones</Link></li>
+                <li><a href="tel:+51948727973" className="transition-colors hover:text-[#d9b76a]">+51 948 727 973</a></li>
+                <li><span>FADILAB E.I.R.L. · RUC 20612717789</span></li>
               </ul>
             </div>
           </div>
