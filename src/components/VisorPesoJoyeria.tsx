@@ -167,10 +167,10 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
 
       let modelo: import("three").Object3D | null = null;
       const material = new THREE.MeshStandardMaterial({
-        color: METALES[0]!.color,
-        metalness: METALES[0]!.metalness,
-        roughness: METALES[0]!.roughness,
-        envMapIntensity: 1.8,
+        color: modoEscultura ? 0xc9c4b8 : METALES[0]!.color,
+        metalness: modoEscultura ? 0 : METALES[0]!.metalness,
+        roughness: modoEscultura ? 0.82 : METALES[0]!.roughness,
+        envMapIntensity: modoEscultura ? 0.35 : 1.8,
       });
 
       const sueloMaterial = new THREE.ShadowMaterial({
@@ -368,8 +368,8 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
 
   /* -------- Material visual según metal seleccionado -------- */
   useEffect(() => {
-    api.current?.aplicarMaterial(metal);
-  }, [metal, listo]);
+    if (!modoEscultura) api.current?.aplicarMaterial(metal);
+  }, [metal, listo, modoEscultura]);
 
   /* -------- Carga de archivo (solo en memoria) -------- */
   const cargarArchivo = useCallback(async (file: File) => {
