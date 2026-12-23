@@ -716,16 +716,12 @@ function CatalogoPublicoPage() {
     }
     return Array.from(porCategoria.values());
   }, [productos]);
-  const copiasCarruselCategorias = productosPorCategoria.length > 3 ? 5 : 1;
+  const copiasCarruselCategorias = 5;
   const moverCategoria = (direccion: -1 | 1) => {
     const track = carruselCategoriasRef.current;
-    const total = productosPorCategoria.length;
-    if (!track || total < 2) return;
-    const indiceActual = indiceCategoriaActiva % total;
-    const targetLogico = Math.max(0, Math.min(total - 1, indiceActual + direccion));
-    const base = copiasCarruselCategorias > 1 ? total * 2 : 0;
-    const targetIndex = base + targetLogico;
-    const card = track.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]");
+    const targetIndex = indiceCategoriaActiva + direccion;
+    const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]");
+    if (!track || !card) return;
     if (!card) return;
     const trackRect = track.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
@@ -774,7 +770,7 @@ function CatalogoPublicoPage() {
       if (!activeCard) return;
       let renderIndex = Number(activeCard.dataset["categoryIndex"] ?? nearestIndex);
       const total = productosPorCategoria.length;
-      if (copiasCarruselCategorias > 1 && (renderIndex < total * 2 || renderIndex >= total * 3)) {
+      if (renderIndex < total * 2 || renderIndex >= total * 3) {
         const equivalentIndex = renderIndex < total * 2 ? renderIndex + total : renderIndex - total;
         const equivalentCard = cards.find((card) => Number(card.dataset["categoryIndex"]) === equivalentIndex);
         if (equivalentCard) {
@@ -790,9 +786,7 @@ function CatalogoPublicoPage() {
     const frame = window.requestAnimationFrame(() => {
       const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
       const total = productosPorCategoria.length;
-      const initialIndex = copiasCarruselCategorias > 1
-        ? total * 2 + Math.min(2, total - 1)
-        : Math.floor(total / 2);
+      const initialIndex = total * 2 + Math.min(2, total - 1);
       const initialCard = cards[initialIndex];
       if (!initialCard) return;
       const trackRect = track.getBoundingClientRect();
@@ -1539,7 +1533,7 @@ function CatalogoPublicoPage() {
                   key={copia + "-" + producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
-                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] ${copiasCarruselCategorias > 1 ? "w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px]" : "w-[82%] max-w-[360px] flex-[0_0_82%] md:w-[calc((100%-48px)/3)] md:max-w-[380px] md:flex-[0_0_calc((100%-48px)/3)]"} ${copiasCarruselCategorias > 1 && renderIndex !== 0 ? "-ml-[66%] md:-ml-[42%]" : ""}`}
+                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${renderIndex === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
                   style={{ zIndex: esActivaLogica ? 100 : 50 - distanciaLogica, transform: esActivaLogica ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, distanciaLogica * 22)}px) rotateY(${ladoLogico * 7}deg) scale(${Math.max(0.64, 0.86 - Math.max(0, distanciaLogica - 1) * 0.09)})`, boxShadow: "none", borderColor: esActivaLogica ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
