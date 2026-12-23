@@ -10,7 +10,7 @@ import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { registrarEvento } from "@/lib/analytics";
 
 const MODEL_BASE = "https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/main/";
-const GRID = 64;
+const GRID = 80;
 const BATCH = 2048;
 
 async function readModelWithProgress(
@@ -253,7 +253,7 @@ async function reconstruct(image: HTMLImageElement, report: (stage: Stage, messa
     let finalTriangleCount = 0;
     let finalGrid = GRID;
 
-    for (const gridSize of [GRID, 48, 40, 32]) {
+    for (const gridSize of [GRID, 64, 48, 40, 32]) {
       const field = gridSize === GRID ? density : new Float32Array(gridSize * gridSize * gridSize);
       if (gridSize !== GRID) {
         for (let z = 0; z < gridSize; z += 1) {
@@ -269,7 +269,7 @@ async function reconstruct(image: HTMLImageElement, report: (stage: Stage, messa
         }
       }
 
-      const surface = new MarchingCubes(gridSize, material, false, false, 300000);
+      const surface = new MarchingCubes(gridSize, material, false, false, 450000);
       surface.isolation = 25;
       surface.field = field;
       surface.update();
@@ -281,7 +281,7 @@ async function reconstruct(image: HTMLImageElement, report: (stage: Stage, messa
       surface.geometry.dispose();
 
       // Solo rechazamos una malla si el contador real alcanzó el límite.
-      if (generatedVertexCount > 0 && generatedVertexCount < 300000 * 3) {
+      if (generatedVertexCount > 0 && generatedVertexCount < 450000 * 3) {
         candidate.setDrawRange(0, generatedVertexCount);
         geometry = candidate;
         finalTriangleCount = triangles;
