@@ -95,8 +95,9 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
       .brand-block,.footer-block{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
       .brand{font-family:Georgia,serif;font-size:20pt;line-height:1.08;font-weight:600;letter-spacing:.2px;color:${gold};max-width:100%;overflow-wrap:anywhere}
       .eyebrow{font-size:6.5pt;letter-spacing:3.2px;text-transform:uppercase;margin-top:3mm;color:${subtitle}}
-      .message{font-family:Georgia,serif;font-size:16pt;line-height:1.2;max-width:82mm;margin:0 auto 6mm}
-      .qr-wrap{background:#fff;padding:4mm;border-radius:3mm;width:55mm;height:55mm;display:flex;align-items:center;justify-content:center;box-shadow:0 1.5mm 5mm #00000012}
+      section{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+      .message{width:100%;font-family:Georgia,serif;font-size:16pt;line-height:1.2;max-width:82mm;margin:0 auto 6mm;text-align:center}
+      .qr-wrap{background:#fff;padding:4mm;border-radius:3mm;width:55mm;height:55mm;display:flex;align-items:center;justify-content:center;margin-inline:auto;flex:0 0 55mm;box-shadow:0 1.5mm 5mm #00000012}
       .qr{width:100%;height:100%;object-fit:contain}
       .scan{font-size:7.5pt;letter-spacing:2.2px;font-weight:700;color:${gold};margin-top:5mm}
       .footer{font-size:6.5pt;letter-spacing:1.35px;color:${subtitle};border-top:0.25mm solid ${gold};padding-top:4mm;width:75mm}
