@@ -716,11 +716,17 @@ function CatalogoPublicoPage() {
     }
     return Array.from(porCategoria.values());
   }, [productos]);
+  const copiasCarruselCategorias = productosPorCategoria.length > 3 ? 5 : 1;
   const moverCategoria = (direccion: -1 | 1) => {
     const track = carruselCategoriasRef.current;
-    const targetIndex = indiceCategoriaActiva + direccion;
-    const card = track?.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]");
-    if (!track || !card) return;
+    const total = productosPorCategoria.length;
+    if (!track || total < 2) return;
+    const indiceActual = indiceCategoriaActiva % total;
+    const targetLogico = Math.max(0, Math.min(total - 1, indiceActual + direccion));
+    const base = copiasCarruselCategorias > 1 ? total * 2 : 0;
+    const targetIndex = base + targetLogico;
+    const card = track.querySelector<HTMLElement>("[data-category-index=\"" + targetIndex + "\"]");
+    if (!card) return;
     const trackRect = track.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
     track.scrollTo({
@@ -768,7 +774,7 @@ function CatalogoPublicoPage() {
       if (!activeCard) return;
       let renderIndex = Number(activeCard.dataset["categoryIndex"] ?? nearestIndex);
       const total = productosPorCategoria.length;
-      if (renderIndex < total * 2 || renderIndex >= total * 3) {
+      if (copiasCarruselCategorias > 1 && (renderIndex < total * 2 || renderIndex >= total * 3)) {
         const equivalentIndex = renderIndex < total * 2 ? renderIndex + total : renderIndex - total;
         const equivalentCard = cards.find((card) => Number(card.dataset["categoryIndex"]) === equivalentIndex);
         if (equivalentCard) {
@@ -784,7 +790,9 @@ function CatalogoPublicoPage() {
     const frame = window.requestAnimationFrame(() => {
       const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]"));
       const total = productosPorCategoria.length;
-      const initialIndex = total * 2 + Math.min(2, total - 1);
+      const initialIndex = copiasCarruselCategorias > 1
+        ? total * 2 + Math.min(2, total - 1)
+        : Math.floor(total / 2);
       const initialCard = cards[initialIndex];
       if (!initialCard) return;
       const trackRect = track.getBoundingClientRect();
@@ -796,7 +804,7 @@ function CatalogoPublicoPage() {
       window.cancelAnimationFrame(frame);
       track.removeEventListener("scrollend", centerActiveCard);
     };
-  }, [productosPorCategoria, slugNormalizado]);
+  }, [productosPorCategoria, slugNormalizado, copiasCarruselCategorias]);
   const { data: portadasColeccionesPublicas = [], isLoading: cargandoColeccionesPublicas } = useQuery({
     queryKey: ["catalogo-colecciones-publicas", slugNormalizado],
     enabled: !slugReservado,
@@ -1516,7 +1524,7 @@ function CatalogoPublicoPage() {
               style={{ display: "flex", flexWrap: "nowrap", overflowX: "auto", overflowY: "hidden", paddingInline: "max(5%, calc((100% - 460px) / 2))", paddingBlock: "30px 28px", scrollPaddingInline: "max(5%, calc((100% - 460px) / 2))", WebkitOverflowScrolling: "touch" }}
               onScroll={(event) => { const track = event.currentTarget; const trackRect = track.getBoundingClientRect(); const center = trackRect.left + track.clientWidth / 2; const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-category-card]")); let nearestIndex = 0; let nearestDistance = Number.POSITIVE_INFINITY; cards.forEach((card, index) => { const rect = card.getBoundingClientRect(); const distance = Math.abs(rect.left + rect.width / 2 - center); if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; } }); setIndiceCategoriaActiva(Number(cards[nearestIndex]?.dataset["categoryIndex"] ?? nearestIndex)); }}
             >
-              {Array.from({ length: 5 }, (_, copia) => productosPorCategoria.map((producto, index) => {
+              {Array.from({ length: copiasCarruselCategorias }, (_, copia) => productosPorCategoria.map((producto, index) => {
                 const renderIndex = copia * productosPorCategoria.length + index;
                 const totalCategorias = productosPorCategoria.length;
                 const indiceActivoLogico = indiceCategoriaActiva % totalCategorias;
@@ -1531,7 +1539,7 @@ function CatalogoPublicoPage() {
                   key={copia + "-" + producto.categoria}
                   to="/$slug/categoria/$categoria"
                   params={{ slug: slugNormalizado, categoria: normalizarSlugCategoria(producto.categoria) }}
-                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px] ${renderIndex === 0 ? "ml-0" : "-ml-[66%] md:-ml-[42%]"}`}
+                  className={`group relative block aspect-square min-w-0 snap-center overflow-hidden rounded-[24px] border border-[#c6ad72]/35 bg-[#f7f4ef] transition-[transform,box-shadow,border-color] duration-700 ease-[cubic-bezier(.2,.75,.25,1)] ${copiasCarruselCategorias > 1 ? "w-[90%] max-w-[460px] flex-[0_0_90%] md:w-[460px] md:max-w-none md:flex-[0_0_460px]" : "w-[82%] max-w-[360px] flex-[0_0_82%] md:w-[calc((100%-48px)/3)] md:max-w-[380px] md:flex-[0_0_calc((100%-48px)/3)]"} ${copiasCarruselCategorias > 1 && renderIndex !== 0 ? "-ml-[66%] md:-ml-[42%]" : ""}`}
                   style={{ zIndex: esActivaLogica ? 100 : 50 - distanciaLogica, transform: esActivaLogica ? "translateZ(42px) scale(1.045)" : `translateZ(-${Math.min(90, distanciaLogica * 22)}px) rotateY(${ladoLogico * 7}deg) scale(${Math.max(0.64, 0.86 - Math.max(0, distanciaLogica - 1) * 0.09)})`, boxShadow: "none", borderColor: esActivaLogica ? "rgba(198,173,114,.72)" : "rgba(198,173,114,.28)" }}
                 >
                   <div className="absolute inset-0 overflow-hidden bg-[#f7f4ef]">
@@ -1564,7 +1572,7 @@ function CatalogoPublicoPage() {
                 );
               })).flat()}
             </div>
-            {productos.length > 0 && new Set(productos.map((producto) => producto.categoria)).size > 1 ? (
+            {productosPorCategoria.length > 1 ? (
               <>
                 <button
                   type="button"
