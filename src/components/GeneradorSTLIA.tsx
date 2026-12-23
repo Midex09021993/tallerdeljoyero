@@ -272,11 +272,15 @@ async function reconstruct(image: HTMLImageElement, report: (stage: Stage, messa
       surface.field = field;
       surface.update();
       const candidate = surface.geometry.clone();
-      const triangles = candidate.getAttribute("position").count / 3;
+      // MarchingCubes reserva un búfer con capacidad para maxPolyCount.
+      // El número real de vértices generados está en drawRange.count.
+      const generatedVertexCount = candidate.drawRange.count;
+      const triangles = generatedVertexCount / 3;
       surface.geometry.dispose();
 
-      // Si se alcanza exactamente el máximo, la malla pudo quedar truncada.
-      if (triangles > 0 && triangles < 299999) {
+      // Solo rechazamos una malla si el contador real alcanzó el límite.
+      if (generatedVertexCount > 0 && generatedVertexCount < 300000 * 3) {
+        candidate.setDrawRange(0, generatedVertexCount);
         geometry = candidate;
         finalTriangleCount = triangles;
         finalGrid = gridSize;
