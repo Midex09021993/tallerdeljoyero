@@ -169,6 +169,8 @@ jobs:
         run: deno check supabase/functions/importar-inventario-joyas/index.ts
       - name: Type-check Nextcloud status
         run: deno check supabase/functions/nextcloud-status/index.ts
+      - name: Type-check AURUM AI task creation
+        run: deno check supabase/functions/aurum-ai-create/index.ts
       - name: Type-check Public catalog 3D model delivery
         run: deno check supabase/functions/catalogo-modelo-3d-publico/index.ts
       - name: Type-check Catalog technical sheet PDF extraction
