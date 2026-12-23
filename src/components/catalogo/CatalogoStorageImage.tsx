@@ -1,0 +1,79 @@
+import { useState, type ImgHTMLAttributes } from "react";
+
+type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
+  src: string;
+  quality?: number;
+  responsive?: boolean;
+  fit?: "cover" | "contain";
+};
+
+/**
+ * Requests resized WebP renditions only for public images in our catalog bucket.
+ * Responsive images receive a width-based srcSet so the browser can select a
+ * rendition suited to the rendered slot and device pixel ratio.
+ * If Supabase Image Transformations are unavailable, falls back to the source.
+ */
+function transformedCatalogUrl(source: string, width: number, height: number, quality: number, fit: "cover" | "contain") {
+  const base = (import.meta.env as { VITE_SUPABASE_URL?: string }).VITE_SUPABASE_URL;
+  if (!base || !source || !Number.isFinite(width) || !Number.isFinite(height)) return source;
+  try {
+    const original = new URL(source);
+    const project = new URL(base);
+    const allowedPrefixes = [
+      "/storage/v1/object/public/catalogo-joyas/",
+      "/storage/v1/object/public/identidades-comerciales/",
+    ];
+    if (original.origin !== project.origin || !allowedPrefixes.some((prefix) => original.pathname.startsWith(prefix))) return source;
+    original.pathname = original.pathname.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
+    original.searchParams.set("width", String(Math.max(1, Math.round(width))));
+    original.searchParams.set("height", String(Math.max(1, Math.round(height))));
+    original.searchParams.set("resize", fit);
+    original.searchParams.set("quality", String(Math.min(90, Math.max(40, Math.round(quality)))));
+    original.searchParams.set("format", "webp");
+    return original.toString();
+  } catch {
+    return source;
+  }
+}
+
+export function CatalogoStorageImage({ src, width, height, quality = 76, responsive = false, fit = "cover", onError, ...props }: Props) {
+  const [fallback, setFallback] = useState(false);
+  const hasDimensions = typeof width === "number" && typeof height === "number";
+  const optimized = !fallback && hasDimensions
+    ? transformedCatalogUrl(src, width, height, quality, fit)
+    : src;
+  const srcSet = !fallback && responsive && hasDimensions
+    ? [320, 480, 640, 960, 1280, 1600, 1920]
+        .filter((candidate) => candidate < width || candidate === width)
+        .map((candidate) => {
+          const candidateHeight = Math.max(1, Math.round(candidate * height / width));
+          const url = transformedCatalogUrl(src, candidate, candidateHeight, quality, fit);
+          return url === src ? null : `${url} ${candidate}w`;
+        })
+        .filter((candidate): candidate is string => candidate !== null)
+        .join(", ") || undefined
+    : undefined;
+
+  return (
+    <img
+      {...props}
+      src={optimized}
+      {...(srcSet ? { srcSet } : {})}
+      width={width}
+      height={height}
+      data-aurum-image-optimized={!fallback && optimized !== src ? "true" : "false"}
+      data-aurum-image-format={!fallback && optimized !== src ? "webp" : "original"}
+      data-aurum-target-width={hasDimensions ? width : undefined}
+      data-aurum-target-height={hasDimensions ? height : undefined}
+      data-aurum-responsive={responsive ? "true" : "false"}
+      data-aurum-image-sizes={props.sizes}
+      onError={(event) => {
+        if (!fallback && optimized !== src) {
+          setFallback(true);
+          return;
+        }
+        onError?.(event);
+      }}
+    />
+  );
+}

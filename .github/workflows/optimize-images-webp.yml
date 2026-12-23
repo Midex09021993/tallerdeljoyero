@@ -1,0 +1,45 @@
+name: Convertir imágenes a WebP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configure Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install project dependencies
+        run: bun ci
+
+      - name: Convert PNG assets to WebP
+        run: bun run images:webp
+
+      - name: Commit generated WebP files to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "src/assets/Catálogo de joyas con elegancia atemporal-3.webp" \
+            "src/assets/Catálogo de joyería elegante-2.webp" \
+            "src/assets/Catálogo digital de joyería elegante-5.webp" \
+            "src/assets/Collage de joyería premium en tonos dorados-1.webp" \
+            "src/assets/Joyas que cuentan historias-4.webp"
+          if git diff --cached --quiet; then
+            echo "No hay imágenes nuevas que guardar."
+            exit 0
+          fi
+          git commit -m "Optimize catalog images as WebP"
+          git push origin HEAD:main
