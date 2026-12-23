@@ -6176,6 +6176,60 @@ export type Database = {
         Relationships: []
       }
     }
+      libro_reclamaciones: {
+        Row: {
+          id: string
+          codigo: string
+          tipo: string
+          consumidor_nombre: string
+          consumidor_documento: string
+          consumidor_email: string
+          consumidor_telefono: string | null
+          consumidor_domicilio: string | null
+          servicio_contratado: string | null
+          detalle: string
+          pedido_consumidor: string | null
+          estado: string
+          respuesta: string | null
+          respondido_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          codigo?: string
+          tipo: string
+          consumidor_nombre: string
+          consumidor_documento: string
+          consumidor_email: string
+          consumidor_telefono?: string | null
+          consumidor_domicilio?: string | null
+          servicio_contratado?: string | null
+          detalle: string
+          pedido_consumidor?: string | null
+          estado?: string
+          respuesta?: string | null
+          respondido_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          codigo?: string
+          tipo?: string
+          consumidor_nombre?: string
+          consumidor_documento?: string
+          consumidor_email?: string
+          consumidor_telefono?: string | null
+          consumidor_domicilio?: string | null
+          servicio_contratado?: string | null
+          detalle?: string
+          pedido_consumidor?: string | null
+          estado?: string
+          respuesta?: string | null
+          respondido_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
     Views: {
       [_ in never]: never
     }
@@ -7330,6 +7384,20 @@ export type Database = {
         Returns: number
       }
     }
+      registrar_reclamacion: {
+        Args: {
+          p_tipo: string
+          p_nombre: string
+          p_documento: string
+          p_email: string
+          p_telefono?: string | null
+          p_domicilio?: string | null
+          p_servicio?: string | null
+          p_detalle: string
+          p_pedido?: string | null
+        }
+        Returns: string
+      }
     Enums: {
       app_role: "dueno" | "gerente" | "operario" | "monitor" | "cliente"
     }
