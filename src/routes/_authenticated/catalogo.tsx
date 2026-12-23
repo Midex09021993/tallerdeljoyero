@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, Eye, GripVertical, Grid2X2, Heart, Image as ImageIcon, LayoutList, MoreHorizontal, ChevronDown, Pencil, Plus, Search, Share2, Sparkles, Star, Settings, Tags, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, Eye, GripVertical, Grid2X2, Heart, Image as ImageIcon, LayoutList, MoreHorizontal, ChevronDown, Pencil, Plus, Search, Share2, Sparkles, Star, Settings, Tags, X, QrCode } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { CatalogoCategoriasDialog } from "@/components/CatalogoCategoriasDialog";
 import { CatalogoColeccionesDialog } from "@/components/CatalogoColeccionesDialog";
 import { CatalogoModeloDialog, type CatalogoProductoEditor, type ProyectoNubeInicial } from "@/components/CatalogoModeloDialog";
 import { CatalogoImagenEditor } from "@/components/CatalogoImagenEditor";
+import { CatalogoQrCardDialog } from "@/components/CatalogoQrCardDialog";
 import { AurumStoresSolicitudIntegracionDialog } from "@/components/AurumStoresSolicitudIntegracionDialog";
 import { AurumStoresMisSolicitudes } from "@/components/AurumStoresMisSolicitudes";
 import { useSesion } from "@/lib/auth";
@@ -159,6 +160,7 @@ function CatalogoPage() {
   const [solicitudIntegracionAbierta, setSolicitudIntegracionAbierta] = useState(false);
   const [categoriasAbierta, setCategoriasAbierta] = useState(false);
   const [coleccionesAbierta, setColeccionesAbierta] = useState(false);
+  const [qrCardAbierta, setQrCardAbierta] = useState(false);
   const [modeloEditando, setModeloEditando] = useState<CatalogoProductoEditor | null>(null);
   const [imagenDesdeMiNube, setImagenDesdeMiNube] = useState<{ nombre: string; imagen_principal_url: string } | null>(null);
   const [proyectoDesdeMiNube, setProyectoDesdeMiNube] = useState<ProyectoNubeInicial | null>(null);
@@ -272,13 +274,26 @@ function CatalogoPage() {
     queryKey: ["catalogo-config-publico", sesion?.participante?.id],
     enabled: Boolean(sesion?.participante?.id),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("catalogo_configuracion")
-        .select("slug, visible, nombre_publico")
-        .eq("participante_id", sesion!.participante!.id)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
+      const [configResult, identidadResult] = await Promise.all([
+        supabase
+          .from("catalogo_configuracion")
+          .select("slug, visible, nombre_publico, logo_url")
+          .eq("participante_id", sesion!.participante!.id)
+          .maybeSingle(),
+        supabase
+          .from("identidades_comerciales")
+          .select("logo_url")
+          .eq("participante_id", sesion!.participante!.id)
+          .not("logo_url", "is", null)
+          .order("activa", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
+      if (configResult.error) throw configResult.error;
+      return {
+        ...configResult.data,
+        logo_url: configResult.data?.logo_url ?? identidadResult.data?.logo_url ?? null,
+      };
     },
   });
   const [vista, setVista] = useState<"grid" | "lista">("grid");
@@ -422,6 +437,11 @@ function CatalogoPage() {
               <button type="button" onClick={() => setColeccionesAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold hover:border-gold/40">
                 <Sparkles className="size-4" /> Colecciones
               </button>
+              {catalogoConfig?.slug ? (
+                <button type="button" onClick={() => setQrCardAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/5 px-3.5 py-2.5 text-xs font-semibold hover:border-gold/70 hover:bg-gold/10">
+                  <QrCode className="size-4" /> Tarjeta QR
+                </button>
+              ) : null}
             </>
           ) : null}
           {puedeGestionar ? (
@@ -598,6 +618,7 @@ function CatalogoPage() {
       <CatalogoConfiguracionDialog open={configAbierta} participanteId={sesion?.participante?.id ?? ""} initial={catalogoConfig} onClose={() => setConfigAbierta(false)} onSaved={() => { if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-config-publico", sesion.participante.id] }); }} />
       <CatalogoCategoriasDialog open={categoriasAbierta && puedeGestionar} participanteId={sesion?.participante?.id ?? ""} canManageCategories={Boolean(puedeGestionar && sesion?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab")} onClose={() => setCategoriasAbierta(false)} onChanged={() => { if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-categorias", sesion.participante.id] }); }} />
       <CatalogoColeccionesDialog open={coleccionesAbierta} participanteId={sesion?.participante?.id ?? ""} productos={productoRows.map((p) => ({ id: p.id, nombre: p.nombre, codigo: p.codigo }))} onClose={() => setColeccionesAbierta(false)} onChanged={() => { if (sesion?.participante?.id) { void queryClient.invalidateQueries({ queryKey: ["catalogo-producto-colecciones", sesion.participante.id] }); void queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion.participante.id] }); } }} />
+      <CatalogoQrCardDialog open={qrCardAbierta} onOpenChange={setQrCardAbierta} publicUrl={catalogoConfig?.slug ? window.location.origin + "/" + catalogoConfig.slug : ""} businessName={catalogoConfig?.nombre_publico || sesion?.participante?.nombre || "Nuestra joyería"} logoUrl={catalogoConfig?.logo_url ?? null} />
 
       <Panel titulo="Arquitectura del catálogo" className="mt-6">
         <div className="grid gap-3 md:grid-cols-3">
