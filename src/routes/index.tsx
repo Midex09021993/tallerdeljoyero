@@ -1126,8 +1126,6 @@ function InicioPublico() {
                     <ArrowRight aria-hidden="true" className="size-4 text-[#d9b76a] transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </li>
-                <li><a href="tel:+51948727973" className="transition-colors hover:text-[#d9b76a]">+51 948 727 973</a></li>
-                <li><span>FADILAB E.I.R.L. · RUC 20612717789</span></li>
               </ul>
             </div>
           </div>
