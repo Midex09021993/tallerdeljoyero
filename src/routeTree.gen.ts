@@ -27,9 +27,14 @@ import { Route as DirectorioRouteImport } from './routes/directorio'
 import { Route as GaleriaJoyasRouteImport } from './routes/galeria-joyas'
 import { Route as GuiasRouteImport } from './routes/guias'
 import { Route as HerramientasPublicasRouteImport } from './routes/herramientas-publicas'
+import { Route as LibroReclamacionesRouteImport } from './routes/libro-reclamaciones'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as OpenLabJoyeria3dRouteImport } from './routes/open-lab-joyeria-3d'
+import { Route as PreciosRouteImport } from './routes/precios'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as RecuperarContrasenaRouteImport } from './routes/recuperar-contrasena'
+import { Route as ReembolsosRouteImport } from './routes/reembolsos'
+import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as TiendaRouteImport } from './routes/tienda'
 import { Route as SlugIndexRouteImport } from './routes/$slug.index'
 import { Route as SlugProductoRouteImport } from './routes/$slug.$producto'
@@ -191,6 +196,11 @@ const HerramientasPublicasRoute = HerramientasPublicasRouteImport.update({
   path: '/herramientas-publicas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LibroReclamacionesRoute = LibroReclamacionesRouteImport.update({
+  id: '/libro-reclamaciones',
+  path: '/libro-reclamaciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
@@ -201,9 +211,29 @@ const OpenLabJoyeria3dRoute = OpenLabJoyeria3dRouteImport.update({
   path: '/open-lab-joyeria-3d',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PreciosRoute = PreciosRouteImport.update({
+  id: '/precios',
+  path: '/precios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecuperarContrasenaRoute = RecuperarContrasenaRouteImport.update({
   id: '/recuperar-contrasena',
   path: '/recuperar-contrasena',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReembolsosRoute = ReembolsosRouteImport.update({
+  id: '/reembolsos',
+  path: '/reembolsos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminosRoute = TerminosRouteImport.update({
+  id: '/terminos',
+  path: '/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TiendaRoute = TiendaRouteImport.update({
@@ -610,9 +640,14 @@ export interface FileRoutesByFullPath {
   '/galeria-joyas': typeof GaleriaJoyasRoute
   '/guias': typeof GuiasRouteWithChildren
   '/herramientas-publicas': typeof HerramientasPublicasRouteWithChildren
+  '/libro-reclamaciones': typeof LibroReclamacionesRoute
   '/mcp': typeof McpRoute
   '/open-lab-joyeria-3d': typeof OpenLabJoyeria3dRoute
+  '/precios': typeof PreciosRoute
+  '/privacidad': typeof PrivacidadRoute
   '/recuperar-contrasena': typeof RecuperarContrasenaRoute
+  '/reembolsos': typeof ReembolsosRoute
+  '/terminos': typeof TerminosRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -702,9 +737,14 @@ export interface FileRoutesByTo {
   '/galeria-joyas': typeof GaleriaJoyasRoute
   '/guias': typeof GuiasRouteWithChildren
   '/herramientas-publicas': typeof HerramientasPublicasRouteWithChildren
+  '/libro-reclamaciones': typeof LibroReclamacionesRoute
   '/mcp': typeof McpRoute
   '/open-lab-joyeria-3d': typeof OpenLabJoyeria3dRoute
+  '/precios': typeof PreciosRoute
+  '/privacidad': typeof PrivacidadRoute
   '/recuperar-contrasena': typeof RecuperarContrasenaRoute
+  '/reembolsos': typeof ReembolsosRoute
+  '/terminos': typeof TerminosRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -795,9 +835,14 @@ export interface FileRoutesById {
   '/galeria-joyas': typeof GaleriaJoyasRoute
   '/guias': typeof GuiasRouteWithChildren
   '/herramientas-publicas': typeof HerramientasPublicasRouteWithChildren
+  '/libro-reclamaciones': typeof LibroReclamacionesRoute
   '/mcp': typeof McpRoute
   '/open-lab-joyeria-3d': typeof OpenLabJoyeria3dRoute
+  '/precios': typeof PreciosRoute
+  '/privacidad': typeof PrivacidadRoute
   '/recuperar-contrasena': typeof RecuperarContrasenaRoute
+  '/reembolsos': typeof ReembolsosRoute
+  '/terminos': typeof TerminosRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -890,9 +935,14 @@ export interface FileRouteTypes {
     | '/galeria-joyas'
     | '/guias'
     | '/herramientas-publicas'
+    | '/libro-reclamaciones'
     | '/mcp'
     | '/open-lab-joyeria-3d'
+    | '/precios'
+    | '/privacidad'
     | '/recuperar-contrasena'
+    | '/reembolsos'
+    | '/terminos'
     | '/tienda'
     | '/$slug/$producto'
     | '/.well-known/oauth-protected-resource'
@@ -982,9 +1032,14 @@ export interface FileRouteTypes {
     | '/galeria-joyas'
     | '/guias'
     | '/herramientas-publicas'
+    | '/libro-reclamaciones'
     | '/mcp'
     | '/open-lab-joyeria-3d'
+    | '/precios'
+    | '/privacidad'
     | '/recuperar-contrasena'
+    | '/reembolsos'
+    | '/terminos'
     | '/tienda'
     | '/$slug/$producto'
     | '/.well-known/oauth-protected-resource'
@@ -1074,9 +1129,14 @@ export interface FileRouteTypes {
     | '/galeria-joyas'
     | '/guias'
     | '/herramientas-publicas'
+    | '/libro-reclamaciones'
     | '/mcp'
     | '/open-lab-joyeria-3d'
+    | '/precios'
+    | '/privacidad'
     | '/recuperar-contrasena'
+    | '/reembolsos'
+    | '/terminos'
     | '/tienda'
     | '/$slug/$producto'
     | '/.well-known/oauth-protected-resource'
@@ -1169,9 +1229,14 @@ export interface RootRouteChildren {
   GaleriaJoyasRoute: typeof GaleriaJoyasRoute
   GuiasRoute: typeof GuiasRouteWithChildren
   HerramientasPublicasRoute: typeof HerramientasPublicasRouteWithChildren
+  LibroReclamacionesRoute: typeof LibroReclamacionesRoute
   McpRoute: typeof McpRoute
   OpenLabJoyeria3dRoute: typeof OpenLabJoyeria3dRoute
+  PreciosRoute: typeof PreciosRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   RecuperarContrasenaRoute: typeof RecuperarContrasenaRoute
+  ReembolsosRoute: typeof ReembolsosRoute
+  TerminosRoute: typeof TerminosRoute
   TiendaRoute: typeof TiendaRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   CCodigoRoute: typeof CCodigoRouteWithChildren
@@ -1317,6 +1382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HerramientasPublicasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/libro-reclamaciones': {
+      id: '/libro-reclamaciones'
+      path: '/libro-reclamaciones'
+      fullPath: '/libro-reclamaciones'
+      preLoaderRoute: typeof LibroReclamacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mcp': {
       id: '/mcp'
       path: '/mcp'
@@ -1331,11 +1403,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpenLabJoyeria3dRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/precios': {
+      id: '/precios'
+      path: '/precios'
+      fullPath: '/precios'
+      preLoaderRoute: typeof PreciosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recuperar-contrasena': {
       id: '/recuperar-contrasena'
       path: '/recuperar-contrasena'
       fullPath: '/recuperar-contrasena'
       preLoaderRoute: typeof RecuperarContrasenaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reembolsos': {
+      id: '/reembolsos'
+      path: '/reembolsos'
+      fullPath: '/reembolsos'
+      preLoaderRoute: typeof ReembolsosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terminos': {
+      id: '/terminos'
+      path: '/terminos'
+      fullPath: '/terminos'
+      preLoaderRoute: typeof TerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tienda': {
@@ -2043,9 +2143,14 @@ const rootRouteChildren: RootRouteChildren = {
   GaleriaJoyasRoute: GaleriaJoyasRoute,
   GuiasRoute: GuiasRouteWithChildren,
   HerramientasPublicasRoute: HerramientasPublicasRouteWithChildren,
+  LibroReclamacionesRoute: LibroReclamacionesRoute,
   McpRoute: McpRoute,
   OpenLabJoyeria3dRoute: OpenLabJoyeria3dRoute,
+  PreciosRoute: PreciosRoute,
+  PrivacidadRoute: PrivacidadRoute,
   RecuperarContrasenaRoute: RecuperarContrasenaRoute,
+  ReembolsosRoute: ReembolsosRoute,
+  TerminosRoute: TerminosRoute,
   TiendaRoute: TiendaRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
