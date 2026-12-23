@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, Eye, GripVertical, Grid2X2, Heart, Image as ImageIcon, LayoutList, MoreHorizontal, ChevronDown, Pencil, Plus, Search, Share2, Sparkles, Star, Settings, Tags, X }, QrCode from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, Eye, GripVertical, Grid2X2, Heart, Image as ImageIcon, LayoutList, MoreHorizontal, ChevronDown, Pencil, Plus, Search, Share2, Sparkles, Star, Settings, Tags, X, QrCode } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { CatalogoCategoriasDialog } from "@/components/CatalogoCategoriasDialog";
 import { CatalogoColeccionesDialog } from "@/components/CatalogoColeccionesDialog";
