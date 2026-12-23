@@ -170,7 +170,6 @@ const paginas = {
     titulo: "AURUM AI 3D: generador de esculturas orgánicas desde imagen",
     metaTitulo: "AURUM AI 3D | Generador de esculturas 3D desde imagen",
     descripcion: "Convierte una imagen en una escultura 3D y descarga el STL. Gratis, sin registro y procesado en tu navegador. Prueba rostros, figuras o relieves.",
-    contenido: "AURUM AI 3D incorpora una reconstrucción local de imagen a 3D basada en TripoSR. Está orientado a esculturas orgánicas y formas artísticas, no a diseños de joyería con piedras o engastes. La geometría obtenida debe revisarse en un programa CAD antes de fabricar.",
     palabrasClave: ["AURUM AI 3D", "escultura 3D", "imagen a STL", "rostros 3D", "manos 3D", "relieves", "modelado orgánico"],
     id: "aurum-ai-3d",
     secciones: [
@@ -339,7 +338,7 @@ function HerramientaPublicaPage() {
           <div className="flex items-center gap-3 text-[#987400]"><span className="grid size-11 place-items-center rounded-xl border border-[#e5c04a]/60 bg-[#fff4c4]"><Icono className="size-5" /></span><p className="text-[10px] font-bold uppercase tracking-[.22em]">Herramienta gratuita para joyeros</p></div>
           <h1 className={pagina.id === "oro" ? "mt-3 max-w-4xl font-display text-3xl italic leading-tight sm:text-4xl" : "mt-5 max-w-4xl font-display text-3xl italic leading-tight sm:text-5xl"}>{pagina.titulo}</h1>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">{pagina.descripcion}</p>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">{pagina.contenido}</p>
+          {"contenido" in pagina ? <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">{pagina.contenido}</p> : null}
         </section>
 
         <section aria-label={pagina.titulo} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-6">
