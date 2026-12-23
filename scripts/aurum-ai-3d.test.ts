@@ -1,9 +1,20 @@
 import { describe, expect, test } from "bun:test";
+import * as THREE from "three";
+import { pesoGramos, repararMalla, revisarMalla, soldar } from "../src/lib/aurum-ai-3d/calidad";
 import { quitarFondo } from "../src/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen } from "../src/lib/aurum-ai-3d/muestreo";
-import { analizarMalla, conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
+import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
 
 const LADO = 40;
+
+/** Mide la malla con su dimensión mayor escalada a `mm`. */
+function analizarMalla(geometria: THREE.BufferGeometry, mm: number) {
+  geometria.computeBoundingBox();
+  const t = geometria.boundingBox!.getSize(new THREE.Vector3());
+  const f = mm / Math.max(t.x, t.y, t.z);
+  const informe = revisarMalla(geometria.clone().scale(f, f, f));
+  return { ...informe, aristasAbiertas: informe.bordesAbiertos };
+}
 function campo(esferas: [number, number, number, number][]) {
   const datos = new Float32Array(LADO ** 3);
   for (let z = 0; z < LADO; z += 1)
@@ -104,5 +115,49 @@ describe("AURUM AI 3D: fondo", () => {
 
   test("respeta una imagen que ya es transparente", () => {
     expect(quitarFondo(imagen([0, 0, 0, 0], [0, 0, 0, 255]), 10, 10, 38)).toBe(0.16);
+  });
+});
+
+describe("AURUM AI 3D: control de calidad y reparación", () => {
+  const cubo = () => soldar(new THREE.BoxGeometry(10, 10, 10));
+  const conCaras = (cambiar: (indices: number[], posiciones: number[]) => void) => {
+    const g = cubo();
+    const indices = Array.from(g.getIndex()!.array);
+    const posiciones = Array.from(g.getAttribute("position").array);
+    cambiar(indices, posiciones);
+    const nueva = new THREE.BufferGeometry();
+    nueva.setAttribute("position", new THREE.Float32BufferAttribute(posiciones, 3));
+    nueva.setIndex(indices);
+    return nueva;
+  };
+  const comprobarReparado = (g: THREE.BufferGeometry) => {
+    expect(revisarMalla(g).valida).toBe(false);
+    const informe = revisarMalla(repararMalla(g));
+    expect(informe.valida).toBe(true);
+    expect(informe.piezas).toBe(1);
+    expect(informe.volumenMm3).toBeCloseTo(1000, 1);
+  };
+
+  test("un cubo correcto pasa y da su peso", () => {
+    const informe = revisarMalla(cubo());
+    expect(informe.valida).toBe(true);
+    expect(informe.volumenMm3).toBeCloseTo(1000, 3);
+    expect(pesoGramos(informe.volumenMm3, 15.5)).toBeCloseTo(15.5, 3);
+  });
+  test("tapa agujeros", () => comprobarReparado(conCaras((i) => i.splice(0, 3))));
+  test("tapa un agujero de una cara completa", () => comprobarReparado(conCaras((i) => i.splice(0, 6))));
+  test("endereza una cara invertida", () => comprobarReparado(conCaras((i) => { [i[1], i[2]] = [i[2]!, i[1]!]; })));
+  test("endereza una malla entera del revés", () => comprobarReparado(conCaras((i) => i.reverse())));
+  test("quita caras repetidas (no-manifold)", () => comprobarReparado(conCaras((i) => i.push(i[0]!, i[1]!, i[2]!))));
+  test("quita triángulos degenerados", () => comprobarReparado(conCaras((i) => i.push(i[0]!, i[1]!, i[1]!))));
+  test("quita una aleta suelta en una arista", () =>
+    comprobarReparado(conCaras((i, p) => { p.push(20, 20, 20); i.push(i[0]!, i[1]!, p.length / 3 - 1); })));
+  test("cuenta las piezas y conserva las grandes", () => {
+    const a = cubo().toNonIndexed().getAttribute("position").array;
+    const b = cubo().toNonIndexed().translate(30, 0, 0).getAttribute("position").array;
+    const dos = new THREE.BufferGeometry();
+    dos.setAttribute("position", new THREE.Float32BufferAttribute([...a, ...b], 3));
+    expect(revisarMalla(soldar(dos)).piezas).toBe(2);
+    expect(revisarMalla(repararMalla(dos)).piezas).toBe(2);
   });
 });

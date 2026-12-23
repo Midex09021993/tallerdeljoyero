@@ -108,58 +108,17 @@ export function conservarCuerpoPrincipal(geometria: THREE.BufferGeometry): {
   return { geometria: limpia, fragmentosEliminados: Math.max(0, tamanos.size - 1) };
 }
 
-export type InformeMalla = {
-  triangulos: number;
-  /** Aristas que no comparten exactamente dos caras. */
-  aristasAbiertas: number;
-  /** Medidas en milímetros. */
-  ancho: number;
-  alto: number;
-  fondo: number;
-  volumenMm3: number;
-};
-
 function factorEscala(geometria: THREE.BufferGeometry, dimensionMm: number) {
   geometria.computeBoundingBox();
   const medidas = geometria.boundingBox!.getSize(new THREE.Vector3());
   const mayor = Math.max(medidas.x, medidas.y, medidas.z);
   if (!Number.isFinite(mayor) || mayor <= 1e-5) throw new Error("La malla generada está vacía o degenerada.");
-  return { factor: dimensionMm / mayor, medidas };
+  return { factor: dimensionMm / mayor };
 }
 
-export function analizarMalla(geometria: THREE.BufferGeometry, dimensionMm: number): InformeMalla {
-  const { factor, medidas } = factorEscala(geometria, dimensionMm);
-  const indice = geometria.getIndex()!.array;
-  const posicion = geometria.getAttribute("position");
-  const aristas = new Map<number, number>();
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  let volumen = 0;
-  for (let i = 0; i < indice.length; i += 3) {
-    for (let k = 0; k < 3; k += 1) {
-      const u = indice[i + k]!, v = indice[i + ((k + 1) % 3)]!;
-      const clave = Math.min(u, v) * posicion.count + Math.max(u, v);
-      aristas.set(clave, (aristas.get(clave) ?? 0) + 1);
-    }
-    a.fromBufferAttribute(posicion, indice[i]!);
-    b.fromBufferAttribute(posicion, indice[i + 1]!);
-    c.fromBufferAttribute(posicion, indice[i + 2]!);
-    volumen += a.dot(b.cross(c)) / 6;
-  }
-  let aristasAbiertas = 0;
-  for (const usos of aristas.values()) if (usos !== 2) aristasAbiertas += 1;
-  return {
-    triangulos: indice.length / 3,
-    aristasAbiertas,
-    ancho: medidas.x * factor,
-    alto: medidas.y * factor,
-    fondo: medidas.z * factor,
-    volumenMm3: Math.abs(volumen) * factor ** 3,
-  };
-}
-
-/** STL binario con la dimensión mayor igual a dimensionMm. No modifica la malla. */
-export function exportarSTL(geometria: THREE.BufferGeometry, dimensionMm: number): DataView<ArrayBuffer> {
-  const { factor } = factorEscala(geometria, dimensionMm);
+/** STL binario. Con dimensionMm, escala la dimensión mayor a ese tamaño. No modifica la malla. */
+export function exportarSTL(geometria: THREE.BufferGeometry, dimensionMm?: number): DataView<ArrayBuffer> {
+  const factor = dimensionMm === undefined ? 1 : factorEscala(geometria, dimensionMm).factor;
   const copia = geometria.clone();
   copia.scale(factor, factor, factor);
   const material = new THREE.MeshBasicMaterial();

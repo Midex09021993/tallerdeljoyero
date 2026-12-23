@@ -2,16 +2,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, ImagePlus, LoaderCircle, ShieldCheck, Sparkles, Ruler, Clipboard, FileUp, ExternalLink } from "lucide-react";
 import * as ort from "onnxruntime-web/webgpu";
 import * as THREE from "three";
+import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+import { ControlCalidadSTL } from "@/components/ControlCalidadSTL";
+import { repararMalla, revisarMalla, soldar } from "@/lib/aurum-ai-3d/calidad";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { registrarEvento } from "@/lib/analytics";
 import { borrarModeloGuardado, descargarModelo } from "@/lib/aurum-ai-3d/descarga";
 import { quitarFondo } from "@/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen, RADIO } from "@/lib/aurum-ai-3d/muestreo";
-import { analizarMalla, conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "@/lib/aurum-ai-3d/malla";
+import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "@/lib/aurum-ai-3d/malla";
 
 const MODEL_BASE = "https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/main/";
 const CELDAS = 80;
 const LOTE = 8192;
+const MAXIMO_REVISION = 1_500_000;
 const UMBRAL = 25;
 const LADO_MAXIMO_IMAGEN = 1024;
 const MB_MODELO = 485;
@@ -213,11 +217,19 @@ async function reconstruct(source: HTMLCanvasElement, factor: number, report: Re
   }
 }
 
+function enMilimetros(geometria: THREE.BufferGeometry, dimensionMm: number) {
+  geometria.computeBoundingBox();
+  const medidas = geometria.boundingBox!.getSize(new THREE.Vector3());
+  const factor = dimensionMm / Math.max(medidas.x, medidas.y, medidas.z);
+  return geometria.clone().scale(factor, factor, factor);
+}
+
 type Malla = {
   id: number;
   nombre: string;
   original: THREE.BufferGeometry;
   refinada: THREE.BufferGeometry | null;
+  reparada: THREE.BufferGeometry | null;
   fragmentosEliminados: number;
 };
 
@@ -238,6 +250,7 @@ export function GeneradorSTLIA() {
   const [modo, setModo] = useState<"imagen" | "texto">("imagen");
   const [instruccionCAD, setInstruccionCAD] = useState("Crea una escultura orgánica 3D a partir de esta descripción. Puede representar un rostro humano, una mano, una figura, un animal, una flor, una hoja, un relieve o una forma abstracta. Construye una geometría sólida, continua y coherente, con superficies limpias, volúmenes bien definidos y sin partes flotantes. No incluyas joyas, anillos, diamantes, piedras, engastes ni alojamientos para gemas. Usa milímetros, define una dimensión total de 25 mm y exporta una malla STL cerrada.");
   const [archivoCAD, setArchivoCAD] = useState<File | null>(null);
+  const [mallaCAD, setMallaCAD] = useState<{ geometria: THREE.BufferGeometry; reparada: boolean } | null>(null);
   const [mensajeCAD, setMensajeCAD] = useState("Genera el CAD con el agente Text-to-CAD y trae aquí el STL para revisarlo.");
   const abortRef = useRef<AbortController | null>(null);
   const cancelRefineRef = useRef<(() => void) | null>(null);
@@ -270,11 +283,18 @@ export function GeneradorSTLIA() {
     return () => { vigente = false; };
   }, [previewUrl, tolerancia]);
 
-  const geometria = malla ? malla.refinada ?? malla.original : null;
-  const informe = useMemo(() => (geometria ? analizarMalla(geometria, dimensionMm) : null), [geometria, dimensionMm]);
+  const geometria = malla ? malla.reparada ?? malla.refinada ?? malla.original : null;
+  // El control se hace sobre la geometría ya escalada a milímetros.
+  const informe = useMemo(() => {
+    if (!geometria) return null;
+    const escalada = enMilimetros(geometria, dimensionMm);
+    const resultado = revisarMalla(escalada);
+    escalada.dispose();
+    return resultado;
+  }, [geometria, dimensionMm]);
   const archivoSTL = useMemo(() => {
     if (!geometria || !malla) return null;
-    const sufijo = malla.refinada ? "-refinada" : "";
+    const sufijo = malla.reparada ? "-reparada" : malla.refinada ? "-refinada" : "";
     return new File([exportarSTL(geometria, dimensionMm)], `${malla.nombre}${sufijo}-${dimensionMm}mm.stl`, { type: "model/stl" });
   }, [geometria, malla, dimensionMm]);
 
@@ -284,13 +304,48 @@ export function GeneradorSTLIA() {
     if (Number.isFinite(valor) && valor >= 1 && valor <= 200) setDimensionMm(valor);
   };
 
-  const importarSTLCAD = (next: File | null) => {
+  const importarSTLCAD = async (next: File | null) => {
     if (!next) return;
     if (!/\.stl$/i.test(next.name) && next.type !== "model/stl" && next.type !== "application/sla") { setMensajeCAD("Selecciona un archivo STL exportado desde Text-to-CAD."); return; }
     if (next.size > 100 * 1024 * 1024) { setMensajeCAD("El STL debe pesar 100 MB o menos."); return; }
     registrarEvento("tool_started", { tool_id: "stl", mode: "text_cad_import" });
-    setArchivoCAD(next); setMensajeCAD("STL importado. Revisa escala, espesores y cierre de malla antes de fabricar.");
-    registrarEvento("tool_completed", { tool_id: "stl", mode: "text_cad_import" });
+    setArchivoCAD(next); setMallaCAD(null); setMensajeCAD("STL importado. Revisando la malla…");
+    try {
+      const leida = new STLLoader().parse(await next.arrayBuffer());
+      if (leida.getAttribute("position").count / 3 > MAXIMO_REVISION) {
+        leida.dispose();
+        setMensajeCAD("STL importado. Es demasiado pesado para revisarlo aquí: compruébalo en tu software CAD.");
+        return;
+      }
+      setMallaCAD({ geometria: soldar(leida), reparada: false });
+      leida.dispose();
+      setMensajeCAD("STL revisado. Las medidas se leen en milímetros.");
+      registrarEvento("tool_completed", { tool_id: "stl", mode: "text_cad_import" });
+    } catch {
+      setMensajeCAD("No se pudo leer el STL.");
+    }
+  };
+
+  const informeCAD = useMemo(() => (mallaCAD ? revisarMalla(mallaCAD.geometria) : null), [mallaCAD]);
+  const archivoCADReparado = useMemo(() => {
+    if (!mallaCAD?.reparada || !archivoCAD) return null;
+    return new File([exportarSTL(mallaCAD.geometria)], `${nombreBase(archivoCAD.name)}-reparada.stl`, { type: "model/stl" });
+  }, [mallaCAD, archivoCAD]);
+
+  const repararCAD = () => {
+    if (!mallaCAD) return;
+    try { setMallaCAD({ geometria: repararMalla(mallaCAD.geometria), reparada: true }); }
+    catch { setMensajeCAD("No se pudo reparar la malla. Corrígela en tu software CAD."); }
+  };
+
+  const reparar = () => {
+    if (!geometria || refining) return;
+    try {
+      const reparada = repararMalla(geometria);
+      setMalla((actual) => (actual ? { ...actual, reparada } : actual));
+    } catch {
+      setMessage("No se pudo reparar la malla. Corrígela en tu software CAD.");
+    }
   };
 
   const copiarInstruccionCAD = async () => {
@@ -325,7 +380,7 @@ export function GeneradorSTLIA() {
       result.rotateY(-Math.PI / 2);
       result.center();
       contadorRef.current += 1;
-      setMalla({ id: contadorRef.current, nombre: nombreBase(file?.name), original: result, refinada: null, fragmentosEliminados });
+      setMalla({ id: contadorRef.current, nombre: nombreBase(file?.name), original: result, refinada: null, reparada: null, fragmentosEliminados });
       setStage("done");
       registrarEvento("tool_completed", { tool_id: "stl", mode: "image" });
       setMessage("Modelo generado en tu equipo. Puedes cambiar el tamaño sin volver a generarlo.");
@@ -353,7 +408,7 @@ export function GeneradorSTLIA() {
       refinada.setAttribute("position", new THREE.BufferAttribute(new Float32Array(buffer), 3));
       refinada.setIndex(new THREE.BufferAttribute(topologia, 1));
       refinada.computeVertexNormals();
-      setMalla((actual) => (actual?.id === malla.id ? { ...actual, refinada } : actual));
+      setMalla((actual) => (actual?.id === malla.id ? { ...actual, refinada, reparada: null } : actual));
     };
     setRefining(true);
     setMessage("Preparando tres etapas de refinamiento progresivo. Puedes detener el proceso cuando quieras…");
@@ -398,8 +453,6 @@ export function GeneradorSTLIA() {
     if (!malla) return;
     downloadFile(new File([exportarSTL(malla.original, dimensionMm)], `${malla.nombre}-${dimensionMm}mm.stl`, { type: "model/stl" }));
   };
-
-  const medida = (n: number) => n.toLocaleString("es-PE", { maximumFractionDigits: 1 });
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 text-white">
@@ -459,19 +512,12 @@ export function GeneradorSTLIA() {
         {refining && progress !== null && <p className="mt-3 text-xs text-white/65">{progress < 34 ? "Etapa 1 · Limpieza de superficie" : progress < 67 ? "Etapa 2 · Estabilización de volumen" : "Etapa 3 · Acabado escultórico"} · {progress}%</p>}
         {progress !== null && <div role="progressbar" aria-label="Avance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d8bd7b] transition-all" style={{ width: progress + "%" }} /></div>}
         {malla && informe && <>
-          <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-            {[
-              ["Ancho × alto × fondo", `${medida(informe.ancho)} × ${medida(informe.alto)} × ${medida(informe.fondo)} mm`],
-              ["Volumen", `${medida(informe.volumenMm3)} mm³`],
-              ["Triángulos", informe.triangulos.toLocaleString("es-PE")],
-              ["Malla", informe.aristasAbiertas === 0 ? "Cerrada" : `${informe.aristasAbiertas} aristas por reparar`],
-            ].map(([nombre, valor]) => <div key={nombre} className="rounded-xl border border-white/10 bg-black/20 p-3"><dt className="text-xs text-white/45">{nombre}</dt><dd className="mt-1 font-semibold">{valor}</dd></div>)}
-          </dl>
+          <ControlCalidadSTL informe={informe} onReparar={reparar} reparada={malla.reparada !== null} />
           {malla.fragmentosEliminados > 0 && <p className="mt-2 text-xs text-white/55">Se eliminaron {malla.fragmentosEliminados} fragmentos sueltos.</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" onClick={refining ? () => cancelRefineRef.current?.() : refineSculpture} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f]"><Sparkles className={refining ? "size-4 animate-pulse" : "size-4"} /> {refining ? "Detener refinamiento" : malla.refinada ? "Volver a refinar original" : "Refinar escultura"}</button>
-            <button type="button" onClick={descargarOriginal} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white/75"><Download className="size-4" /> Descargar original</button>
-            {malla.refinada && <button type="button" onClick={() => downloadFile(archivoSTL)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d8bd7b]/35 px-4 py-3 text-sm font-semibold text-[#e4ce94]"><Download className="size-4" /> Descargar refinada</button>}
+            <button type="button" onClick={descargarOriginal} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white/75"><Download className="size-4" /> {informe.valida || malla.refinada || malla.reparada ? "Descargar original" : "Descargar sin reparar"}</button>
+            {(malla.refinada || malla.reparada) && <button type="button" onClick={() => downloadFile(archivoSTL)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d8bd7b]/35 px-4 py-3 text-sm font-semibold text-[#e4ce94]"><Download className="size-4" /> {malla.reparada ? "Descargar reparada" : "Descargar refinada"}</button>}
           </div>
         </>}
         </> : <div className="mt-5 space-y-4">
@@ -491,9 +537,11 @@ export function GeneradorSTLIA() {
               <span className="font-medium">{archivoCAD ? archivoCAD.name : "Importar el STL generado"}</span>
               <span className="text-xs text-white/45">STL · máximo 100 MB</span>
             </label>
-            <input id="cad-stl-upload" type="file" accept=".stl,model/stl,application/sla" className="sr-only" onChange={(event) => importarSTLCAD(event.target.files?.[0] ?? null)} />
+            <input id="cad-stl-upload" type="file" accept=".stl,model/stl,application/sla" className="sr-only" onChange={(event) => void importarSTLCAD(event.target.files?.[0] ?? null)} />
           </div>
-          {archivoCAD ? <div className="overflow-hidden rounded-xl border border-white/10 bg-[#171815] p-2"><VisorPesoJoyeria compacto archivoInicial={archivoCAD} /></div> : <div className="rounded-xl border border-white/10 bg-[#171815] p-6 text-center text-sm text-white/45">Cuando importes el STL, aquí aparecerá el visualizador existente.</div>}
+          {informeCAD && <ControlCalidadSTL informe={informeCAD} onReparar={repararCAD} reparada={mallaCAD?.reparada ?? false} />}
+          {archivoCADReparado && <button type="button" onClick={() => downloadFile(archivoCADReparado)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d8bd7b]/35 px-4 py-3 text-sm font-semibold text-[#e4ce94]"><Download className="size-4" /> Descargar reparada</button>}
+          {archivoCAD ? <div className="overflow-hidden rounded-xl border border-white/10 bg-[#171815] p-2"><VisorPesoJoyeria compacto archivoInicial={archivoCADReparado ?? archivoCAD} /></div> : <div className="rounded-xl border border-white/10 bg-[#171815] p-6 text-center text-sm text-white/45">Cuando importes el STL, aquí aparecerá el visualizador existente.</div>}
           <div role="status" aria-live="polite" className="rounded-xl border border-white/10 bg-white/[.025] p-3 text-sm text-white/65">{mensajeCAD}</div>
         </div>}
         <p className="mt-4 text-xs leading-5 text-white/40">{modo === "imagen" ? "Importante: el modo Imagen descarga aproximadamente 485 MB la primera vez y requiere Chrome o Edge con WebGPU compatible. " : "Importante: el modelo se genera con el agente Text-to-CAD y después se importa aquí. "}El STL no garantiza que la pieza sea fabricable. Verifica escala, espesor, cierre de malla y continuidad de la geometría en tu software CAD antes de fabricar.</p>
