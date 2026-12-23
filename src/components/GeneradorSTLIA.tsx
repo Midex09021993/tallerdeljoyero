@@ -5,7 +5,6 @@ import * as THREE from "three";
 import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
-import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { registrarEvento } from "@/lib/analytics";
 
@@ -52,68 +51,6 @@ async function readModelWithProgress(
 }
 
 type Stage = "idle" | "loading" | "preparing" | "generating" | "meshing" | "done" | "error";
-
-function smoothTaubinGeometry(source: THREE.BufferGeometry, iterations = 8) {
-  const geometry = mergeVertices(source.clone(), 1e-5);
-  const position = geometry.getAttribute("position");
-  const index = geometry.getIndex();
-  if (!index || position.count < 4) {
-    geometry.computeVertexNormals();
-    return geometry;
-  }
-
-  const neighbors = Array.from({ length: position.count }, () => new Set<number>());
-  for (let i = 0; i < index.count; i += 3) {
-    const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
-    neighbors[a]!.add(b); neighbors[a]!.add(c);
-    neighbors[b]!.add(a); neighbors[b]!.add(c);
-    neighbors[c]!.add(a); neighbors[c]!.add(b);
-  }
-
-  const original = new Float32Array(position.array);
-  let current = new Float32Array(original);
-  let next = new Float32Array(original.length);
-  const pass = (input: Float32Array, factor: number) => {
-    for (let vertex = 0; vertex < position.count; vertex += 1) {
-      const adjacent = neighbors[vertex]!;
-      const offset = vertex * 3;
-      if (adjacent.size === 0) {
-        next[offset] = input[offset]!;
-        next[offset + 1] = input[offset + 1]!;
-        next[offset + 2] = input[offset + 2]!;
-        continue;
-      }
-      let x = 0, y = 0, z = 0;
-      for (const neighbor of adjacent) {
-        const n = neighbor * 3;
-        x += input[n]!;
-        y += input[n + 1]!;
-        z += input[n + 2]!;
-      }
-      const count = adjacent.size;
-      next[offset] = input[offset]! + factor * (x / count - input[offset]!);
-      next[offset + 1] = input[offset + 1]! + factor * (y / count - input[offset + 1]!);
-      next[offset + 2] = input[offset + 2]! + factor * (z / count - input[offset + 2]!);
-    }
-    const swap = current;
-    current = next;
-    next = swap;
-  };
-
-  // Taubin: suaviza ruido alternando contracción y expansión para limitar
-  // la pérdida de volumen frente a un Laplaciano convencional.
-  for (let iteration = 0; iteration < iterations; iteration += 1) {
-    pass(current, 0.5);
-    pass(current, -0.53);
-  }
-  position.array.set(current);
-  position.needsUpdate = true;
-  geometry.computeVertexNormals();
-  geometry.computeBoundingBox();
-  geometry.computeBoundingSphere();
-  return geometry;
-}
-
 
 function prepareImage(image: HTMLImageElement): ort.Tensor {
   const canvas = document.createElement("canvas");
@@ -383,6 +320,8 @@ export function GeneradorSTLIA() {
   const [generatedSTL, setGeneratedSTL] = useState<File | null>(null);
   const [refinedSTL, setRefinedSTL] = useState<File | null>(null);
   const [refining, setRefining] = useState(false);
+  const [refineProgress, setRefineProgress] = useState(0);
+  const [refineWorker, setRefineWorker] = useState<Worker | null>(null);
   const [dimensionMm, setDimensionMm] = useState(25);
   const [modo, setModo] = useState<"imagen" | "texto">("imagen");
   const [instruccionCAD, setInstruccionCAD] = useState("Crea una escultura orgánica 3D a partir de esta descripción. Puede representar un rostro humano, una mano, una figura, un animal, una flor, una hoja, un relieve o una forma abstracta. Construye una geometría sólida, continua y coherente, con superficies limpias, volúmenes bien definidos y sin partes flotantes. No incluyas joyas, anillos, diamantes, piedras, engastes ni alojamientos para gemas. Usa milímetros, define una dimensión total de 25 mm y exporta una malla STL cerrada.");
@@ -477,26 +416,51 @@ export function GeneradorSTLIA() {
 
   const refineSculpture = async () => {
     if (!generatedSTL || refining) return;
-    setRefining(true);
-    setMessage("Aplicando un suavizado suave para reducir ruido sin borrar los rasgos. La versión original se conserva…");
+    setRefining(true); setRefineProgress(0);
+    setMessage("Preparando la malla para refinarla en segundo plano…");
+    let worker: Worker | null = null;
     try {
       const source = new STLLoader().parse(await generatedSTL.arrayBuffer());
-      const refined = smoothTaubinGeometry(source, 3);
+      const mergeModule = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
+      const merged = mergeModule.mergeVertices(source, 1e-5);
       source.dispose();
-      const material = new THREE.MeshStandardMaterial({ color: 0xc9c4b8, metalness: 0, roughness: 0.82 });
-      const mesh = new THREE.Mesh(refined, material);
-      const data = new STLExporter().parse(mesh, { binary: true });
+      const position = merged.getAttribute("position");
+      const index = merged.getIndex();
+      if (!index || position.count < 4) { merged.dispose(); throw new Error("La malla no tiene una topología indexada válida."); }
+      const positions = new Float32Array(position.array);
+      const indices = new Uint32Array(index.array);
+      merged.dispose();
+      worker = new Worker(new URL("../workers/aurum-sculpt-smooth.worker.ts", import.meta.url), { type: "module" });
+      setRefineWorker(worker);
+      const result = await new Promise<{ positions: ArrayBuffer; indices: ArrayBuffer }>((resolve, reject) => {
+        const active = worker!;
+        active.onmessage = (event: MessageEvent<{ type: string; progress?: number; positions?: ArrayBuffer; indices?: ArrayBuffer; message?: string }>) => {
+          if (event.data.type === "progress") { const p = event.data.progress ?? 0; setRefineProgress(p); setMessage("Refinando geometría en segundo plano… " + p + "%"); }
+          else if (event.data.type === "done" && event.data.positions && event.data.indices) resolve({ positions: event.data.positions, indices: event.data.indices });
+          else if (event.data.type === "error") reject(new Error(event.data.message || "No se pudo refinar la malla."));
+        };
+        active.onerror = () => reject(new Error("Falló el worker. La versión original se conserva."));
+        active.postMessage({ positions: positions.buffer, indices: indices.buffer, iterations: 3 }, [positions.buffer, indices.buffer]);
+      });
+      setRefineProgress(90);
+      const refined = new THREE.BufferGeometry();
+      refined.setAttribute("position", new THREE.BufferAttribute(new Float32Array(result.positions), 3));
+      refined.setIndex(new THREE.BufferAttribute(new Uint32Array(result.indices), 1));
+      refined.computeVertexNormals(); refined.computeBoundingBox(); refined.computeBoundingSphere();
+      const material = new THREE.MeshStandardMaterial({ color: 0x858078, metalness: 0, roughness: 0.92 });
+      const data = new STLExporter().parse(new THREE.Mesh(refined, material), { binary: true });
       const blob = new Blob([data], { type: "model/stl" });
       const baseName = generatedSTL.name.replace(/\\.stl$/i, "");
       setRefinedSTL(new File([blob], baseName + "-refinada.stl", { type: "model/stl" }));
-      refined.dispose();
-      material.dispose();
-      setMessage("Refinamiento suave aplicado. Compara la versión refinada con la original; si pierde detalle, conserva la original.");
-    } catch (error) {
-      setMessage(error instanceof Error ? "No se pudo refinar la malla: " + error.message : "No se pudo refinar la malla.");
-    } finally {
-      setRefining(false);
-    }
+      refined.dispose(); material.dispose();
+      setRefineProgress(100); setMessage("Refinamiento terminado. La versión original permanece intacta.");
+    } catch (error) { setMessage(error instanceof Error ? "No se pudo refinar la malla: " + error.message : "No se pudo refinar la malla."); }
+    finally { worker?.terminate(); setRefineWorker(null); setRefining(false); }
+  };
+
+  const cancelRefinement = () => {
+    refineWorker?.terminate(); setRefineWorker(null); setRefining(false); setRefineProgress(0);
+    setMessage("Refinamiento detenido. La versión original permanece intacta.");
   };
 
   const downloadFile = (target: File | null) => {
@@ -545,8 +509,9 @@ export function GeneradorSTLIA() {
           {busy ? <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-[#d8bd7b]" /> : <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#d8bd7b]" />}
           <span>{message}</span>
         </div>
+        {refining && <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d8bd7b] transition-all" style={{ width: refineProgress + "%" }} /></div>}
         {stage === "done" && <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={refineSculpture} disabled={refining} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] disabled:opacity-50"><Sparkles className={refining ? "size-4 animate-pulse" : "size-4"} /> {refining ? "Refinando…" : refinedSTL ? "Volver a refinar original" : "Refinar escultura"}</button>
+          <button type="button" onClick={refining ? cancelRefinement : refineSculpture} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f]"><Sparkles className={refining ? "size-4 animate-pulse" : "size-4"} /> {refining ? "Detener refinamiento" : refinedSTL ? "Volver a refinar original" : "Refinar escultura"}</button>
           <button type="button" onClick={() => downloadFile(generatedSTL)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white/75"><Download className="size-4" /> Descargar original</button>
           {refinedSTL && <button type="button" onClick={() => downloadFile(refinedSTL)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d8bd7b]/35 px-4 py-3 text-sm font-semibold text-[#e4ce94]"><Download className="size-4" /> Descargar refinada</button>}
         </div>}
