@@ -430,6 +430,10 @@ export function GeneradorSTLIA() {
       image.src = previewUrl;
       await image.decode();
       const result = await reconstruct(image, (nextStage, nextMessage) => { setStage(nextStage); setMessage(nextMessage); });
+      // TripoSR entrega la escena en convención Z-up; el visor Three.js y
+      // los formatos STL de AURUM LAB trabajan con Y-up. Convertimos una vez
+      // aquí para que la escultura quede erguida tanto en pantalla como al exportar.
+      result.rotateX(-Math.PI / 2);
       result.computeBoundingBox();
       const position = result.getAttribute("position");
       const dimensions = result.boundingBox?.getSize(new THREE.Vector3());
