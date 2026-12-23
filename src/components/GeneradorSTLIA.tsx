@@ -229,34 +229,33 @@ async function reconstruct(image: HTMLImageElement, report: (stage: Stage, messa
       const d = densityTensor.data as Float32Array;
       density.set(d, start);
     }
+    let minDensity = Infinity;
     let maxDensity = -Infinity;
+    const orderedDensity = new Float32Array(density.length);
     for (let i = 0; i < density.length; i += 1) {
       const value = density[i]!;
       if (!Number.isFinite(value)) throw new Error("El modelo devolvió valores de densidad no válidos.");
+      minDensity = Math.min(minDensity, value);
       maxDensity = Math.max(maxDensity, value);
+      orderedDensity[i] = value;
+    }
+    if (maxDensity - minDensity < 1e-7) {
+      throw new Error("El modelo devolvió una densidad prácticamente uniforme; no hay suficiente información para reconstruir una superficie 3D.");
     }
 
-    // La escala de densidad puede variar según la inferencia. Probamos niveles
-    // progresivamente más estrictos para evitar que Marching Cubes sature la malla.
-    const thresholds = Array.from(new Set([25, 35, 50, 75, 100, 150, 200, maxDensity * 0.25, maxDensity * 0.5]))
-      .filter((value) => Number.isFinite(value) && value > 0)
-      .sort((a, b) => a - b);
-    const candidatos = thresholds.filter((threshold) => {
-      let occupied = 0;
-      for (let i = 0; i < density.length; i += 1) {
-        if (density[i]! >= threshold) occupied += 1;
-      }
-      const occupancy = occupied / count;
-      return occupancy >= 0.0001 && occupancy <= 0.35;
-    });
-    if (candidatos.length === 0) {
-      throw new Error("La reconstrucción no produjo una superficie 3D fiable. Prueba una imagen con la joya aislada, centrada y sobre fondo gris; no se generó un STL.");
-    }
+    // La escala y el desplazamiento de la densidad pueden variar por imagen.
+    // Elegimos umbrales por percentiles para no depender de valores absolutos.
+    orderedDensity.sort();
+    const quantiles = [0.9995, 0.999, 0.9975, 0.995, 0.99, 0.98, 0.96, 0.93, 0.9, 0.85, 0.8, 0.7];
+    const thresholds = quantiles
+      .map((quantile) => orderedDensity[Math.min(orderedDensity.length - 1, Math.floor(quantile * (orderedDensity.length - 1)))]!)
+      .filter((value, index, values) => Number.isFinite(value) && value > minDensity && values.indexOf(value) === index)
+      .sort((a, b) => b - a);
 
-    report("meshing", "Ajustando la superficie 3D y preparando la malla…");
+    report("meshing", "Ajustando la superficie 3D según la densidad calculada…");
     const material = new THREE.MeshStandardMaterial({ color: 0xc7bda9, metalness: 0.18, roughness: 0.34 });
     let geometry: THREE.BufferGeometry | null = null;
-    for (const threshold of candidatos) {
+    for (const threshold of thresholds) {
       const surface = new MarchingCubes(GRID, material, false, false, 300000);
       surface.isolation = threshold;
       surface.field = density;
