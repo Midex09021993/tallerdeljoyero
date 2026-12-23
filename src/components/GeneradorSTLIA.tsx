@@ -452,13 +452,32 @@ export function GeneradorSTLIA() {
       const result = await new Promise<{ positions: ArrayBuffer; indices: ArrayBuffer }>((resolve, reject) => {
         const active = worker!;
         setCancelRefine(() => () => reject(new Error("Refinamiento cancelado por el usuario.")));
+        const publishPreview = (buffer: ArrayBuffer, progress: number) => {
+          const previewGeometry = new THREE.BufferGeometry();
+          previewGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(buffer), 3));
+          previewGeometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices), 1));
+          previewGeometry.computeVertexNormals();
+          previewGeometry.computeBoundingBox();
+          previewGeometry.computeBoundingSphere();
+          const previewMaterial = new THREE.MeshStandardMaterial({ color: 0x858078, metalness: 0, roughness: 0.92 });
+          const previewData = new STLExporter().parse(new THREE.Mesh(previewGeometry, previewMaterial), { binary: true });
+          const previewBlob = new Blob([previewData], { type: "model/stl" });
+          const baseName = generatedSTL.name.replace(/\\.stl$/i, "");
+          setRefinedSTL(new File([previewBlob], baseName + "-refinada.stl", { type: "model/stl" }));
+          previewGeometry.dispose();
+          previewMaterial.dispose();
+          setRefineProgress(progress);
+          setMessage("Mejorando la superficie en tiempo real… etapa " + progress + "%");
+        };
         active.onmessage = (event: MessageEvent<{ type: string; progress?: number; positions?: ArrayBuffer; indices?: ArrayBuffer; message?: string }>) => {
-          if (event.data.type === "progress") { const p = event.data.progress ?? 0; setRefineProgress(p); setMessage("Refinando geometría en segundo plano… " + p + "%"); }
-          else if (event.data.type === "done" && event.data.positions && event.data.indices) resolve({ positions: event.data.positions, indices: event.data.indices });
-          else if (event.data.type === "error") reject(new Error(event.data.message || "No se pudo refinar la malla."));
+          if (event.data.type === "preview" && event.data.positions) {
+            publishPreview(event.data.positions, event.data.progress ?? 0);
+          } else if (event.data.type === "done" && event.data.positions && event.data.indices) {
+            resolve({ positions: event.data.positions, indices: event.data.indices });
+          } else if (event.data.type === "error") reject(new Error(event.data.message || "No se pudo refinar la malla."));
         };
         active.onerror = () => reject(new Error("Falló el worker. La versión original se conserva."));
-        active.postMessage({ positions: positions.buffer, indices: indices.buffer, iterations: 3 }, [positions.buffer, indices.buffer]);
+        active.postMessage({ positions: positions.buffer, indices: indices.buffer, iterations: 12 }, [positions.buffer, indices.buffer]);
       });
       setRefineProgress(90);
       const refined = new THREE.BufferGeometry();
@@ -471,7 +490,7 @@ export function GeneradorSTLIA() {
       const baseName = generatedSTL.name.replace(/\\.stl$/i, "");
       setRefinedSTL(new File([blob], baseName + "-refinada.stl", { type: "model/stl" }));
       refined.dispose(); material.dispose();
-      setRefineProgress(100); setMessage("Refinamiento terminado. La versión original permanece intacta.");
+      setRefineProgress(100); setMessage("Refinamiento progresivo terminado. La versión original permanece intacta.");
     } catch (error) { setMessage(error instanceof Error ? "No se pudo refinar la malla: " + error.message : "No se pudo refinar la malla."); }
     finally { worker?.terminate(); setRefineWorker(null); setCancelRefine(null); setRefining(false); }
   };
