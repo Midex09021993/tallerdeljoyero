@@ -12,7 +12,7 @@ type Props = {
 };
 
 type Style = "midnight" | "ivory";
-type Format = "10x15" | "a6";
+type Format = "business" | "10x15" | "a6" | "a5";
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -51,7 +51,7 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
     return () => { cancelled = true; };
   }, [open, publicUrl]);
 
-  const dimensions = format === "10x15" ? { width: "100mm", height: "150mm", label: "10 × 15 cm" } : { width: "105mm", height: "148mm", label: "A6 · 10,5 × 14,8 cm" };
+  const dimensions = ({ business: { width: "90mm", height: "50mm", label: "9 × 5 cm · Tarjeta de visita", ratio: "9 / 5" }, "10x15": { width: "100mm", height: "150mm", label: "10 × 15 cm · Mostrador", ratio: "2 / 3" }, a6: { width: "105mm", height: "148mm", label: "A6 · 10,5 × 14,8 cm", ratio: "105 / 148" }, a5: { width: "148mm", height: "210mm", label: "A5 · 14,8 × 21 cm", ratio: "148 / 210" } })[format];
   const displayName = businessName.trim() || "Nuestra joyería";
   const safeUrl = useMemo(() => {
     try { return new URL(publicUrl).toString(); } catch { return ""; }
@@ -86,13 +86,18 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
     const foreground = midnight ? "#f5ead1" : "#26333b";
     const gold = midnight ? "#d7bd83" : "#a88b4e";
     const subtitle = midnight ? "#e8e0d2" : "#687078";
-    const width = format === "10x15" ? "100mm" : "105mm";
-    const height = format === "10x15" ? "150mm" : "148mm";
+    const width = dimensions.width;
+    const height = dimensions.height;
+    const compact = format === "business";
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tarjeta QR - ${escapeHtml(displayName)}</title><style>
       @page{size:${width} ${height};margin:0}
       *{box-sizing:border-box}html,body{margin:0;padding:0;width:${width};height:${height};font-family:Arial,Helvetica,sans-serif}
       body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-      .card{width:${width};height:${height};background:radial-gradient(ellipse at 50% 42%,${midnight ? "#20394b" : "#fffdf7"} 0%,${background} 72%);color:${foreground};display:grid;grid-template-rows:1fr auto 1fr;align-items:center;text-align:center;padding:10mm 8mm 8mm;overflow:hidden}
+      .card{width:${width};height:${height};background:radial-gradient(ellipse at 50% 42%,${midnight ? "#20394b" : "#fffdf7"} 0%,${background} 72%);color:${foreground};display:grid;grid-template-rows:1fr auto 1fr;align-items:center;text-align:center;padding:${compact ? "3mm 4mm" : "10mm 8mm 8mm"};overflow:hidden}
+      .card.compact{grid-template-columns:1fr 1.1fr;grid-template-rows:1fr;gap:3mm}
+      .card.compact .brand-block{grid-column:1;grid-row:1}.card.compact section{grid-column:2;grid-row:1}.card.compact .footer-block{display:none}
+      .card.compact .logo{max-width:25mm;max-height:9mm;margin-bottom:1mm}.card.compact .brand{font-size:9pt}.card.compact .eyebrow{font-size:4pt;letter-spacing:1px;margin-top:1mm}
+      .card.compact .message{font-size:6.5pt;margin:0 auto 1.5mm;line-height:1.1}.card.compact .qr-wrap{width:25mm;height:25mm;flex-basis:25mm;padding:1.5mm;border-radius:1.5mm}.card.compact .scan{font-size:4pt;letter-spacing:.8px;margin-top:1mm}
       .brand-block,.footer-block{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
       .logo{display:block;max-width:42mm;max-height:19mm;width:auto;height:auto;object-fit:contain;margin:0 auto 3mm}
       .brand{font-family:Georgia,serif;font-size:20pt;line-height:1.08;font-weight:600;letter-spacing:.2px;color:${gold};max-width:100%;overflow-wrap:anywhere}
@@ -105,7 +110,7 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
       .footer{font-size:6.5pt;letter-spacing:1.35px;color:${subtitle};border-top:0.25mm solid ${gold};padding-top:4mm;width:75mm}
       .url{font-size:5.8pt;color:${subtitle};margin-top:2.5mm;max-width:80mm;overflow-wrap:anywhere}
       @media screen{body{background:#ddd;display:flex;justify-content:center;padding:12px}.card{box-shadow:0 4px 24px #0003}}
-    </style></head><body><main class="card"><header class="brand-block">${logoUrl ? `<img class="logo" src="${escapeHtml(logoUrl)}" alt="Logotipo de ${escapeHtml(displayName)}">` : ""}<div class="brand">${escapeHtml(displayName)}</div><div class="eyebrow">CATÁLOGO DIGITAL</div></header><section><div class="message">${escapeHtml(message.trim() || "Descubre nuestra colección")}</div><div class="qr-wrap"><img class="qr" src="${qrDataUrl}" alt="Código QR del catálogo"></div><div class="scan">ESCANEA Y DESCUBRE</div></section><footer class="footer-block"><div class="footer">JOYAS · DISEÑO · MOMENTOS ESPECIALES</div><div class="url">${escapeHtml(safeUrl)}</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),350);</script></body></html>`;
+    </style></head><body><main class="card${compact ? " compact" : ""}"><header class="brand-block">${logoUrl ? `<img class="logo" src="${escapeHtml(logoUrl)}" alt="Logotipo de ${escapeHtml(displayName)}">` : ""}<div class="brand">${escapeHtml(displayName)}</div><div class="eyebrow">CATÁLOGO DIGITAL</div></header><section><div class="message">${escapeHtml(message.trim() || "Descubre nuestra colección")}</div><div class="qr-wrap"><img class="qr" src="${qrDataUrl}" alt="Código QR del catálogo"></div><div class="scan">ESCANEA Y DESCUBRE</div></section><footer class="footer-block"><div class="footer">JOYAS · DISEÑO · MOMENTOS ESPECIALES</div><div class="url">${escapeHtml(safeUrl)}</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),350);</script></body></html>`;
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       setError("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo de nuevo.");
@@ -134,8 +139,10 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
             </label>
             <label className="grid gap-1.5 text-xs font-semibold">Tamaño de impresión
               <select value={format} onChange={(event) => setFormat(event.target.value as Format)} className="h-10 rounded-xl border border-input bg-background px-3 text-sm font-normal">
+                <option value="business">9 × 5 cm · Tarjeta de visita</option>
                 <option value="10x15">10 × 15 cm · Tarjeta de mostrador</option>
                 <option value="a6">A6 · 10,5 × 14,8 cm</option>
+                <option value="a5">A5 · 14,8 × 21 cm</option>
               </select>
             </label>
             <div className="rounded-xl border border-border bg-muted/40 p-3">
@@ -152,7 +159,7 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
           </div>
           <div className="flex flex-col items-center gap-2">
             <p className="text-xs font-semibold text-muted-foreground">Vista previa · {dimensions.label}</p>
-            <div className={`grid aspect-[2/3] w-full max-w-[260px] grid-rows-[1fr_auto_1fr] items-center rounded-xl px-5 py-6 text-center shadow-xl ring-1 ring-black/5 ${style === "midnight" ? "bg-[radial-gradient(ellipse_at_50%_42%,#20394b_0%,#172b3a_72%)] text-[#f5ead1]" : "border border-[#e4dccb] bg-[radial-gradient(ellipse_at_50%_42%,#fffdf7_0%,#f7f3e9_72%)] text-[#26333b]"}`}>
+            <div className={`grid w-full max-w-[260px] grid-rows-[1fr_auto_1fr] items-center rounded-xl px-5 py-6 text-center shadow-xl ring-1 ring-black/5 ${style === "midnight" ? "bg-[radial-gradient(ellipse_at_50%_42%,#20394b_0%,#172b3a_72%)] text-[#f5ead1]" : "border border-[#e4dccb] bg-[radial-gradient(ellipse_at_50%_42%,#fffdf7_0%,#f7f3e9_72%)] text-[#26333b]"}`} style={{ aspectRatio: dimensions.ratio }}>
               <div className="flex flex-col items-center justify-center">{logoUrl ? <img src={logoUrl} alt={`Logotipo de ${displayName}`} className="mb-3 max-h-12 max-w-[150px] object-contain" /> : null}<p className={`font-serif text-xl font-semibold tracking-tight ${style === "midnight" ? "text-[#d7bd83]" : "text-[#a88b4e]"}`}>{displayName}</p><p className="mt-2 text-[8px] uppercase tracking-[0.32em] opacity-70">Catálogo digital</p></div>
               <div className="flex flex-col items-center justify-center">
                 <p className="mb-5 max-w-[210px] font-serif text-lg leading-tight">{message || "Descubre nuestra colección"}</p>
