@@ -43,15 +43,15 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Software para joyerías con gestión de talleres, AURUM RENDER, catálogo digital y herramientas técnicas especializadas.",
       },
-      { property: "og:image", content: "https://www.tallerdeljoyero.com/taller_del_joyero_web_cabello.webp" },
+      { property: "og:image", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
       { property: "og:image:alt", content: "AURUM LAB, plataforma digital para gestión y diseño 3D de joyería" },
-      { property: "og:image:type", content: "image/webp" },
+      { property: "og:image:type", content: "image/png" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "AURUM LAB | Software y herramientas digitales para joyerías" },
       { name: "twitter:description", content: "Software para talleres de joyería: gestión, calculadoras técnicas, diseño CAD y renderizado 3D profesional." },
-      { name: "twitter:image", content: "https://www.tallerdeljoyero.com/taller_del_joyero_web_cabello.webp" },
+      { name: "twitter:image", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
       { name: "twitter:image:alt", content: "AURUM LAB, plataforma digital para gestión y diseño 3D de joyería" },
     ],
     links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/" }],
@@ -205,11 +205,7 @@ function PlanesPublicos() {
 
 
 
-const palabrasHero = ["Renderizado 3D", "Catálogo", "Herramientas", "Ventas", "Inventario", "Diseño 3D", "Producción", "Clientes", "Cotizaciones", "Finanzas"] as const;
-
 function InicioPublico() {
-  const [palabraHeroIndex, setPalabraHeroIndex] = useState(0);
-  const palabraHero = palabrasHero[palabraHeroIndex];
   const [mostrarDemo3D, setMostrarDemo3D] = useState(false);
   const [videoDemoAurumAbierto, setVideoDemoAurumAbierto] = useState(false);
   const abrirDemoAurumRender = () => {
@@ -247,13 +243,6 @@ function InicioPublico() {
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [comunidadMovilAbierta, setComunidadMovilAbierta] = useState(false);
   const demo3DSectionRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setPalabraHeroIndex((current) => (current + 1) % palabrasHero.length);
-    }, 2600);
-    return () => window.clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     const root = mainRef.current;
@@ -641,7 +630,7 @@ function InicioPublico() {
         <div className="mx-auto grid max-w-[1440px] items-center gap-[clamp(24px,3.2vw,48px)] px-[clamp(16px,3.2vw,48px)] pb-[clamp(40px,6vw,88px)] lg:pb-[clamp(120px,10vw,150px)] pt-[clamp(32px,4vw,60px)] lg:grid-cols-[.92fr_1.08fr] lg:gap-[clamp(20px,2.2vw,34px)]">
           <div className="aurum-hero-enter relative z-10 w-full max-w-[650px]">
             
-            <h1 className="mt-[clamp(12px,1.5vw,24px)] text-[clamp(2rem,3.45vw,3.8rem)] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d]">Sistema de <span key={palabraHero} className="aurum-hero-word mt-1 block min-h-[1.06em] text-[#b58b35]" aria-live="off">{palabraHero}</span> para tu joyería.</h1>
+            <h1 className="mt-[clamp(12px,1.5vw,24px)] text-[clamp(2rem,3.45vw,3.8rem)] font-extrabold leading-[1.06] tracking-[-.045em] text-[#17232d]">Software de gestión, catálogo digital y renderizado 3D para joyerías.</h1>
 
             <p className="mt-4 max-w-[600px] text-[clamp(14px,1.05vw,17px)] leading-relaxed text-[#52616b]">Software integral de gestión, catálogo digital y renderizado 3D para joyerías. Publica tus colecciones con AURUM CATÁLOGO.</p>
 
