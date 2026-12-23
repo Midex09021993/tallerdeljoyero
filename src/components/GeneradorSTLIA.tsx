@@ -478,10 +478,10 @@ export function GeneradorSTLIA() {
   const refineSculpture = async () => {
     if (!generatedSTL || refining) return;
     setRefining(true);
-    setMessage("Aplicando suavizado Taubin y recalculando normales. La versión original se conserva…");
+    setMessage("Aplicando un suavizado suave para reducir ruido sin borrar los rasgos. La versión original se conserva…");
     try {
       const source = new STLLoader().parse(await generatedSTL.arrayBuffer());
-      const refined = smoothTaubinGeometry(source, 8);
+      const refined = smoothTaubinGeometry(source, 3);
       source.dispose();
       const material = new THREE.MeshStandardMaterial({ color: 0xc9c4b8, metalness: 0, roughness: 0.82 });
       const mesh = new THREE.Mesh(refined, material);
@@ -491,7 +491,7 @@ export function GeneradorSTLIA() {
       setRefinedSTL(new File([blob], baseName + "-refinada.stl", { type: "model/stl" }));
       refined.dispose();
       material.dispose();
-      setMessage("Refinamiento aplicado. La versión original permanece disponible para comparar.");
+      setMessage("Refinamiento suave aplicado. Compara la versión refinada con la original; si pierde detalle, conserva la original.");
     } catch (error) {
       setMessage(error instanceof Error ? "No se pudo refinar la malla: " + error.message : "No se pudo refinar la malla.");
     } finally {
