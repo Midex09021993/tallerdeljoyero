@@ -293,7 +293,7 @@ export function GeneradorSTLIA() {
   const [generatedSTL, setGeneratedSTL] = useState<File | null>(null);
   const [dimensionMm, setDimensionMm] = useState(25);
   const [modo, setModo] = useState<"imagen" | "texto">("imagen");
-  const [instruccionCAD, setInstruccionCAD] = useState("Diseña un anillo de joyería en CAD, aro circular uniforme, talla interior 17.3 mm, ancho 2.0 mm, grosor mínimo 1.5 mm, con engaste central para una gema redonda de 6 mm. Geometría sólida y cerrada, sin piezas flotantes. Usa milímetros y exporta STL y STEP.");
+  const [instruccionCAD, setInstruccionCAD] = useState("Crea una escultura orgánica 3D a partir de esta descripción. Puede representar un rostro humano, una mano, una figura, un animal, una flor, una hoja, un relieve o una forma abstracta. Construye una geometría sólida, continua y coherente, con superficies limpias, volúmenes bien definidos y sin partes flotantes. No incluyas joyas, anillos, diamantes, piedras, engastes ni alojamientos para gemas. Usa milímetros, define una dimensión total de 25 mm y exporta una malla STL cerrada.");
   const [archivoCAD, setArchivoCAD] = useState<File | null>(null);
   const [urlCAD, setUrlCAD] = useState<string | null>(null);
   const [mensajeCAD, setMensajeCAD] = useState("Genera el CAD con el agente Text-to-CAD y trae aquí el STL para revisarlo.");
@@ -358,7 +358,7 @@ export function GeneradorSTLIA() {
       const exportMesh = new THREE.Mesh(result, material);
       const data = new STLExporter().parse(exportMesh, { binary: true });
       const blob = new Blob([data], { type: "model/stl" });
-      const baseName = file?.name.replace(/\\.[^.]+$/, "") || "joya-generada";
+      const baseName = file?.name.replace(/\\.[^.]+$/, "") || "escultura-generada";
       const outputFile = new File([blob], `${baseName}.stl`, { type: "model/stl" });
       material.dispose();
       result.dispose();
@@ -387,10 +387,10 @@ export function GeneradorSTLIA() {
       <div className="rounded-2xl border border-[#d8bd7b]/25 bg-[#11120f] p-5 sm:p-7">
         <div className="flex items-start gap-3">
           <div className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#d8bd7b]/25 bg-[#d8bd7b]/10 text-[#d8bd7b]"><Sparkles className="size-6" /></div>
-          <div><h3 className="text-xl font-semibold">Generador 3D para joyería</h3><p className="mt-1 text-sm leading-6 text-white/60">Conservamos el modo Imagen local y añadimos un flujo de prueba para Texto a CAD.</p></div>
+          <div><h3 className="text-xl font-semibold">AURUM AI 3D · Escultura digital</h3><p className="mt-1 text-sm leading-6 text-white/60">Convierte una imagen de referencia en una malla 3D local o prepara una instrucción escultórica para CAD.</p></div>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
-          <button type="button" onClick={() => setModo("imagen")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "imagen" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Imagen a STL</button>
+          <button type="button" onClick={() => setModo("imagen")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "imagen" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Imagen a escultura 3D</button>
           <button type="button" onClick={() => setModo("texto")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "texto" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Texto a CAD · prueba</button>
         </div>
         {modo === "imagen" ? <><div className="mt-5 grid gap-4 md:grid-cols-[1fr_1.1fr]">
@@ -425,8 +425,8 @@ export function GeneradorSTLIA() {
             <p className="font-semibold text-[#e5ca8a]">Prueba de integración, sin simular una API</p>
             <p className="mt-1">Text-to-CAD ejecuta el motor CAD mediante un agente y un entorno compatible; no es una API pública de generación que podamos llamar directamente desde esta página. Copia la instrucción, genera el modelo con Text-to-CAD y luego importa aquí el STL real.</p>
           </div>
-          <label htmlFor="cad-text-prompt" className="block text-sm font-medium text-white/80">Describe la joya y sus medidas</label>
-          <textarea id="cad-text-prompt" value={instruccionCAD} onChange={(event) => setInstruccionCAD(event.target.value)} rows={6} className="w-full rounded-xl border border-white/15 bg-black/25 p-3 text-sm leading-6 text-white outline-none focus:border-[#d8bd7b]" placeholder="Describe la pieza, medidas, tolerancias y engastes..." />
+          <label htmlFor="cad-text-prompt" className="block text-sm font-medium text-white/80">Describe la escultura y sus medidas</label>
+          <textarea id="cad-text-prompt" value={instruccionCAD} onChange={(event) => setInstruccionCAD(event.target.value)} rows={6} className="w-full rounded-xl border border-white/15 bg-black/25 p-3 text-sm leading-6 text-white outline-none focus:border-[#d8bd7b]" placeholder="Describe la forma, proporciones, medidas y continuidad de la superficie..." />
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void copiarInstruccionCAD()} disabled={!instruccionCAD.trim()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] disabled:opacity-40"><Clipboard className="size-4" /> Copiar instrucción</button>
             <a href="https://www.texttocad.dev/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d8bd7b]/35 px-4 py-3 text-sm font-semibold text-[#e4ce94] hover:bg-[#d8bd7b]/10"><ExternalLink className="size-4" /> Abrir Text-to-CAD</a>
@@ -443,7 +443,7 @@ export function GeneradorSTLIA() {
           <div role="status" aria-live="polite" className="rounded-xl border border-white/10 bg-white/[.025] p-3 text-sm text-white/65">{mensajeCAD}</div>
           <p className="text-xs leading-5 text-white/40">La generación automática dentro de Aurum requiere desplegar un servicio CAD seguro; este cambio no despliega ni llama un servicio externo.</p>
         </div>}
-        <p className="mt-4 text-xs leading-5 text-white/40">{modo === "imagen" ? "Importante: el modo Imagen descarga aproximadamente 485 MB la primera vez y requiere Chrome o Edge con WebGPU compatible. " : "Importante: el modo Texto requiere generar el modelo mediante el agente Text-to-CAD y después importar el STL. "}El STL no garantiza que la pieza sea fabricable. Verifica escala, espesor, cierre de malla y engastes en tu software CAD antes de fabricar.</p>
+        <p className="mt-4 text-xs leading-5 text-white/40">{modo === "imagen" ? "Importante: el modo Imagen descarga aproximadamente 485 MB la primera vez y requiere Chrome o Edge con WebGPU compatible. " : "Importante: el modo Texto requiere generar el modelo mediante el agente Text-to-CAD y después importar el STL. "}El STL no garantiza que la pieza sea fabricable. Verifica escala, espesor, cierre de malla y continuidad de la geometría en tu software CAD antes de fabricar.</p>
       </div>
     </div>
   );
