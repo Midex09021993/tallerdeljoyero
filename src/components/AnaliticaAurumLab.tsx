@@ -57,6 +57,8 @@ const EVENT_LABELS: Record<string, string> = {
   registration_failed: "Registro fallido",
   contact_started: "Contacto iniciado",
   contact_submitted: "Consultas comerciales recibidas",
+  demo_request_started: "Demostraciones iniciadas",
+  demo_request_submitted: "Demostraciones solicitadas",
 };
 
 const EVENT_ICONS: Record<string, typeof Eye> = {
@@ -77,6 +79,8 @@ const EVENT_ICONS: Record<string, typeof Eye> = {
   registration_failed: Users,
   contact_started: MessageCircle,
   contact_submitted: Send,
+  demo_request_started: Clock3,
+  demo_request_submitted: Send,
 };
 
 export function AnaliticaAurumLab() {
@@ -119,6 +123,8 @@ export function AnaliticaAurumLab() {
   const logins = eventos["login_completed"] ?? 0;
   const registros = eventos["registration_completed"] ?? 0;
   const contactos = eventos["contact_submitted"] ?? 0;
+  const demosIniciadas = eventos["demo_request_started"] ?? 0;
+  const demosSolicitadas = eventos["demo_request_submitted"] ?? 0;
   const whatsapp = eventos["whatsapp_clicked"] ?? 0;
   const herramientas = eventos["tool_opened"] ?? 0;
   const conversionSolicitud = visitas ? ((solicitudes / visitas) * 100).toFixed(1) : "0.0";
@@ -162,6 +168,8 @@ export function AnaliticaAurumLab() {
             <Kpi icon={MessageCircle} label="WhatsApp" value={whatsapp} />
             <Kpi icon={Users} label="Registros nuevos" value={registros} />
             <Kpi icon={Send} label="Consultas recibidas" value={contactos} />
+            <Kpi icon={Clock3} label="Demostraciones iniciadas" value={demosIniciadas} />
+            <Kpi icon={Send} label="Demostraciones solicitadas" value={demosSolicitadas} />
           </div>
 
           <Panel titulo="Talleres con interacción">
@@ -263,6 +271,7 @@ export function AnaliticaAurumLab() {
                 <Conversion label="Visita → solicitud" value={conversionSolicitud + "%"} detail={`${solicitudes} solicitudes enviadas`} />
                 <Conversion label="Visita → acceso" value={conversionLogin + "%"} detail={`${logins} accesos completados`} />
                 <Conversion label="Visita → registro" value={(visitas ? ((registros / visitas) * 100).toFixed(1) : "0.0") + "%"} detail={`${registros} cuentas nuevas creadas`} />
+                <Conversion label="Inicio → demostración solicitada" value={(demosIniciadas ? ((demosSolicitadas / demosIniciadas) * 100).toFixed(1) : "0.0") + "%"} detail={`${demosSolicitadas} solicitudes de demostración`} />
               </div>
             </Panel>
 
