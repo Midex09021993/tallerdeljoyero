@@ -29,14 +29,19 @@ function LibroReclamacionesPage() {
     }
     setEnviando(true);
     try {
-      const { data, error } = await supabasePublic.from("libro_reclamaciones").insert({
-        tipo, consumidor_nombre: form.nombre.trim(), consumidor_documento: form.documento.trim(),
-        consumidor_email: form.email.trim(), consumidor_telefono: form.telefono.trim() || null,
-        consumidor_domicilio: form.domicilio.trim() || null, servicio_contratado: form.servicio.trim() || null,
-        detalle: form.detalle.trim(), pedido_consumidor: form.pedido.trim() || null,
-      }).select("codigo").single();
+      const { data, error } = await supabasePublic.rpc("registrar_reclamacion", {
+        p_tipo: tipo,
+        p_nombre: form.nombre.trim(),
+        p_documento: form.documento.trim(),
+        p_email: form.email.trim(),
+        p_telefono: form.telefono.trim() || null,
+        p_domicilio: form.domicilio.trim() || null,
+        p_servicio: form.servicio.trim() || null,
+        p_detalle: form.detalle.trim(),
+        p_pedido: form.pedido.trim() || null,
+      });
       if (error) throw error;
-      setCodigo(data.codigo);
+      setCodigo(data);
       setMensaje("Tu registro fue recibido. Guarda el código de constancia.");
       setForm({ nombre: "", documento: "", email: "", telefono: "", domicilio: "", servicio: "", detalle: "", pedido: "" });
     } catch {
