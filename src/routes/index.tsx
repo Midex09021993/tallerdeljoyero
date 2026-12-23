@@ -1099,6 +1099,7 @@ function InicioPublico() {
               <ul className="mt-5 space-y-3.5 text-sm text-[#c0cdd2]">
                 <li><Link to="/herramientas-publicas" className="transition-colors hover:text-[#d9b76a]">Herramientas para joyeros</Link></li>
                 <li><Link to="/aurum-render-public" className="transition-colors hover:text-[#d9b76a]">Visor 3D</Link></li>
+                <li><Link to="/aurum-catalogo" className="transition-colors hover:text-[#d9b76a]">AURUM CATÁLOGO</Link></li>
                 <li><Link to="/auth" {...(esPCDeEscritorio() ? { target: "_blank" } : {})} rel="noreferrer" className="transition-colors hover:text-[#d9b76a]">Ingresar a AURUM LAB</Link></li>
               </ul>
             </div>
