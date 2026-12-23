@@ -471,6 +471,17 @@ export async function parseAurumInput(file: File, ext: string, fallbackMaterial:
     );
   }
   auditStep("file-arraybuffer-ready", { bytes: buffer.byteLength, format: ext, large3dmMode });
+  if (ext === "3mf") {
+    onProgress?.("Interpretando archivo 3MF");
+    const { ThreeMFLoader } = await import("three/examples/jsm/loaders/3MFLoader.js");
+    const model = new ThreeMFLoader().parse(buffer);
+    model.userData = { ...(model.userData ?? {}), aurumSourceFormat: "3mf" };
+    model.traverse((node) => {
+      if (!node.isMesh) return;
+      node.userData = { ...(node.userData ?? {}), aurumSourceFormat: "3mf" };
+    });
+    return model;
+  }
   if (ext === "stl") {
     onProgress?.("Interpretando geometría STL");
     const { STLLoader } = await import("three/examples/jsm/loaders/STLLoader.js");
