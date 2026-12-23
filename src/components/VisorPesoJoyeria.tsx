@@ -131,7 +131,7 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
       const render = new THREE.WebGLRenderer({ antialias: true });
       render.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       render.toneMapping = THREE.ACESFilmicToneMapping;
-      render.toneMappingExposure = 1.45;
+      render.toneMappingExposure = modoEscultura ? 1.05 : 1.45;
       render.shadowMap.enabled = true;
       render.shadowMap.type = THREE.PCFSoftShadowMap;
       nodo.appendChild(render.domElement);
@@ -167,10 +167,10 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
 
       let modelo: import("three").Object3D | null = null;
       const material = new THREE.MeshStandardMaterial({
-        color: modoEscultura ? 0xc9c4b8 : METALES[0]!.color,
+        color: modoEscultura ? 0x858078 : METALES[0]!.color,
         metalness: modoEscultura ? 0 : METALES[0]!.metalness,
-        roughness: modoEscultura ? 0.82 : METALES[0]!.roughness,
-        envMapIntensity: modoEscultura ? 0.35 : 1.8,
+        roughness: modoEscultura ? 0.92 : METALES[0]!.roughness,
+        envMapIntensity: modoEscultura ? 0.12 : 1.8,
       });
 
       const sueloMaterial = new THREE.ShadowMaterial({
