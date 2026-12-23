@@ -21,14 +21,14 @@ export function CatalogoColeccionesPublicas({
   const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1, startIndex: colecciones.length });
   const [controlesVisibles, setControlesVisibles] = useState(false);
 
-  if (colecciones.length === 0) return null;
-
   const desplazar = (direccion: -1 | 1) => {
     if (direccion < 0) carruselApi?.scrollPrev();
     else carruselApi?.scrollNext();
   };
   const anteriorHandlers = usePressAndHold(() => desplazar(-1));
   const siguienteHandlers = usePressAndHold(() => desplazar(1));
+
+  if (colecciones.length === 0) return null;
 
   return (
     <section aria-labelledby="colecciones-publicas-titulo" className="mb-12">
