@@ -324,7 +324,7 @@ function HerramientaPublicaPage() {
   }
 
   const Icono = pagina.id === "oro" ? Coins : pagina.id === "peso" ? Scale : pagina.id === "yeso" ? FlaskConical : pagina.id === "tallas" ? Ruler : pagina.id === "gemas" ? CircleDot : Sparkles;
-  const guiaSlug = pagina.guiaSlug;
+  const guiaSlug = "guiaSlug" in pagina ? pagina.guiaSlug : undefined;
 
   return (
     <main className="min-h-screen bg-[#fffefa] text-[#17232d]">

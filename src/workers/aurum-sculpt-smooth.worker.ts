@@ -2,7 +2,7 @@
 type SmoothRequest = { positions: ArrayBuffer; indices: ArrayBuffer; iterations: number };
 const scope = self as DedicatedWorkerGlobalScope;
 
-scope.onmessage = (event: MessageEvent<SmoothRequest>) => {
+scope.onmessage = async (event: MessageEvent<SmoothRequest>) => {
   const positions = new Float32Array(event.data.positions);
   const indices = new Uint32Array(event.data.indices);
   const vertexCount = positions.length / 3;
@@ -41,18 +41,25 @@ scope.onmessage = (event: MessageEvent<SmoothRequest>) => {
   };
 
   for (let iteration = 0; iteration < event.data.iterations; iteration += 1) {
-    pass(0.5);
-    pass(-0.53);
+    // Tres fases suaves: limpieza inicial, estabilización y acabado.
+    // La fuerza aumenta gradualmente para no destruir los rasgos de golpe.
+    const phase = iteration < 16 ? 0 : iteration < 32 ? 1 : 2;
+    const lambda = phase === 0 ? 0.28 : phase === 1 ? 0.34 : 0.38;
+    const mu = phase === 0 ? -0.29 : phase === 1 ? -0.35 : -0.39;
+    pass(lambda);
+    pass(mu);
     const progress = Math.round(((iteration + 1) / event.data.iterations) * 100);
     // Enviar una copia de la malla en hitos progresivos. El worker conserva
     // sus buffers y la interfaz puede actualizar el visor sin esperar al final.
-    if ((iteration + 1) % 2 === 0 || iteration === event.data.iterations - 1) {
+    if ((iteration + 1) % 3 === 0 || iteration === event.data.iterations - 1) {
       const preview = current.slice();
       scope.postMessage(
         { type: "preview", progress, positions: preview.buffer },
         [preview.buffer],
       );
     }
+    // Ceder el hilo del worker permite cancelar sin bloquear el mensaje.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
   }
   scope.postMessage(
     { type: "done", positions: current.buffer, indices: indices.buffer },

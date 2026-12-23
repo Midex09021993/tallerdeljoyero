@@ -357,22 +357,25 @@ export function GeneradorSTLIA() {
       setMalla((actual) => (actual?.id === malla.id ? { ...actual, refinada } : actual));
     };
     setRefining(true);
-    setMessage("Suavizando la superficie…");
+    setMessage("Preparando tres etapas de refinamiento progresivo. Puedes detener el proceso cuando quieras…");
     const worker = new Worker(new URL("../workers/aurum-sculpt-smooth.worker.ts", import.meta.url), { type: "module" });
     try {
       const result = await new Promise<ArrayBuffer>((resolve, reject) => {
         cancelRefineRef.current = () => reject(new DOMException("Refinamiento cancelado.", "AbortError"));
         worker.onmessage = (event: MessageEvent<{ type: string; progress?: number; positions?: ArrayBuffer }>) => {
-          if (event.data.type === "preview") setProgress(event.data.progress ?? 0);
-          else if (event.data.type === "done" && event.data.positions) resolve(event.data.positions);
+          if (event.data.type === "preview" && event.data.positions) {
+            aplicar(event.data.positions);
+            setProgress(event.data.progress ?? 0);
+            setMessage("Refinamiento multietapa en directo… " + (event.data.progress ?? 0) + "%");
+          } else if (event.data.type === "done" && event.data.positions) resolve(event.data.positions);
         };
         worker.onerror = () => reject(new Error("Falló el proceso en segundo plano."));
-        worker.postMessage({ positions: positions.buffer, indices: indices.buffer, iterations: 12 }, [positions.buffer, indices.buffer]);
+        worker.postMessage({ positions: positions.buffer, indices: indices.buffer, iterations: 48 }, [positions.buffer, indices.buffer]);
       });
       aplicar(result);
-      setMessage("Superficie suavizada. La versión original se conserva.");
+      setMessage("Las tres etapas de refinamiento terminaron. La versión original permanece intacta.");
     } catch (error) {
-      setMessage(error instanceof DOMException && error.name === "AbortError" ? "Refinamiento detenido." : "No se pudo refinar la malla. Se conserva la original.");
+      setMessage(error instanceof DOMException && error.name === "AbortError" ? "Refinamiento detenido. Se conserva el avance y la versión original." : "No se pudo refinar la malla. Se conserva la original.");
     } finally {
       worker.terminate();
       cancelRefineRef.current = null;
@@ -447,6 +450,7 @@ export function GeneradorSTLIA() {
           {busy ? <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-[#d8bd7b]" /> : <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#d8bd7b]" />}
           <span>{message}</span>
         </div>
+        {refining && progress !== null && <p className="mt-3 text-xs text-white/65">{progress < 34 ? "Etapa 1 · Limpieza de superficie" : progress < 67 ? "Etapa 2 · Estabilización de volumen" : "Etapa 3 · Acabado escultórico"} · {progress}%</p>}
         {progress !== null && <div role="progressbar" aria-label="Avance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d8bd7b] transition-all" style={{ width: progress + "%" }} /></div>}
         {malla && informe && <>
           <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
