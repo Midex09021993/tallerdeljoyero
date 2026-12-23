@@ -69,6 +69,15 @@ const herramientas = [
     Icono: Ruler,
   },
   {
+    id: "aurum-ai-3d" as const,
+    ruta: "aurum-ai-3d" as const,
+    categoria: "Diseñar y visualizar",
+    titulo: "Crea esculturas orgánicas en 3D desde una imagen",
+    descripcion: "Reconstruye rostros, manos, figuras, animales, flores y relieves. Genera una malla STL localmente en tu navegador.",
+    palabrasClave: "aurum ai 3d escultura rostro cara perfil mano cuerpo figura humano animal flor hoja relieve organico abstracto imagen stl modelo",
+    Icono: Sparkles,
+  },
+  {
     id: "peso" as const,
     ruta: "peso-joya-3d" as const,
     categoria: "Diseñar y visualizar",
