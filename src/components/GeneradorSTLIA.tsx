@@ -243,27 +243,58 @@ async function reconstruct(image: HTMLImageElement, report: (stage: Stage, messa
       throw new Error("La densidad devuelta por TripoSR es uniforme. No hay información suficiente para reconstruir la superficie.");
     }
 
-    // El decoder de esta exportación ya aplica exp(raw + bias). La extracción
-    // debe usar el nivel de densidad del modelo (25), no percentiles recalculados.
-    report("meshing", "Extrayendo la superficie 3D con el nivel de densidad de TripoSR…");
+    // Intentamos primero la resolución nativa. Si el límite de polígonos
+    // se alcanza, reducimos la rejilla de forma controlada y volvemos a extraer.
+    report("meshing", "Extrayendo la superficie 3D y ajustando la resolución si es necesario…");
     const material = new THREE.MeshStandardMaterial({ color: 0xc7bda9, metalness: 0.18, roughness: 0.34 });
-    const surface = new MarchingCubes(GRID, material, false, false, 300000);
-    surface.isolation = 25;
-    surface.field = density;
-    surface.update();
-    const geometry = surface.geometry.clone();
-    const generatedTriangles = geometry.getAttribute("position").count / 3;
-    surface.geometry.dispose();
+    let geometry: THREE.BufferGeometry | null = null;
+    let finalTriangleCount = 0;
+    let finalGrid = GRID;
+
+    for (const gridSize of [GRID, 48, 40, 32]) {
+      const field = gridSize === GRID ? density : new Float32Array(gridSize * gridSize * gridSize);
+      if (gridSize !== GRID) {
+        for (let z = 0; z < gridSize; z += 1) {
+          for (let y = 0; y < gridSize; y += 1) {
+            for (let x = 0; x < gridSize; x += 1) {
+              const sourceX = Math.round(x * (GRID - 1) / (gridSize - 1));
+              const sourceY = Math.round(y * (GRID - 1) / (gridSize - 1));
+              const sourceZ = Math.round(z * (GRID - 1) / (gridSize - 1));
+              field[x + y * gridSize + z * gridSize * gridSize] =
+                density[sourceX + sourceY * GRID + sourceZ * GRID * GRID]!;
+            }
+          }
+        }
+      }
+
+      const surface = new MarchingCubes(gridSize, material, false, false, 300000);
+      surface.isolation = 25;
+      surface.field = field;
+      surface.update();
+      const candidate = surface.geometry.clone();
+      const triangles = candidate.getAttribute("position").count / 3;
+      surface.geometry.dispose();
+
+      // Si se alcanza exactamente el máximo, la malla pudo quedar truncada.
+      if (triangles > 0 && triangles < 299999) {
+        geometry = candidate;
+        finalTriangleCount = triangles;
+        finalGrid = gridSize;
+        break;
+      }
+      candidate.dispose();
+    }
     material.dispose();
-    if (generatedTriangles === 0 || generatedTriangles >= 300000) {
-      geometry.dispose();
+    if (!geometry) {
       throw new Error(
-        "TripoSR no pudo extraer una superficie estable. " +
+        "La superficie supera el límite de extracción incluso reduciendo la resolución. " +
         "Densidad: " + minDensity.toFixed(3) + "–" + maxDensity.toFixed(3) +
-        "; voxeles sobre nivel 25: " + occupiedAt25 +
-        "; triángulos: " + generatedTriangles +
-        ". Revisa el contraste y el recorte de la imagen."
+        "; vóxeles sobre nivel 25: " + occupiedAt25 +
+        ". Prueba una imagen con el objeto más aislado y menos detalles de fondo."
       );
+    }
+    if (finalGrid < GRID) {
+      report("meshing", "Malla extraída a resolución adaptativa de " + finalGrid + "³ (" + finalTriangleCount.toLocaleString("es-PE") + " triángulos).");
     }
     geometry.computeVertexNormals();
     triplaneSession.release();
