@@ -440,6 +440,192 @@ export async function preprocessAurumModel(
   return object;
 }
 
+/**
+ * Reads a 3MF OPC package and resolves Production Extension component paths.
+ * ThreeMFLoader handles ordinary single-model packages, but does not resolve
+ * external model-part references emitted by slicers such as Creality Print.
+ */
+async function parseAurum3mfPackage(buffer: ArrayBuffer): Promise<THREE.Group> {
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  const decoder = new TextDecoder("utf-8");
+  const encoder = new TextEncoder();
+  const findEndRecord = () => {
+    const min = Math.max(0, bytes.length - 22 - 0xffff);
+    for (let offset = bytes.length - 22; offset >= min; offset--) {
+      if (view.getUint32(offset, true) === 0x06054b50) return offset;
+    }
+    throw new Error("El archivo 3MF no contiene un directorio ZIP válido.");
+  };
+  const end = findEndRecord();
+  const entryCount = view.getUint16(end + 10, true);
+  let cursor = view.getUint32(end + 16, true);
+  const entries = new Map<string, { method: number; compressedSize: number; size: number; localOffset: number }>();
+  for (let index = 0; index < entryCount; index++) {
+    if (view.getUint32(cursor, true) !== 0x02014b50) throw new Error("Directorio ZIP 3MF dañado.");
+    const method = view.getUint16(cursor + 10, true);
+    const compressedSize = view.getUint32(cursor + 20, true);
+    const size = view.getUint32(cursor + 24, true);
+    const nameLength = view.getUint16(cursor + 28, true);
+    const extraLength = view.getUint16(cursor + 30, true);
+    const commentLength = view.getUint16(cursor + 32, true);
+    const localOffset = view.getUint32(cursor + 42, true);
+    const name = decoder.decode(bytes.subarray(cursor + 46, cursor + 46 + nameLength)).replace(/\\/g, "/").replace(/^\/+/, "");
+    entries.set(name, { method, compressedSize, size, localOffset });
+    cursor += 46 + nameLength + extraLength + commentLength;
+  }
+  const readEntry = async (requestedPath: string): Promise<Uint8Array> => {
+    const name = requestedPath.replace(/\\/g, "/").replace(/^\/+/, "");
+    const entry = entries.get(name);
+    if (!entry) throw new Error("El paquete 3MF referencia un componente que no existe: " + name);
+    const offset = entry.localOffset;
+    if (view.getUint32(offset, true) !== 0x04034b50) throw new Error("Entrada ZIP 3MF inválida: " + name);
+    const nameLength = view.getUint16(offset + 26, true);
+    const extraLength = view.getUint16(offset + 28, true);
+    const start = offset + 30 + nameLength + extraLength;
+    const compressed = bytes.slice(start, start + entry.compressedSize);
+    if (entry.method === 0) return compressed;
+    if (entry.method !== 8 || typeof DecompressionStream === "undefined") {
+      throw new Error("El navegador no puede descomprimir el método ZIP usado por este 3MF.");
+    }
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    const result = new Uint8Array(await new Response(stream).arrayBuffer());
+    if (result.byteLength !== entry.size) throw new Error("La geometría 3MF está incompleta: " + name);
+    return result;
+  };
+  const normalizePath = (base: string, target: string) => {
+    const parts = (target.startsWith("/") ? target.slice(1) : base.slice(0, base.lastIndexOf("/") + 1) + target).split("/");
+    const resolved: string[] = [];
+    for (const part of parts) {
+      if (!part || part === ".") continue;
+      if (part === "..") resolved.pop();
+      else resolved.push(part);
+    }
+    return resolved.join("/");
+  };
+  const parseXml = async (path: string) => {
+    const xml = decoder.decode(await readEntry(path));
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    if (doc.querySelector("parsererror")) throw new Error("No se pudo interpretar el XML 3MF: " + path);
+    return doc;
+  };
+  const localElements = (parent: Element, localName: string) =>
+    Array.from(parent.getElementsByTagNameNS("*", localName));
+  const direct = (parent: Element, localName: string) =>
+    Array.from(parent.children).find((child) => child.localName === localName) ?? null;
+  const rootDoc = await parseXml("3D/3dmodel.model");
+  const rootModel = rootDoc.documentElement;
+  const unit = rootModel.getAttribute("unit") || "millimeter";
+  const unitScale: Record<string, number> = { micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 };
+  const scale = unitScale[unit] ?? 1;
+  const docs = new Map<string, Document>([["3D/3dmodel.model", rootDoc]]);
+  const resourceCache = new Map<string, THREE.Group>();
+  const resolveResource = async (modelPath: string, objectId: string, stack: Set<string>): Promise<THREE.Group> => {
+    const cacheKey = modelPath + "#" + objectId;
+    if (stack.has(cacheKey)) throw new Error("El 3MF contiene una referencia circular de componentes.");
+    const cached = resourceCache.get(cacheKey);
+    if (cached) return cached.clone(true);
+    let doc = docs.get(modelPath);
+    if (!doc) {
+      doc = await parseXml(modelPath);
+      docs.set(modelPath, doc);
+    }
+    const objects = localElements(doc.documentElement, "object");
+    const object = objects.find((candidate) => candidate.getAttribute("id") === objectId);
+    if (!object) throw new Error("No se encontró el objeto 3MF " + objectId + " en " + modelPath);
+    const nextStack = new Set(stack);
+    nextStack.add(cacheKey);
+    const group = new THREE.Group();
+    group.name = object.getAttribute("name") || "3MF object " + objectId;
+    const meshElement = direct(object, "mesh");
+    if (meshElement) {
+      const verticesElement = direct(meshElement, "vertices");
+      const trianglesElement = direct(meshElement, "triangles");
+      const vertices = verticesElement ? Array.from(verticesElement.children) : [];
+      const positions = new Float32Array(vertices.length * 3);
+      vertices.forEach((vertex, index) => {
+        positions[index * 3] = Number(vertex.getAttribute("x")) * scale;
+        positions[index * 3 + 1] = Number(vertex.getAttribute("y")) * scale;
+        positions[index * 3 + 2] = Number(vertex.getAttribute("z")) * scale;
+      });
+      const triangles = trianglesElement ? Array.from(trianglesElement.children) : [];
+      const indices = new Uint32Array(triangles.length * 3);
+      triangles.forEach((triangle, index) => {
+        indices[index * 3] = Number(triangle.getAttribute("v1"));
+        indices[index * 3 + 1] = Number(triangle.getAttribute("v2"));
+        indices[index * 3 + 2] = Number(triangle.getAttribute("v3"));
+      });
+      if (positions.length && indices.length) {
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+        geometry.computeVertexNormals();
+        geometry.computeBoundingBox();
+        geometry.computeBoundingSphere();
+        const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0xc8a64a, metalness: 0.35, roughness: 0.38 }));
+        mesh.name = group.name;
+        mesh.userData.aurumSourceFormat = "3mf";
+        group.add(mesh);
+      }
+    }
+    const components = direct(object, "components");
+    if (components) {
+      for (const component of Array.from(components.children)) {
+        const childId = component.getAttribute("objectid");
+        if (!childId) continue;
+        const externalPath = component.getAttributeNS("http://schemas.microsoft.com/3dmanufacturing/production/2015/06", "path")
+          || component.getAttribute("p:path");
+        const childPath = externalPath ? normalizePath(modelPath, externalPath) : modelPath;
+        const child = await resolveResource(childPath, childId, nextStack);
+        const transformText = component.getAttribute("transform");
+        if (transformText) {
+          const values = transformText.trim().split(/\s+/).map(Number);
+          if (values.length === 12 && values.every(Number.isFinite)) {
+            const matrix = new THREE.Matrix4().set(
+              values[0], values[3], values[6], values[9] * scale,
+              values[1], values[4], values[7], values[10] * scale,
+              values[2], values[5], values[8], values[11] * scale,
+              0, 0, 0, 1,
+            );
+            child.applyMatrix4(matrix);
+          }
+        }
+        group.add(child);
+      }
+    }
+    resourceCache.set(cacheKey, group.clone(true));
+    return group;
+  };
+  const result = new THREE.Group();
+  result.name = "AURUM 3MF Import";
+  const build = direct(rootModel, "build");
+  const items = build ? Array.from(build.children).filter((item) => item.localName === "item") : [];
+  if (!items.length) throw new Error("El paquete 3MF no contiene elementos de construcción.");
+  for (const item of items) {
+    const objectId = item.getAttribute("objectid");
+    if (!objectId) continue;
+    const model = await resolveResource("3D/3dmodel.model", objectId, new Set());
+    const transformText = item.getAttribute("transform");
+    if (transformText) {
+      const values = transformText.trim().split(/\s+/).map(Number);
+      if (values.length === 12 && values.every(Number.isFinite)) {
+        model.applyMatrix4(new THREE.Matrix4().set(
+          values[0], values[3], values[6], values[9] * scale,
+          values[1], values[4], values[7], values[10] * scale,
+          values[2], values[5], values[8], values[11] * scale,
+          0, 0, 0, 1,
+        ));
+      }
+    }
+    result.add(model);
+  }
+  result.userData = { aurumSourceFormat: "3mf", aurum3mfUnit: unit, aurum3mfScale: scale };
+  result.traverse((node) => {
+    if (node.isMesh) node.userData = { ...(node.userData ?? {}), aurumSourceFormat: "3mf" };
+  });
+  return result;
+}
+
 export async function parseAurumInput(file: File, ext: string, fallbackMaterial: THREE.Material, onProgress?: (message: string) => void) {
   const loadAuditEnabled = typeof window !== "undefined"
     && new URLSearchParams(window.location.search).get("aurumLoadAudit") === "1";
@@ -472,15 +658,8 @@ export async function parseAurumInput(file: File, ext: string, fallbackMaterial:
   }
   auditStep("file-arraybuffer-ready", { bytes: buffer.byteLength, format: ext, large3dmMode });
   if (ext === "3mf") {
-    onProgress?.("Interpretando archivo 3MF");
-    const { ThreeMFLoader } = await import("three/examples/jsm/loaders/3MFLoader.js");
-    const model = new ThreeMFLoader().parse(buffer);
-    model.userData = { ...(model.userData ?? {}), aurumSourceFormat: "3mf" };
-    model.traverse((node) => {
-      if (!node.isMesh) return;
-      node.userData = { ...(node.userData ?? {}), aurumSourceFormat: "3mf" };
-    });
-    return model;
+    onProgress?.("Resolviendo piezas y geometría del paquete 3MF");
+    return await parseAurum3mfPackage(buffer);
   }
   if (ext === "stl") {
     onProgress?.("Interpretando geometría STL");
