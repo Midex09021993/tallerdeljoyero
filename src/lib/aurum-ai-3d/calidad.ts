@@ -185,14 +185,14 @@ function orientarComponentesCerrados(caras: Cara[], posicion: THREE.BufferAttrib
   const { pieza, total } = separarPiezas(caras, aristas);
   const volumenes = new Float64Array(total);
   const cerradas = new Uint8Array(total).fill(1);
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), normal = new THREE.Vector3();
   for (let f = 0; f < caras.length; f += 1) {
     const id = pieza[f]!;
     const cara = caras[f]!;
     a.fromBufferAttribute(posicion, cara[0]);
     b.fromBufferAttribute(posicion, cara[1]);
     c.fromBufferAttribute(posicion, cara[2]);
-    volumenes[id] += a.dot(b.clone().cross(c)) / 6;
+    volumenes[id] += a.dot(normal.crossVectors(b, c)) / 6;
     for (let k = 0; k < 3; k += 1) {
       if (aristas.get(arista(cara[k]!, cara[(k + 1) % 3]!))!.length !== 2) cerradas[id] = 0;
     }
