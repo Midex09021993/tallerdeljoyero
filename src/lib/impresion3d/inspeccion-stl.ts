@@ -31,6 +31,7 @@ export function inspeccionarSTL(geometria: THREE.BufferGeometry): InformeInspecc
   const escala = Math.max(dimensiones.x, dimensiones.y, dimensiones.z, 1);
   const tolerancia = escala * 1e-6;
   const vertices = new Map<string, number>();
+  const coordenadas: Array<readonly [number, number, number]> = [];
   const aristas = new Map<string, Arista>();
   const padre: number[] = [];
   const encontrar = (valor: number): number => {
@@ -53,6 +54,7 @@ export function inspeccionarSTL(geometria: THREE.BufferGeometry): InformeInspecc
     if (existente !== undefined) return existente;
     const nuevo = padre.length;
     padre.push(nuevo);
+    coordenadas.push([posicion.getX(indice), posicion.getY(indice), posicion.getZ(indice)]);
     vertices.set(clave, nuevo);
     return nuevo;
   };
@@ -64,21 +66,14 @@ export function inspeccionarSTL(geometria: THREE.BufferGeometry): InformeInspecc
 
   for (let i = 0; i < posicion.count; i += 3) {
     const ids = [idVertice(i), idVertice(i + 1), idVertice(i + 2)];
-    const puntos = ids.map((id) => {
-      for (const [clave, valor] of vertices) if (valor === id) {
-        const [x, y, z] = clave.split(",").map(Number);
-        return [x * tolerancia, y * tolerancia, z * tolerancia] as const;
-      }
-      return [0, 0, 0] as const;
-    });
-    const [a, b, c] = puntos;
-    const ab = new THREE.Vector3(b![0] - a![0], b![1] - a![1], b![2] - a![2]);
-    const ac = new THREE.Vector3(c![0] - a![0], c![1] - a![1], c![2] - a![2]);
+    const [a, b, c] = ids.map((id) => coordenadas[id]!);
+    const ab = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const ac = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
     if (ab.cross(ac).length() <= escala * escala * 1e-12) triangulosDegenerados++;
     volumenFirmado += (
-      a![0] * (b![1] * c![2] - b![2] * c![1]) +
-      a![1] * (b![2] * c![0] - b![0] * c![2]) +
-      a![2] * (b![0] * c![1] - b![1] * c![0])
+      a[0] * (b[1] * c[2] - b[2] * c[1]) +
+      a[1] * (b![2] * c[0] - b[0] * c![2]) +
+      a[2] * (b![0] * c![1] - b![1] * c![0])
     ) / 6;
 
     for (let lado = 0; lado < 3; lado++) {
