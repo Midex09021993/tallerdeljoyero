@@ -143,6 +143,13 @@ grant execute on function public.listar_reclamaciones_regalo_navidad_aurum() to 
 comment on table public.aurum_regalos_reclamaciones is
   'Registro de talleres que reclaman regalos de campañas AURUM LAB; el acceso se concede mediante mi_nube_compartidas.';
 
+-- Conecta el CTA del comunicado navideño existente con la reclamación autenticada.
+update public.aurum_comunicados
+set etiqueta_boton = 'Reclamar mi regalo 3D',
+    url_boton = '/mi-nube?reclamar-regalo=navidad-2026'
+where titulo = 'Una Navidad para celebrar y brillar'
+  and activo = true;
+
 commit;
 
     and split_part(o.name, '/', 2) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
