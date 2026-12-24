@@ -168,13 +168,16 @@ describe("AURUM AI 3D: control de calidad y reparación", () => {
   test("corrige la orientación de cada componente cerrado sin invertir los demás", () => {
     const primero = cubo().toNonIndexed();
     const segundo = cubo().toNonIndexed().translate(30, 0, 0);
-    const indicesInvertidos = Array.from({ length: segundo.getAttribute("position").count }, (_, i) => i);
-    for (let i = 0; i < indicesInvertidos.length; i += 3) {
-      [indicesInvertidos[i + 1], indicesInvertidos[i + 2]] = [indicesInvertidos[i + 2]!, indicesInvertidos[i + 1]!];
+    const posicionesSegundo = Array.from(segundo.getAttribute("position").array);
+    for (let i = 0; i < posicionesSegundo.length; i += 9) {
+      for (let eje = 0; eje < 3; eje += 1) {
+        [posicionesSegundo[i + 3 + eje], posicionesSegundo[i + 6 + eje]] =
+          [posicionesSegundo[i + 6 + eje]!, posicionesSegundo[i + 3 + eje]!];
+      }
     }
     const posiciones = [
       ...Array.from(primero.getAttribute("position").array),
-      ...Array.from(segundo.getAttribute("position").array),
+      ...posicionesSegundo,
     ];
     const geometria = new THREE.BufferGeometry();
     geometria.setAttribute("position", new THREE.Float32BufferAttribute(posiciones, 3));
