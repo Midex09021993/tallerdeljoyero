@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, CircleDollarSign, FileUp, Printer, RotateCcw, Ruler, Waves } from "lucide-react";
 import { toast } from "sonner";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
+import { repararMalla, revisarMalla } from "@/lib/aurum-ai-3d/calidad";
 
 import { inspeccionarSTL, type InformeInspeccionSTL } from "@/lib/impresion3d/inspeccion-stl";
 
@@ -12,6 +13,7 @@ export function AsistenteImpresion3D() {
   const [archivo, setArchivo] = useState<File | null>(null);
   const [inspeccion, setInspeccion] = useState<InformeInspeccionSTL | null>(null);
   const [procesando, setProcesando] = useState(false);
+  const [reparando, setReparando] = useState(false);
   const [precioMl, setPrecioMl] = useState("1.80");
   const [desperdicio, setDesperdicio] = useState("15");
   const [cantidad, setCantidad] = useState("1");
@@ -96,6 +98,43 @@ export function AsistenteImpresion3D() {
     };
   }, [inspeccion, unidad, precioMl, desperdicio, cantidad, horasMaquina, costeHora]);
 
+  const repararArchivo = async () => {
+    if (!archivo || reparando) return;
+    setReparando(true);
+    try {
+      const [{ STLLoader }, { STLExporter }, THREE] = await Promise.all([
+        import("three/examples/jsm/loaders/STLLoader.js"),
+        import("three/examples/jsm/exporters/STLExporter.js"),
+        import("three"),
+      ]);
+      const original = new STLLoader().parse(await archivo.arrayBuffer());
+      let reparada: import("three").BufferGeometry | null = null;
+      try {
+        reparada = repararMalla(original);
+        const informe = revisarMalla(reparada);
+        if (!informe.valida) throw new Error("La reparación automática no pudo corregir todos los problemas. Se conserva el STL original.");
+        // STLExporter recibe un Object3D (con traverse), no BufferGeometry directamente.
+        const objetoExportable = new THREE.Mesh(reparada, new THREE.MeshBasicMaterial());
+        let datos: DataView | ArrayBuffer;
+        try {
+          datos = new STLExporter().parse(objetoExportable, { binary: true });
+        } finally {
+          objetoExportable.material.dispose();
+        }
+        const blob = new Blob([datos], { type: "model/stl" });
+        const nombre = archivo.name.replace(/\\.stl$/i, "") + "-reparado.stl";
+        setArchivo(new File([blob], nombre, { type: "model/stl" }));
+        toast.success("Modelo reparado. Se ha creado un STL nuevo; el original no se modifica.");
+      } finally {
+        original.dispose();
+        reparada?.dispose();
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo reparar el STL.");
+    } finally {
+      setReparando(false);
+    }
+  };
   const reiniciar = () => {
     setArchivo(null);
     setInspeccion(null);
@@ -131,6 +170,7 @@ export function AsistenteImpresion3D() {
               <div className={inspeccion.bordesAbiertos > 0 || inspeccion.aristasNoManifold > 0 || inspeccion.triangulosDegenerados > 0 ? "rounded-xl border border-red-300 bg-red-50 p-4 text-red-950 dark:border-red-800 dark:bg-red-950/30 dark:text-red-100" : inspeccion.carasConOrientacionInconsistente > 0 ? "rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100" : "rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100"}>{inspeccion.bordesAbiertos > 0 || inspeccion.aristasNoManifold > 0 || inspeccion.triangulosDegenerados > 0 ? <AlertTriangle className="size-5 text-red-600 dark:text-red-400" /> : inspeccion.carasConOrientacionInconsistente > 0 ? <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400" /> : <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" />}<p className="mt-3 text-xs font-medium opacity-75">Estado de la malla</p><p className="mt-1 font-semibold">{inspeccion.bordesAbiertos > 0 ? `${formato(inspeccion.bordesAbiertos, 0)} bordes abiertos` : inspeccion.aristasNoManifold > 0 ? "Conexiones no válidas" : inspeccion.triangulosDegenerados > 0 ? "Caras degeneradas" : inspeccion.carasConOrientacionInconsistente > 0 ? "Revisar orientación" : "Sin errores detectados"}</p></div>
             </div>
             {(inspeccion.aristasNoManifold > 0 || inspeccion.triangulosDegenerados > 0 || inspeccion.carasConOrientacionInconsistente > 0 || inspeccion.piezasDesconectadas > 1) && <div className="flex flex-wrap gap-2 text-xs">{inspeccion.aristasNoManifold > 0 && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800 dark:bg-red-950 dark:text-red-200">{formato(inspeccion.aristasNoManifold, 0)} aristas no-manifold</span>}{inspeccion.triangulosDegenerados > 0 && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800 dark:bg-red-950 dark:text-red-200">{formato(inspeccion.triangulosDegenerados, 0)} caras degeneradas</span>}{inspeccion.carasConOrientacionInconsistente > 0 && <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800 dark:bg-amber-950 dark:text-amber-200">{formato(inspeccion.carasConOrientacionInconsistente, 0)} conflictos de orientación</span>}{inspeccion.piezasDesconectadas > 1 && <span className="rounded-full bg-muted px-3 py-1 text-foreground">{formato(inspeccion.piezasDesconectadas, 0)} piezas desconectadas</span>}</div>}
+            {(inspeccion.bordesAbiertos > 0 || inspeccion.aristasNoManifold > 0 || inspeccion.triangulosDegenerados > 0 || inspeccion.carasConOrientacionInconsistente > 0) && <div className="flex flex-wrap items-center gap-3"><button type="button" onClick={repararArchivo} disabled={reparando || procesando} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"><Waves className="size-4" />{reparando ? "Reparando modelo…" : "Reparar modelo"}</button><span className="text-xs text-muted-foreground">Se generará un STL reparado sin sobrescribir el original.</span></div>}
             <p className="rounded-lg border border-border bg-muted/30 p-3 text-xs leading-5 text-muted-foreground">Diagnóstico geométrico preliminar. No sustituye la comprobación de espesores, autointersecciones ni parámetros del laminador.</p>
           </div>
         )}

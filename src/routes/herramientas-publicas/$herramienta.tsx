@@ -7,6 +7,7 @@ import { ConversorTallasAnillo } from "@/components/ConversorTallasAnillo";
 import { CalculadoraPesoGemas } from "@/components/CalculadoraPesoGemas";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { CalculadoraYeso } from "@/components/CalculadoraYesoAgua";
+import { AsistenteImpresion3D } from "@/components/AsistenteImpresion3D";
 import { GeneradorSTLIA } from "@/components/GeneradorSTLIA";
 
 const guiasOroRelacionadas: ReadonlyArray<readonly [string, string]> = [
@@ -48,6 +49,23 @@ const paginas = {
       { pregunta: "¿Cuál es la fórmula para calcular la liga que se añade al oro?", respuesta: "Primero calcula el peso final teórico: peso inicial × ley inicial ÷ ley objetivo. Después resta el peso inicial. La fórmula supone que la liga añadida no contiene oro fino y que la ley objetivo es menor que la ley inicial." },
       { pregunta: "¿18K equivale a qué porcentaje de oro fino?", respuesta: "18K nominal equivale a 18 de 24 partes, es decir, 75 % de oro fino o 750 milésimas. La ley real del lote puede requerir ensayo o documentación." },
       { pregunta: "¿La calculadora reemplaza un ensayo de oro?", respuesta: "No. Es una estimación matemática basada en los valores ingresados. No analiza el material ni confirma su ley real. Considera las pérdidas del proceso y verifica la composición con los procedimientos de control de tu taller." }
+    ]
+  },
+  "inspector-stl": {
+    titulo: "Inspector y reparador de archivos STL para impresión 3D",
+    metaTitulo: "Inspector STL gratis: detectar y reparar errores de malla | AURUM LAB",
+    descripcion: "Inspecciona archivos STL, detecta bordes abiertos, conexiones no-manifold y caras degeneradas. Intenta reparar la malla y exportar un nuevo STL gratis, sin registro.",
+    contenido: "Carga un archivo STL para revisar su geometría directamente en el navegador. Si se detectan defectos compatibles con la reparación automática, puedes generar una copia reparada sin sobrescribir el archivo original.",
+    palabrasClave: ["reparar STL", "inspector STL", "bordes abiertos", "malla 3D", "impresión 3D", "reparar modelo 3D"],
+    id: "inspector-stl",
+    secciones: [
+      { titulo: "Qué errores puede detectar el inspector STL", parrafos: ["El análisis revisa bordes abiertos, aristas no-manifold, triángulos degenerados, conflictos de orientación y componentes desconectados de la malla.", "Estas comprobaciones ayudan a localizar defectos geométricos habituales, pero no verifican por sí solas espesores mínimos, autointersecciones ni parámetros específicos del laminador."] },
+      { titulo: "Cómo funciona la reparación de archivos STL", parrafos: ["Cuando el diagnóstico detecta problemas, puedes ejecutar la reparación automática. Si la malla reparada supera la validación disponible, se genera un nuevo archivo STL con el sufijo -reparado.", "La reparación puede no resolver todos los defectos y algunos modelos requieren correcciones manuales en un programa CAD. Conserva y compara siempre el archivo original antes de fabricar."] }
+    ],
+    preguntas: [
+      { pregunta: "¿El inspector STL funciona sin registrarse?", respuesta: "Sí. Puedes cargar el archivo y realizar el análisis en el navegador, sin subir el STL a la nube." },
+      { pregunta: "¿Puede reparar cualquier archivo STL?", respuesta: "No. La reparación automática solo puede corregir determinados problemas geométricos. Si la validación no se supera, se informa del resultado y se conserva el original." },
+      { pregunta: "¿El archivo reparado está garantizado para imprimir?", respuesta: "No. El diagnóstico no sustituye la revisión de espesores, autointersecciones, escala ni parámetros del laminador. Comprueba el resultado antes de fabricar." }
     ]
   },
   "peso-joya-3d": {
@@ -234,7 +252,7 @@ export const Route = createFileRoute("/herramientas-publicas/$herramienta")({
               name: pagina.titulo,
               description: pagina.descripcion,
               applicationCategory: "UtilitiesApplication",
-              applicationSubCategory: pagina.id === "aurum-ai-3d" ? "Generador de modelos 3D desde imagen" : "Calculadora de metalurgia para joyería",
+              applicationSubCategory: pagina.id === "aurum-ai-3d" ? "Generador de modelos 3D desde imagen" : pagina.id === "inspector-stl" ? "Inspector y reparador de archivos STL" : "Calculadora de metalurgia para joyería",
               operatingSystem: "Web",
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "PEN" },
@@ -349,6 +367,7 @@ function HerramientaPublicaPage() {
             {pagina.id === "peso" ? <VisorPesoJoyeria compacto modoPublico /> : null}
             {pagina.id === "gemas" ? <CalculadoraPesoGemas /> : null}
             {pagina.id === "aurum-ai-3d" ? <GeneradorSTLIA /> : null}
+            {pagina.id === "inspector-stl" ? <AsistenteImpresion3D /> : null}
           </div>
         </section>
 

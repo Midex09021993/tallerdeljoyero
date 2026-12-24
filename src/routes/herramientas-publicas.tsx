@@ -78,6 +78,15 @@ const herramientas = [
     Icono: Sparkles,
   },
   {
+    id: "inspector-stl" as const,
+    ruta: "inspector-stl" as const,
+    categoria: "Diseñar y visualizar",
+    titulo: "Inspecciona y repara archivos STL",
+    descripcion: "Detecta bordes abiertos y defectos de malla. Intenta reparar el modelo y exporta un STL nuevo.",
+    palabrasClave: "stl impresion 3d reparar errores malla bordes abiertos no manifold triangulos degenerados inspeccionar",
+    Icono: Scale,
+  },
+  {
     id: "peso" as const,
     ruta: "peso-joya-3d" as const,
     categoria: "Diseñar y visualizar",
