@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { leerUltimoCatalogoOffline, obtenerImagenCatalogoOffline, type CatalogoOfflineSnapshot } from "@/lib/catalogo-offline";
+import { leerCatalogosOfflineUsuario, obtenerImagenCatalogoOffline, type CatalogoOfflineSnapshot } from "@/lib/catalogo-offline";
 
 export const Route = createFileRoute("/catalogo-offline")({
   head: () => ({
@@ -15,7 +15,8 @@ export const Route = createFileRoute("/catalogo-offline")({
 
 function CatalogoOfflinePage() {
   const [snapshot, setSnapshot] = useState<CatalogoOfflineSnapshot | null>(null);
-  const [estado, setEstado] = useState<"cargando" | "disponible" | "sin-datos" | "sesion" | "error">("cargando");
+  const [catalogos, setCatalogos] = useState<CatalogoOfflineSnapshot[]>([]);
+  const [estado, setEstado] = useState<"cargando" | "disponible" | "elegir" | "sin-datos" | "sesion" | "error">("cargando");
   const [busqueda, setBusqueda] = useState("");
   const [imagenesLocales, setImagenesLocales] = useState<Record<string, string>>({});
 
@@ -30,14 +31,12 @@ function CatalogoOfflinePage() {
           if (vigente) setEstado("sesion");
           return;
         }
-        const copia = await leerUltimoCatalogoOffline(data.session.user.id);
+        const copias = await leerCatalogosOfflineUsuario(data.session.user.id);
         if (!vigente) return;
-        if (!copia) {
-          setEstado("sin-datos");
-          return;
-        }
-        setSnapshot(copia);
-        setEstado("disponible");
+        if (copias.length === 0) { setEstado("sin-datos"); return; }
+        setCatalogos(copias);
+        if (copias.length === 1) { setSnapshot(copias[0]); setEstado("disponible"); }
+        else { setEstado("elegir"); }
       } catch {
         if (vigente) setEstado("error");
       }
@@ -91,6 +90,21 @@ function CatalogoOfflinePage() {
         {estado === "sesion" && <Aviso titulo="Sesión no disponible" texto="Inicia sesión con conexión para volver a validar tu acceso y actualizar el catálogo." />}
         {estado === "sin-datos" && <Aviso titulo="No hay una copia vigente" texto="Conéctate a Internet y abre AURUM CATÁLOGO para guardar una copia local válida durante 24 horas." />}
         {estado === "error" && <Aviso titulo="No se pudo abrir la copia local" texto="El almacenamiento de este navegador no está disponible. Comprueba los permisos del navegador e inténtalo nuevamente." />}
+
+        {estado === "elegir" && (
+          <section className="mt-8">
+            <h2 className="text-lg font-semibold">Selecciona tu joyería</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Esta cuenta tiene varias copias offline vigentes. Elige el catálogo que deseas consultar.</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {catalogos.map((copia) => (
+                <button key={copia.participanteId} type="button" onClick={() => { setSnapshot(copia); setEstado("disponible"); }} className="rounded-2xl border border-border bg-card p-4 text-left transition hover:border-amber-600">
+                  <span className="block font-semibold">Joyería · {copia.participanteId.slice(0, 8)}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{copia.products.length} modelos · validado {new Date(copia.validatedAt).toLocaleString("es-PE")}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {estado === "disponible" && snapshot && (
           <>
