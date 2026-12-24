@@ -40,6 +40,18 @@ describe("Inspección STL", () => {
     expect(informe.carasConOrientacionInconsistente).toBeGreaterThan(0);
   });
 
+  test("no une componentes que solo se tocan en un vértice", () => {
+    const primero = tetra();
+    const segundo = tetra().scale(-1, -1, -1);
+    const datos = [
+      ...Array.from(primero.getAttribute("position").array),
+      ...Array.from(segundo.getAttribute("position").array),
+    ];
+    const geometria = new THREE.BufferGeometry();
+    geometria.setAttribute("position", new THREE.Float32BufferAttribute(datos, 3));
+    expect(inspeccionarSTL(geometria).piezasDesconectadas).toBe(2);
+  });
+
   test("cuenta componentes desconectados", () => {
     const base = tetra();
     const otra = tetra().translate(3, 0, 0);
