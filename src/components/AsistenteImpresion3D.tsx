@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, CircleDollarSign, FileUp, Printer, RotateCcw, Ruler, Waves } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleDollarSign, Download, FileUp, Printer, RotateCcw, Ruler, Waves } from "lucide-react";
 import { toast } from "sonner";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { repararMalla, revisarMalla } from "@/lib/aurum-ai-3d/calidad";
@@ -14,6 +14,7 @@ export function AsistenteImpresion3D() {
   const [inspeccion, setInspeccion] = useState<InformeInspeccionSTL | null>(null);
   const [procesando, setProcesando] = useState(false);
   const [reparando, setReparando] = useState(false);
+  const [archivoReparado, setArchivoReparado] = useState(false);
   const [precioMl, setPrecioMl] = useState("1.80");
   const [desperdicio, setDesperdicio] = useState("15");
   const [cantidad, setCantidad] = useState("1");
@@ -124,6 +125,7 @@ export function AsistenteImpresion3D() {
         const blob = new Blob([datos], { type: "model/stl" });
         const nombre = archivo.name.replace(/\\.stl$/i, "") + "-reparado.stl";
         setArchivo(new File([blob], nombre, { type: "model/stl" }));
+        setArchivoReparado(true);
         toast.success("Modelo reparado. Se ha creado un STL nuevo; el original no se modifica.");
       } finally {
         original.dispose();
@@ -135,8 +137,20 @@ export function AsistenteImpresion3D() {
       setReparando(false);
     }
   };
+  const descargarArchivo = () => {
+    if (!archivo || !archivoReparado) return;
+    const url = URL.createObjectURL(archivo);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = archivo.name;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const reiniciar = () => {
     setArchivo(null);
+    setArchivoReparado(false);
     setInspeccion(null);
     setUnidad("mm");
   };
@@ -150,7 +164,10 @@ export function AsistenteImpresion3D() {
             <h2 className="mt-2 text-2xl font-semibold">Asistente de impresión 3D</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Inspecciona tu STL y estima el coste de resina calcinable antes de preparar la microfusión.</p>
           </div>
-          {archivo && <button type="button" onClick={reiniciar} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm hover:border-gold/50"><RotateCcw className="size-4" /> Nuevo modelo</button>}
+          <div className="flex flex-wrap items-center gap-2">
+            {archivoReparado && <button type="button" onClick={descargarArchivo} className="inline-flex items-center gap-2 rounded-lg bg-gold px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95"><Download className="size-4" /> Descargar STL reparado</button>}
+            {archivo && <button type="button" onClick={reiniciar} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm hover:border-gold/50"><RotateCcw className="size-4" /> Nuevo modelo</button>}
+          </div>
         </div>
 
         <label className="mt-5 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gold/50 bg-gold/[0.04] px-4 py-5 text-center transition hover:bg-gold/[0.08]">
