@@ -57,6 +57,14 @@ describe("AURUM AI 3D: malla", () => {
     expect(analizarMalla(geometria, 18).alto).toBeCloseTo(18, 0);
   });
 
+  test("conserva todos los componentes cuando se solicita para escultura", () => {
+    const malla = extraerSuperficie(campo([[14, 20, 20, 9], [33, 20, 20, 3]]), LADO, 25)!;
+    const { geometria, fragmentosEliminados } = conservarCuerpoPrincipal(malla, { conservarTodos: true });
+    expect(fragmentosEliminados).toBe(0);
+    expect(revisarMalla(geometria).piezas).toBe(2);
+    expect(geometria.getAttribute("position").count).toBeGreaterThan(0);
+  });
+
   test("devuelve null si no hay superficie", () => {
     expect(extraerSuperficie(new Float32Array(LADO ** 3), LADO, 25)).toBeNull();
   });
