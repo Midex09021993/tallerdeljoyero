@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { pesoGramos, repararMalla, revisarMalla, soldar } from "../src/lib/aurum-ai-3d/calidad";
 import { quitarFondo } from "../src/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen } from "../src/lib/aurum-ai-3d/muestreo";
-import { afinarFrente, esculpir } from "../src/lib/aurum-ai-3d/esculpido";
+import { afinarFrente, aplanarReverso, esculpir } from "../src/lib/aurum-ai-3d/esculpido";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
 
 const LADO = 40;
@@ -269,6 +269,28 @@ describe("AURUM AI 3D: esculpido por etapas", () => {
     const informe = revisarMalla(malla(fina.posiciones, fina.indices).scale(20, 20, 20));
     expect(informe.valida).toBe(true);
     expect(informe.piezas).toBe(1);
+  });
+
+  test("aplana la cara posterior y conserva el relieve frontal", () => {
+    const base = lisa();
+    const salida = aplanarReverso(base.posiciones, base.indices);
+    let plano = Infinity, maxPlano = -Infinity, verticesPosteriores = 0;
+    let frenteCambiado = 0;
+    for (let i = 0; i < salida.length; i += 3) {
+      const z0 = base.posiciones[i + 2]!;
+      const z1 = salida[i + 2]!;
+      if (z0 < -0.35) {
+        verticesPosteriores += 1;
+        plano = Math.min(plano, z1);
+        maxPlano = Math.max(maxPlano, z1);
+      } else if (z0 > 0.35 && Math.abs(z1 - z0) > 1e-6) frenteCambiado += 1;
+    }
+    expect(verticesPosteriores).toBeGreaterThan(10);
+    expect(maxPlano - plano).toBeLessThan(1e-6);
+    expect(frenteCambiado).toBe(0);
+    const informe = revisarMalla(malla(salida, base.indices).scale(20, 20, 20));
+    expect(informe.bordesAbiertos).toBe(0);
+    expect(informe.noManifold).toBe(0);
   });
 
   test("con profundidad cero no cambia nada", () => {
