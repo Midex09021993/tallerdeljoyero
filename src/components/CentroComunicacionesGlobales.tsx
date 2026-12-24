@@ -115,14 +115,26 @@ export function CentroComunicacionesGlobales() {
   const urlBotonSeguro = enlaceSeguro(comunicadoVisible.url_boton);
   const Icono = comunicadoVisible.tipo === "premio" ? Gift : comunicadoVisible.tipo === "mantenimiento" ? Bell : Megaphone;
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/45 px-4 py-6 backdrop-blur-[2px]">
-      <div role="dialog" aria-modal="true" aria-labelledby="aurum-comunicado-titulo" className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#d8c39b]/50 bg-card text-foreground shadow-2xl">
-        <div className="flex items-start gap-4 border-b border-border bg-gradient-to-br from-[#fbf6e9] to-[#f4ead4] p-5 text-[#29323a] sm:p-6">
-          <div className="grid size-11 shrink-0 place-items-center rounded-full bg-[#d8c39b]/30 text-[#87652f]"><Icono className="size-5"/></div>
-          <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#98743c]">{comunicadoVisible.tipo === "premio" ? "Reconocimiento especial" : comunicadoVisible.tipo === "mantenimiento" ? "Aviso de servicio" : comunicadoVisible.tipo === "novedad" ? "Novedades AURUM LAB" : "Comunicado oficial"}</p><h2 id="aurum-comunicado-titulo" className="mt-1 text-xl font-semibold">{comunicadoVisible.titulo}</h2></div>
-          <button type="button" onClick={cerrarComunicado} className="rounded-full p-2 text-[#6b665d] hover:bg-white/60" aria-label="Cerrar comunicado"><X className="size-5"/></button>
+    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 px-4 py-4 backdrop-blur-[3px]">
+      <div role="dialog" aria-modal="true" aria-labelledby="aurum-comunicado-titulo" className="flex max-h-[min(86dvh,680px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[#d8c39b]/50 bg-card text-foreground shadow-[0_24px_80px_rgba(0,0,0,0.28)]">
+        <div className="relative flex shrink-0 items-center gap-3 border-b border-[#e8dfcf] bg-gradient-to-r from-[#fbf7ed] to-[#f2e8d5] px-4 py-3.5 text-[#29323a]">
+          <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[#d8c39b]/35 text-[#87652f]"><Icono className="size-4" aria-hidden="true"/></div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#98743c]">{comunicadoVisible.tipo === "premio" ? "Reconocimiento especial" : comunicadoVisible.tipo === "mantenimiento" ? "Aviso de servicio" : comunicadoVisible.tipo === "novedad" ? "Novedades AURUM LAB" : "Comunicado oficial"}</p>
+            <h2 id="aurum-comunicado-titulo" className="mt-0.5 text-base font-semibold leading-snug sm:text-lg">{comunicadoVisible.titulo}</h2>
+          </div>
+          <button type="button" onClick={cerrarComunicado} className="grid size-8 shrink-0 place-items-center rounded-full text-[#6b665d] transition hover:bg-white/70 hover:text-[#29323a]" aria-label="Cerrar comunicado"><X className="size-4"/></button>
         </div>
-        <div className="space-y-5 p-5 sm:p-6">{comunicadoVisible.imagen_url && <img src={comunicadoVisible.imagen_url} alt="" loading="lazy" decoding="async" className="max-h-[52vh] w-full rounded-xl object-contain" />}<p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{comunicadoVisible.mensaje}</p><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={cerrarComunicado} className="rounded-xl border border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-surface-muted">Cerrar</button>{comunicadoVisible.etiqueta_boton && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(urlBotonSeguro)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-ink-foreground">{comunicadoVisible.etiqueta_boton}<ArrowRight className="size-4"/></button>}</div></div>
+        <div className="min-h-0 overflow-y-auto">
+          {comunicadoVisible.imagen_url && <img src={comunicadoVisible.imagen_url} alt="" loading="lazy" decoding="async" className="max-h-44 w-full object-cover sm:max-h-48"/>}
+          <div className="px-4 py-4 sm:px-5">
+            <p className="whitespace-pre-wrap text-[13px] leading-[1.7] text-muted-foreground">{comunicadoVisible.mensaje}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-card px-4 py-3">
+          <button type="button" onClick={cerrarComunicado} className="rounded-lg px-3.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-surface-muted">Entendido</button>
+          {comunicadoVisible.etiqueta_boton && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(urlBotonSeguro)} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-ink-foreground">{comunicadoVisible.etiqueta_boton}<ArrowRight className="size-3.5"/></button>}
+        </div>
       </div>
     </div>
   );
