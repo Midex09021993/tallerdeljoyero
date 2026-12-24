@@ -33,6 +33,26 @@ function audienciaPermitida(comunicado: Comunicado, roles: string[]) {
   return roles.includes("operario");
 }
 
+function claveComunicadoVisto(usuarioId: string, comunicadoId: string) {
+  return `aurum-comunicado-v3:${usuarioId}:${comunicadoId}`;
+}
+
+function comunicadoFueVisto(usuarioId: string, comunicadoId: string) {
+  try {
+    return window.localStorage.getItem(claveComunicadoVisto(usuarioId, comunicadoId)) === "mostrada";
+  } catch {
+    return false;
+  }
+}
+
+function marcarComunicadoVisto(usuarioId: string, comunicadoId: string) {
+  try {
+    window.localStorage.setItem(claveComunicadoVisto(usuarioId, comunicadoId), "mostrada");
+  } catch {
+    // Si el navegador bloquea el almacenamiento, el comunicado podrá volver a mostrarse.
+  }
+}
+
 export function CentroComunicacionesGlobales() {
   const { data: sesion } = useSesion();
   const { data: pedidos = [] } = usePedidosSelector();
@@ -42,18 +62,6 @@ export function CentroComunicacionesGlobales() {
   const [mostrarAlertaProduccion, setMostrarAlertaProduccion] = useState(false);
   const [cierreVersion, setCierreVersion] = useState(0);
   const [regaloNavidadReclamado, setRegaloNavidadReclamado] = useState(false);
-  const claveComunicado = sesion?.user?.id ? `aurum-comunicado-v2:${sesion.user.id}` : null;
-
-  useEffect(() => {
-    if (!sesion?.user?.id || !claveComunicado) return;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN") {
-        sessionStorage.removeItem(claveComunicado);
-        setCierreVersion((version) => version + 1);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [sesion?.user?.id, claveComunicado]);
 
   useEffect(() => {
     if (!sesion?.user?.id || !comunicados.some((item) =>
@@ -104,7 +112,7 @@ export function CentroComunicacionesGlobales() {
       if (!audienciaPermitida(item, sesion.roles)) return false;
       if (item.inicia_en && new Date(item.inicia_en).getTime() > ahora) return false;
       if (item.termina_en && new Date(item.termina_en).getTime() < ahora) return false;
-      return sessionStorage.getItem(claveComunicado ?? "") !== item.id;
+      return !comunicadoFueVisto(sesion.user.id, item.id);
     });
     setComunicadoVisible(siguiente ?? null);
   }, [sesion, alertaProduccionActiva, pendientes.length, comunicados, mostrarAlertaProduccion, cierreVersion]);
@@ -116,7 +124,7 @@ export function CentroComunicacionesGlobales() {
     setMostrarAlertaProduccion(false);
   };
   const cerrarComunicado = () => {
-    if (comunicadoVisible && claveComunicado) sessionStorage.setItem(claveComunicado, comunicadoVisible.id);
+    if (comunicadoVisible) marcarComunicadoVisto(sesion.user.id, comunicadoVisible.id);
     setComunicadoVisible(null);
     setCierreVersion((version) => version + 1);
   };
