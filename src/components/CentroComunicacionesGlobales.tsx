@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, ArrowRight, Bell, Gift, Megaphone, Plus, Trash2, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bell, Gift, Megaphone, Pencil, Plus, Trash2, X } from "lucide-react";
 import { usePedidosSelector, pedidoPendienteAutorizacionProduccion } from "@/lib/taller-db";
 import { useSesion } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -153,6 +153,8 @@ export function GestionComunicadosGlobales() {
   const [mensaje, setMensaje] = useState("");
   const [imagen, setImagen] = useState<File | null>(null);
   const [imagenPreview, setImagenPreview] = useState<string | null>(null);
+  const [imagenActualUrl, setImagenActualUrl] = useState<string | null>(null);
+  const [editandoId, setEditandoId] = useState<string | null>(null);
   const [tipo, setTipo] = useState<Comunicado["tipo"]>("comunicado");
   const [audiencia, setAudiencia] = useState<Comunicado["audiencia"]>("todas");
   const [etiquetaBoton, setEtiquetaBoton] = useState("");
@@ -244,19 +246,47 @@ export function GestionComunicadosGlobales() {
       return;
     }
     const payload = {
-      titulo: titulo.trim(), mensaje: mensaje.trim(), imagen_url: imagenUrl, tipo, audiencia,
+      titulo: titulo.trim(), mensaje: mensaje.trim(), imagen_url: imagen ? imagenUrl : imagenActualUrl, tipo, audiencia,
       etiqueta_boton: etiquetaBoton.trim() || null, url_boton: urlBoton.trim() || null,
       inicia_en: iniciaEn ? new Date(iniciaEn).toISOString() : null,
       termina_en: terminaEn ? new Date(terminaEn).toISOString() : null,
-      activo: true, created_by: sesion.user.id,
     };
-    const { error: insertError } = await db.from("aurum_comunicados").insert(payload);
-    if (insertError) setError("No se pudo publicar. Revisa que el SQL esté aplicado y que los campos sean válidos.");
+    const resultado = editandoId
+      ? await db.from("aurum_comunicados").update(payload).eq("id", editandoId)
+      : await db.from("aurum_comunicados").insert({ ...payload, activo: true, created_by: sesion.user.id });
+    if (resultado.error) setError(editandoId ? "No se pudo guardar la edición del comunicado." : "No se pudo publicar. Revisa que el SQL esté aplicado y que los campos sean válidos.");
     else {
-      setTitulo(""); setMensaje(""); setImagen(null); setTipo("comunicado"); setAudiencia("todas"); setEtiquetaBoton(""); setUrlBoton(""); setIniciaEn(""); setTerminaEn("");
+      setTitulo(""); setMensaje(""); setImagen(null); setImagenActualUrl(null); setEditandoId(null); setTipo("comunicado"); setAudiencia("todas"); setEtiquetaBoton(""); setUrlBoton(""); setIniciaEn(""); setTerminaEn("");
       await cargar();
     }
     setGuardando(false);
+  };
+
+  const editarComunicado = (item: Comunicado) => {
+    setEditandoId(item.id);
+    setTitulo(item.titulo);
+    setMensaje(item.mensaje);
+    setTipo(item.tipo);
+    setAudiencia(item.audiencia);
+    setEtiquetaBoton(item.etiqueta_boton ?? "");
+    setUrlBoton(item.url_boton ?? "");
+    const fechaLocal = (valor: string | null) => {
+      if (!valor) return "";
+      const fecha = new Date(valor);
+      const ajustada = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
+      return ajustada.toISOString().slice(0, 16);
+    };
+    setIniciaEn(fechaLocal(item.inicia_en));
+    setTerminaEn(fechaLocal(item.termina_en));
+    setImagen(null);
+    setImagenActualUrl(item.imagen_url);
+    setError("");
+    document.getElementById("form-comunicado-global")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const cancelarEdicion = () => {
+    setEditandoId(null); setTitulo(""); setMensaje(""); setImagen(null); setImagenActualUrl(null);
+    setTipo("comunicado"); setAudiencia("todas"); setEtiquetaBoton(""); setUrlBoton(""); setIniciaEn(""); setTerminaEn(""); setError("");
   };
 
   const cambiarEstado = async (id: string, activo: boolean) => {
@@ -281,23 +311,23 @@ export function GestionComunicadosGlobales() {
             <div className="min-w-0"><p className="text-sm font-semibold">Alerta de pedidos pendientes de autorización</p><p className="mt-1 text-xs text-muted-foreground">Cuando está apagada, no interrumpe a ninguna cuenta. No modifica los permisos ni el flujo productivo.</p></div>
             <button type="button" disabled={guardando} onClick={() => void cambiarAlerta(!alertaActiva)} aria-pressed={alertaActiva} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${alertaActiva ? "bg-emerald-600 text-white" : "border border-border bg-muted text-muted-foreground"}`}>{alertaActiva ? "Activa · apagar" : "Desactivada · activar"}</button>
           </div>
-          <form onSubmit={crearComunicado} className="mt-5 space-y-3 border-t border-border pt-5">
-            <div><h3 className="text-sm font-semibold">Crear un comunicado o promoción</h3><p className="mt-1 text-xs text-muted-foreground">Se mostrará una vez por cuenta y dispositivo mientras esté vigente.</p></div>
+          <form id="form-comunicado-global" onSubmit={crearComunicado} className="mt-5 space-y-3 border-t border-border pt-5">
+            <div><h3 className="text-sm font-semibold">{editandoId ? "Editar comunicado" : "Crear un comunicado o promoción"}</h3><p className="mt-1 text-xs text-muted-foreground">{editandoId ? "Modifica el contenido y guarda los cambios." : "Se mostrará una vez por cuenta y dispositivo mientras esté vigente."}</p></div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1 text-xs font-medium">Tipo<select value={tipo} onChange={(e)=>setTipo(e.target.value as Comunicado["tipo"])} className="w-full rounded-lg border border-border bg-background px-3 py-2.5"><option value="comunicado">Comunicado</option><option value="premio">Premio o reconocimiento</option><option value="novedad">Novedad</option><option value="mantenimiento">Mantenimiento</option></select></label>
               <label className="space-y-1 text-xs font-medium">Destinatarios<select value={audiencia} onChange={(e)=>setAudiencia(e.target.value as Comunicado["audiencia"])} className="w-full rounded-lg border border-border bg-background px-3 py-2.5"><option value="todas">Todas las cuentas</option><option value="admins">Dueños y gerentes</option><option value="operarios">Operarios</option></select></label>
             </div>
             <label className="block space-y-1 text-xs font-medium">Título<input value={titulo} onChange={(e)=>setTitulo(e.target.value)} maxLength={120} required placeholder="Ej. ¡Tenemos ganadores este mes!" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label>
             <label className="block space-y-1 text-xs font-medium">Mensaje<textarea value={mensaje} onChange={(e)=>setMensaje(e.target.value)} maxLength={2000} required rows={4} placeholder="Escribe el comunicado, premio, novedad o información importante…" className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label>
-            <div className="space-y-2 rounded-xl border border-border p-3"><label className="block text-xs font-semibold">Imagen del comunicado (opcional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e)=>setImagen(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:py-2 file:text-xs file:font-semibold"/></label><p className="text-[11px] text-muted-foreground">Se optimiza automáticamente a WebP, hasta 1920 px de lado mayor. Si el navegador no permite WebP, se usa JPEG optimizado.</p>{imagenPreview && <div className="flex items-start gap-3"><img src={imagenPreview} alt="Vista previa del comunicado" className="max-h-36 max-w-[55%] rounded-lg object-contain"/><button type="button" onClick={()=>setImagen(null)} className="rounded-lg border border-border px-3 py-2 text-xs">Quitar imagen</button></div>}</div>
+            <div className="space-y-2 rounded-xl border border-border p-3"><label className="block text-xs font-semibold">Imagen del comunicado (opcional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e)=>setImagen(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:py-2 file:text-xs file:font-semibold"/></label><p className="text-[11px] text-muted-foreground">Se optimiza automáticamente a WebP, hasta 1920 px de lado mayor. Si el navegador no permite WebP, se usa JPEG optimizado.</p>{(imagenPreview || imagenActualUrl) && <div className="flex items-start gap-3"><img src={imagenPreview || imagenActualUrl || ""} alt="Vista previa del comunicado" className="max-h-36 max-w-[55%] rounded-lg object-contain"/><button type="button" onClick={()=>{setImagen(null);setImagenActualUrl(null);}} className="rounded-lg border border-border px-3 py-2 text-xs">Quitar imagen</button></div>}</div>
             <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs font-medium">Texto del botón (opcional)<input value={etiquetaBoton} onChange={(e)=>setEtiquetaBoton(e.target.value)} maxLength={50} placeholder="Ver detalles" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label><label className="space-y-1 text-xs font-medium">Enlace del botón (opcional)<input value={urlBoton} onChange={(e)=>setUrlBoton(e.target.value)} placeholder="/beneficios o https://…" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label></div>
             <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs font-medium">Mostrar desde (opcional)<input type="datetime-local" value={iniciaEn} onChange={(e)=>setIniciaEn(e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label><label className="space-y-1 text-xs font-medium">Dejar de mostrar (opcional)<input type="datetime-local" value={terminaEn} onChange={(e)=>setTerminaEn(e.target.value)} min={iniciaEn || undefined} className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label></div>
-            <button type="submit" disabled={guardando} className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-ink-foreground disabled:opacity-50"><Plus className="size-4"/> {guardando ? "Publicando…" : "Publicar comunicado"}</button>
+            <div className="flex flex-wrap items-center gap-2"><button type="submit" disabled={guardando} className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-ink-foreground disabled:opacity-50">{editandoId ? <Pencil className="size-4"/> : <Plus className="size-4"/>} {guardando ? "Guardando…" : editandoId ? "Guardar cambios" : "Publicar comunicado"}</button>{editandoId && <button type="button" disabled={guardando} onClick={cancelarEdicion} className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium">Cancelar edición</button>}</div>
           </form>
         </>}
       </section>
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5"><div className="flex items-center justify-between gap-3"><div><h3 className="text-sm font-semibold">Comunicados publicados</h3><p className="mt-1 text-xs text-muted-foreground">Puedes pausarlos o eliminarlos cuando quieras.</p></div><span className="text-xs text-muted-foreground">{items.length} registros</span></div>
-        <div className="mt-3 divide-y divide-border">{items.map((item)=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">{item.titulo}</p><span className={`rounded-full px-2 py-0.5 text-[10px] ${item.activo ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"}`}>{item.activo ? "Activo" : "Pausado"}</span></div><p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{item.mensaje}</p><p className="mt-1 text-[10px] text-muted-foreground">{item.audiencia} · {item.tipo}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={()=>void cambiarEstado(item.id,!item.activo)} className="rounded-lg border border-border px-2.5 py-2 text-[11px] font-medium">{item.activo ? "Pausar" : "Activar"}</button><button type="button" onClick={()=>void eliminar(item.id)} aria-label={`Eliminar ${item.titulo}`} className="rounded-lg border border-destructive/20 p-2 text-destructive hover:bg-destructive/5"><Trash2 className="size-4"/></button></div></div>)}</div>
+        <div className="mt-3 divide-y divide-border">{items.map((item)=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">{item.titulo}</p><span className={`rounded-full px-2 py-0.5 text-[10px] ${item.activo ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"}`}>{item.activo ? "Activo" : "Pausado"}</span></div><p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{item.mensaje}</p><p className="mt-1 text-[10px] text-muted-foreground">{item.audiencia} · {item.tipo}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={()=>editarComunicado(item)} aria-label={`Editar ${item.titulo}`} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-2 text-[11px] font-medium hover:bg-muted"><Pencil className="size-3.5"/> Editar</button><button type="button" onClick={()=>void cambiarEstado(item.id,!item.activo)} className="rounded-lg border border-border px-2.5 py-2 text-[11px] font-medium">{item.activo ? "Pausar" : "Activar"}</button><button type="button" onClick={()=>void eliminar(item.id)} aria-label={`Eliminar ${item.titulo}`} className="rounded-lg border border-destructive/20 p-2 text-destructive hover:bg-destructive/5"><Trash2 className="size-4"/></button></div></div>)}</div>
         {!cargando && items.length===0 && <p className="py-6 text-center text-xs text-muted-foreground">Todavía no has publicado comunicados.</p>}
       </section>
     </div>
