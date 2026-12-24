@@ -1007,6 +1007,19 @@ function MiNubePage() {
     return carga;
   }, [carpetasRecibidas]);
 
+  useEffect(() => {
+    if (typeof window === "undefined" || carpetasRecibidas.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("regalo") !== "navidad-2026") return;
+    const regalo = carpetasRecibidas.find((item) => item.nombre === "REGALO_NAVIDAD_AURUM_2026");
+    if (!regalo) return;
+    setProyectoAbierto("compartida:" + regalo.id);
+    void cargarArchivosCarpetaRecibida(regalo.id);
+    params.delete("regalo");
+    const query = params.toString();
+    window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+  }, [carpetasRecibidas, cargarArchivosCarpetaRecibida]);
+
   const prepararFichaCompartida = async (recibida: CarpetaRecibida) => {
     let carpeta = recibida;
     if (!carpeta.archivosCargados) {
