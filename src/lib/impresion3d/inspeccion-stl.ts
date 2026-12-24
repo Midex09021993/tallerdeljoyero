@@ -66,7 +66,9 @@ export function inspeccionarSTL(geometria: THREE.BufferGeometry): InformeInspecc
 
   for (let i = 0; i < posicion.count; i += 3) {
     const ids = [idVertice(i), idVertice(i + 1), idVertice(i + 2)];
-    const [a, b, c] = ids.map((id) => coordenadas[id]!);
+    const a = coordenadas[ids[0]!]!;
+    const b = coordenadas[ids[1]!]!;
+    const c = coordenadas[ids[2]!]!;
     const ab = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const ac = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
     if (ab.cross(ac).length() <= escala * escala * 1e-12) triangulosDegenerados++;
