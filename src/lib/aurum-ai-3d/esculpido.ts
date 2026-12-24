@@ -269,6 +269,26 @@ function optimizar(mapa: Mapa, delta: Float32Array, luz: number[], limite: numbe
   }
 }
 
+/**
+ * Convierte la cara posterior en un plano de apoyo sin alterar el relieve frontal.
+ * La selección se hace por normales orientadas hacia -Z; la franja lateral queda
+ * intacta para conservar el contorno y cerrar la transición entre ambas caras.
+ */
+export function aplanarReverso(posiciones: Float32Array, indices: Uint32Array, umbral = -0.65): Float32Array {
+  const salida = posiciones.slice();
+  const normales = normalesDeVertice(salida, indices);
+  let plano = Infinity;
+  const seleccionados: number[] = [];
+  for (let i = 0; i < normales.length; i += 3) {
+    if (normales[i + 2]! > umbral) continue;
+    seleccionados.push(i);
+    plano = Math.min(plano, salida[i + 2]!);
+  }
+  if (seleccionados.length < 3 || !Number.isFinite(plano)) return salida;
+  for (const i of seleccionados) salida[i + 2] = plano;
+  return salida;
+}
+
 export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEsculpido) => void): SalidaEsculpido {
   const { foto, profundidad } = entrada;
   const original = { posiciones: entrada.posiciones.slice(), indices: entrada.indices.slice() };
@@ -448,5 +468,5 @@ export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEscu
     anterior = mapa;
     resultado = aplicar(delta, mapa.ancho, mapa.alto, k);
   }
-  return resultado;
+  return { posiciones: aplanarReverso(resultado.posiciones, resultado.indices), indices: resultado.indices };
 }
