@@ -53,7 +53,7 @@ export function extraerSuperficie(
 }
 
 /** Conserva el cuerpo con más triángulos y descarta los fragmentos flotantes. */
-export function conservarCuerpoPrincipal(geometria: THREE.BufferGeometry): {
+export function conservarCuerpoPrincipal(geometria: THREE.BufferGeometry, opciones: { conservarTodos?: boolean } = {}): {
   geometria: THREE.BufferGeometry;
   fragmentosEliminados: number;
 } {
@@ -85,12 +85,15 @@ export function conservarCuerpoPrincipal(geometria: THREE.BufferGeometry): {
   }
   let principal = -1, mayor = 0;
   for (const [r, n] of tamanos) if (n > mayor) { principal = r; mayor = n; }
+  const conservar = opciones.conservarTodos
+    ? new Set(tamanos.keys())
+    : new Set(principal === -1 ? [] : [principal]);
 
   const nuevoIndice = new Int32Array(posicion.count).fill(-1);
   const vertices: number[] = [];
   const indices: number[] = [];
   for (let i = 0; i < caras.length; i += 3) {
-    if (raiz(caras[i]!) !== principal) continue;
+    if (!conservar.has(raiz(caras[i]!))) continue;
     for (let k = 0; k < 3; k += 1) {
       const v = caras[i + k]!;
       if (nuevoIndice[v] === -1) {
@@ -105,7 +108,7 @@ export function conservarCuerpoPrincipal(geometria: THREE.BufferGeometry): {
   limpia.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
   limpia.setIndex(indices);
   limpia.computeVertexNormals();
-  return { geometria: limpia, fragmentosEliminados: Math.max(0, tamanos.size - 1) };
+  return { geometria: limpia, fragmentosEliminados: opciones.conservarTodos ? 0 : Math.max(0, tamanos.size - 1) };
 }
 
 function factorEscala(geometria: THREE.BufferGeometry, dimensionMm: number) {
