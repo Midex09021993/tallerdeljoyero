@@ -7,6 +7,7 @@ import { ControlCalidadSTL } from "@/components/ControlCalidadSTL";
 import { repararMalla, revisarMalla, soldar } from "@/lib/aurum-ai-3d/calidad";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { registrarEvento } from "@/lib/analytics";
+import { esculpirDetalle, type FotoDetalle } from "@/lib/aurum-ai-3d/detalle";
 import { borrarModeloGuardado, descargarModelo } from "@/lib/aurum-ai-3d/descarga";
 import { quitarFondo } from "@/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen, RADIO } from "@/lib/aurum-ai-3d/muestreo";
@@ -231,6 +232,8 @@ type Malla = {
   refinada: THREE.BufferGeometry | null;
   reparada: THREE.BufferGeometry | null;
   fragmentosEliminados: number;
+  /** Recorte usado al generar; de él salen las líneas que se tallan. */
+  foto: FotoDetalle;
 };
 
 export function GeneradorSTLIA() {
@@ -238,15 +241,18 @@ export function GeneradorSTLIA() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [recorte, setRecorte] = useState<{ canvas: HTMLCanvasElement; url: string } | null>(null);
   const [recorteFallido, setRecorteFallido] = useState(false);
-  const [detalle, setDetalle] = useState(2);
+  const [detalle, setDetalle] = useState(3);
   const [tolerancia, setTolerancia] = useState(38);
   const [stage, setStage] = useState<Stage>("idle");
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("La imagen se procesa en tu navegador; no se envía a un servicio de generación.");
   const [malla, setMalla] = useState<Malla | null>(null);
   const [refining, setRefining] = useState(false);
-  const [dimensionTexto, setDimensionTexto] = useState("25");
-  const [dimensionMm, setDimensionMm] = useState(25);
+  const [dimensionTexto, setDimensionTexto] = useState("20");
+  const [dimensionMm, setDimensionMm] = useState(20);
+  const [tallaMm, setTallaMm] = useState(0.2);
+  // Valor aplicado: se actualiza cuando el control deja de moverse.
+  const [tallaAplicada, setTallaAplicada] = useState(0.2);
   const [modo, setModo] = useState<"imagen" | "texto">("imagen");
   const [instruccionCAD, setInstruccionCAD] = useState("Crea una escultura orgánica 3D a partir de esta descripción. Puede representar un rostro humano, una mano, una figura, un animal, una flor, una hoja, un relieve o una forma abstracta. Construye una geometría sólida, continua y coherente, con superficies limpias, volúmenes bien definidos y sin partes flotantes. No incluyas joyas, anillos, diamantes, piedras, engastes ni alojamientos para gemas. Usa milímetros, define una dimensión total de 25 mm y exporta una malla STL cerrada.");
   const [archivoCAD, setArchivoCAD] = useState<File | null>(null);
@@ -256,7 +262,7 @@ export function GeneradorSTLIA() {
   const cancelRefineRef = useRef<(() => void) | null>(null);
   const contadorRef = useRef(0);
   const busy = ["loading", "preparing", "generating", "meshing"].includes(stage);
-  const dimensionValida = Number.isFinite(Number(dimensionTexto)) && Number(dimensionTexto) >= 1 && Number(dimensionTexto) <= 200;
+  const dimensionValida = Number.isFinite(Number(dimensionTexto)) && Number(dimensionTexto) >= 3 && Number(dimensionTexto) <= 80;
 
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
   useEffect(() => () => { abortRef.current?.abort(); cancelRefineRef.current?.(); }, []);
@@ -283,7 +289,28 @@ export function GeneradorSTLIA() {
     return () => { vigente = false; };
   }, [previewUrl, tolerancia]);
 
-  const geometria = malla ? malla.reparada ?? malla.refinada ?? malla.original : null;
+  useEffect(() => {
+    const espera = window.setTimeout(() => {
+      setTallaAplicada(tallaMm);
+      setMalla((actual) => (actual?.reparada ? { ...actual, reparada: null } : actual));
+    }, 400);
+    return () => window.clearTimeout(espera);
+  }, [tallaMm]);
+
+  // La profundidad se pide en milímetros y la malla está en unidades del modelo.
+  const tallar = (base: THREE.BufferGeometry, foto: FotoDetalle) => {
+    base.computeBoundingBox();
+    const medidas = base.boundingBox!.getSize(new THREE.Vector3());
+    const porMm = Math.max(medidas.x, medidas.y, medidas.z) / dimensionMm;
+    return esculpirDetalle(base, foto, tallaAplicada * porMm).center();
+  };
+  const esculpida = useMemo(
+    () => (malla ? tallar(malla.refinada ?? malla.original, malla.foto) : null),
+    // Se recalcula solo si cambian la base, el tamaño o la profundidad.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [malla?.original, malla?.refinada, dimensionMm, tallaAplicada],
+  );
+  const geometria = malla ? malla.reparada ?? esculpida : null;
   // El control se hace sobre la geometría ya escalada a milímetros.
   const informe = useMemo(() => {
     if (!geometria) return null;
@@ -294,14 +321,17 @@ export function GeneradorSTLIA() {
   }, [geometria, dimensionMm]);
   const archivoSTL = useMemo(() => {
     if (!geometria || !malla) return null;
-    const sufijo = malla.reparada ? "-reparada" : malla.refinada ? "-refinada" : "";
+    const sufijo = malla.reparada ? "-reparada" : malla.refinada ? "-refinada" : tallaAplicada > 0 ? "-tallada" : "";
     return new File([exportarSTL(geometria, dimensionMm)], `${malla.nombre}${sufijo}-${dimensionMm}mm.stl`, { type: "model/stl" });
   }, [geometria, malla, dimensionMm]);
 
   const cambiarDimension = (texto: string) => {
     setDimensionTexto(texto);
     const valor = Number(texto);
-    if (Number.isFinite(valor) && valor >= 1 && valor <= 200) setDimensionMm(valor);
+    if (Number.isFinite(valor) && valor >= 3 && valor <= 80) {
+      setDimensionMm(valor);
+      setMalla((actual) => (actual?.reparada ? { ...actual, reparada: null } : actual));
+    }
   };
 
   const importarSTLCAD = async (next: File | null) => {
@@ -378,9 +408,11 @@ export function GeneradorSTLIA() {
       result.rotateX(-Math.PI / 2);
       // La cara que muestra la foto apunta a +X: se gira hacia la cámara (+Z).
       result.rotateY(-Math.PI / 2);
-      result.center();
+      const ctx = recorte.canvas.getContext("2d", { willReadFrequently: true })!;
+      const pixeles = ctx.getImageData(0, 0, recorte.canvas.width, recorte.canvas.height);
+      const foto = { rgba: pixeles.data, ancho: pixeles.width, alto: pixeles.height };
       contadorRef.current += 1;
-      setMalla({ id: contadorRef.current, nombre: nombreBase(file?.name), original: result, refinada: null, reparada: null, fragmentosEliminados });
+      setMalla({ id: contadorRef.current, nombre: nombreBase(file?.name), original: result, refinada: null, reparada: null, fragmentosEliminados, foto });
       setStage("done");
       registrarEvento("tool_completed", { tool_id: "stl", mode: "image" });
       setMessage("Modelo generado en tu equipo. Puedes cambiar el tamaño sin volver a generarlo.");
@@ -451,7 +483,7 @@ export function GeneradorSTLIA() {
 
   const descargarOriginal = () => {
     if (!malla) return;
-    downloadFile(new File([exportarSTL(malla.original, dimensionMm)], `${malla.nombre}-${dimensionMm}mm.stl`, { type: "model/stl" }));
+    downloadFile(new File([exportarSTL(malla.original.clone().center(), dimensionMm)], `${malla.nombre}-${dimensionMm}mm.stl`, { type: "model/stl" }));
   };
 
   return (
@@ -492,10 +524,16 @@ export function GeneradorSTLIA() {
             </select>
             <label htmlFor="stl-dimension-mm" className="mt-4 flex items-center gap-2 text-sm font-medium text-white/80"><Ruler className="size-4 text-[#d8bd7b]" /> Dimensión mayor del modelo (mm)</label>
             <div className="mt-2 flex items-center gap-3">
-              <input id="stl-dimension-mm" type="number" min={1} max={200} step={0.5} value={dimensionTexto} disabled={busy} aria-invalid={!dimensionValida} onChange={(event) => cambiarDimension(event.target.value)} className="h-11 w-full rounded-xl border border-white/15 bg-black/25 px-3 text-sm text-white outline-none focus:border-[#d8bd7b] disabled:opacity-50" aria-describedby="stl-dimension-help" />
+              <input id="stl-dimension-mm" type="number" min={3} max={80} step={0.1} value={dimensionTexto} disabled={busy} aria-invalid={!dimensionValida} onChange={(event) => cambiarDimension(event.target.value)} className="h-11 w-full rounded-xl border border-white/15 bg-black/25 px-3 text-sm text-white outline-none focus:border-[#d8bd7b] disabled:opacity-50" aria-describedby="stl-dimension-help" />
               <span className="text-sm text-white/50">mm</span>
             </div>
-            <p id="stl-dimension-help" className="mt-1 text-xs leading-5 text-white/45">Escala uniformemente la dimensión más larga. Rango: 1–200 mm.</p>
+            <p id="stl-dimension-help" className="mt-1 text-xs leading-5 text-white/45">Escala uniformemente la dimensión más larga. Rango: 3–80 mm.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {([["Anillo o sello", 14], ["Dije", 20], ["Medalla", 28]] as const).map(([nombre, mm]) => <button key={nombre} type="button" disabled={busy} onClick={() => cambiarDimension(String(mm))} className="min-h-11 rounded-lg border border-white/15 px-3 text-xs font-semibold text-white/75 disabled:opacity-50">{nombre} · {mm} mm</button>)}
+            </div>
+            <label htmlFor="stl-talla" className="mt-4 block text-sm font-medium text-white/80">Tallado de detalles: {tallaMm === 0 ? "sin tallar" : `${tallaMm.toFixed(2)} mm`}</label>
+            <input id="stl-talla" type="range" min={0} max={0.6} step={0.05} value={tallaMm} disabled={busy} onChange={(event) => setTallaMm(Number(event.target.value))} className="mt-1 w-full accent-[#d8bd7b]" />
+            <p className="text-xs leading-5 text-white/45">Graba en el frente las líneas de tu foto. Las sombras fuertes también pueden quedar grabadas.</p>
             <button type="button" onClick={generate} disabled={!recorte || busy || !dimensionValida} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] transition hover:bg-[#ead6a3] disabled:cursor-not-allowed disabled:opacity-45">
               {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{busy ? "Procesando en tu equipo…" : "Generar modelo 3D"}
             </button>
@@ -516,8 +554,8 @@ export function GeneradorSTLIA() {
           {malla.fragmentosEliminados > 0 && <p className="mt-2 text-xs text-white/55">Se eliminaron {malla.fragmentosEliminados} fragmentos sueltos.</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" onClick={refining ? () => cancelRefineRef.current?.() : refineSculpture} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f]"><Sparkles className={refining ? "size-4 animate-pulse" : "size-4"} /> {refining ? "Detener refinamiento" : malla.refinada ? "Volver a refinar original" : "Refinar escultura"}</button>
-            <button type="button" onClick={descargarOriginal} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white/75"><Download className="size-4" /> {informe.valida || malla.refinada || malla.reparada ? "Descargar original" : "Descargar sin reparar"}</button>
-            {(malla.refinada || malla.reparada) && <button type="button" onClick={() => downloadFile(archivoSTL)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d8bd7b]/35 px-4 py-3 text-sm font-semibold text-[#e4ce94]"><Download className="size-4" /> {malla.reparada ? "Descargar reparada" : "Descargar refinada"}</button>}
+            <button type="button" onClick={descargarOriginal} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-semibold text-white/75"><Download className="size-4" /> Descargar sin tallar</button>
+            <button type="button" onClick={() => downloadFile(archivoSTL)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#d8bd7b]/35 px-4 py-3 text-sm font-semibold text-[#e4ce94]"><Download className="size-4" /> {!informe.valida ? "Descargar sin reparar" : "Descargar STL"}</button>
           </div>
         </>}
         </> : <div className="mt-5 space-y-4">
