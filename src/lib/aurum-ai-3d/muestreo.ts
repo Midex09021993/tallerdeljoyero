@@ -60,7 +60,33 @@ export async function muestrearVolumen(
   await evaluar(base, null, grueso, base.length, 0, factor > 1 ? 0.5 : 1);
   if (factor === 1) return { campo: base, lado, nivel };
 
-  // Celdas gruesas que cruza la superficie, más sus vecinas.
+  // También se consulta el centro de cada celda: una protuberancia pequeña
+  // puede quedar completamente entre los ocho vértices de la rejilla gruesa.
+  const centros = new Float32Array(celdas ** 3);
+  const puntosCentro = new Float32Array(celdas ** 3 * 3);
+  for (let z = 0; z < celdas; z += 1) {
+    for (let y = 0; y < celdas; y += 1) {
+      for (let x = 0; x < celdas; x += 1) {
+        const i = x + y * celdas + z * celdas * celdas;
+        puntosCentro[i * 3] = ((x + 0.5) / celdas) * 2 * RADIO - RADIO;
+        puntosCentro[i * 3 + 1] = ((y + 0.5) / celdas) * 2 * RADIO - RADIO;
+        puntosCentro[i * 3 + 2] = ((z + 0.5) / celdas) * 2 * RADIO - RADIO;
+      }
+    }
+  }
+  for (let inicio = 0; inicio < centros.length; inicio += lote) {
+    const fin = Math.min(centros.length, inicio + lote);
+    const densidades = await consultar(puntosCentro.subarray(inicio * 3, fin * 3));
+    for (let i = inicio; i < fin; i += 1) {
+      const d = densidades[i - inicio]!;
+      if (!Number.isFinite(d)) throw new Error("El modelo devolvió valores de densidad no válidos.");
+      centros[i] = Math.log(Math.max(d, 1e-4));
+    }
+    alAvanzar?.(0.5 + 0.12 * (fin / centros.length));
+  }
+
+  // Celdas que cruzan el umbral, incluidas las que solo lo detecta el centro,
+  // más sus vecinas para que la interpolación fina cierre la superficie.
   const activa = new Uint8Array(celdas ** 3);
   for (let z = 0; z < celdas; z += 1) {
     for (let y = 0; y < celdas; y += 1) {
@@ -70,7 +96,8 @@ export async function muestrearVolumen(
           const i = x + (k & 1) + (y + ((k >> 1) & 1)) * grueso + (z + (k >> 2)) * grueso * grueso;
           if (base[i]! >= nivel) dentro += 1;
         }
-        if (dentro === 0 || dentro === 8) continue;
+        const centroDentro = centros[x + y * celdas + z * celdas * celdas]! >= nivel;
+        if ((dentro === 0 || dentro === 8) && centroDentro === (dentro === 8)) continue;
         for (let vz = Math.max(0, z - 1); vz <= Math.min(celdas - 1, z + 1); vz += 1)
           for (let vy = Math.max(0, y - 1); vy <= Math.min(celdas - 1, y + 1); vy += 1)
             for (let vx = Math.max(0, x - 1); vx <= Math.min(celdas - 1, x + 1); vx += 1)
@@ -106,6 +133,6 @@ export async function muestrearVolumen(
   }
   const indices = new Int32Array(cantidad);
   for (let i = 0, k = 0; i < pendiente.length; i += 1) if (pendiente[i]) indices[k++] = i;
-  await evaluar(campo, indices, lado, cantidad, 0.5, 1);
+  await evaluar(campo, indices, lado, cantidad, 0.62, 1);
   return { campo, lado, nivel };
 }
