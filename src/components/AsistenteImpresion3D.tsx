@@ -3,66 +3,14 @@ import { AlertTriangle, CheckCircle2, CircleDollarSign, FileUp, Printer, RotateC
 import { toast } from "sonner";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 
-type Inspeccion = {
-  volumenMm3: number;
-  dimensionesMm: [number, number, number];
-  bordesAbiertos: number;
-  triangulos: number;
-};
+import { inspeccionarSTL, type InformeInspeccionSTL } from "@/lib/impresion3d/inspeccion-stl";
 
 const formato = (valor: number, decimales = 2) =>
   new Intl.NumberFormat("es-PE", { maximumFractionDigits: decimales }).format(valor);
 
-function inspeccionarGeometria(geometria: import("three").BufferGeometry): Inspeccion {
-  const posicion = geometria.getAttribute("position");
-  if (!posicion || posicion.count < 3 || posicion.count % 3 !== 0) {
-    throw new Error("La malla STL no contiene una geometría triangular válida.");
-  }
-
-  geometria.computeBoundingBox();
-  const caja = geometria.boundingBox;
-  if (!caja) throw new Error("No se pudieron calcular las dimensiones del modelo.");
-
-  const dimensiones = { x: caja.max.x - caja.min.x, y: caja.max.y - caja.min.y, z: caja.max.z - caja.min.z };
-  let volumenFirmado = 0;
-  const conteoBordes = new Map<string, number>();
-  const punto = (i: number) => [
-    posicion.getX(i), posicion.getY(i), posicion.getZ(i),
-  ] as const;
-  const clavePunto = (p: readonly number[]) => p.map((v) => Math.round(v * 10000)).join(",");
-  const registrarBorde = (a: readonly number[], b: readonly number[]) => {
-    const ka = clavePunto(a);
-    const kb = clavePunto(b);
-    const clave = ka < kb ? ka + "|" + kb : kb + "|" + ka;
-    conteoBordes.set(clave, (conteoBordes.get(clave) ?? 0) + 1);
-  };
-
-  for (let i = 0; i < posicion.count; i += 3) {
-    const a = punto(i);
-    const b = punto(i + 1);
-    const c = punto(i + 2);
-    volumenFirmado += (
-      a[0] * (b[1] * c[2] - b[2] * c[1]) +
-      a[1] * (b[2] * c[0] - b[0] * c[2]) +
-      a[2] * (b[0] * c[1] - b[1] * c[0])
-    ) / 6;
-    registrarBorde(a, b);
-    registrarBorde(b, c);
-    registrarBorde(c, a);
-  }
-
-  const bordesAbiertos = Array.from(conteoBordes.values()).filter((n) => n === 1).length;
-  return {
-    volumenMm3: Math.abs(volumenFirmado),
-    dimensionesMm: [dimensiones.x, dimensiones.y, dimensiones.z],
-    bordesAbiertos,
-    triangulos: posicion.count / 3,
-  };
-}
-
 export function AsistenteImpresion3D() {
   const [archivo, setArchivo] = useState<File | null>(null);
-  const [inspeccion, setInspeccion] = useState<Inspeccion | null>(null);
+  const [inspeccion, setInspeccion] = useState<InformeInspeccionSTL | null>(null);
   const [procesando, setProcesando] = useState(false);
   const [precioMl, setPrecioMl] = useState("1.80");
   const [desperdicio, setDesperdicio] = useState("15");
@@ -107,7 +55,7 @@ export function AsistenteImpresion3D() {
         ]);
         const geometria = new STLLoader().parse(await archivo.arrayBuffer());
         try {
-          const resultado = inspeccionarGeometria(geometria);
+          const resultado = inspeccionarSTL(geometria);
           if (!cancelado) setInspeccion(resultado);
         } finally {
           geometria.dispose();
@@ -180,9 +128,10 @@ export function AsistenteImpresion3D() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-border bg-background p-4"><Ruler className="size-4 text-gold" /><p className="mt-3 text-xs text-muted-foreground">Dimensiones ({unidad})</p><p className="mt-1 font-semibold tabular-nums">{calculo.dimensiones.map((v) => formato(v)).join(" × ")}</p></div>
               <div className="rounded-xl border border-border bg-background p-4"><Waves className="size-4 text-gold" /><p className="mt-3 text-xs text-muted-foreground">Volumen geométrico</p><p className="mt-1 font-semibold tabular-nums">{formato(calculo.volumenMl, 4)} ml</p><p className="mt-1 text-xs text-muted-foreground">{formato(inspeccion.triangulos, 0)} triángulos</p></div>
-              <div className={inspeccion.bordesAbiertos === 0 ? "rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100" : "rounded-xl border border-red-300 bg-red-50 p-4 text-red-950 dark:border-red-800 dark:bg-red-950/30 dark:text-red-100"}>{inspeccion.bordesAbiertos === 0 ? <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" /> : <AlertTriangle className="size-5 text-red-600 dark:text-red-400" />}<p className="mt-3 text-xs font-medium opacity-75">Estado de la malla</p><p className="mt-1 font-semibold">{inspeccion.bordesAbiertos === 0 ? "Sin bordes abiertos" : `${formato(inspeccion.bordesAbiertos, 0)} bordes abiertos`}</p></div>
+              <div className={inspeccion.bordesAbiertos > 0 || inspeccion.aristasNoManifold > 0 || inspeccion.triangulosDegenerados > 0 ? "rounded-xl border border-red-300 bg-red-50 p-4 text-red-950 dark:border-red-800 dark:bg-red-950/30 dark:text-red-100" : inspeccion.carasConOrientacionInconsistente > 0 ? "rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100" : "rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100"}>{inspeccion.bordesAbiertos > 0 || inspeccion.aristasNoManifold > 0 || inspeccion.triangulosDegenerados > 0 ? <AlertTriangle className="size-5 text-red-600 dark:text-red-400" /> : inspeccion.carasConOrientacionInconsistente > 0 ? <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400" /> : <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" />}<p className="mt-3 text-xs font-medium opacity-75">Estado de la malla</p><p className="mt-1 font-semibold">{inspeccion.bordesAbiertos > 0 ? `${formato(inspeccion.bordesAbiertos, 0)} bordes abiertos` : inspeccion.aristasNoManifold > 0 ? "Conexiones no válidas" : inspeccion.triangulosDegenerados > 0 ? "Caras degeneradas" : inspeccion.carasConOrientacionInconsistente > 0 ? "Revisar orientación" : "Sin errores detectados"}</p></div>
             </div>
-            <p className="rounded-lg border border-border bg-muted/30 p-3 text-xs leading-5 text-muted-foreground">Esta comprobación es orientativa: un STL sin bordes abiertos detectados no garantiza que la pieza sea imprimible, esté orientada correctamente o sea adecuada para la resina elegida. Verifica escala y unidades antes de fabricar.</p>
+            {(inspeccion.aristasNoManifold > 0 || inspeccion.triangulosDegenerados > 0 || inspeccion.carasConOrientacionInconsistente > 0 || inspeccion.piezasDesconectadas > 1) && <div className="flex flex-wrap gap-2 text-xs">{inspeccion.aristasNoManifold > 0 && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800 dark:bg-red-950 dark:text-red-200">{formato(inspeccion.aristasNoManifold, 0)} aristas no-manifold</span>}{inspeccion.triangulosDegenerados > 0 && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800 dark:bg-red-950 dark:text-red-200">{formato(inspeccion.triangulosDegenerados, 0)} caras degeneradas</span>}{inspeccion.carasConOrientacionInconsistente > 0 && <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800 dark:bg-amber-950 dark:text-amber-200">{formato(inspeccion.carasConOrientacionInconsistente, 0)} conflictos de orientación</span>}{inspeccion.piezasDesconectadas > 1 && <span className="rounded-full bg-muted px-3 py-1 text-foreground">{formato(inspeccion.piezasDesconectadas, 0)} piezas desconectadas</span>}</div>}
+            <p className="rounded-lg border border-border bg-muted/30 p-3 text-xs leading-5 text-muted-foreground">Diagnóstico geométrico preliminar. No sustituye la comprobación de espesores, autointersecciones ni parámetros del laminador.</p>
           </div>
         )}
       </section>
