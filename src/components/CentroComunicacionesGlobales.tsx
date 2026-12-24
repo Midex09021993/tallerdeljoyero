@@ -41,6 +41,7 @@ export function CentroComunicacionesGlobales() {
   const [comunicadoVisible, setComunicadoVisible] = useState<Comunicado | null>(null);
   const [mostrarAlertaProduccion, setMostrarAlertaProduccion] = useState(false);
   const [cierreVersion, setCierreVersion] = useState(0);
+  const [regaloNavidadReclamado, setRegaloNavidadReclamado] = useState(false);
   const claveComunicado = sesion?.user?.id ? `aurum-comunicado-v2:${sesion.user.id}` : null;
 
   useEffect(() => {
@@ -53,6 +54,19 @@ export function CentroComunicacionesGlobales() {
     });
     return () => subscription.unsubscribe();
   }, [sesion?.user?.id, claveComunicado]);
+
+  useEffect(() => {
+    if (!sesion?.user?.id || !comunicados.some((item) => item.url_boton?.includes("reclamar-regalo=navidad-2026"))) {
+      setRegaloNavidadReclamado(false);
+      return;
+    }
+    let cancelado = false;
+    void (async () => {
+      const { data, error } = await (supabase.rpc as unknown as (fn: string) => Promise<{ data: boolean | null; error: Error | null }>)("estado_regalo_navidad_aurum");
+      if (!cancelado && !error) setRegaloNavidadReclamado(Boolean(data));
+    })();
+    return () => { cancelado = true; };
+  }, [sesion?.user?.id, comunicados]);
 
   const pendientes = useMemo(() => pedidos.filter(pedidoPendienteAutorizacionProduccion), [pedidos]);
 
@@ -147,7 +161,7 @@ export function CentroComunicacionesGlobales() {
         </div>}
         <div className="col-span-full flex shrink-0 items-center justify-end gap-2 border-t border-border bg-card px-4 py-3 sm:px-5 lg:row-start-3">
           <button type="button" onClick={cerrarComunicado} className="rounded-lg px-3.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-surface-muted">Entendido</button>
-          {comunicadoVisible.etiqueta_boton && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(urlBotonSeguro)} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-ink-foreground">{comunicadoVisible.etiqueta_boton}<ArrowRight className="size-3.5"/></button>}
+          {comunicadoVisible.etiqueta_boton && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(regaloNavidadReclamado && urlBotonSeguro.includes("reclamar-regalo=navidad-2026") ? "/mi-nube?regalo=navidad-2026" : urlBotonSeguro)} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-ink-foreground">{regaloNavidadReclamado && urlBotonSeguro.includes("reclamar-regalo=navidad-2026") ? "Ver mi regalo 3D" : comunicadoVisible.etiqueta_boton}<ArrowRight className="size-3.5"/></button>}
         </div>
       </div>
     </div>
