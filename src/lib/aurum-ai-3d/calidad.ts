@@ -113,7 +113,7 @@ export function revisarMalla(geometria: THREE.BufferGeometry): InformeCalidad {
     a.fromBufferAttribute(posicion, cara[0]);
     b.fromBufferAttribute(posicion, cara[1]);
     c.fromBufferAttribute(posicion, cara[2]);
-    volumenes[id] += a.dot(normal.crossVectors(b, c)) / 6;
+    volumenes[id] = volumenes[id]! + a.dot(normal.crossVectors(b, c)) / 6;
     for (let k = 0; k < 3; k += 1) {
       if (aristas.get(arista(cara[k]!, cara[(k + 1) % 3]!))!.length !== 2) cerradasPorPieza[id] = 0;
     }
