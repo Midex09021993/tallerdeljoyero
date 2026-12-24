@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { leerUltimoCatalogoOffline, type CatalogoOfflineSnapshot } from "@/lib/catalogo-offline";
+import { leerUltimoCatalogoOffline, obtenerImagenCatalogoOffline, type CatalogoOfflineSnapshot } from "@/lib/catalogo-offline";
 
 export const Route = createFileRoute("/catalogo-offline")({
   head: () => ({
@@ -17,6 +17,7 @@ function CatalogoOfflinePage() {
   const [snapshot, setSnapshot] = useState<CatalogoOfflineSnapshot | null>(null);
   const [estado, setEstado] = useState<"cargando" | "disponible" | "sin-datos" | "sesion" | "error">("cargando");
   const [busqueda, setBusqueda] = useState("");
+  const [imagenesLocales, setImagenesLocales] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let vigente = true;
@@ -43,6 +44,26 @@ function CatalogoOfflinePage() {
     })();
     return () => { vigente = false; };
   }, []);
+
+  useEffect(() => {
+    if (!snapshot) return;
+    let vigente = true;
+    const objectUrls: string[] = [];
+    void (async () => {
+      const urls = [...new Set(snapshot.products.flatMap((producto) => [producto.imagen_principal_url, ...producto.galeria]).filter((url): url is string => Boolean(url)))];
+      const entries = await Promise.all(urls.map(async (url) => {
+        try {
+          const blob = await obtenerImagenCatalogoOffline(snapshot.userId, snapshot.participanteId, url);
+          if (!blob) return [url, ""] as const;
+          const objectUrl = URL.createObjectURL(blob);
+          objectUrls.push(objectUrl);
+          return [url, objectUrl] as const;
+        } catch { return [url, ""] as const; }
+      }));
+      if (vigente) setImagenesLocales(Object.fromEntries(entries.filter(([, objectUrl]) => Boolean(objectUrl))));
+    })();
+    return () => { vigente = false; objectUrls.forEach((objectUrl) => URL.revokeObjectURL(objectUrl)); };
+  }, [snapshot]);
 
   const productos = useMemo(() => {
     const q = busqueda.trim().toLocaleLowerCase("es");
@@ -96,10 +117,17 @@ function CatalogoOfflinePage() {
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {productos.map((producto) => (
                   <article key={producto.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-                    {producto.imagen_principal_url ? (
-                      <img src={producto.imagen_principal_url} alt={producto.nombre} loading="lazy" className="aspect-square w-full bg-muted object-cover" />
+                    {producto.imagen_principal_url && imagenesLocales[producto.imagen_principal_url] ? (
+                      <img src={imagenesLocales[producto.imagen_principal_url]} alt={producto.nombre} loading="lazy" className="aspect-square w-full bg-muted object-cover" />
                     ) : (
-                      <div className="grid aspect-square place-items-center bg-muted text-sm text-muted-foreground">Sin fotografía</div>
+                      <div className="grid aspect-square place-items-center bg-muted text-sm text-muted-foreground">Fotografía no disponible offline</div>
+                    )}
+                    {producto.galeria.filter((url) => imagenesLocales[url]).length > 0 && (
+                      <div className="flex gap-2 overflow-x-auto border-t border-border p-2">
+                        {producto.galeria.filter((url) => imagenesLocales[url]).map((url, index) => (
+                          <img key={url} src={imagenesLocales[url]} alt={producto.nombre + " · fotografía " + (index + 1)} className="h-16 w-16 shrink-0 rounded-lg object-cover" loading="lazy" />
+                        ))}
+                      </div>
                     )}
                     <div className="p-4">
                       <p className="text-xs text-muted-foreground">{producto.categoria || "Joyería"}</p>
