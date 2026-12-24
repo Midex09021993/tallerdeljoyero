@@ -594,6 +594,10 @@ export function GeneradorSTLIA() {
             {analisisVision && <div className="mt-3 rounded-xl border border-[#d8bd7b]/25 bg-[#d8bd7b]/[.06] p-3 text-xs leading-5 text-white/75">
               <div className="flex items-center justify-between gap-2"><span className="font-semibold text-[#ead6a3]">Diagnóstico visual Gemini</span><span className="text-white/45">{analisisVision.confianza} · {analisisVision.modelo}</span></div>
               <p className="mt-2"><strong>Objeto:</strong> {analisisVision.tipoObjeto}</p>
+              <div className="mt-2 rounded-lg border border-[#d8bd7b]/20 bg-[#d8bd7b]/[.06] p-2">
+                <p className="font-semibold text-[#ead6a3]">Perfil AURUM JEWELRY RELIEF · {analisisVision.tipoPieza}</p>
+                <p className="mt-1">Posterior plana · Relieve frontal · Sin argolla ni contraargolla</p>
+              </div>
               {analisisVision.componentes.length > 0 && <p className="mt-1"><strong>Componentes:</strong> {analisisVision.componentes.join(" · ")}</p>}
               {analisisVision.rasgosRelieve.length > 0 && <p className="mt-1"><strong>Relieves:</strong> {analisisVision.rasgosRelieve.join(" · ")}</p>}
               {analisisVision.riesgosReconstruccion.length > 0 && <p className="mt-1"><strong>Riesgos:</strong> {analisisVision.riesgosReconstruccion.join(" · ")}</p>}
