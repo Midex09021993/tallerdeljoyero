@@ -116,9 +116,9 @@ export function AsistenteImpresion3D() {
         if (!informe.valida) throw new Error("La reparación automática no pudo corregir todos los problemas. Se conserva el STL original.");
         // STLExporter recibe un Object3D (con traverse), no BufferGeometry directamente.
         const objetoExportable = new THREE.Mesh(reparada, new THREE.MeshBasicMaterial());
-        let datos: DataView | ArrayBuffer;
+        let datos: DataView<ArrayBuffer>;
         try {
-          datos = new STLExporter().parse(objetoExportable, { binary: true });
+          datos = new STLExporter().parse(objetoExportable, { binary: true }) as DataView<ArrayBuffer>;
         } finally {
           objetoExportable.material.dispose();
         }
