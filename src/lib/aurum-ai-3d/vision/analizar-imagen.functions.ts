@@ -48,7 +48,7 @@ function analizarPayload(value: unknown, modelo: string): AnalisisVisionAurum {
     riesgosReconstruccion: lista(data.riesgosReconstruccion),
     estrategia: lista(data.estrategia),
     confianza,
-    limitaciones: lista(data.limitaciones),
+    limitaciones: lista(data["limitaciones"]),
     modelo,
   };
 }
