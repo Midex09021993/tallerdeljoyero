@@ -241,6 +241,10 @@ function cerrarBucle(bucle: number[], vertices: number[], nuevas: Cara[]) {
  * autointersecciones ni espesores. Devuelve una geometría nueva.
  */
 export function repararMalla(geometria: THREE.BufferGeometry): THREE.BufferGeometry {
+  // Una malla que ya supera el preflight no debe reconstruirse: conservar su
+  // topología y coordenadas evita cambios innecesarios en esculturas correctas.
+  if (revisarMalla(geometria).valida) return geometria.clone();
+
   const soldada = soldar(geometria);
   const posicion = soldada.getAttribute("position");
   let caras = colapsarDegenerados(leerCaras(soldada), posicion);
