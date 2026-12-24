@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, ImagePlus, LoaderCircle, Sparkles } from "lucide-react";
 import * as THREE from "three";
 import { ControlCalidadSTL } from "@/components/ControlCalidadSTL";
@@ -8,13 +8,14 @@ import { repararMalla, revisarMalla } from "@/lib/aurum-ai-3d/calidad";
 import { exportarSTL, nombreBase } from "@/lib/aurum-ai-3d/malla";
 import type { OpcionesRelieve } from "@/lib/aurum-ai-3d/relieve";
 import { analizarZonasRelieve } from "@/lib/aurum-ai-3d/vision/analizar-imagen.functions";
+import type { MapaProfundidad } from "@/lib/aurum-ai-3d/profundidad";
 import type { Zona } from "@/lib/aurum-ai-3d/zonas";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Píxeles del lado mayor. Más resolución apenas añade detalle y pesa mucho más. */
 const RESOLUCION = 420;
 
-const INICIALES: OpcionesRelieve = { tamanoMm: 30, relieveMm: 4, baseMm: 1.2, volumen: 0.6, detalle: 0.6, invertir: false, talladoMm: 0.4 };
+const INICIALES: OpcionesRelieve = { tamanoMm: 30, relieveMm: 4, baseMm: 1.2, volumen: 0.6, detalle: 0.6, invertir: false, talladoMm: 0.4, pulido: 0.5 };
 
 const CONTROLES = [
   { clave: "tamanoMm", nombre: "Tamaño (lado mayor)", min: 5, max: 100, paso: 1, unidad: "mm" },
@@ -22,6 +23,7 @@ const CONTROLES = [
   { clave: "baseMm", nombre: "Grosor mínimo (base)", min: 0.5, max: 6, paso: 0.1, unidad: "mm" },
   { clave: "volumen", nombre: "Volumen redondeado", min: 0, max: 1, paso: 0.05, unidad: "" },
   { clave: "detalle", nombre: "Líneas finas", min: 0, max: 1, paso: 0.05, unidad: "" },
+  { clave: "pulido", nombre: "Pulido", min: 0, max: 1, paso: 0.05, unidad: "" },
   { clave: "talladoMm", nombre: "Esculpido por sombras", min: 0, max: 1.5, paso: 0.1, unidad: "mm" },
 ] as const;
 
@@ -59,10 +61,45 @@ type Props = {
   onElegir: (archivo: File | null) => void;
   zonas: Zona[];
   onZonas: (zonas: Zona[]) => void;
+  profundidad: MapaProfundidad | null;
+  onProfundidad: (mapa: MapaProfundidad | null) => void;
   aviso: string;
 };
 
-export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegir, zonas, onZonas, aviso }: Props) {
+export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegir, zonas, onZonas, profundidad, onProfundidad, aviso }: Props) {
+  const [estimando, setEstimando] = useState("");
+  const [errorProfundidad, setErrorProfundidad] = useState("");
+  const profundidadRef = useRef<Worker | null>(null);
+  useEffect(() => () => profundidadRef.current?.terminate(), []);
+  // Al cambiar de imagen se abandona el cálculo de la anterior.
+  useEffect(() => {
+    profundidadRef.current?.terminate();
+    setEstimando("");
+    setErrorProfundidad("");
+  }, [nombre]);
+
+  const estimarProfundidad = () => {
+    if (!recorte || estimando) return;
+    setEstimando("Preparando la IA de profundidad…");
+    setErrorProfundidad("");
+    const terminar = (mensaje: string) => {
+      setEstimando("");
+      setErrorProfundidad(mensaje);
+      worker.terminate();
+    };
+    const pixeles = leerPixeles(recorte.canvas);
+    const worker = new Worker(new URL("../workers/aurum-profundidad.worker.ts", import.meta.url), { type: "module" });
+    profundidadRef.current = worker;
+    worker.onmessage = (event) => {
+      if (event.data.type === "avance") { setEstimando(event.data.mensaje); return; }
+      if (event.data.type === "error") { terminar(event.data.mensaje); return; }
+      onProfundidad(event.data.mapa);
+      terminar("");
+    };
+    worker.onerror = () => terminar("No se pudo estimar la profundidad en este navegador.");
+    worker.postMessage({ rgba: pixeles.data, ancho: pixeles.width, alto: pixeles.height });
+  };
+
   const [opciones, setOpciones] = useState(INICIALES);
   const [pieza, setPieza] = useState<Pieza | null>(null);
   const [calculando, setCalculando] = useState<{ fraccion: number; etapa: string } | null>(null);
@@ -119,13 +156,13 @@ export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegi
           setCalculando(null);
         };
         worker.onerror = () => fallar("No se pudo crear el relieve.");
-        worker.postMessage({ rgba: pixeles.data, ancho: pixeles.width, alto: pixeles.height, opciones: { ...opciones, zonas } });
+        worker.postMessage({ rgba: pixeles.data, ancho: pixeles.width, alto: pixeles.height, opciones: { ...opciones, zonas, profundidad: profundidad ?? undefined } });
       } catch (fallo) {
         fallar(fallo instanceof Error ? fallo.message : "No se pudo crear el relieve.");
       }
     }, 350);
     return () => { window.clearTimeout(espera); worker?.terminate(); };
-  }, [recorte, opciones, zonas]);
+  }, [recorte, opciones, zonas, profundidad]);
 
   const informe = useMemo(() => (pieza ? revisarMalla(pieza.geometria) : null), [pieza]);
   const archivo = useMemo(
@@ -173,6 +210,14 @@ export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegi
             <input type="checkbox" checked={opciones.invertir} onChange={(event) => setOpciones((actual) => ({ ...actual, invertir: event.target.checked }))} className="size-4 accent-[#d8bd7b]" />
             Las zonas oscuras quedan altas
           </label>
+          <div className="mt-3 rounded-xl border border-[#d8bd7b]/25 bg-[#d8bd7b]/[.06] p-3 text-xs leading-5 text-white/70">
+            {profundidad
+              ? <><p role="status">Volumen guiado por la IA de profundidad.</p><button type="button" onClick={() => onProfundidad(null)} className="min-h-11 underline">Quitar la profundidad</button></>
+              : <button type="button" onClick={estimarProfundidad} disabled={!recorte || estimando !== ""} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d8bd7b] px-4 text-sm font-semibold text-[#17160f] disabled:opacity-45">
+                  {estimando ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}Mejorar volumen con IA
+                </button>}
+            <p className="mt-2 text-white/50" role="status">{estimando || errorProfundidad || "Calcula qué está delante y qué detrás. Se ejecuta en tu equipo y la primera vez descarga entre 27 y 99 MB."}</p>
+          </div>
           <div className="mt-3 rounded-xl border border-[#d8bd7b]/25 bg-[#d8bd7b]/[.06] p-3 text-xs leading-5 text-white/70">
             {conSesion === false
               ? <p><a href="/auth?next=/herramientas-publicas/aurum-ai-3d" className="font-semibold text-[#ead6a3] underline">Inicia sesión</a> para que Gemini decida la altura de cada elemento.</p>

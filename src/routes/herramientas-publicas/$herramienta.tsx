@@ -208,7 +208,7 @@ const paginas = {
     ],
     preguntas: [
       { pregunta: "¿AURUM AI 3D genera joyas con diamantes o engastes?", respuesta: "No. Esta herramienta está orientada a esculturas orgánicas, figuras, relieves y formas artísticas; no está diseñada para crear engastes ni alojamientos para piedras." },
-      { pregunta: "¿La imagen se envía a un servicio externo?", respuesta: "La reconstrucción del modo Imagen y el relieve se procesan localmente en el navegador. Solo si usas el botón de Gemini (con sesión iniciada), la imagen recortada se envía a Google. El navegador descarga los archivos del modelo desde Hugging Face." },
+      { pregunta: "¿La imagen se envía a un servicio externo?", respuesta: "La reconstrucción del modo Imagen y el relieve se procesan localmente en el navegador. Solo si usas el botón de Gemini (con sesión iniciada), la imagen recortada se envía a Google. El navegador descarga los archivos de los modelos (reconstrucción y, si la activas, profundidad) desde Hugging Face." },
       { pregunta: "¿El STL está listo para fabricar?", respuesta: "No necesariamente. La escala se establece durante la exportación, pero debes comprobar espesores, cierre de malla, continuidad y posibles defectos en tu software CAD." }
     ]
   },

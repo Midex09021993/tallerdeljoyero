@@ -3,7 +3,8 @@ import * as THREE from "three";
 import { pesoGramos, repararMalla, revisarMalla, soldar } from "../src/lib/aurum-ai-3d/calidad";
 import { quitarFondo } from "../src/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen } from "../src/lib/aurum-ai-3d/muestreo";
-import { generarRelieve } from "../src/lib/aurum-ai-3d/relieve";
+import { generarRelieve, pulir } from "../src/lib/aurum-ai-3d/relieve";
+import { ajustarProfundidad, prepararProfundidad } from "../src/lib/aurum-ai-3d/profundidad";
 import { leerZonas } from "../src/lib/aurum-ai-3d/zonas";
 import { afinarFrente, esculpir } from "../src/lib/aurum-ai-3d/esculpido";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
@@ -361,5 +362,50 @@ describe("AURUM AI 3D: relieve", () => {
 
   test("avisa si no hay objeto", () => {
     expect(() => generarRelieve(new Uint8ClampedArray(16 * 16 * 4), 16, 16, opciones)).toThrow();
+  });
+});
+
+describe("AURUM AI 3D: profundidad y pulido", () => {
+  const lado = 64;
+  const plano = new Uint8ClampedArray(lado * lado * 4);
+  for (let y = 4; y < 60; y += 1) for (let x = 4; x < 60; x += 1) plano.set([160, 160, 160, 255], (y * lado + x) * 4);
+
+  test("prepara la imagen en múltiplos de 14 y con la transparencia en gris", () => {
+    const entrada = prepararProfundidad(new Uint8ClampedArray(100 * 50 * 4), 100, 50);
+    expect([entrada.ancho, entrada.alto]).toEqual([518, 266]);
+    expect(entrada.datos[0]).toBeCloseTo((128 / 255 - 0.485) / 0.229, 4);
+  });
+
+  test("ajusta la profundidad a 0–1 solo dentro de la pieza", () => {
+    const mapa = { ancho: 2, alto: 1, datos: Float32Array.from([10, 30]) };
+    const salida = ajustarProfundidad(mapa, new Uint8Array([1, 1, 0, 0]), 4, 1);
+    expect(salida[0]).toBe(0);
+    expect(salida[1]).toBe(1);
+    expect(salida[3]).toBe(0);
+  });
+
+  test("lo que la profundidad marca delante queda más alto", () => {
+    // Mitad izquierda cerca (10), mitad derecha lejos (0).
+    const profundidad = { ancho: 2, alto: 1, datos: Float32Array.from([10, 0]) };
+    const geometria = generarRelieve(plano, lado, lado, { tamanoMm: 30, relieveMm: 3, baseMm: 1, volumen: 0, detalle: 0, invertir: false, profundidad, pulido: 0.5 });
+    const informe = revisarMalla(geometria);
+    expect(informe.valida).toBe(true);
+    const p = geometria.getAttribute("position");
+    let izquierda = 0, derecha = 0;
+    for (let i = 0; i < p.count; i += 2) {
+      if (p.getX(i) < -7) izquierda = Math.max(izquierda, p.getZ(i));
+      if (p.getX(i) > 7) derecha = Math.max(derecha, p.getZ(i));
+    }
+    expect(izquierda).toBeGreaterThan(derecha + 1.5);
+  });
+
+  test("el pulido quita el granulado y conserva el escalón", () => {
+    const n = 40;
+    const altura = Float32Array.from({ length: n * n }, (_, i) => (i % n < n / 2 ? 0 : 20) + (((i * 7) % 5) - 2) * 0.3);
+    pulir(altura, new Uint8Array(n * n).fill(1), n, n, 2, 2);
+    const fila = 20 * n;
+    expect(Math.abs(altura[fila + 8]!)).toBeLessThan(0.25);
+    expect(altura[fila + 30]! - altura[fila + 10]!).toBeGreaterThan(19);
+    expect(altura[fila + 20]! - altura[fila + 19]!).toBeGreaterThan(17);
   });
 });

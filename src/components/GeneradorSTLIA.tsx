@@ -12,6 +12,7 @@ import { borrarModeloGuardado, descargarModelo } from "@/lib/aurum-ai-3d/descarg
 import { quitarFondo } from "@/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen, RADIO } from "@/lib/aurum-ai-3d/muestreo";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "@/lib/aurum-ai-3d/malla";
+import type { MapaProfundidad } from "@/lib/aurum-ai-3d/profundidad";
 import type { Zona } from "@/lib/aurum-ai-3d/zonas";
 import { ModoRelieve } from "@/components/ModoRelieve";
 
@@ -252,6 +253,7 @@ export function GeneradorSTLIA() {
   const [message, setMessage] = useState("La imagen se procesa en tu navegador. Solo sale de tu equipo si usas Gemini.");
   const [malla, setMalla] = useState<Malla | null>(null);
   const [zonas, setZonas] = useState<Zona[]>([]);
+  const [profundidad, setProfundidad] = useState<MapaProfundidad | null>(null);
   const [refining, setRefining] = useState(false);
   const [dimensionTexto, setDimensionTexto] = useState("20");
   const [dimensionMm, setDimensionMm] = useState(20);
@@ -418,7 +420,7 @@ export function GeneradorSTLIA() {
     if (!["image/png", "image/jpeg", "image/webp"].includes(next.type)) { setMessage("Usa una imagen PNG, JPG o WebP."); return; }
     if (next.size > 15 * 1024 * 1024) { setMessage("La imagen debe pesar 15 MB o menos."); return; }
     cancelRefineRef.current?.();
-    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setRecorte(null); setMalla(null); setZonas([]); setStage("idle");
+    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setRecorte(null); setMalla(null); setZonas([]); setProfundidad(null); setStage("idle");
     setMessage("Imagen cargada. Revisa en el recorte que solo quede tu pieza.");
   };
 
@@ -528,7 +530,7 @@ export function GeneradorSTLIA() {
           <button type="button" onClick={() => setModo("imagen")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "imagen" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Imagen a escultura 3D</button>
           <button type="button" onClick={() => setModo("texto")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "texto" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Importar STL de CAD</button>
         </div>
-        {modo === "relieve" ? <ModoRelieve recorte={recorte} nombre={file?.name} tolerancia={tolerancia} onTolerancia={setTolerancia} onElegir={chooseFile} zonas={zonas} onZonas={setZonas} aviso={recorteFallido ? message : ""} /> : modo === "imagen" ? <><div className="mt-5 grid gap-4 md:grid-cols-[1fr_1.1fr]">
+        {modo === "relieve" ? <ModoRelieve recorte={recorte} nombre={file?.name} tolerancia={tolerancia} onTolerancia={setTolerancia} onElegir={chooseFile} zonas={zonas} onZonas={setZonas} profundidad={profundidad} onProfundidad={setProfundidad} aviso={recorteFallido ? message : ""} /> : modo === "imagen" ? <><div className="mt-5 grid gap-4 md:grid-cols-[1fr_1.1fr]">
           <div
             className="rounded-xl border border-dashed border-white/20 bg-black/20 p-4"
             onDragOver={(event) => event.preventDefault()}
