@@ -75,7 +75,7 @@ export function CentroComunicacionesGlobales() {
       if (!audienciaPermitida(item, sesion.roles)) return false;
       if (item.inicia_en && new Date(item.inicia_en).getTime() > ahora) return false;
       if (item.termina_en && new Date(item.termina_en).getTime() < ahora) return false;
-      return localStorage.getItem(`aurum-comunicado-v1:${sesion.user.id}:${item.id}`) !== "visto";
+      return true;
     });
     setComunicadoVisible(siguiente ?? null);
   }, [sesion, alertaProduccionActiva, pendientes.length, comunicados, mostrarAlertaProduccion, cierreVersion]);
@@ -87,7 +87,6 @@ export function CentroComunicacionesGlobales() {
     setMostrarAlertaProduccion(false);
   };
   const cerrarComunicado = () => {
-    if (comunicadoVisible) localStorage.setItem(`aurum-comunicado-v1:${sesion.user.id}:${comunicadoVisible.id}`, "visto");
     setComunicadoVisible(null);
     setCierreVersion((version) => version + 1);
   };
