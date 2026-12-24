@@ -102,9 +102,10 @@ export function AsistenteImpresion3D() {
     if (!archivo || reparando) return;
     setReparando(true);
     try {
-      const [{ STLLoader }, { STLExporter }] = await Promise.all([
+      const [{ STLLoader }, { STLExporter }, THREE] = await Promise.all([
         import("three/examples/jsm/loaders/STLLoader.js"),
         import("three/examples/jsm/exporters/STLExporter.js"),
+        import("three"),
       ]);
       const original = new STLLoader().parse(await archivo.arrayBuffer());
       let reparada: import("three").BufferGeometry | null = null;
@@ -112,7 +113,14 @@ export function AsistenteImpresion3D() {
         reparada = repararMalla(original);
         const informe = revisarMalla(reparada);
         if (!informe.valida) throw new Error("La reparación automática no pudo corregir todos los problemas. Se conserva el STL original.");
-        const datos = new STLExporter().parse(reparada, { binary: true });
+        // STLExporter recibe un Object3D (con traverse), no BufferGeometry directamente.
+        const objetoExportable = new THREE.Mesh(reparada, new THREE.MeshBasicMaterial());
+        let datos: DataView | ArrayBuffer;
+        try {
+          datos = new STLExporter().parse(objetoExportable, { binary: true });
+        } finally {
+          objetoExportable.material.dispose();
+        }
         const blob = new Blob([datos], { type: "model/stl" });
         const nombre = archivo.name.replace(/\\.stl$/i, "") + "-reparado.stl";
         setArchivo(new File([blob], nombre, { type: "model/stl" }));
