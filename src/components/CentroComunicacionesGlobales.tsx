@@ -138,7 +138,15 @@ export function CentroComunicacionesGlobales() {
   }
 
   if (!comunicadoVisible) return null;
-  const urlBotonSeguro = enlaceSeguro(comunicadoVisible.url_boton);
+  const esRegaloNavidad = comunicadoVisible.titulo.trim() === "Una Navidad para celebrar y brillar" ||
+    comunicadoVisible.url_boton?.includes("reclamar-regalo=navidad-2026") === true;
+  const urlBotonConfigurado = esRegaloNavidad
+    ? (comunicadoVisible.url_boton || "/mi-nube?reclamar-regalo=navidad-2026")
+    : comunicadoVisible.url_boton;
+  const etiquetaBotonConfigurada = esRegaloNavidad
+    ? (comunicadoVisible.etiqueta_boton || "Reclamar mi regalo 3D")
+    : comunicadoVisible.etiqueta_boton;
+  const urlBotonSeguro = enlaceSeguro(urlBotonConfigurado);
   const Icono = comunicadoVisible.tipo === "premio" ? Gift : comunicadoVisible.tipo === "mantenimiento" ? Bell : Megaphone;
   return (
     <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 px-3 py-4 backdrop-blur-[3px] sm:px-6">
@@ -161,7 +169,7 @@ export function CentroComunicacionesGlobales() {
         </div>}
         <div className="col-span-full flex shrink-0 items-center justify-end gap-2 border-t border-border bg-card px-4 py-3 sm:px-5 lg:row-start-3">
           <button type="button" onClick={cerrarComunicado} className="rounded-lg px-3.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-surface-muted">Entendido</button>
-          {comunicadoVisible.etiqueta_boton && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(regaloNavidadReclamado && urlBotonSeguro.includes("reclamar-regalo=navidad-2026") ? "/mi-nube?regalo=navidad-2026" : urlBotonSeguro)} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-ink-foreground">{regaloNavidadReclamado && urlBotonSeguro.includes("reclamar-regalo=navidad-2026") ? "Ver mi regalo 3D" : comunicadoVisible.etiqueta_boton}<ArrowRight className="size-3.5"/></button>}
+          {etiquetaBotonConfigurada && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(regaloNavidadReclamado && esRegaloNavidad ? "/mi-nube?regalo=navidad-2026" : urlBotonSeguro)} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-ink-foreground">{regaloNavidadReclamado && esRegaloNavidad ? "Ver mi regalo 3D" : etiquetaBotonConfigurada}<ArrowRight className="size-3.5"/></button>}
         </div>
       </div>
     </div>
