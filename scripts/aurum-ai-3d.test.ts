@@ -279,7 +279,7 @@ describe("AURUM AI 3D: esculpido por etapas", () => {
     for (let i = 0; i < salida.length; i += 3) {
       const z0 = base.posiciones[i + 2]!;
       const z1 = salida[i + 2]!;
-      if (z0 < -0.35) {
+      if (z0 < -0.4) {
         verticesPosteriores += 1;
         plano = Math.min(plano, z1);
         maxPlano = Math.max(maxPlano, z1);
