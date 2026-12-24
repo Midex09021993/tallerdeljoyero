@@ -158,6 +158,32 @@ function colapsarDegenerados(caras: Cara[], posicion: THREE.BufferAttribute | TH
   return actuales;
 }
 
+/** Normaliza el sentido exterior de cada componente cerrado de forma independiente. */
+function orientarComponentesCerrados(caras: Cara[], posicion: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+  const aristas = mapaAristas(caras);
+  const { pieza, total } = separarPiezas(caras, aristas);
+  const volumenes = new Float64Array(total);
+  const cerradas = new Uint8Array(total).fill(1);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let f = 0; f < caras.length; f += 1) {
+    const id = pieza[f]!;
+    const cara = caras[f]!;
+    a.fromBufferAttribute(posicion, cara[0]);
+    b.fromBufferAttribute(posicion, cara[1]);
+    c.fromBufferAttribute(posicion, cara[2]);
+    volumenes[id] += a.dot(b.clone().cross(c)) / 6;
+    for (let k = 0; k < 3; k += 1) {
+      if (aristas.get(arista(cara[k]!, cara[(k + 1) % 3]!))!.length !== 2) cerradas[id] = 0;
+    }
+  }
+  for (let f = 0; f < caras.length; f += 1) {
+    const id = pieza[f]!;
+    if (cerradas[id] && volumenes[id]! < -1e-12) {
+      const cara = caras[f]!;
+      [cara[1], cara[2]] = [cara[2], cara[1]];
+    }
+  }
+}
 /** Hace que las caras vecinas tengan la misma orientación. */
 function orientar(caras: Cara[]) {
   const aristas = mapaAristas(caras);
@@ -292,9 +318,7 @@ export function repararMalla(geometria: THREE.BufferGeometry): THREE.BufferGeome
   caras = caras.concat(taparAgujeros(caras, vertices));
   orientar(caras);
 
-  if (volumenFirmado(caras, new THREE.Float32BufferAttribute(vertices, 3)) < 0) {
-    for (const cara of caras) [cara[1], cara[2]] = [cara[2], cara[1]];
-  }
+  orientarComponentesCerrados(caras, new THREE.Float32BufferAttribute(vertices, 3));
 
   // Se descartan los vértices que ya no usa ninguna cara.
   const nuevo = new Map<number, number>();
