@@ -11,7 +11,7 @@ export type InformeInspeccionSTL = {
   triangulos: number;
 };
 
-type Arista = { cantidad: number; orientacion: number };
+type Arista = { cantidad: number; orientacion: number; primeraCara: number };
 
 const clavePunto = (x: number, y: number, z: number, tolerancia: number) =>
   [x, y, z].map((valor) => Math.round(valor / tolerancia)).join(",");
@@ -33,27 +33,27 @@ export function inspeccionarSTL(geometria: THREE.BufferGeometry): InformeInspecc
   const vertices = new Map<string, number>();
   const coordenadas: Array<readonly [number, number, number]> = [];
   const aristas = new Map<string, Arista>();
-  const padre: number[] = [];
-  const encontrar = (valor: number): number => {
+  const cantidadTriangulos = Math.floor(posicion.count / 3);
+  const padreCaras = Array.from({ length: cantidadTriangulos }, (_, i) => i);
+  const encontrarCara = (valor: number): number => {
     let raiz = valor;
-    while (padre[raiz] !== raiz) raiz = padre[raiz]!;
-    while (padre[valor] !== valor) {
-      const siguiente = padre[valor]!;
-      padre[valor] = raiz;
+    while (padreCaras[raiz] !== raiz) raiz = padreCaras[raiz]!;
+    while (padreCaras[valor] !== valor) {
+      const siguiente = padreCaras[valor]!;
+      padreCaras[valor] = raiz;
       valor = siguiente;
     }
     return raiz;
   };
-  const unir = (a: number, b: number) => {
-    const ra = encontrar(a), rb = encontrar(b);
-    if (ra !== rb) padre[rb] = ra;
+  const unirCaras = (a: number, b: number) => {
+    const ra = encontrarCara(a), rb = encontrarCara(b);
+    if (ra !== rb) padreCaras[rb] = ra;
   };
   const idVertice = (indice: number) => {
     const clave = clavePunto(posicion.getX(indice), posicion.getY(indice), posicion.getZ(indice), tolerancia);
     const existente = vertices.get(clave);
     if (existente !== undefined) return existente;
-    const nuevo = padre.length;
-    padre.push(nuevo);
+    const nuevo = coordenadas.length;
     coordenadas.push([posicion.getX(indice), posicion.getY(indice), posicion.getZ(indice)]);
     vertices.set(clave, nuevo);
     return nuevo;
@@ -62,8 +62,6 @@ export function inspeccionarSTL(geometria: THREE.BufferGeometry): InformeInspecc
   let volumenFirmado = 0;
   let triangulosDegenerados = 0;
   let carasConOrientacionInconsistente = 0;
-  const cantidadTriangulos = Math.floor(posicion.count / 3);
-
   for (let i = 0; i < posicion.count; i += 3) {
     const ids = [idVertice(i), idVertice(i + 1), idVertice(i + 2)];
     const a = coordenadas[ids[0]!]!;
@@ -83,13 +81,13 @@ export function inspeccionarSTL(geometria: THREE.BufferGeometry): InformeInspecc
       const hasta = ids[(lado + 1) % 3]!;
       const bajo = Math.min(desde, hasta), alto = Math.max(desde, hasta);
       const clave = `${bajo}:${alto}`;
-      const registro = aristas.get(clave) ?? { cantidad: 0, orientacion: 0 };
+      const caraActual = i / 3;
+      const registro = aristas.get(clave) ?? { cantidad: 0, orientacion: 0, primeraCara: caraActual };
+      if (registro.cantidad > 0) unirCaras(registro.primeraCara, caraActual);
       registro.cantidad++;
       registro.orientacion += desde === bajo ? 1 : -1;
       aristas.set(clave, registro);
     }
-    unir(ids[0]!, ids[1]!);
-    unir(ids[1]!, ids[2]!);
   }
 
   let bordesAbiertos = 0;
@@ -100,7 +98,7 @@ export function inspeccionarSTL(geometria: THREE.BufferGeometry): InformeInspecc
     else if (arista.orientacion !== 0) carasConOrientacionInconsistente++;
   }
   const piezas = new Set<number>();
-  for (let i = 0; i < padre.length; i++) piezas.add(encontrar(i));
+  for (let i = 0; i < cantidadTriangulos; i++) piezas.add(encontrarCara(i));
 
   return {
     volumenMm3: Math.abs(volumenFirmado),
