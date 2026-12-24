@@ -144,6 +144,18 @@ describe("AURUM AI 3D: control de calidad y reparación", () => {
     expect(informe.volumenMm3).toBeCloseTo(1000, 3);
     expect(pesoGramos(informe.volumenMm3, 15.5)).toBeCloseTo(15.5, 3);
   });
+  test("reparar conserva exactamente la geometría de una malla que ya es válida", () => {
+    const original = cubo();
+    const reparada = repararMalla(original);
+    expect(reparada).not.toBe(original);
+    expect(Array.from(reparada.getAttribute("position").array)).toEqual(
+      Array.from(original.getAttribute("position").array),
+    );
+    expect(Array.from(reparada.getIndex()!.array)).toEqual(
+      Array.from(original.getIndex()!.array),
+    );
+    expect(revisarMalla(reparada).valida).toBe(true);
+  });
   test("tapa agujeros", () => comprobarReparado(conCaras((i) => i.splice(0, 3))));
   test("tapa un agujero de una cara completa", () => comprobarReparado(conCaras((i) => i.splice(0, 6))));
   test("endereza una cara invertida", () => comprobarReparado(conCaras((i) => { [i[1], i[2]] = [i[2]!, i[1]!]; })));
