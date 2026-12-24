@@ -11,6 +11,7 @@ type Comunicado = {
   tipo: "comunicado" | "premio" | "novedad" | "mantenimiento";
   titulo: string;
   mensaje: string;
+  imagen_url: string | null;
   audiencia: "todas" | "admins" | "operarios";
   etiqueta_boton: string | null;
   url_boton: string | null;
@@ -121,7 +122,7 @@ export function CentroComunicacionesGlobales() {
           <div className="min-w-0 flex-1"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#98743c]">{comunicadoVisible.tipo === "premio" ? "Reconocimiento especial" : comunicadoVisible.tipo === "mantenimiento" ? "Aviso de servicio" : comunicadoVisible.tipo === "novedad" ? "Novedades AURUM LAB" : "Comunicado oficial"}</p><h2 id="aurum-comunicado-titulo" className="mt-1 text-xl font-semibold">{comunicadoVisible.titulo}</h2></div>
           <button type="button" onClick={cerrarComunicado} className="rounded-full p-2 text-[#6b665d] hover:bg-white/60" aria-label="Cerrar comunicado"><X className="size-5"/></button>
         </div>
-        <div className="space-y-5 p-5 sm:p-6"><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{comunicadoVisible.mensaje}</p><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={cerrarComunicado} className="rounded-xl border border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-surface-muted">Cerrar</button>{comunicadoVisible.etiqueta_boton && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(urlBotonSeguro)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-ink-foreground">{comunicadoVisible.etiqueta_boton}<ArrowRight className="size-4"/></button>}</div></div>
+        <div className="space-y-5 p-5 sm:p-6">{comunicadoVisible.imagen_url && <img src={comunicadoVisible.imagen_url} alt="" loading="lazy" decoding="async" className="max-h-[52vh] w-full rounded-xl object-contain" />}<p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{comunicadoVisible.mensaje}</p><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={cerrarComunicado} className="rounded-xl border border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-surface-muted">Cerrar</button>{comunicadoVisible.etiqueta_boton && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(urlBotonSeguro)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-ink-foreground">{comunicadoVisible.etiqueta_boton}<ArrowRight className="size-4"/></button>}</div></div>
       </div>
     </div>
   );
@@ -136,6 +137,8 @@ export function GestionComunicadosGlobales() {
   const [error, setError] = useState("");
   const [titulo, setTitulo] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const [imagen, setImagen] = useState<File | null>(null);
+  const [imagenPreview, setImagenPreview] = useState<string | null>(null);
   const [tipo, setTipo] = useState<Comunicado["tipo"]>("comunicado");
   const [audiencia, setAudiencia] = useState<Comunicado["audiencia"]>("todas");
   const [etiquetaBoton, setEtiquetaBoton] = useState("");
@@ -171,14 +174,63 @@ export function GestionComunicadosGlobales() {
     setGuardando(false);
   };
 
+  useEffect(() => {
+    if (!imagen) { setImagenPreview(null); return; }
+    const url = URL.createObjectURL(imagen);
+    setImagenPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imagen]);
+
+  async function optimizarImagenComunicado(origen: File): Promise<File> {
+    const bitmap = await createImageBitmap(origen, { imageOrientation: "from-image" });
+    try {
+      const escala = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * escala));
+      canvas.height = Math.max(1, Math.round(bitmap.height * escala));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("No se pudo preparar la imagen.");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const codificar = (tipo: string, calidad: number) => new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("No se pudo optimizar la imagen.")), tipo, calidad));
+      let blob: Blob;
+      let extension: string;
+      try {
+        blob = await codificar("image/webp", 0.84);
+        if (blob.type !== "image/webp") throw new Error("WebP no disponible");
+        extension = "webp";
+      } catch {
+        blob = await codificar("image/jpeg", 0.84);
+        extension = "jpg";
+      }
+      return new File([blob], "comunicado-" + crypto.randomUUID() + "." + extension, { type: blob.type, lastModified: Date.now() });
+    } finally { bitmap.close(); }
+  }
+
   const crearComunicado = async (event: FormEvent) => {
     event.preventDefault();
     if (!titulo.trim() || !mensaje.trim()) { setError("Escribe un título y un mensaje antes de publicar."); return; }
     if (Boolean(etiquetaBoton.trim()) !== Boolean(urlBoton.trim())) { setError("Completa tanto el texto como el enlace del botón, o deja ambos vacíos."); return; }
     if (urlBoton.trim() && !enlaceSeguro(urlBoton.trim())) { setError("El enlace debe ser una ruta interna (/) o una dirección HTTPS segura."); return; }
     setGuardando(true); setError("");
+    let imagenUrl: string | null = null;
+    try {
+      if (imagen) {
+        const optimizada = await optimizarImagenComunicado(imagen);
+        const extension = optimizada.type === "image/webp" ? "webp" : "jpg";
+        const ruta = "global/comunicados/" + crypto.randomUUID() + "." + extension;
+        const { error: subidaError } = await supabase.storage.from("catalogo-joyas").upload(ruta, optimizada, { contentType: optimizada.type, upsert: false, cacheControl: "31536000" });
+        if (subidaError) throw subidaError;
+        const { data } = supabase.storage.from("catalogo-joyas").getPublicUrl(ruta);
+        if (!data?.publicUrl) throw new Error("No se pudo obtener la URL de la imagen.");
+        imagenUrl = data.publicUrl;
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo subir la imagen.");
+      setGuardando(false);
+      return;
+    }
     const payload = {
-      titulo: titulo.trim(), mensaje: mensaje.trim(), tipo, audiencia,
+      titulo: titulo.trim(), mensaje: mensaje.trim(), imagen_url: imagenUrl, tipo, audiencia,
       etiqueta_boton: etiquetaBoton.trim() || null, url_boton: urlBoton.trim() || null,
       inicia_en: iniciaEn ? new Date(iniciaEn).toISOString() : null,
       termina_en: terminaEn ? new Date(terminaEn).toISOString() : null,
@@ -187,7 +239,7 @@ export function GestionComunicadosGlobales() {
     const { error: insertError } = await db.from("aurum_comunicados").insert(payload);
     if (insertError) setError("No se pudo publicar. Revisa que el SQL esté aplicado y que los campos sean válidos.");
     else {
-      setTitulo(""); setMensaje(""); setTipo("comunicado"); setAudiencia("todas"); setEtiquetaBoton(""); setUrlBoton(""); setIniciaEn(""); setTerminaEn("");
+      setTitulo(""); setMensaje(""); setImagen(null); setTipo("comunicado"); setAudiencia("todas"); setEtiquetaBoton(""); setUrlBoton(""); setIniciaEn(""); setTerminaEn("");
       await cargar();
     }
     setGuardando(false);
@@ -223,6 +275,7 @@ export function GestionComunicadosGlobales() {
             </div>
             <label className="block space-y-1 text-xs font-medium">Título<input value={titulo} onChange={(e)=>setTitulo(e.target.value)} maxLength={120} required placeholder="Ej. ¡Tenemos ganadores este mes!" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label>
             <label className="block space-y-1 text-xs font-medium">Mensaje<textarea value={mensaje} onChange={(e)=>setMensaje(e.target.value)} maxLength={2000} required rows={4} placeholder="Escribe el comunicado, premio, novedad o información importante…" className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label>
+            <div className="space-y-2 rounded-xl border border-border p-3"><label className="block text-xs font-semibold">Imagen del comunicado (opcional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e)=>setImagen(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:py-2 file:text-xs file:font-semibold"/></label><p className="text-[11px] text-muted-foreground">Se optimiza automáticamente a WebP, hasta 1920 px de lado mayor. Si el navegador no permite WebP, se usa JPEG optimizado.</p>{imagenPreview && <div className="flex items-start gap-3"><img src={imagenPreview} alt="Vista previa del comunicado" className="max-h-36 max-w-[55%] rounded-lg object-contain"/><button type="button" onClick={()=>setImagen(null)} className="rounded-lg border border-border px-3 py-2 text-xs">Quitar imagen</button></div>}</div>
             <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs font-medium">Texto del botón (opcional)<input value={etiquetaBoton} onChange={(e)=>setEtiquetaBoton(e.target.value)} maxLength={50} placeholder="Ver detalles" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label><label className="space-y-1 text-xs font-medium">Enlace del botón (opcional)<input value={urlBoton} onChange={(e)=>setUrlBoton(e.target.value)} placeholder="/beneficios o https://…" className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label></div>
             <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs font-medium">Mostrar desde (opcional)<input type="datetime-local" value={iniciaEn} onChange={(e)=>setIniciaEn(e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label><label className="space-y-1 text-xs font-medium">Dejar de mostrar (opcional)<input type="datetime-local" value={terminaEn} onChange={(e)=>setTerminaEn(e.target.value)} min={iniciaEn || undefined} className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"/></label></div>
             <button type="submit" disabled={guardando} className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-ink-foreground disabled:opacity-50"><Plus className="size-4"/> {guardando ? "Publicando…" : "Publicar comunicado"}</button>
