@@ -119,6 +119,7 @@ function FichaProyecto({ portada, nombre, children, portadaModo = "cover", accio
 type Categoria = "fotos" | "videos" | "documentos" | "modelos-3d" | "otros";
 type CarpetaCompartida = { id: string; propietario_participante_id: string; propietario_usuario_id: string; carpeta: string; destinatario_participante_id: string; created_at: string; destinatario_nombre?: string };
 type TallerCompartir = { id: string; nombre: string; ciudad?: string | null };
+type ReclamacionRegalo = { taller_id: string; taller_nombre: string; ciudad: string | null; reclamado_en: string; acceso_activo: boolean };
 type CarpetaRecibida = { id: string; nombre: string; propietarioNombre: string; ruta: string; archivos: ArchivoNube[]; portada: string | null; archivosCargados: boolean; cargandoArchivos: boolean };
 type ArchivoNube = {
   nombre: string;
@@ -471,6 +472,8 @@ function MiNubePage() {
   const cargaCompartidasEnCurso = useRef(false);
   const cargaCompartidasPendiente = useRef(false);
   const [anadiendoCatalogo, setAnadiendoCatalogo] = useState<string | null>(null);
+  const [reclamacionesRegalo, setReclamacionesRegalo] = useState<ReclamacionRegalo[]>([]);
+  const [cargandoReclamacionesRegalo, setCargandoReclamacionesRegalo] = useState(false);
 
   type EstadoNas = "checking" | "online" | "offline" | "misconfigured" | "not_configured" | "unknown";
   const [estadoNas, setEstadoNas] = useState<EstadoNas>("checking");
@@ -806,6 +809,40 @@ function MiNubePage() {
     } catch (cause) { toast.error(cause instanceof Error ? cause.message : "No se pudo preparar el proyecto para el catálogo."); }
     finally { setAnadiendoCatalogo(null); }
   };
+  const cargarReclamacionesRegalo = useCallback(async () => {
+    if (!sesion?.esDueno || !esFadilab) { setReclamacionesRegalo([]); return; }
+    setCargandoReclamacionesRegalo(true);
+    try {
+      const { data, error } = await (supabase.rpc as unknown as (fn: string) => Promise<{ data: ReclamacionRegalo[] | null; error: Error | null }>)("listar_reclamaciones_regalo_navidad_aurum");
+      if (error) throw error;
+      setReclamacionesRegalo(data ?? []);
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "No se pudieron cargar las reclamaciones del regalo.");
+    } finally { setCargandoReclamacionesRegalo(false); }
+  }, [sesion?.esDueno, esFadilab]);
+
+  useEffect(() => {
+    if (!usuarioId || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reclamar-regalo") !== "navidad-2026") return;
+    params.delete("reclamar-regalo");
+    const query = params.toString();
+    window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+    void (async () => {
+      try {
+        const { data, error } = await (supabase.rpc as unknown as (fn: string) => Promise<{ data: Array<{ taller_nombre: string; ya_reclamado: boolean }> | null; error: Error | null }>)("reclamar_regalo_navidad_aurum");
+        if (error) throw error;
+        const resultado = data?.[0];
+        if (!resultado) throw new Error("No se pudo confirmar la reclamación.");
+        toast.success(resultado.ya_reclamado ? "Este taller ya había reclamado el regalo. El acceso está disponible en Compartidas conmigo." : "¡Regalo reclamado! Ya tienes acceso a la carpeta en Compartidas conmigo.");
+      } catch (cause) {
+        toast.error(cause instanceof Error ? cause.message : "No se pudo reclamar el regalo.");
+      }
+    })();
+  }, [usuarioId]);
+
+  useEffect(() => { void cargarReclamacionesRegalo(); }, [cargarReclamacionesRegalo]);
+
   const cargarCompartidas = useCallback(async () => {
     if (cargaCompartidasEnCurso.current) {
       cargaCompartidasPendiente.current = true;
@@ -2298,6 +2335,18 @@ function MiNubePage() {
           )}
 
         </section>
+        {sesion?.esDueno && esFadilab && (
+          <section className="space-y-3 rounded-2xl border border-[#e7dfd0] bg-card p-4 sm:p-5" aria-label="Reclamaciones del regalo navideño">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Campaña navideña</p><h3 className="mt-1 font-display text-2xl">Talleres que reclamaron su regalo</h3><p className="mt-1 text-sm text-muted-foreground">Cada reclamación concede acceso de lectura a REGALO_NAVIDAD_AURUM_2026.</p></div>
+              <button type="button" onClick={() => void cargarReclamacionesRegalo()} disabled={cargandoReclamacionesRegalo} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold">{cargandoReclamacionesRegalo ? "Actualizando…" : "Actualizar"}</button>
+            </div>
+            <div className="flex flex-wrap gap-3 text-xs"><span className="rounded-full bg-muted px-3 py-1.5">{reclamacionesRegalo.length} reclamaciones</span><span className="rounded-full bg-emerald-500/10 px-3 py-1.5 text-emerald-700">{reclamacionesRegalo.filter((item) => item.acceso_activo).length} con acceso activo</span></div>
+            {cargandoReclamacionesRegalo && reclamacionesRegalo.length === 0 ? <p className="text-sm text-muted-foreground">Cargando reclamaciones…</p> : reclamacionesRegalo.length === 0 ? <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">Todavía no hay talleres que hayan reclamado el regalo.</p> : (
+              <div className="overflow-x-auto rounded-xl border border-border"><table className="w-full min-w-[520px] text-left text-xs"><thead className="bg-muted/50 text-muted-foreground"><tr><th className="px-3 py-2.5 font-semibold">Taller</th><th className="px-3 py-2.5 font-semibold">Ciudad</th><th className="px-3 py-2.5 font-semibold">Fecha</th><th className="px-3 py-2.5 font-semibold">Acceso</th></tr></thead><tbody>{reclamacionesRegalo.map((item) => <tr key={item.taller_id} className="border-t border-border"><td className="px-3 py-2.5 font-semibold">{item.taller_nombre}</td><td className="px-3 py-2.5 text-muted-foreground">{item.ciudad || "—"}</td><td className="px-3 py-2.5 text-muted-foreground">{new Date(item.reclamado_en).toLocaleString("es-PE")}</td><td className="px-3 py-2.5"><span className={item.acceso_activo ? "text-emerald-700" : "text-red-600"}>{item.acceso_activo ? "Activo" : "Revocado"}</span></td></tr>)}</tbody></table></div>
+            )}
+          </section>
+        )}
         <section className="space-y-4" aria-label="Carpetas compartidas conmigo">
           <div className="flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Colaboración</p><h3 className="mt-1 font-display text-2xl">Compartidas conmigo</h3><p className="mt-1 text-sm text-muted-foreground">Carpetas originales de otros talleres, sin duplicar archivos.</p></div><button type="button" onClick={() => void cargarCompartidas()} disabled={cargandoCompartidas} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold">{cargandoCompartidas ? "Actualizando…" : "Actualizar"}</button></div>
           {cargandoCompartidas && carpetasRecibidas.length === 0 ? <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">Buscando carpetas compartidas…</p> : carpetasRecibidas.length === 0 ? <div className="rounded-2xl border border-dashed border-border p-6 text-center"><Folder className="mx-auto size-6 text-muted-foreground" /><p className="mt-2 text-sm font-medium">Todavía no tienes carpetas compartidas</p><p className="mt-1 text-xs text-muted-foreground">Cuando otro taller comparta una carpeta contigo, aparecerá aquí.</p></div> : (
