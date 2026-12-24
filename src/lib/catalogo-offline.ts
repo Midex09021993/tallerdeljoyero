@@ -232,6 +232,33 @@ export async function borrarCatalogoOffline(userId: string, participanteId: stri
  * Busca el snapshot más reciente del usuario autenticado. La ruta offline
  * sigue comprobando la identidad Auth local antes de mostrarlo.
  */
+export async function leerCatalogosOfflineUsuario(
+  userId: string,
+  now = Date.now(),
+): Promise<CatalogoOfflineSnapshot[]> {
+  const db = await openDatabase();
+  try {
+    const snapshots = await new Promise<StoredCatalog[]>((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, "readonly");
+      const request = transaction.objectStore(STORE_NAME).getAll();
+      request.onsuccess = () => resolve((request.result ?? []) as StoredCatalog[]);
+      request.onerror = () => reject(request.error ?? new Error("No se pudieron consultar los catálogos offline."));
+    });
+    return snapshots
+      .filter((snapshot) => snapshot.userId === userId && typeof snapshot.participanteId === "string")
+      .filter((snapshot) => {
+        const age = now - snapshot.validatedAt;
+        return Number.isFinite(snapshot.validatedAt) && age >= 0 && age <= VIGENCIA_MS;
+      })
+      .sort((a, b) => b.validatedAt - a.validatedAt)
+      .map(({ userId: ownerId, participanteId, validatedAt, products }) => ({
+        userId: ownerId, participanteId, validatedAt, products,
+      }));
+  } finally {
+    db.close();
+  }
+}
+
 export async function leerUltimoCatalogoOffline(
   userId: string,
   now = Date.now(),
