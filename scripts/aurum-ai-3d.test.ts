@@ -87,6 +87,28 @@ describe("AURUM AI 3D: muestreo", () => {
     return d;
   };
 
+  test("detecta un relieve pequeño situado entre los vértices gruesos", async () => {
+    const paso = (2 * 0.87) / 40;
+    const centro = -0.87 + 20.5 * paso;
+    const radio = 0.025;
+    let evaluados = 0;
+    const { campo, lado, nivel } = await muestrearVolumen(
+      async (p) => {
+        evaluados += p.length / 3;
+        const d = new Float32Array(p.length / 3);
+        for (let i = 0; i < d.length; i += 1) {
+          const distancia = Math.hypot(p[i * 3]! - centro, p[i * 3 + 1]! - centro, p[i * 3 + 2]! - centro);
+          d[i] = 25 * Math.exp(150 * (radio - distancia));
+        }
+        return d;
+      },
+      { celdas: 40, factor: 2, umbral: 25, lote: 4096 },
+    );
+    const malla = extraerSuperficie(campo, lado, nivel);
+    expect(malla).not.toBeNull();
+    expect(analizarMalla(malla!, 10).aristasAbiertas).toBe(0);
+    expect(evaluados).toBeLessThan(lado ** 3 * 0.6);
+  });
   test("la pasada fina da una superficie precisa y cerrada calculando menos puntos", async () => {
     let evaluados = 0;
     const { campo, lado, nivel } = await muestrearVolumen(
