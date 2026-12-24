@@ -38,15 +38,15 @@ function lista(value: unknown, maxItems = 12): string[] {
 function analizarPayload(value: unknown, modelo: string): AnalisisVisionAurum {
   if (!value || typeof value !== "object") throw new Error("Gemini no devolvió un análisis estructurado.");
   const data = value as Record<string, unknown>;
-  const confianza = data.confianza === "alta" || data.confianza === "media" ? data.confianza : "baja";
-  const tipoObjeto = texto(data.tipoObjeto, 120);
+  const confianza = data["confianza"] === "alta" || data["confianza"] === "media" ? data["confianza"] : "baja";
+  const tipoObjeto = texto(data["tipoObjeto"], 120);
   if (!tipoObjeto) throw new Error("El análisis visual no identificó el tipo de objeto.");
   return {
     tipoObjeto,
-    componentes: lista(data.componentes),
-    rasgosRelieve: lista(data.rasgosRelieve),
-    riesgosReconstruccion: lista(data.riesgosReconstruccion),
-    estrategia: lista(data.estrategia),
+    componentes: lista(data["componentes"]),
+    rasgosRelieve: lista(data["rasgosRelieve"]),
+    riesgosReconstruccion: lista(data["riesgosReconstruccion"]),
+    estrategia: lista(data["estrategia"]),
     confianza,
     limitaciones: lista(data["limitaciones"]),
     modelo,
