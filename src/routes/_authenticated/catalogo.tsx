@@ -349,6 +349,7 @@ function CatalogoPage() {
           await guardarCatalogoOffline({
             userId: sesion.user.id,
             participanteId: sesion.participante.id,
+            participanteNombre: sesion.participante.nombre,
             products: rows,
             validatedAt: Date.now(),
           });
