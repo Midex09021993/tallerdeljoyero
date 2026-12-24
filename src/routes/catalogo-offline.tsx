@@ -98,7 +98,7 @@ function CatalogoOfflinePage() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {catalogos.map((copia) => (
                 <button key={copia.participanteId} type="button" onClick={() => { setSnapshot(copia); setEstado("disponible"); }} className="rounded-2xl border border-border bg-card p-4 text-left transition hover:border-amber-600">
-                  <span className="block font-semibold">Joyería · {copia.participanteId.slice(0, 8)}</span>
+                  <span className="block font-semibold">{copia.participanteNombre || ("Joyería · " + copia.participanteId.slice(0, 8))}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">{copia.products.length} modelos · validado {new Date(copia.validatedAt).toLocaleString("es-PE")}</span>
                 </button>
               ))}
