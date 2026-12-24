@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { pesoGramos, repararMalla, revisarMalla, soldar } from "../src/lib/aurum-ai-3d/calidad";
 import { quitarFondo } from "../src/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen } from "../src/lib/aurum-ai-3d/muestreo";
-import { esculpirDetalle } from "../src/lib/aurum-ai-3d/detalle";
+import { afinarFrente, esculpir } from "../src/lib/aurum-ai-3d/esculpido";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
 
 const LADO = 40;
@@ -175,37 +175,72 @@ describe("AURUM AI 3D: control de calidad y reparación", () => {
   });
 });
 
-describe("AURUM AI 3D: tallado de detalles", () => {
-  // Foto con franjas verticales sobre fondo transparente.
-  const foto = () => {
-    const rgba = new Uint8ClampedArray(128 * 128 * 4);
-    for (let y = 8; y < 120; y += 1)
-      for (let x = 8; x < 120; x += 1) rgba.set(Math.floor(x / 6) % 2 ? [220, 220, 220, 255] : [90, 90, 90, 255], (y * 128 + x) * 4);
-    return { rgba, ancho: 128, alto: 128 };
-  };
-  const esfera = () => soldar(new THREE.SphereGeometry(0.5, 96, 64));
-  const radios = (g: THREE.BufferGeometry, frente: boolean) => {
-    const p = g.getAttribute("position");
-    const salida: number[] = [];
-    for (let i = 0; i < p.count; i += 1) {
-      const z = p.getZ(i);
-      if (frente ? z > 0.35 : z < -0.2) salida.push(Math.hypot(p.getX(i), p.getY(i), z));
+describe("AURUM AI 3D: esculpido por etapas", () => {
+  // Esfera con un relieve conocido, fotografiada con una luz lateral.
+  const R = 0.5, N = 256;
+  const altura = (x: number, y: number) =>
+    Math.sqrt(Math.max(0, R * R - x * x - y * y)) +
+    0.018 * Math.sin(x * 28) * Math.sin(y * 22) * Math.max(0, 1 - (x * x + y * y) / (0.42 * 0.42));
+  function foto() {
+    const rgba = new Uint8ClampedArray(N * N * 4);
+    for (let j = 0; j < N; j += 1) {
+      for (let i = 0; i < N; i += 1) {
+        const u = ((i + 0.5) / N - 0.5) * 0.56, v = (0.5 - (j + 0.5) / N) * 0.56;
+        let x = 0, y = 0, z = 0.4;
+        for (let k = 0; k < 12; k += 1) { x = u * (1.9 - z); y = v * (1.9 - z); z = altura(x, y); }
+        if (x * x + y * y > R * R * 0.995) continue;
+        const e = 1e-4;
+        const p = (altura(x + e, y) - altura(x - e, y)) / (2 * e), q = (altura(x, y + e) - altura(x, y - e)) / (2 * e);
+        const s = 255 * Math.max(0, 0.2 + (0.35 * p - 0.45 * q + 0.6) / Math.hypot(p, q, 1));
+        rgba.set([s, s, s, 255], (j * N + i) * 4);
+      }
     }
-    return Math.max(...salida) - Math.min(...salida);
+    return { rgba, ancho: N, alto: N };
+  }
+  const lisa = () => {
+    const g = soldar(new THREE.SphereGeometry(R, 120, 96));
+    return { posiciones: new Float32Array(g.getAttribute("position").array), indices: new Uint32Array(g.getIndex()!.array) };
+  };
+  const error = (p: Float32Array) => {
+    let suma = 0, n = 0;
+    for (let i = 0; i < p.length; i += 3) {
+      const x = p[i]!, y = p[i + 1]!, z = p[i + 2]!;
+      if (z < 0.2 || x * x + y * y > 0.38 * 0.38) continue;
+      suma += (z - altura(x, y)) ** 2;
+      n += 1;
+    }
+    return Math.sqrt(suma / n);
+  };
+  const malla = (p: Float32Array, i: Uint32Array) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(p.slice(), 3));
+    g.setIndex(new THREE.BufferAttribute(i, 1));
+    return g;
   };
 
-  test("talla el frente, deja la espalda y mantiene la malla cerrada", () => {
-    const base = esfera();
-    const tallada = esculpirDetalle(base, foto(), 0.02);
-    expect(radios(tallada, true)).toBeGreaterThan(0.02);
-    expect(radios(tallada, false)).toBeLessThan(0.006);
-    expect(tallada.getIndex()!.count).toBe(base.getIndex()!.count);
-    expect(revisarMalla(tallada.clone().scale(20, 20, 20)).bordesAbiertos).toBe(0);
-    expect(radios(base, true)).toBeLessThan(0.001);
+  test("se acerca a la forma real y la malla sigue cerrada", () => {
+    const base = lisa();
+    const salida = esculpir({ ...base, foto: foto(), profundidad: 0.03 });
+    expect(error(salida.posiciones)).toBeLessThan(error(base.posiciones) * 0.75);
+    expect(salida.indices.length).toBeGreaterThan(base.indices.length);
+    const informe = revisarMalla(malla(salida.posiciones, salida.indices).scale(20, 20, 20));
+    expect(informe.bordesAbiertos).toBe(0);
+    expect(informe.noManifold).toBe(0);
+    expect(informe.carasInvertidas).toBe(0);
+  }, 30_000);
+
+  test("afinar el frente conserva la superficie cerrada", () => {
+    const { posiciones, indices } = lisa();
+    const fina = afinarFrente(posiciones, indices);
+    const informe = revisarMalla(malla(fina.posiciones, fina.indices).scale(20, 20, 20));
+    expect(informe.valida).toBe(true);
+    expect(informe.piezas).toBe(1);
   });
 
   test("con profundidad cero no cambia nada", () => {
-    const base = esfera();
-    expect(Array.from(esculpirDetalle(base, foto(), 0).getAttribute("position").array)).toEqual(Array.from(base.getAttribute("position").array));
+    const base = lisa();
+    const salida = esculpir({ ...base, foto: foto(), profundidad: 0 });
+    expect(salida.posiciones).toEqual(base.posiciones);
+    expect(salida.indices).toEqual(base.indices);
   });
 });
