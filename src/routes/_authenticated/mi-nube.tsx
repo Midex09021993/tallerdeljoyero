@@ -2395,8 +2395,28 @@ function MiNubePage() {
                 <button type="button" aria-label="Cerrar ficha" title="Cerrar ficha" onClick={() => setProyectoAbierto(null)} className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-4" /></button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                {recibida.nombre === "REGALO_NAVIDAD_AURUM_2026" && (
-                  <section className="mb-3 overflow-hidden rounded-2xl border border-[#d8c39b]/60 bg-gradient-to-br from-[#fbf8f0] via-[#f7f1e4] to-[#eee3cd]">
+                {recibida.nombre === "REGALO_NAVIDAD_AURUM_2026" ? (
+                  <section className="overflow-hidden rounded-2xl border border-[#d8c39b]/60 bg-gradient-to-br from-[#fbf8f0] via-[#f7f1e4] to-[#eee3cd]">
+                    {recibida.portada ? (
+                      <div className="relative h-64 overflow-hidden bg-[#e9e0d0] sm:h-[340px]">
+                        <img src={recibida.portada} alt="Imagen del regalo navideño de AURUM LAB" className="h-full w-full object-cover" loading="eager" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#182522]/35 via-transparent to-transparent" />
+                        <span className="absolute bottom-3 left-3 rounded-full border border-white/40 bg-[#17231f]/65 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#fff5df] backdrop-blur-sm">Obsequio especial · AURUM LAB</span>
+                      </div>
+                    ) : (
+                      <div className="flex h-64 items-center justify-center bg-[#e9e0d0] px-6 text-center sm:h-[340px]">
+                        <p className="text-sm text-[#756b58]">{recibida.cargandoArchivos ? "Preparando la imagen de tu regalo…" : "La imagen del regalo se está preparando."}</p>
+                      </div>
+                    )}
+                    <div className="p-5 text-center sm:p-6">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#98733b]">Un detalle para ti</p>
+                      <h5 className="mt-1 font-display text-xl font-semibold text-[#29332f] sm:text-2xl">Tu regalo ya está en Mi Nube</h5>
+                      <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-[#66665e] sm:text-sm">Puedes revisarlo cuando quieras. Ya lo hemos compartido contigo y está disponible en <strong className="font-semibold text-[#39443e]">Mi Nube → Archivos compartidos conmigo</strong>.</p>
+                    </div>
+                  </section>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2">
+                    {recibida.archivos.map((archivo) => <div key={archivo.ruta} className="rounded-xl border border-border/70 bg-background p-3 transition-colors hover:border-border">
                     {recibida.portada && (
                       <div className="relative h-44 overflow-hidden bg-[#e9e0d0] sm:h-56">
                         <img src={recibida.portada} alt="Imagen de presentación del regalo navideño de AURUM LAB" className="h-full w-full object-cover" loading="eager" />
@@ -2450,7 +2470,8 @@ function MiNubePage() {
                               <button type="button" onClick={() => void abrirArchivo(archivo)} className="rounded-lg border border-border/80 bg-background px-2.5 py-2 text-[11px] font-medium hover:border-gold/45">Abrir / descargar</button>
                             </div>
                           </div>)}
-                </div>
+                  </div>
+                )}
               </div>
             </section>
             </div>
