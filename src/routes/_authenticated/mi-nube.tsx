@@ -2417,59 +2417,39 @@ function MiNubePage() {
                 ) : (
                   <div className="grid grid-cols-1 gap-2">
                     {recibida.archivos.map((archivo) => <div key={archivo.ruta} className="rounded-xl border border-border/70 bg-background p-3 transition-colors hover:border-border">
-                    {recibida.portada && (
-                      <div className="relative h-44 overflow-hidden bg-[#e9e0d0] sm:h-56">
-                        <img src={recibida.portada} alt="Imagen de presentación del regalo navideño de AURUM LAB" className="h-full w-full object-cover" loading="eager" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#182522]/55 via-transparent to-transparent" />
-                        <span className="absolute bottom-3 left-3 rounded-full border border-white/40 bg-[#17231f]/65 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#fff5df] backdrop-blur-sm">Obsequio especial · AURUM LAB</span>
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted/70 text-muted-foreground">{archivo.categoria === "fotos" ? <ImageIcon className="size-4" /> : archivo.categoria === "modelos-3d" ? <Box className="size-4" /> : archivo.categoria === "documentos" ? <FileText className="size-4" /> : <FileIcon className="size-4" />}</div>
+                        <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{etiquetaTipoArchivo(archivo.nombre)}</p><p className="mt-1 text-[10px] text-muted-foreground">{etiquetaTamano(archivo.bytes)}</p></div>
                       </div>
-                    )}
-                    <div className="p-4 sm:p-5">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#98733b]">Tu regalo ya está disponible</p>
-                      <h5 className="mt-1 font-display text-xl font-semibold text-[#29332f] sm:text-2xl">Ya lo tienes en tu Mi Nube</h5>
-                      <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#66665e] sm:text-sm">Hemos compartido estos archivos contigo. Los encontrarás también en <strong className="font-semibold text-[#39443e]">Mi Nube → Archivos compartidos conmigo</strong>. Puedes revisar los diseños, visualizar los modelos 3D e inspeccionar los archivos para impresión.</p>
-                      <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] font-medium text-[#75613e]">
-                        <span className="rounded-full border border-[#d4c29e] bg-white/65 px-2.5 py-1">Acceso compartido</span>
-                        <span className="rounded-full border border-[#d4c29e] bg-white/65 px-2.5 py-1">Solo lectura</span>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {archivo.categoria === "fotos" && <button type="button" disabled={anadiendoCatalogo === archivo.ruta} onClick={() => void anadirImagenAlCatalogo(archivo)} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17] disabled:opacity-50">{anadiendoCatalogo === archivo.ruta ? "Preparando imagen…" : "Añadir a mi catálogo"}</button>}
+                        {archivo.categoria === "documentos" && archivo.nombre.toLowerCase().endsWith(".pdf") && archivo.origen === "supabase" && <button type="button" disabled={anadiendoCatalogo !== null} onClick={async () => { if (!participanteId || !usuarioId) { toast.error("No se encontró tu taller activo."); return; } setAnadiendoCatalogo(archivo.ruta); try { const { data: signed, error: signedError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (signedError || !signed?.signedUrl) throw signedError ?? new Error("No se pudo leer el PDF compartido."); const response = await fetch(signed.signedUrl); if (!response.ok) throw new Error("No se pudo descargar el PDF compartido."); const blob = await response.blob(); if (blob.size > 10 * 1024 * 1024) throw new Error("El PDF supera el límite de 10 MB para análisis con IA."); const destino = `${participanteId}/${usuarioId}/compartidos/${crypto.randomUUID()}-${nombreSeguro(nombreVisible(archivo.nombre))}`; const { error: uploadError } = await supabase.storage.from(BUCKET).upload(destino, blob, { contentType: "application/pdf", upsert: false }); if (uploadError) throw uploadError; await anadirImagenAlCatalogo(null, undefined, { ...archivo, ruta: destino, origen: "supabase" }); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "No se pudo preparar el PDF compartido para el catálogo."); } finally { setAnadiendoCatalogo(null); } }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17] disabled:opacity-50">{anadiendoCatalogo === archivo.ruta ? "Preparando PDF…" : "Analizar PDF con IA / catálogo"}</button>}
+                        {archivo.nombre.toLowerCase().endsWith(".stl") && <button type="button" onClick={async () => { const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (urlError || !data?.signedUrl) { toast.error("No se pudo preparar el STL para el visor."); return; } const destino = new URL("/herramientas", window.location.origin); destino.searchParams.set("archivoUrl", data.signedUrl); destino.searchParams.set("archivoNombre", nombreVisible(archivo.nombre)); destino.searchParams.set("archivoRuta", archivo.ruta); destino.searchParams.set("proyectoNombre", archivo.carpeta); destino.searchParams.set("herramienta", "peso"); window.location.assign(destino.toString()); }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17]">Abrir en Visualizador y peso 3D</button>}
+                        {archivo.nombre.toLowerCase().endsWith(".stl") && <button type="button" onClick={async () => { const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (urlError || !data?.signedUrl) { toast.error("No se pudo preparar el STL para inspección."); return; } const destino = new URL("/herramientas", window.location.origin); destino.searchParams.set("archivoUrl", data.signedUrl); destino.searchParams.set("archivoNombre", nombreVisible(archivo.nombre)); destino.searchParams.set("asistente", "1"); window.location.assign(destino.toString()); }} className="rounded-lg border border-gold/50 bg-gold/[0.08] px-2.5 py-2 text-[11px] font-semibold hover:bg-gold/[0.14]">Inspeccionar para impresión 3D</button>}
+                        {archivo.origen === "supabase" && [".3dm", ".glb", ".stl", ".obj", ".fbx"].some((ext) => archivo.nombre.toLowerCase().endsWith(ext)) && <button type="button" onClick={async () => {
+                          try {
+                            const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 600);
+                            if (urlError || !data?.signedUrl) throw urlError ?? new Error("No se pudo preparar el modelo para Aurum Render.");
+                            const rutaCarpeta = archivo.ruta.slice(0, archivo.ruta.lastIndexOf("/"));
+                            const es3dm = archivo.nombre.toLowerCase().endsWith(".3dm");
+                            const [{ data: glbData }, { data: configuracionData }] = es3dm ? await Promise.all([
+                              supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/01-modelo.glb`, 600),
+                              supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/02-configuracion-aurum.json`, 600),
+                            ]) : [{ data: null }, { data: null }];
+                            sessionStorage.setItem("aurum-render-archivo-pendiente", JSON.stringify({
+                              url: data.signedUrl, glbUrl: glbData?.signedUrl ?? null,
+                              configuracionUrl: configuracionData?.signedUrl ?? null,
+                              nombre: nombreVisible(archivo.nombre), rutaArchivoOriginal: archivo.ruta,
+                              rutaCarpeta, archivoTamano: archivo.bytes,
+                            }));
+                            window.location.assign("/aurum-render?desde-mi-nube=1");
+                          } catch (cause) {
+                            toast.error(cause instanceof Error ? cause.message : "No se pudo abrir el modelo en Aurum Render.");
+                          }
+                        }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17]">Abrir en Aurum Render</button>}
+                        <button type="button" onClick={() => void abrirArchivo(archivo)} className="rounded-lg border border-border/80 bg-background px-2.5 py-2 text-[11px] font-medium hover:border-gold/45">Abrir / descargar</button>
                       </div>
-                    </div>
-                  </section>
-                )}
-                <div className="grid grid-cols-1 gap-2">
-                          {recibida.archivos.map((archivo) => <div key={archivo.ruta} className="rounded-xl border border-border/70 bg-background p-3 transition-colors hover:border-border">
-                            <div className="flex min-w-0 items-start gap-2.5">
-                              <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted/70 text-muted-foreground">{archivo.categoria === "fotos" ? <ImageIcon className="size-4" /> : archivo.categoria === "modelos-3d" ? <Box className="size-4" /> : archivo.categoria === "documentos" ? <FileText className="size-4" /> : <FileIcon className="size-4" />}</div>
-                              <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{etiquetaTipoArchivo(archivo.nombre)}</p><p className="mt-1 text-[10px] text-muted-foreground">{etiquetaTamano(archivo.bytes)}</p></div>
-                            </div>
-                            <div className="mt-3 flex flex-wrap gap-1.5">
-                              {archivo.categoria === "fotos" && <button type="button" disabled={anadiendoCatalogo === archivo.ruta} onClick={() => void anadirImagenAlCatalogo(archivo)} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17] disabled:opacity-50">{anadiendoCatalogo === archivo.ruta ? "Preparando imagen…" : "Añadir a mi catálogo"}</button>}
-                              {archivo.categoria === "documentos" && archivo.nombre.toLowerCase().endsWith(".pdf") && archivo.origen === "supabase" && <button type="button" disabled={anadiendoCatalogo !== null} onClick={async () => { if (!participanteId || !usuarioId) { toast.error("No se encontró tu taller activo."); return; } setAnadiendoCatalogo(archivo.ruta); try { const { data: signed, error: signedError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (signedError || !signed?.signedUrl) throw signedError ?? new Error("No se pudo leer el PDF compartido."); const response = await fetch(signed.signedUrl); if (!response.ok) throw new Error("No se pudo descargar el PDF compartido."); const blob = await response.blob(); if (blob.size > 10 * 1024 * 1024) throw new Error("El PDF supera el límite de 10 MB para análisis con IA."); const destino = `${participanteId}/${usuarioId}/compartidos/${crypto.randomUUID()}-${nombreSeguro(nombreVisible(archivo.nombre))}`; const { error: uploadError } = await supabase.storage.from(BUCKET).upload(destino, blob, { contentType: "application/pdf", upsert: false }); if (uploadError) throw uploadError; await anadirImagenAlCatalogo(null, undefined, { ...archivo, ruta: destino, origen: "supabase" }); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "No se pudo preparar el PDF compartido para el catálogo."); } finally { setAnadiendoCatalogo(null); } }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17] disabled:opacity-50">{anadiendoCatalogo === archivo.ruta ? "Preparando PDF…" : "Analizar PDF con IA / catálogo"}</button>}
-                              {archivo.nombre.toLowerCase().endsWith(".stl") && <button type="button" onClick={async () => { const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (urlError || !data?.signedUrl) { toast.error("No se pudo preparar el STL para el visor."); return; } const destino = new URL("/herramientas", window.location.origin); destino.searchParams.set("archivoUrl", data.signedUrl); destino.searchParams.set("archivoNombre", nombreVisible(archivo.nombre)); destino.searchParams.set("archivoRuta", archivo.ruta); destino.searchParams.set("proyectoNombre", archivo.carpeta); destino.searchParams.set("herramienta", "peso"); window.location.assign(destino.toString()); }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17]">Abrir en Visualizador y peso 3D</button>}
-                              {archivo.nombre.toLowerCase().endsWith(".stl") && <button type="button" onClick={async () => { const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60); if (urlError || !data?.signedUrl) { toast.error("No se pudo preparar el STL para inspección."); return; } const destino = new URL("/herramientas", window.location.origin); destino.searchParams.set("archivoUrl", data.signedUrl); destino.searchParams.set("archivoNombre", nombreVisible(archivo.nombre)); destino.searchParams.set("asistente", "1"); window.location.assign(destino.toString()); }} className="rounded-lg border border-gold/50 bg-gold/[0.08] px-2.5 py-2 text-[11px] font-semibold hover:bg-gold/[0.14]">Inspeccionar para impresión 3D</button>}
-                              {archivo.origen === "supabase" && [".3dm", ".glb", ".stl", ".obj", ".fbx"].some((ext) => archivo.nombre.toLowerCase().endsWith(ext)) && <button type="button" onClick={async () => {
-                                try {
-                                  const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 600);
-                                  if (urlError || !data?.signedUrl) throw urlError ?? new Error("No se pudo preparar el modelo para Aurum Render.");
-                                  const rutaCarpeta = archivo.ruta.slice(0, archivo.ruta.lastIndexOf("/"));
-                                  const es3dm = archivo.nombre.toLowerCase().endsWith(".3dm");
-                                  const [{ data: glbData }, { data: configuracionData }] = es3dm ? await Promise.all([
-                                    supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/01-modelo.glb`, 600),
-                                    supabase.storage.from(BUCKET).createSignedUrl(`${rutaCarpeta}/02-configuracion-aurum.json`, 600),
-                                  ]) : [{ data: null }, { data: null }];
-                                  sessionStorage.setItem("aurum-render-archivo-pendiente", JSON.stringify({
-                                    url: data.signedUrl, glbUrl: glbData?.signedUrl ?? null,
-                                    configuracionUrl: configuracionData?.signedUrl ?? null,
-                                    nombre: nombreVisible(archivo.nombre), rutaArchivoOriginal: archivo.ruta,
-                                    rutaCarpeta, archivoTamano: archivo.bytes,
-                                  }));
-                                  window.location.assign("/aurum-render?desde-mi-nube=1");
-                                } catch (cause) {
-                                  toast.error(cause instanceof Error ? cause.message : "No se pudo abrir el modelo en Aurum Render.");
-                                }
-                              }} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/[0.10] px-2.5 py-2 text-[11px] font-semibold hover:bg-[#c5a15d]/[0.17]">Abrir en Aurum Render</button>}
-                              <button type="button" onClick={() => void abrirArchivo(archivo)} className="rounded-lg border border-border/80 bg-background px-2.5 py-2 text-[11px] font-medium hover:border-gold/45">Abrir / descargar</button>
-                            </div>
-                          </div>)}
+                    </div>)}
                   </div>
                 )}
               </div>
