@@ -13,6 +13,7 @@ import { AurumStoresSolicitudIntegracionDialog } from "@/components/AurumStoresS
 import { AurumStoresMisSolicitudes } from "@/components/AurumStoresMisSolicitudes";
 import { useSesion } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { guardarCatalogoOffline } from "@/lib/catalogo-offline";
 
 export const Route = createFileRoute("/_authenticated/catalogo")({
   head: () => ({
@@ -340,7 +341,22 @@ function CatalogoPage() {
         .select("id, codigo, nombre, slug, categoria, descripcion, imagen_principal_url, galeria, video_url, aurum_render_url, precio_desde, moneda, publicado, destacado, orden, metal_principal, peso_gramos, piedras, medidas, talla, tecnica, acabado, disponibilidad, tiempo_fabricacion_dias, ficha_tecnica_url, mostrar_precio, mostrar_ficha_tecnica, notas_internas, opciones_compra")
         .eq("participante_id", sesion!.participante!.id).order("orden", { ascending: true }).order("nombre", { ascending: true });
       if (error) throw error;
-      return (data ?? []) as ProductoRow[];
+      const rows = (data ?? []) as ProductoRow[];
+      // El snapshot se guarda sólo después de una respuesta online satisfactoria
+      // para la sesión y el participante que ya resolvió el guard autenticado.
+      if (sesion?.user.id && sesion.participante?.id) {
+        try {
+          await guardarCatalogoOffline({
+            userId: sesion.user.id,
+            participanteId: sesion.participante.id,
+            products: rows,
+            validatedAt: Date.now(),
+          });
+        } catch (offlineError) {
+          console.warn("[catalogo-offline] No se pudo actualizar la copia local:", offlineError);
+        }
+      }
+      return rows;
     },
     staleTime: 30_000,
   });
