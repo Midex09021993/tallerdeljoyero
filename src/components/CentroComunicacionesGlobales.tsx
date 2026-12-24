@@ -56,7 +56,10 @@ export function CentroComunicacionesGlobales() {
   }, [sesion?.user?.id, claveComunicado]);
 
   useEffect(() => {
-    if (!sesion?.user?.id || !comunicados.some((item) => item.url_boton?.includes("reclamar-regalo=navidad-2026"))) {
+    if (!sesion?.user?.id || !comunicados.some((item) =>
+      item.titulo.trim() === "Una Navidad para celebrar y brillar" ||
+      item.url_boton?.includes("reclamar-regalo=navidad-2026")
+    )) {
       setRegaloNavidadReclamado(false);
       return;
     }
