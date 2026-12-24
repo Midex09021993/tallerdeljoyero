@@ -210,7 +210,9 @@ async function reconstruct(source: HTMLCanvasElement, factor: number, report: Re
       surface = extraerSuperficie(reducido, mitad, nivel);
     }
     if (!surface) throw new Error("No se encontró una superficie utilizable. Prueba una imagen con el objeto más aislado y revisa la vista del recorte.");
-    const limpia = conservarCuerpoPrincipal(surface);
+    // En escultura se preservan todos los componentes: los detalles pequeños pueden ser legítimos.
+    // El control de calidad informa después de las piezas desconectadas, sin borrarlas a ciegas.
+    const limpia = conservarCuerpoPrincipal(surface, { conservarTodos: true });
     surface.dispose();
     return limpia;
   } finally {
