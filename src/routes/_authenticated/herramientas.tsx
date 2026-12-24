@@ -8,6 +8,7 @@ import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { CalculadoraYeso } from "@/components/CalculadoraYesoAgua";
 import { CalculadoraPesoGemas } from "@/components/CalculadoraPesoGemas";
 import { AsistenteImpresion3D } from "@/components/AsistenteImpresion3D";
+import { GeneradorSTLIA } from "@/components/GeneradorSTLIA";
 import { AurumArchitectureExplorer } from "@/components/aurum/AurumArchitectureExplorer";
 import { AurumParamsManager } from "@/components/AurumParamsManager";
 import { useSesion } from "@/lib/auth";
@@ -31,6 +32,7 @@ type HerramientaInterna =
   | "gemas"
   | "tallas"
   | "impresion"
+  | "aurum-ai-3d"
   | "parametros"
   | null;
 
@@ -120,6 +122,7 @@ function HerramientasPage() {
     gemas: "Calculadora de peso de gemas",
     tallas: "Conversor de tallas de anillo",
     impresion: "Asistente de impresión 3D",
+    "aurum-ai-3d": "AURUM AI 3D · Escultura digital",
     parametros: "AURUM PARAMS · Gestor de parámetros",
   };
 
@@ -130,6 +133,7 @@ function HerramientasPage() {
     { id: "gemas" as const, titulo: "Peso de gemas", Icono: CircleDot },
     { id: "tallas" as const, titulo: "Tallas de anillo", Icono: Ruler },
     { id: "impresion" as const, titulo: "Impresión 3D", Icono: CircleDot },
+    { id: "aurum-ai-3d" as const, titulo: "AURUM AI 3D", Icono: Sparkles },
     { id: "parametros" as const, titulo: "AURUM PARAMS", Icono: Settings2 },
   ];
 
@@ -394,6 +398,7 @@ function HerramientasPage() {
               {herramientaActiva === "gemas" ? <CalculadoraPesoGemas /> : null}
               {herramientaActiva === "tallas" ? <ConversorTallasAnillo /> : null}
               {herramientaActiva === "impresion" ? <AsistenteImpresion3D /> : null}
+              {herramientaActiva === "aurum-ai-3d" ? <GeneradorSTLIA /> : null}
               {herramientaActiva === "parametros" ? <AurumParamsManager /> : null}
             </div>
           </section>
