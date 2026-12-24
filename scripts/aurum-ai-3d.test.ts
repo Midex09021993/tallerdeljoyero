@@ -165,6 +165,29 @@ describe("AURUM AI 3D: control de calidad y reparación", () => {
   test("quita triángulos degenerados", () => comprobarReparado(conCaras((i) => i.push(i[0]!, i[1]!, i[1]!))));
   test("quita una aleta suelta en una arista", () =>
     comprobarReparado(conCaras((i, p) => { p.push(20, 20, 20); i.push(i[0]!, i[1]!, p.length / 3 - 1); })));
+  test("corrige la orientación de cada componente cerrado sin invertir los demás", () => {
+    const primero = cubo().toNonIndexed();
+    const segundo = cubo().toNonIndexed().translate(30, 0, 0);
+    const indicesInvertidos = Array.from({ length: segundo.getAttribute("position").count }, (_, i) => i);
+    for (let i = 0; i < indicesInvertidos.length; i += 3) {
+      [indicesInvertidos[i + 1], indicesInvertidos[i + 2]] = [indicesInvertidos[i + 2]!, indicesInvertidos[i + 1]!];
+    }
+    const posiciones = [
+      ...Array.from(primero.getAttribute("position").array),
+      ...Array.from(segundo.getAttribute("position").array),
+    ];
+    const geometria = new THREE.BufferGeometry();
+    geometria.setAttribute("position", new THREE.Float32BufferAttribute(posiciones, 3));
+    const inicial = soldar(geometria);
+    const informeInicial = revisarMalla(inicial);
+    expect(informeInicial.piezas).toBe(2);
+    expect(informeInicial.valida).toBe(false);
+    const reparada = repararMalla(inicial);
+    const informeFinal = revisarMalla(reparada);
+    expect(informeFinal.valida).toBe(true);
+    expect(informeFinal.piezas).toBe(2);
+    expect(informeFinal.volumenMm3).toBeCloseTo(2000, 2);
+  });
   test("cuenta las piezas y conserva las grandes", () => {
     const a = cubo().toNonIndexed().getAttribute("position").array;
     const b = cubo().toNonIndexed().translate(30, 0, 0).getAttribute("position").array;
