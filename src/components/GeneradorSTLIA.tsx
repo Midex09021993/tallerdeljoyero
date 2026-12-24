@@ -12,7 +12,8 @@ import { borrarModeloGuardado, descargarModelo } from "@/lib/aurum-ai-3d/descarg
 import { quitarFondo } from "@/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen, RADIO } from "@/lib/aurum-ai-3d/muestreo";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "@/lib/aurum-ai-3d/malla";
-import { analizarImagenAurum, type AnalisisVisionAurum } from "@/lib/aurum-ai-3d/vision/analizar-imagen.functions";
+import type { Zona } from "@/lib/aurum-ai-3d/zonas";
+import { ModoRelieve } from "@/components/ModoRelieve";
 
 const MODEL_BASE = "https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/main/";
 const CELDAS = 80;
@@ -248,10 +249,9 @@ export function GeneradorSTLIA() {
   const [tolerancia, setTolerancia] = useState(38);
   const [stage, setStage] = useState<Stage>("idle");
   const [progress, setProgress] = useState<number | null>(null);
-  const [message, setMessage] = useState("La imagen se procesa en tu navegador; no se envía a un servicio de generación.");
+  const [message, setMessage] = useState("La imagen se procesa en tu navegador. Solo sale de tu equipo si usas Gemini.");
   const [malla, setMalla] = useState<Malla | null>(null);
-  const [analisisVision, setAnalisisVision] = useState<AnalisisVisionAurum | null>(null);
-  const [analizandoVision, setAnalizandoVision] = useState(false);
+  const [zonas, setZonas] = useState<Zona[]>([]);
   const [refining, setRefining] = useState(false);
   const [dimensionTexto, setDimensionTexto] = useState("20");
   const [dimensionMm, setDimensionMm] = useState(20);
@@ -260,7 +260,7 @@ export function GeneradorSTLIA() {
   const [tallaAplicada, setTallaAplicada] = useState(1);
   const [esculpida, setEsculpida] = useState<{ base: THREE.BufferGeometry; geometria: THREE.BufferGeometry } | null>(null);
   const [esculpiendo, setEsculpiendo] = useState<{ fraccion: number; etapa: string } | null>(null);
-  const [modo, setModo] = useState<"imagen" | "texto">("imagen");
+  const [modo, setModo] = useState<"imagen" | "relieve" | "texto">("relieve");
   const [instruccionCAD, setInstruccionCAD] = useState("Crea una escultura orgánica 3D a partir de esta descripción. Puede representar un rostro humano, una mano, una figura, un animal, una flor, una hoja, un relieve o una forma abstracta. Construye una geometría sólida, continua y coherente, con superficies limpias, volúmenes bien definidos y sin partes flotantes. No incluyas joyas, anillos, diamantes, piedras, engastes ni alojamientos para gemas. Usa milímetros, define una dimensión total de 25 mm y exporta una malla STL cerrada.");
   const [archivoCAD, setArchivoCAD] = useState<File | null>(null);
   const [mallaCAD, setMallaCAD] = useState<{ geometria: THREE.BufferGeometry; reparada: boolean } | null>(null);
@@ -418,29 +418,8 @@ export function GeneradorSTLIA() {
     if (!["image/png", "image/jpeg", "image/webp"].includes(next.type)) { setMessage("Usa una imagen PNG, JPG o WebP."); return; }
     if (next.size > 15 * 1024 * 1024) { setMessage("La imagen debe pesar 15 MB o menos."); return; }
     cancelRefineRef.current?.();
-    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setRecorte(null); setMalla(null); setAnalisisVision(null); setStage("idle");
+    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setRecorte(null); setMalla(null); setZonas([]); setStage("idle");
     setMessage("Imagen cargada. Revisa en el recorte que solo quede tu pieza.");
-  };
-
-  const potenciarGeneracion = async () => {
-    if (!recorte || busy || analizandoVision) return;
-    setAnalizandoVision(true);
-    setAnalisisVision(null);
-    setMessage("Gemini está analizando la forma, los relieves y las zonas ambiguas de la referencia…");
-    try {
-      const dataUrl = recorte.canvas.toDataURL("image/jpeg", 0.86);
-      const separador = dataUrl.indexOf(",");
-      if (separador < 0) throw new Error("No se pudo preparar la imagen para Gemini.");
-      const analisis = await analizarImagenAurum({
-        data: { imagenBase64: dataUrl.slice(separador + 1), mimeType: "image/jpeg" },
-      });
-      setAnalisisVision(analisis);
-      setMessage("Análisis visual de Gemini completado. La ficha está lista para orientar la siguiente etapa del pipeline geométrico.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "No se pudo analizar la imagen con Gemini.");
-    } finally {
-      setAnalizandoVision(false);
-    }
   };
 
   const generate = async () => {
@@ -544,11 +523,12 @@ export function GeneradorSTLIA() {
           <div className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#d8bd7b]/25 bg-[#d8bd7b]/10 text-[#d8bd7b]"><Sparkles className="size-6" /></div>
           <div><h2 className="text-xl font-semibold">AURUM AI 3D · Escultura digital</h2><p className="mt-1 text-sm leading-6 text-white/60">Convierte una imagen de referencia en una malla 3D local o prepara una instrucción escultórica para CAD.</p></div>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
+        <div className="mt-5 grid grid-cols-1 gap-2 rounded-xl sm:grid-cols-3 border border-white/10 bg-black/20 p-1">
+          <button type="button" onClick={() => setModo("relieve")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "relieve" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Relieve o medalla</button>
           <button type="button" onClick={() => setModo("imagen")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "imagen" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Imagen a escultura 3D</button>
           <button type="button" onClick={() => setModo("texto")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "texto" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Importar STL de CAD</button>
         </div>
-        {modo === "imagen" ? <><div className="mt-5 grid gap-4 md:grid-cols-[1fr_1.1fr]">
+        {modo === "relieve" ? <ModoRelieve recorte={recorte} nombre={file?.name} tolerancia={tolerancia} onTolerancia={setTolerancia} onElegir={chooseFile} zonas={zonas} onZonas={setZonas} aviso={recorteFallido ? message : ""} /> : modo === "imagen" ? <><div className="mt-5 grid gap-4 md:grid-cols-[1fr_1.1fr]">
           <div
             className="rounded-xl border border-dashed border-white/20 bg-black/20 p-4"
             onDragOver={(event) => event.preventDefault()}
@@ -585,25 +565,9 @@ export function GeneradorSTLIA() {
             <label htmlFor="stl-talla" className="mt-4 block text-sm font-medium text-white/80">Esculpido por etapas: {tallaMm === 0 ? "desactivado" : `hasta ${tallaMm.toFixed(1)} mm`}</label>
             <input id="stl-talla" type="range" min={0} max={2} step={0.1} value={tallaMm} disabled={busy} onChange={(event) => setTallaMm(Number(event.target.value))} className="mt-1 w-full accent-[#d8bd7b]" />
             <p className="text-xs leading-5 text-white/45">Corrige el frente poco a poco comparando sus luces y sombras con tu foto. Funciona mejor con imágenes de un solo color y luz suave.</p>
-            <button type="button" onClick={() => void potenciarGeneracion()} disabled={!recorte || busy || analizandoVision} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#d8bd7b]/45 bg-[#d8bd7b]/10 px-4 py-3 text-sm font-semibold text-[#ead6a3] transition hover:bg-[#d8bd7b]/20 disabled:cursor-not-allowed disabled:opacity-45">
-              {analizandoVision ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{analizandoVision ? "Gemini analizando…" : "Potenciar generación · Analizar con Gemini"}
-            </button>
-            <button type="button" onClick={generate} disabled={!recorte || busy || analizandoVision || !dimensionValida} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] transition hover:bg-[#ead6a3] disabled:cursor-not-allowed disabled:opacity-45">
+            <button type="button" onClick={generate} disabled={!recorte || busy || !dimensionValida} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] transition hover:bg-[#ead6a3] disabled:cursor-not-allowed disabled:opacity-45">
               {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{busy ? "Procesando en tu equipo…" : "Generar modelo 3D"}
             </button>
-            {analisisVision && <div className="mt-3 rounded-xl border border-[#d8bd7b]/25 bg-[#d8bd7b]/[.06] p-3 text-xs leading-5 text-white/75">
-              <div className="flex items-center justify-between gap-2"><span className="font-semibold text-[#ead6a3]">Diagnóstico visual Gemini</span><span className="text-white/45">{analisisVision.confianza} · {analisisVision.modelo}</span></div>
-              <p className="mt-2"><strong>Objeto:</strong> {analisisVision.tipoObjeto}</p>
-              <div className="mt-2 rounded-lg border border-[#d8bd7b]/20 bg-[#d8bd7b]/[.06] p-2">
-                <p className="font-semibold text-[#ead6a3]">Perfil AURUM JEWELRY RELIEF · {analisisVision.tipoPieza}</p>
-                <p className="mt-1">Posterior plana · Relieve frontal · Sin argolla ni contraargolla</p>
-              </div>
-              {analisisVision.componentes.length > 0 && <p className="mt-1"><strong>Componentes:</strong> {analisisVision.componentes.join(" · ")}</p>}
-              {analisisVision.rasgosRelieve.length > 0 && <p className="mt-1"><strong>Relieves:</strong> {analisisVision.rasgosRelieve.join(" · ")}</p>}
-              {analisisVision.riesgosReconstruccion.length > 0 && <p className="mt-1"><strong>Riesgos:</strong> {analisisVision.riesgosReconstruccion.join(" · ")}</p>}
-              {analisisVision.estrategia.length > 0 && <p className="mt-1"><strong>Estrategia:</strong> {analisisVision.estrategia.join(" · ")}</p>}
-              {analisisVision.limitaciones.length > 0 && <p className="mt-1 text-white/55"><strong>Limitaciones:</strong> {analisisVision.limitaciones.join(" · ")}</p>}
-            </div>}
             {busy && <button type="button" onClick={() => abortRef.current?.abort()} className="mt-2 min-h-11 w-full rounded-xl border border-white/20 px-4 text-sm font-semibold text-white/75">Cancelar</button>}
           </div>
           <div className="min-h-64 overflow-hidden rounded-xl border border-white/10 bg-[#171815]">
@@ -653,7 +617,7 @@ export function GeneradorSTLIA() {
           {archivoCAD ? <div className="overflow-hidden rounded-xl border border-white/10 bg-[#171815] p-2"><VisorPesoJoyeria compacto archivoInicial={archivoCADReparado ?? archivoCAD} /></div> : <div className="rounded-xl border border-white/10 bg-[#171815] p-6 text-center text-sm text-white/45">Cuando importes el STL, aquí aparecerá el visualizador existente.</div>}
           <div role="status" aria-live="polite" className="rounded-xl border border-white/10 bg-white/[.025] p-3 text-sm text-white/65">{mensajeCAD}</div>
         </div>}
-        <p className="mt-4 text-xs leading-5 text-white/40">{modo === "imagen" ? "Importante: el modo Imagen descarga aproximadamente 485 MB la primera vez y requiere Chrome o Edge con WebGPU compatible. " : "Importante: el modelo se genera con el agente Text-to-CAD y después se importa aquí. "}El STL no garantiza que la pieza sea fabricable. Verifica escala, espesor, cierre de malla y continuidad de la geometría en tu software CAD antes de fabricar.</p>
+        <p className="mt-4 text-xs leading-5 text-white/40">{modo === "relieve" ? "Importante: el relieve es una estimación a partir de la foto. " : modo === "imagen" ? "Importante: el modo Imagen descarga aproximadamente 485 MB la primera vez y requiere Chrome o Edge con WebGPU compatible. " : "Importante: el modelo se genera con el agente Text-to-CAD y después se importa aquí. "}El STL no garantiza que la pieza sea fabricable. Verifica escala, espesor, cierre de malla y continuidad de la geometría en tu software CAD antes de fabricar.</p>
       </div>
     </div>
   );

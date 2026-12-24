@@ -225,6 +225,13 @@ export function GestionComunicadosGlobales() {
 
   useEffect(() => { if (sesion?.esDueno) void cargar(); }, [sesion?.esDueno]);
 
+  useEffect(() => {
+    if (!imagen) { setImagenPreview(null); return; }
+    const url = URL.createObjectURL(imagen);
+    setImagenPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imagen]);
+
   if (!sesion?.esDueno) return <div className="rounded-xl border border-border p-4 text-sm text-muted-foreground">Este centro está reservado para el dueño general de AURUM LAB.</div>;
 
   const cambiarAlerta = async (activo: boolean) => {
@@ -234,13 +241,6 @@ export function GestionComunicadosGlobales() {
     else setAlertaActiva(activo);
     setGuardando(false);
   };
-
-  useEffect(() => {
-    if (!imagen) { setImagenPreview(null); return; }
-    const url = URL.createObjectURL(imagen);
-    setImagenPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [imagen]);
 
   async function optimizarImagenComunicado(origen: File): Promise<File> {
     const bitmap = await createImageBitmap(origen, { imageOrientation: "from-image" });

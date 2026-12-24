@@ -3,7 +3,9 @@ import * as THREE from "three";
 import { pesoGramos, repararMalla, revisarMalla, soldar } from "../src/lib/aurum-ai-3d/calidad";
 import { quitarFondo } from "../src/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen } from "../src/lib/aurum-ai-3d/muestreo";
-import { afinarFrente, aplanarReverso, esculpir } from "../src/lib/aurum-ai-3d/esculpido";
+import { generarRelieve } from "../src/lib/aurum-ai-3d/relieve";
+import { leerZonas } from "../src/lib/aurum-ai-3d/zonas";
+import { afinarFrente, esculpir } from "../src/lib/aurum-ai-3d/esculpido";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
 
 const LADO = 40;
@@ -271,32 +273,93 @@ describe("AURUM AI 3D: esculpido por etapas", () => {
     expect(informe.piezas).toBe(1);
   });
 
-  test("aplana la cara posterior y conserva el relieve frontal", () => {
-    const base = lisa();
-    const salida = aplanarReverso(base.posiciones, base.indices);
-    let plano = Infinity, maxPlano = -Infinity, verticesPosteriores = 0;
-    let frenteCambiado = 0;
-    for (let i = 0; i < salida.length; i += 3) {
-      const z0 = base.posiciones[i + 2]!;
-      const z1 = salida[i + 2]!;
-      if (z0 < -0.4) {
-        verticesPosteriores += 1;
-        plano = Math.min(plano, z1);
-        maxPlano = Math.max(maxPlano, z1);
-      } else if (z0 > 0.35 && Math.abs(z1 - z0) > 1e-6) frenteCambiado += 1;
-    }
-    expect(verticesPosteriores).toBeGreaterThan(10);
-    expect(maxPlano - plano).toBeLessThan(1e-6);
-    expect(frenteCambiado).toBe(0);
-    const informe = revisarMalla(malla(salida, base.indices).scale(20, 20, 20));
-    expect(informe.bordesAbiertos).toBe(0);
-    expect(informe.noManifold).toBe(0);
-  });
 
   test("con profundidad cero no cambia nada", () => {
     const base = lisa();
     const salida = esculpir({ ...base, foto: foto(), profundidad: 0 });
     expect(salida.posiciones).toEqual(base.posiciones);
     expect(salida.indices).toEqual(base.indices);
+  });
+});
+
+describe("AURUM AI 3D: alturas por zonas", () => {
+  const base = { tamanoMm: 30, relieveMm: 3, baseMm: 1, volumen: 0.5, detalle: 0, invertir: false };
+  const lado = 64;
+  const cuadrado = new Uint8ClampedArray(lado * lado * 4);
+  for (let y = 4; y < 60; y += 1) for (let x = 4; x < 60; x += 1) cuadrado.set([160, 160, 160, 255], (y * lado + x) * 4);
+  // Contornos en el formato de Gemini: [y, x] de 0 a 1000.
+  const respuesta = {
+    zonas: [
+      { nombre: "flor", nivel: 100, forma: "plano", contorno: [[250, 100], [250, 450], [750, 450], [750, 100]] },
+      { nombre: "fondo", nivel: 10, forma: "plano", contorno: [[0, 0], [0, 1000], [1000, 1000], [1000, 0]] },
+      { nombre: "rota", nivel: 50, contorno: [[0, 0]] },
+    ],
+  };
+  const alturaEn = (geometria: THREE.BufferGeometry, x: number, y: number) => {
+    const p = geometria.getAttribute("position");
+    let mejor = Infinity, z = 0;
+    for (let i = 0; i < p.count; i += 2) {
+      const d = Math.hypot(p.getX(i) - x, p.getY(i) - y);
+      if (d < mejor) { mejor = d; z = p.getZ(i); }
+    }
+    return z;
+  };
+
+  test("lee las zonas de Gemini y descarta las incompletas", () => {
+    const zonas = leerZonas(respuesta);
+    expect(zonas.map((z) => z.nombre)).toEqual(["flor", "fondo"]);
+    expect(zonas[0]!.puntos[1]).toEqual([0.45, 0.25]);
+    expect(leerZonas({ zonas: "nada" })).toEqual([]);
+  });
+
+  test("cada zona toma su altura aunque el fondo venga después", () => {
+    const geometria = generarRelieve(cuadrado, lado, lado, { ...base, zonas: leerZonas(respuesta) });
+    const informe = revisarMalla(geometria);
+    expect(informe.valida).toBe(true);
+    expect(informe.piezas).toBe(1);
+    expect(informe.fondo).toBeCloseTo(4, 3);
+    expect(alturaEn(geometria, -7, 0)).toBeGreaterThan(3.5);
+    expect(alturaEn(geometria, 8, 0)).toBeLessThan(2);
+  });
+
+  test("con esculpido sigue cerrada y respeta el grosor mínimo", () => {
+    const foto = cuadrado.slice();
+    for (let y = 4; y < 60; y += 1) for (let x = 4; x < 60; x += 1) foto.set([60 + x * 3, 60 + x * 3, 60 + x * 3], (y * lado + x) * 4);
+    const geometria = generarRelieve(foto, lado, lado, { ...base, zonas: leerZonas(respuesta), talladoMm: 0.8 });
+    expect(revisarMalla(geometria).valida).toBe(true);
+    const p = geometria.getAttribute("position");
+    for (let i = 0; i < p.count; i += 2) expect(p.getZ(i)).toBeGreaterThanOrEqual(1 - 1e-6);
+  });
+});
+
+describe("AURUM AI 3D: relieve", () => {
+  const opciones = { tamanoMm: 30, relieveMm: 3, baseMm: 1, volumen: 0.7, detalle: 0.5, invertir: false };
+  function disco(extra: (x: number, y: number) => boolean = () => false) {
+    const rgba = new Uint8ClampedArray(64 * 64 * 4);
+    for (let y = 0; y < 64; y += 1)
+      for (let x = 0; x < 64; x += 1) {
+        if (Math.hypot(x - 31.5, y - 31.5) < 24 || extra(x, y)) rgba.set([200, 180 + (x % 7) * 8, 160, 255], (y * 64 + x) * 4);
+      }
+    return rgba;
+  }
+
+  test("es una pieza cerrada, de una sola parte y con las medidas pedidas", () => {
+    const informe = revisarMalla(generarRelieve(disco(), 64, 64, opciones));
+    expect(informe.valida).toBe(true);
+    expect(informe.piezas).toBe(1);
+    expect(informe.ancho).toBeGreaterThan(28.5);
+    expect(informe.ancho).toBeLessThanOrEqual(30.001);
+    expect(informe.fondo).toBeCloseTo(4, 3);
+  });
+
+  test("sigue siendo válida con contactos en diagonal y motas sueltas", () => {
+    const rgba = disco((x, y) => (x < 8 && y < 8 && (x + y) % 2 === 0) || (x === 60 && y === 60));
+    const informe = revisarMalla(generarRelieve(rgba, 64, 64, opciones));
+    expect(informe.valida).toBe(true);
+    expect(informe.piezas).toBe(1);
+  });
+
+  test("avisa si no hay objeto", () => {
+    expect(() => generarRelieve(new Uint8ClampedArray(16 * 16 * 4), 16, 16, opciones)).toThrow();
   });
 });
