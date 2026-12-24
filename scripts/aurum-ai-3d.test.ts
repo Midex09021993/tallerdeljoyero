@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { pesoGramos, repararMalla, revisarMalla, soldar } from "../src/lib/aurum-ai-3d/calidad";
 import { quitarFondo } from "../src/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen } from "../src/lib/aurum-ai-3d/muestreo";
+import { esculpirDetalle } from "../src/lib/aurum-ai-3d/detalle";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "../src/lib/aurum-ai-3d/malla";
 
 const LADO = 40;
@@ -171,5 +172,40 @@ describe("AURUM AI 3D: control de calidad y reparación", () => {
     dos.setAttribute("position", new THREE.Float32BufferAttribute([...a, ...b], 3));
     expect(revisarMalla(soldar(dos)).piezas).toBe(2);
     expect(revisarMalla(repararMalla(dos)).piezas).toBe(2);
+  });
+});
+
+describe("AURUM AI 3D: tallado de detalles", () => {
+  // Foto con franjas verticales sobre fondo transparente.
+  const foto = () => {
+    const rgba = new Uint8ClampedArray(128 * 128 * 4);
+    for (let y = 8; y < 120; y += 1)
+      for (let x = 8; x < 120; x += 1) rgba.set(Math.floor(x / 6) % 2 ? [220, 220, 220, 255] : [90, 90, 90, 255], (y * 128 + x) * 4);
+    return { rgba, ancho: 128, alto: 128 };
+  };
+  const esfera = () => soldar(new THREE.SphereGeometry(0.5, 96, 64));
+  const radios = (g: THREE.BufferGeometry, frente: boolean) => {
+    const p = g.getAttribute("position");
+    const salida: number[] = [];
+    for (let i = 0; i < p.count; i += 1) {
+      const z = p.getZ(i);
+      if (frente ? z > 0.35 : z < -0.2) salida.push(Math.hypot(p.getX(i), p.getY(i), z));
+    }
+    return Math.max(...salida) - Math.min(...salida);
+  };
+
+  test("talla el frente, deja la espalda y mantiene la malla cerrada", () => {
+    const base = esfera();
+    const tallada = esculpirDetalle(base, foto(), 0.02);
+    expect(radios(tallada, true)).toBeGreaterThan(0.02);
+    expect(radios(tallada, false)).toBeLessThan(0.006);
+    expect(tallada.getIndex()!.count).toBe(base.getIndex()!.count);
+    expect(revisarMalla(tallada.clone().scale(20, 20, 20)).bordesAbiertos).toBe(0);
+    expect(radios(base, true)).toBeLessThan(0.001);
+  });
+
+  test("con profundidad cero no cambia nada", () => {
+    const base = esfera();
+    expect(Array.from(esculpirDetalle(base, foto(), 0).getAttribute("position").array)).toEqual(Array.from(base.getAttribute("position").array));
   });
 });
