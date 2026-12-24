@@ -41,6 +41,18 @@ export function CentroComunicacionesGlobales() {
   const [comunicadoVisible, setComunicadoVisible] = useState<Comunicado | null>(null);
   const [mostrarAlertaProduccion, setMostrarAlertaProduccion] = useState(false);
   const [cierreVersion, setCierreVersion] = useState(0);
+  const claveComunicado = sesion?.user?.id ? `aurum-comunicado-v2:${sesion.user.id}` : null;
+
+  useEffect(() => {
+    if (!sesion?.user?.id || !claveComunicado) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") {
+        sessionStorage.removeItem(claveComunicado);
+        setCierreVersion((version) => version + 1);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [sesion?.user?.id, claveComunicado]);
 
   const pendientes = useMemo(() => pedidos.filter(pedidoPendienteAutorizacionProduccion), [pedidos]);
 
@@ -75,7 +87,7 @@ export function CentroComunicacionesGlobales() {
       if (!audienciaPermitida(item, sesion.roles)) return false;
       if (item.inicia_en && new Date(item.inicia_en).getTime() > ahora) return false;
       if (item.termina_en && new Date(item.termina_en).getTime() < ahora) return false;
-      return true;
+      return sessionStorage.getItem(claveComunicado ?? "") !== item.id;
     });
     setComunicadoVisible(siguiente ?? null);
   }, [sesion, alertaProduccionActiva, pendientes.length, comunicados, mostrarAlertaProduccion, cierreVersion]);
@@ -87,6 +99,7 @@ export function CentroComunicacionesGlobales() {
     setMostrarAlertaProduccion(false);
   };
   const cerrarComunicado = () => {
+    if (comunicadoVisible && claveComunicado) sessionStorage.setItem(claveComunicado, comunicadoVisible.id);
     setComunicadoVisible(null);
     setCierreVersion((version) => version + 1);
   };
