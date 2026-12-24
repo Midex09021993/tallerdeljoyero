@@ -115,9 +115,9 @@ export function CentroComunicacionesGlobales() {
   const urlBotonSeguro = enlaceSeguro(comunicadoVisible.url_boton);
   const Icono = comunicadoVisible.tipo === "premio" ? Gift : comunicadoVisible.tipo === "mantenimiento" ? Bell : Megaphone;
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 px-4 py-4 backdrop-blur-[3px]">
-      <div role="dialog" aria-modal="true" aria-labelledby="aurum-comunicado-titulo" className="flex max-h-[min(86dvh,680px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[#d8c39b]/50 bg-card text-foreground shadow-[0_24px_80px_rgba(0,0,0,0.28)]">
-        <div className="relative flex shrink-0 items-center gap-3 border-b border-[#e8dfcf] bg-gradient-to-r from-[#fbf7ed] to-[#f2e8d5] px-4 py-3.5 text-[#29323a]">
+    <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 px-3 py-4 backdrop-blur-[3px] sm:px-6">
+      <div role="dialog" aria-modal="true" aria-labelledby="aurum-comunicado-titulo" className="flex max-h-[min(84dvh,720px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#d8c39b]/50 bg-card text-foreground shadow-[0_24px_80px_rgba(0,0,0,0.28)] lg:grid lg:max-h-[min(78dvh,680px)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_minmax(0,1fr)_auto]">
+        <div className="relative z-10 col-span-full flex shrink-0 items-center gap-3 border-b border-[#e8dfcf] bg-gradient-to-r from-[#fbf7ed] to-[#f2e8d5] px-4 py-3.5 text-[#29323a] sm:px-5">
           <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[#d8c39b]/35 text-[#87652f]"><Icono className="size-4" aria-hidden="true"/></div>
           <div className="min-w-0 flex-1">
             <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#98743c]">{comunicadoVisible.tipo === "premio" ? "Reconocimiento especial" : comunicadoVisible.tipo === "mantenimiento" ? "Aviso de servicio" : comunicadoVisible.tipo === "novedad" ? "Novedades AURUM LAB" : "Comunicado oficial"}</p>
@@ -125,13 +125,15 @@ export function CentroComunicacionesGlobales() {
           </div>
           <button type="button" onClick={cerrarComunicado} className="grid size-8 shrink-0 place-items-center rounded-full text-[#6b665d] transition hover:bg-white/70 hover:text-[#29323a]" aria-label="Cerrar comunicado"><X className="size-4"/></button>
         </div>
-        <div className="min-h-0 overflow-y-auto">
-          {comunicadoVisible.imagen_url && <img src={comunicadoVisible.imagen_url} alt="" loading="lazy" decoding="async" className="max-h-44 w-full object-cover sm:max-h-48"/>}
-          <div className="px-4 py-4 sm:px-5">
-            <p className="whitespace-pre-wrap text-[13px] leading-[1.7] text-muted-foreground">{comunicadoVisible.mensaje}</p>
+        <div className="min-h-0 overflow-y-auto lg:col-start-2 lg:row-start-2">
+          <div className="px-4 py-4 sm:px-6 sm:py-5 lg:px-7 lg:py-7">
+            <p className="whitespace-pre-wrap text-[13px] leading-[1.75] text-muted-foreground sm:text-sm">{comunicadoVisible.mensaje}</p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-card px-4 py-3">
+        {comunicadoVisible.imagen_url && <div className="order-first min-h-0 overflow-hidden bg-[#f4efe5] lg:order-none lg:col-start-1 lg:row-start-2">
+          <img src={comunicadoVisible.imagen_url} alt="" loading="lazy" decoding="async" className="h-40 w-full object-cover sm:h-52 lg:h-full lg:min-h-0"/>
+        </div>}
+        <div className="col-span-full flex shrink-0 items-center justify-end gap-2 border-t border-border bg-card px-4 py-3 sm:px-5 lg:row-start-3">
           <button type="button" onClick={cerrarComunicado} className="rounded-lg px-3.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-surface-muted">Entendido</button>
           {comunicadoVisible.etiqueta_boton && urlBotonSeguro && <button type="button" onClick={() => window.location.assign(urlBotonSeguro)} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-ink-foreground">{comunicadoVisible.etiqueta_boton}<ArrowRight className="size-3.5"/></button>}
         </div>
