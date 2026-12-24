@@ -32,6 +32,7 @@ export function ControlCalidadSTL({ informe, onReparar, reparada }: { informe: I
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
         {datos.map(([nombre, valor]) => <div key={nombre}><dt className="text-xs text-white/45">{nombre}</dt><dd className="font-semibold">{valor}</dd></div>)}
       </dl>
+      {informe.piezas > 1 && <p className="mt-3 flex items-start gap-2 text-sm text-amber-300"><TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> Hay {informe.piezas} piezas separadas: en fundición saldrían sueltas. Únelas o elimina las que sobren en tu software CAD.</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3 text-sm">
         <label htmlFor="stl-metal" className="text-white/60">Peso estimado en</label>
         <select id="stl-metal" value={metalId} onChange={(event) => setMetalId(event.target.value as MetalId)} className="h-11 rounded-lg border border-white/15 bg-[#11120f] px-2 text-white">

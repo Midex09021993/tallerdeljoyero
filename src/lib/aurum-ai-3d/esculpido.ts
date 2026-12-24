@@ -270,23 +270,92 @@ function optimizar(mapa: Mapa, delta: Float32Array, luz: number[], limite: numbe
 }
 
 /**
- * Convierte la cara posterior en un plano de apoyo sin alterar el relieve frontal.
- * La selección se hace por normales orientadas hacia -Z; la franja lateral queda
- * intacta para conservar el contorno y cerrar la transición entre ambas caras.
+ * Corrección de un mapa de alturas (en píxeles) para que se sombree como la
+ * foto, de menos a más resolución. Devuelve cuánto subir o bajar cada píxel.
  */
-export function aplanarReverso(posiciones: Float32Array, indices: Uint32Array, umbral = -0.65): Float32Array {
-  const salida = posiciones.slice();
-  const normales = normalesDeVertice(salida, indices);
-  let plano = Infinity;
-  const seleccionados: number[] = [];
-  for (let i = 0; i < normales.length; i += 3) {
-    if (normales[i + 2]! > umbral) continue;
-    seleccionados.push(i);
-    plano = Math.min(plano, salida[i + 2]!);
+export function refinarAlturas(
+  altura: Float32Array,
+  luz: Float32Array,
+  mascara: Float32Array,
+  ancho: number,
+  alto: number,
+  limite: number,
+  avisar?: (avance: AvanceEsculpido) => void,
+): Float32Array {
+  // Estimación de la luz: I ≈ ambiente + luz · normal (mínimos cuadrados).
+  const lado = Math.max(ancho, alto);
+  const suave = desenfocar(altura, mascara, ancho, alto, Math.max(1, Math.round(lado / 200)));
+  const dentro = desenfocar(mascara, new Float32Array(mascara.length).fill(1), ancho, alto, Math.max(2, Math.round(lado / 100)));
+  const normal = (h: Float32Array, i: number) => {
+    const p = h[i + 1]! - h[i]!, q = h[i - ancho]! - h[i]!;
+    const l = Math.sqrt(1 + p * p + q * q);
+    return [-p / l, -q / l, 1 / l] as const;
+  };
+  const valido = (i: number) => i >= ancho && (i % ancho) + 1 < ancho && dentro[i]! > 0.95;
+  const m = [0, 1, 2, 3].map(() => [0, 0, 0, 0]);
+  const b = [0, 0, 0, 0];
+  for (let i = 0; i < mascara.length; i += 1) {
+    if (!valido(i)) continue;
+    const fila = [1, ...normal(suave, i)];
+    for (let r = 0; r < 4; r += 1) {
+      b[r]! += fila[r]! * luz[i]!;
+      for (let c = 0; c < 4; c += 1) m[r]![c]! += fila[r]! * fila[c]!;
+    }
   }
-  if (seleccionados.length < 3 || !Number.isFinite(plano)) return salida;
-  for (const i of seleccionados) salida[i + 2] = plano;
-  return salida;
+  for (let r = 1; r < 4; r += 1) m[r]![r]! += 1e-3 * m[0]![0]!;
+  let estimada = resolver(m, b);
+  // Con una estimación sin sentido se usa una luz de estudio: arriba a la izquierda.
+  if (!estimada || Math.hypot(estimada[1]!, estimada[2]!, estimada[3]!) < 0.08 || estimada[3]! < 0) {
+    estimada = [0.25, -0.3, 0.35, 0.45];
+  }
+
+  // Objetivo: de la foto solo se toman las formas menores; la general ya la dio la IA.
+  const sintetica = new Float32Array(mascara.length);
+  const diferencia = new Float32Array(mascara.length);
+  const zona = new Float32Array(mascara.length);
+  for (let i = 0; i < mascara.length; i += 1) {
+    if (!valido(i)) continue;
+    const n = normal(altura, i);
+    sintetica[i] = estimada[0]! + estimada[1]! * n[0] + estimada[2]! * n[1] + estimada[3]! * n[2];
+    diferencia[i] = luz[i]! - sintetica[i]!;
+    zona[i] = 1;
+  }
+  const lenta = desenfocar(diferencia, zona, ancho, alto, Math.max(4, Math.round(lado / FRACCION_FORMA_GENERAL)));
+  const objetivo = new Float32Array(mascara.length);
+  for (let i = 0; i < mascara.length; i += 1) {
+    objetivo[i] = zona[i] ? sintetica[i]! + diferencia[i]! - lenta[i]! : estimada[0]! + estimada[3]!;
+  }
+
+  const completo: Mapa = { ancho, alto, altura, objetivo, mascara };
+  const niveles = [
+    { k: 4, iteraciones: 500, etapa: "Etapa 1 de 3 · Volúmenes" },
+    { k: 2, iteraciones: 500, etapa: "Etapa 2 de 3 · Formas y bordes" },
+    { k: 1, iteraciones: 700, etapa: "Etapa 3 de 3 · Detalle fino" },
+  ];
+  let delta = new Float32Array(0), anterior = { ancho: 0, alto: 0 };
+  let hecho = 0;
+  const trabajo = niveles.reduce((s, n) => s + n.iteraciones / (n.k * n.k), 0);
+  for (const { k, iteraciones, etapa } of niveles) {
+    const mapa = reducir(completo, k);
+    const inicial = new Float32Array(mapa.ancho * mapa.alto);
+    if (anterior.ancho) {
+      for (let y = 0; y < mapa.alto; y += 1) {
+        for (let x = 0; x < mapa.ancho; x += 1) {
+          const j = Math.min(anterior.alto - 1, y >> 1) * anterior.ancho + Math.min(anterior.ancho - 1, x >> 1);
+          inicial[y * mapa.ancho + x] = delta[j]! * 2;
+        }
+      }
+    }
+    delta = inicial;
+    const tramos = 5;
+    for (let t = 0; t < tramos; t += 1) {
+      optimizar(mapa, delta, estimada, limite / k, Math.ceil(iteraciones / tramos));
+      hecho += iteraciones / tramos / (k * k);
+      avisar?.({ fraccion: 0.05 + 0.95 * (hecho / trabajo), etapa });
+    }
+    anterior = mapa;
+  }
+  return delta;
 }
 
 export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEsculpido) => void): SalidaEsculpido {
@@ -369,53 +438,7 @@ export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEscu
     else altura[j] = 0;
   }
 
-  // Estimación de la luz: I ≈ ambiente + luz · normal (mínimos cuadrados).
   const lado = Math.max(ancho, alto);
-  const suave = desenfocar(altura, mascara, ancho, alto, Math.max(1, Math.round(lado / 200)));
-  const dentro = desenfocar(mascara, new Float32Array(mascara.length).fill(1), ancho, alto, Math.max(2, Math.round(lado / 100)));
-  const normal = (h: Float32Array, i: number) => {
-    const p = h[i + 1]! - h[i]!, q = h[i - ancho]! - h[i]!;
-    const l = Math.sqrt(1 + p * p + q * q);
-    return [-p / l, -q / l, 1 / l] as const;
-  };
-  const valido = (i: number) => i >= ancho && (i % ancho) + 1 < ancho && dentro[i]! > 0.95;
-  const m = [0, 1, 2, 3].map(() => [0, 0, 0, 0]);
-  const b = [0, 0, 0, 0];
-  for (let i = 0; i < mascara.length; i += 1) {
-    if (!valido(i)) continue;
-    const fila = [1, ...normal(suave, i)];
-    for (let r = 0; r < 4; r += 1) {
-      b[r]! += fila[r]! * luz[i]!;
-      for (let c = 0; c < 4; c += 1) m[r]![c]! += fila[r]! * fila[c]!;
-    }
-  }
-  for (let r = 1; r < 4; r += 1) m[r]![r]! += 1e-3 * m[0]![0]!;
-  let estimada = resolver(m, b);
-  // Con una estimación sin sentido se usa una luz de estudio: arriba a la izquierda.
-  if (!estimada || Math.hypot(estimada[1]!, estimada[2]!, estimada[3]!) < 0.08 || estimada[3]! < 0) {
-    estimada = [0.25, -0.3, 0.35, 0.45];
-  }
-
-  // Objetivo: de la foto solo se toman las formas menores; la general ya la dio la IA.
-  const sintetica = new Float32Array(mascara.length);
-  const diferencia = new Float32Array(mascara.length);
-  const zona = new Float32Array(mascara.length);
-  for (let i = 0; i < mascara.length; i += 1) {
-    if (!valido(i)) continue;
-    const n = normal(altura, i);
-    sintetica[i] = estimada[0]! + estimada[1]! * n[0] + estimada[2]! * n[1] + estimada[3]! * n[2];
-    diferencia[i] = luz[i]! - sintetica[i]!;
-    zona[i] = 1;
-  }
-  const lenta = desenfocar(diferencia, zona, ancho, alto, Math.max(4, Math.round(lado / FRACCION_FORMA_GENERAL)));
-  const objetivo = new Float32Array(mascara.length);
-  for (let i = 0; i < mascara.length; i += 1) {
-    objetivo[i] = zona[i] ? sintetica[i]! + diferencia[i]! - lenta[i]! : estimada[0]! + estimada[3]!;
-  }
-
-  // Optimización de menos a más resolución.
-  const completo: Mapa = { ancho, alto, altura, objetivo, mascara };
-  const limite = profundidad * porUnidad;
   const interior = desenfocar(mascara, new Float32Array(mascara.length).fill(1), ancho, alto, Math.max(2, Math.round(lado / 90)));
   const aplicar = (delta: Float32Array, w: number, h: number, k: number): SalidaEsculpido => {
     const salida = posiciones.slice();
@@ -438,35 +461,5 @@ export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEscu
     return { posiciones: salida, indices };
   };
 
-  const niveles = [
-    { k: 4, iteraciones: 500, etapa: "Etapa 1 de 3 · Volúmenes" },
-    { k: 2, iteraciones: 500, etapa: "Etapa 2 de 3 · Formas y bordes" },
-    { k: 1, iteraciones: 700, etapa: "Etapa 3 de 3 · Detalle fino" },
-  ];
-  let delta = new Float32Array(0), anterior = { ancho: 0, alto: 0 };
-  let resultado: SalidaEsculpido = { posiciones, indices };
-  let hecho = 0;
-  const trabajo = niveles.reduce((s, n) => s + n.iteraciones / (n.k * n.k), 0);
-  for (const { k, iteraciones, etapa } of niveles) {
-    const mapa = reducir(completo, k);
-    const inicial = new Float32Array(mapa.ancho * mapa.alto);
-    if (anterior.ancho) {
-      for (let y = 0; y < mapa.alto; y += 1) {
-        for (let x = 0; x < mapa.ancho; x += 1) {
-          const j = Math.min(anterior.alto - 1, y >> 1) * anterior.ancho + Math.min(anterior.ancho - 1, x >> 1);
-          inicial[y * mapa.ancho + x] = delta[j]! * 2;
-        }
-      }
-    }
-    delta = inicial;
-    const tramos = 5;
-    for (let t = 0; t < tramos; t += 1) {
-      optimizar(mapa, delta, estimada, limite / k, Math.ceil(iteraciones / tramos));
-      hecho += iteraciones / tramos / (k * k);
-      avisar?.({ fraccion: 0.05 + 0.95 * (hecho / trabajo), etapa });
-    }
-    anterior = mapa;
-    resultado = aplicar(delta, mapa.ancho, mapa.alto, k);
-  }
-  return { posiciones: aplanarReverso(resultado.posiciones, resultado.indices), indices: resultado.indices };
+  return aplicar(refinarAlturas(altura, luz, mascara, ancho, alto, profundidad * porUnidad, avisar), ancho, alto, 1);
 }
