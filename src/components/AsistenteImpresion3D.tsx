@@ -122,7 +122,9 @@ export function AsistenteImpresion3D() {
         } finally {
           objetoExportable.material.dispose();
         }
-        const blob = new Blob([datos], { type: "model/stl" });
+        const buffer = new ArrayBuffer(datos.byteLength);
+        new Uint8Array(buffer).set(new Uint8Array(datos.buffer, datos.byteOffset, datos.byteLength));
+        const blob = new Blob([buffer], { type: "model/stl" });
         const nombre = archivo.name.replace(/\\.stl$/i, "") + "-reparado.stl";
         setArchivo(new File([blob], nombre, { type: "model/stl" }));
         setArchivoReparado(true);
