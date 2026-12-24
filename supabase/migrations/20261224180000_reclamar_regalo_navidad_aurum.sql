@@ -32,6 +32,7 @@ declare
   v_propietario_usuario uuid;
   v_comparticion uuid;
   v_ya_reclamado boolean := false;
+  v_filas_insertadas integer := 0;
   v_carpeta constant text := 'REGALO_NAVIDAD_AURUM_2026';
   v_campana constant text := 'navidad-2026';
 begin
@@ -90,8 +91,8 @@ begin
   ) values (v_campana, v_participante, v_usuario, v_comparticion)
   on conflict (campana, destinatario_participante_id) do nothing;
 
-  get diagnostics v_ya_reclamado = row_count;
-  v_ya_reclamado := not v_ya_reclamado;
+  get diagnostics v_filas_insertadas = row_count;
+  v_ya_reclamado := v_filas_insertadas = 0;
 
   return query select v_comparticion, v_nombre, v_ya_reclamado;
 end;
