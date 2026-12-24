@@ -835,6 +835,7 @@ function MiNubePage() {
         const resultado = data?.[0];
         if (!resultado) throw new Error("No se pudo confirmar la reclamación.");
         toast.success(resultado.ya_reclamado ? "Este taller ya había reclamado el regalo. El acceso está disponible en Compartidas conmigo." : "¡Regalo reclamado! Ya tienes acceso a la carpeta en Compartidas conmigo.");
+        window.location.replace("/mi-nube?regalo=navidad-2026");
       } catch (cause) {
         toast.error(cause instanceof Error ? cause.message : "No se pudo reclamar el regalo.");
       }
