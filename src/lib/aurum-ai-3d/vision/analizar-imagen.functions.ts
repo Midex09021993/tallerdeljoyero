@@ -28,7 +28,7 @@ function limitado(userId: string) {
 }
 
 function texto(value: unknown, max = 500): string {
-  return typeof value === "string" ? value.replace(/\u0000/g, "").trim().slice(0, max) : "";
+  return typeof value === "string" ? value.replaceAll(String.fromCharCode(0), "").trim().slice(0, max) : "";
 }
 
 function lista(value: unknown, maxItems = 12): string[] {
