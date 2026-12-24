@@ -28,6 +28,7 @@ export type ProductoCatalogoOffline = {
 export type CatalogoOfflineSnapshot = {
   userId: string;
   participanteId: string;
+  participanteNombre?: string;
   validatedAt: number;
   products: ProductoCatalogoOffline[];
 };
@@ -131,6 +132,7 @@ function sanitizeProduct(value: unknown): ProductoCatalogoOffline | null {
 export async function guardarCatalogoOffline(input: {
   userId: string;
   participanteId: string;
+  participanteNombre?: string;
   products: unknown[];
   validatedAt?: number;
 }): Promise<void> {
@@ -141,6 +143,7 @@ export async function guardarCatalogoOffline(input: {
     key: catalogKey(input.userId, input.participanteId),
     userId: input.userId,
     participanteId: input.participanteId,
+    participanteNombre: input.participanteNombre,
     validatedAt: input.validatedAt ?? Date.now(),
     products,
   };
@@ -251,8 +254,8 @@ export async function leerCatalogosOfflineUsuario(
         return Number.isFinite(snapshot.validatedAt) && age >= 0 && age <= VIGENCIA_MS;
       })
       .sort((a, b) => b.validatedAt - a.validatedAt)
-      .map(({ userId: ownerId, participanteId, validatedAt, products }) => ({
-        userId: ownerId, participanteId, validatedAt, products,
+      .map(({ userId: ownerId, participanteId, participanteNombre, validatedAt, products }) => ({
+        userId: ownerId, participanteId, participanteNombre, validatedAt, products,
       }));
   } finally {
     db.close();
