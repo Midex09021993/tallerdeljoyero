@@ -2383,7 +2383,7 @@ function MiNubePage() {
                   </FichaProyecto>
                   {proyectoAbierto === "compartida:" + recibida.id && typeof document !== "undefined" && createPortal((
             <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#171612]/60 p-3 backdrop-blur-md sm:p-6 lg:p-8" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setProyectoAbierto(null); }}>
-            <section className="my-auto flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[1.6rem] border border-[#d8c39b]/65 bg-card shadow-[0_28px_100px_rgba(20,18,12,0.38)]" role="dialog" aria-modal="true" aria-label={"Archivos del proyecto " + recibida.nombre}>
+            <section className="my-auto flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[1.6rem] border border-[#d8c39b]/65 bg-card shadow-[0_28px_100px_rgba(20,18,12,0.38)]" role="dialog" aria-modal="true" aria-label={"Archivos del proyecto " + recibida.nombre}>
               <div className="sticky top-0 z-20 flex min-w-0 items-center justify-between gap-2 border-b border-border bg-card/95 px-3 py-2.5 shadow-sm backdrop-blur">
                 <div className="flex min-w-0 items-center gap-2">
                   <Folder className="size-4 shrink-0 text-gold" />
@@ -2394,24 +2394,24 @@ function MiNubePage() {
                 </div>
                 <button type="button" aria-label="Cerrar ficha" title="Cerrar ficha" onClick={() => setProyectoAbierto(null)} className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-4" /></button>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              <div className="min-h-0 flex-1 overflow-y-auto p-2 sm:p-3">
                 {recibida.nombre === "REGALO_NAVIDAD_AURUM_2026" ? (
                   <section className="overflow-hidden rounded-2xl border border-[#d8c39b]/60 bg-gradient-to-br from-[#fbf8f0] via-[#f7f1e4] to-[#eee3cd]">
                     {recibida.portada ? (
-                      <div className="relative h-64 overflow-hidden bg-[#e9e0d0] sm:h-[400px] lg:h-[440px]">
+                      <div className="relative h-[clamp(180px,42dvh,380px)] overflow-hidden bg-[#e9e0d0]">
                         <img src={recibida.portada} alt="Imagen del regalo navideño de AURUM LAB" className="h-full w-full object-cover" loading="eager" />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#182522]/35 via-transparent to-transparent" />
                         <span className="absolute bottom-3 left-3 rounded-full border border-white/40 bg-[#17231f]/65 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#fff5df] backdrop-blur-sm">Obsequio especial · AURUM LAB</span>
                       </div>
                     ) : (
-                      <div className="flex h-64 items-center justify-center bg-[#e9e0d0] px-6 text-center sm:h-[400px] lg:h-[440px]">
+                      <div className="flex h-[clamp(180px,42dvh,380px)] items-center justify-center bg-[#e9e0d0] px-6 text-center">
                         <p className="text-sm text-[#756b58]">{recibida.cargandoArchivos ? "Preparando la imagen de tu regalo…" : "La imagen del regalo se está preparando."}</p>
                       </div>
                     )}
-                    <div className="px-5 py-6 text-center sm:px-10 sm:py-8">
+                    <div className="px-4 py-4 text-center sm:px-8 sm:py-5">
                       <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#98733b]">Un detalle para ti</p>
-                      <h5 className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#29332f] sm:text-3xl">Tu regalo ya está en Mi Nube</h5>
-                      <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#66665e] sm:text-base">Puedes revisarlo cuando quieras. Ya lo hemos compartido contigo y está disponible en <strong className="font-semibold text-[#39443e]">Mi Nube → Archivos compartidos conmigo</strong>.</p>
+                      <h5 className="mt-1.5 font-display text-xl font-semibold tracking-tight text-[#29332f] sm:text-2xl">Tu regalo ya está en Mi Nube</h5>
+                      <p className="mx-auto mt-2 max-w-2xl text-xs leading-relaxed text-[#66665e] sm:text-sm">Puedes revisarlo cuando quieras. Ya lo hemos compartido contigo y está disponible en <strong className="font-semibold text-[#39443e]">Mi Nube → Archivos compartidos conmigo</strong>.</p>
                     </div>
                   </section>
                 ) : (
