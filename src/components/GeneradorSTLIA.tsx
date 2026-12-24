@@ -12,6 +12,7 @@ import { borrarModeloGuardado, descargarModelo } from "@/lib/aurum-ai-3d/descarg
 import { quitarFondo } from "@/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen, RADIO } from "@/lib/aurum-ai-3d/muestreo";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "@/lib/aurum-ai-3d/malla";
+import { analizarImagenAurum, type AnalisisVisionAurum } from "@/lib/aurum-ai-3d/vision/analizar-imagen.functions";
 
 const MODEL_BASE = "https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/main/";
 const CELDAS = 80;
@@ -247,6 +248,8 @@ export function GeneradorSTLIA() {
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("La imagen se procesa en tu navegador; no se envía a un servicio de generación.");
   const [malla, setMalla] = useState<Malla | null>(null);
+  const [analisisVision, setAnalisisVision] = useState<AnalisisVisionAurum | null>(null);
+  const [analizandoVision, setAnalizandoVision] = useState(false);
   const [refining, setRefining] = useState(false);
   const [dimensionTexto, setDimensionTexto] = useState("20");
   const [dimensionMm, setDimensionMm] = useState(20);
@@ -413,8 +416,29 @@ export function GeneradorSTLIA() {
     if (!["image/png", "image/jpeg", "image/webp"].includes(next.type)) { setMessage("Usa una imagen PNG, JPG o WebP."); return; }
     if (next.size > 15 * 1024 * 1024) { setMessage("La imagen debe pesar 15 MB o menos."); return; }
     cancelRefineRef.current?.();
-    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setRecorte(null); setMalla(null); setStage("idle");
+    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setRecorte(null); setMalla(null); setAnalisisVision(null); setStage("idle");
     setMessage("Imagen cargada. Revisa en el recorte que solo quede tu pieza.");
+  };
+
+  const potenciarGeneracion = async () => {
+    if (!recorte || busy || analizandoVision) return;
+    setAnalizandoVision(true);
+    setAnalisisVision(null);
+    setMessage("Gemini está analizando la forma, los relieves y las zonas ambiguas de la referencia…");
+    try {
+      const dataUrl = recorte.canvas.toDataURL("image/jpeg", 0.86);
+      const separador = dataUrl.indexOf(",");
+      if (separador < 0) throw new Error("No se pudo preparar la imagen para Gemini.");
+      const analisis = await analizarImagenAurum({
+        data: { imagenBase64: dataUrl.slice(separador + 1), mimeType: "image/jpeg" },
+      });
+      setAnalisisVision(analisis);
+      setMessage("Análisis visual de Gemini completado. La ficha está lista para orientar la siguiente etapa del pipeline geométrico.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo analizar la imagen con Gemini.");
+    } finally {
+      setAnalizandoVision(false);
+    }
   };
 
   const generate = async () => {
@@ -559,9 +583,21 @@ export function GeneradorSTLIA() {
             <label htmlFor="stl-talla" className="mt-4 block text-sm font-medium text-white/80">Esculpido por etapas: {tallaMm === 0 ? "desactivado" : `hasta ${tallaMm.toFixed(1)} mm`}</label>
             <input id="stl-talla" type="range" min={0} max={2} step={0.1} value={tallaMm} disabled={busy} onChange={(event) => setTallaMm(Number(event.target.value))} className="mt-1 w-full accent-[#d8bd7b]" />
             <p className="text-xs leading-5 text-white/45">Corrige el frente poco a poco comparando sus luces y sombras con tu foto. Funciona mejor con imágenes de un solo color y luz suave.</p>
-            <button type="button" onClick={generate} disabled={!recorte || busy || !dimensionValida} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] transition hover:bg-[#ead6a3] disabled:cursor-not-allowed disabled:opacity-45">
+            <button type="button" onClick={() => void potenciarGeneracion()} disabled={!recorte || busy || analizandoVision} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#d8bd7b]/45 bg-[#d8bd7b]/10 px-4 py-3 text-sm font-semibold text-[#ead6a3] transition hover:bg-[#d8bd7b]/20 disabled:cursor-not-allowed disabled:opacity-45">
+              {analizandoVision ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{analizandoVision ? "Gemini analizando…" : "Potenciar generación · Analizar con Gemini"}
+            </button>
+            <button type="button" onClick={generate} disabled={!recorte || busy || analizandoVision || !dimensionValida} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] transition hover:bg-[#ead6a3] disabled:cursor-not-allowed disabled:opacity-45">
               {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{busy ? "Procesando en tu equipo…" : "Generar modelo 3D"}
             </button>
+            {analisisVision && <div className="mt-3 rounded-xl border border-[#d8bd7b]/25 bg-[#d8bd7b]/[.06] p-3 text-xs leading-5 text-white/75">
+              <div className="flex items-center justify-between gap-2"><span className="font-semibold text-[#ead6a3]">Diagnóstico visual Gemini</span><span className="text-white/45">{analisisVision.confianza} · {analisisVision.modelo}</span></div>
+              <p className="mt-2"><strong>Objeto:</strong> {analisisVision.tipoObjeto}</p>
+              {analisisVision.componentes.length > 0 && <p className="mt-1"><strong>Componentes:</strong> {analisisVision.componentes.join(" · ")}</p>}
+              {analisisVision.rasgosRelieve.length > 0 && <p className="mt-1"><strong>Relieves:</strong> {analisisVision.rasgosRelieve.join(" · ")}</p>}
+              {analisisVision.riesgosReconstruccion.length > 0 && <p className="mt-1"><strong>Riesgos:</strong> {analisisVision.riesgosReconstruccion.join(" · ")}</p>}
+              {analisisVision.estrategia.length > 0 && <p className="mt-1"><strong>Estrategia:</strong> {analisisVision.estrategia.join(" · ")}</p>}
+              {analisisVision.limitaciones.length > 0 && <p className="mt-1 text-white/55"><strong>Limitaciones:</strong> {analisisVision.limitaciones.join(" · ")}</p>}
+            </div>}
             {busy && <button type="button" onClick={() => abortRef.current?.abort()} className="mt-2 min-h-11 w-full rounded-xl border border-white/20 px-4 text-sm font-semibold text-white/75">Cancelar</button>}
           </div>
           <div className="min-h-64 overflow-hidden rounded-xl border border-white/10 bg-[#171815]">
