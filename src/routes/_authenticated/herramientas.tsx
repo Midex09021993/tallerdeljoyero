@@ -66,15 +66,22 @@ function HerramientasPage() {
   const desplazarBarra = (direccion: -1 | 1) => {
     const track = barraHerramientasRef.current;
     if (!track) return;
-    const maximo = Math.max(0, track.scrollWidth - track.clientWidth);
-    const destino = track.scrollLeft + direccion * 260;
-    if (direccion > 0 && destino >= maximo - 2) {
-      track.scrollTo({ left: 0, behavior: "smooth" });
-    } else if (direccion < 0 && destino <= 2) {
-      track.scrollTo({ left: maximo, behavior: "smooth" });
-    } else {
-      track.scrollTo({ left: Math.max(0, Math.min(maximo, destino)), behavior: "smooth" });
-    }
+    const botones = Array.from(track.querySelectorAll<HTMLButtonElement>(":scope > button"));
+    if (botones.length < 2) return;
+
+    // Alinea el siguiente botón completo con el margen interior de la barra.
+    // Evita avanzar una distancia fija que puede dejar una herramienta cortada.
+    const margen = 36;
+    const bordeVisible = track.getBoundingClientRect().left + margen;
+    const actual = botones.reduce((mejor, boton, indice) => {
+      const distancia = Math.abs(boton.getBoundingClientRect().left - bordeVisible);
+      return distancia < mejor.distancia ? { indice, distancia } : mejor;
+    }, { indice: 0, distancia: Number.POSITIVE_INFINITY }).indice;
+    const siguiente = (actual + direccion + botones.length) % botones.length;
+    const trackRect = track.getBoundingClientRect();
+    const botonRect = botones[siguiente]!.getBoundingClientRect();
+    const destino = track.scrollLeft + botonRect.left - trackRect.left - margen;
+    track.scrollTo({ left: Math.max(0, destino), behavior: "smooth" });
   };
 
   useEffect(() => {
