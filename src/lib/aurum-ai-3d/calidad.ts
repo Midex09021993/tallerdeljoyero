@@ -106,14 +106,14 @@ export function revisarMalla(geometria: THREE.BufferGeometry): InformeCalidad {
   const volumenes = new Float64Array(piezas);
   const cerradasPorPieza = new Uint8Array(piezas).fill(1);
   const posicion = geometria.getAttribute("position");
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), normal = new THREE.Vector3();
   for (let f = 0; f < caras.length; f += 1) {
     const id = separacion.pieza[f]!;
     const cara = caras[f]!;
     a.fromBufferAttribute(posicion, cara[0]);
     b.fromBufferAttribute(posicion, cara[1]);
     c.fromBufferAttribute(posicion, cara[2]);
-    volumenes[id] += a.dot(b.clone().cross(c)) / 6;
+    volumenes[id] += a.dot(normal.crossVectors(b, c)) / 6;
     for (let k = 0; k < 3; k += 1) {
       if (aristas.get(arista(cara[k]!, cara[(k + 1) % 3]!))!.length !== 2) cerradasPorPieza[id] = 0;
     }
@@ -123,6 +123,7 @@ export function revisarMalla(geometria: THREE.BufferGeometry): InformeCalidad {
       carasInvertidas += 1;
     }
   }
+  const volumen = volumenes.reduce((total, valor) => total + Math.abs(valor), 0);
   geometria.computeBoundingBox();
   const medidas = geometria.boundingBox!.getSize(new THREE.Vector3());
   const cerrada = base.triangles > 0 && base.boundaryEdges === 0 && base.nonManifoldEdges === 0;
