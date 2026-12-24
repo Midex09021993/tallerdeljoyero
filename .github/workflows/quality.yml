@@ -54,6 +54,8 @@ jobs:
         run: bun test scripts/aurum-layer-category-overrides.test.ts
       - name: AURUM AI 3D mesh and background tests
         run: bun test scripts/aurum-ai-3d.test.ts
+      - name: 3D printing STL inspection tests
+        run: bun test scripts/impresion3d-inspeccion.test.ts
       - name: AURUM viewer regression tests
         run: bun test scripts/aurum-viewer-buffer.test.ts
       - name: AURUM camera view proportions tests
