@@ -28,7 +28,7 @@ export type ProductoCatalogoOffline = {
 export type CatalogoOfflineSnapshot = {
   userId: string;
   participanteId: string;
-  participanteNombre?: string;
+  participanteNombre?: string | undefined;
   validatedAt: number;
   products: ProductoCatalogoOffline[];
 };
