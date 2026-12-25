@@ -159,6 +159,7 @@ function CatalogoPage() {
   const [editorAbierto, setEditorAbierto] = useState(false);
   const [configAbierta, setConfigAbierta] = useState(false);
   const [solicitudIntegracionAbierta, setSolicitudIntegracionAbierta] = useState(false);
+  const [mostrarSeguimientoIntegracion, setMostrarSeguimientoIntegracion] = useState(false);
   const [categoriasAbierta, setCategoriasAbierta] = useState(false);
   const [coleccionesAbierta, setColeccionesAbierta] = useState(false);
   const [qrCardAbierta, setQrCardAbierta] = useState(false);
@@ -450,6 +451,7 @@ function CatalogoPage() {
                   {catalogoConfig?.slug ? <a href={`/${catalogoConfig.slug}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium hover:bg-muted"><ExternalLink className="size-4" /> Ver catálogo público</a> : null}
                   <button type="button" onClick={() => setConfigAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Settings className="size-4" /> Configurar catálogo público</button>
                   <button type="button" onClick={() => setSolicitudIntegracionAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><ExternalLink className="size-4" /> Integrar en mi web</button>
+                  <button type="button" onClick={() => setMostrarSeguimientoIntegracion((actual) => !actual)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Grid2X2 className="size-4" /> Mis integraciones web</button>
                   <div className="my-1 border-t border-border" />
                   <button type="button" onClick={() => setCategoriasAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Tags className="size-4" /> Categorías</button>
                   <button type="button" onClick={() => setColeccionesAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Sparkles className="size-4" /> Colecciones</button>
@@ -544,7 +546,7 @@ function CatalogoPage() {
         </details>
       </section>
 
-      <AurumStoresMisSolicitudes participanteId={sesion?.participante?.id ?? ""} />
+      {mostrarSeguimientoIntegracion ? <AurumStoresMisSolicitudes participanteId={sesion?.participante?.id ?? ""} /> : null}
 
       <section className="mt-2 overflow-hidden rounded-2xl border border-gold/15 bg-card shadow-card">
         <div className="border-b border-border p-5 sm:p-6">
