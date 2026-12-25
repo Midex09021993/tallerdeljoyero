@@ -57,8 +57,8 @@ La migración canónica `20260928130000_catalogo_joyas_participante_canonico.sql
 **D. El SEO presupone el dominio principal.**  
 La ruta pública construye canonical, Open Graph y datos estructurados con `https://www.tallerdeljoyero.com`. Para dominios propios se debe resolver el host y generar URLs con el origen público correcto, sin romper el canonical de la URL original.
 
-**E. No se encontró un registro de dominios propios ni un ciclo de verificación DNS.**  
-No aparece una entidad/tabla de dominio de catálogo ni un flujo de verificación de propiedad, estado TLS, renovación, suspensión o historial de cambios en el código auditado.
+**E. Ya existe una base de datos y un flujo inicial de verificación DNS para dominios.**  
+La migración `20261220120000_aurum_stores_integraciones_externas.sql` crea `catalogo_solicitudes_integracion` y `catalogo_integraciones_dominios`. `src/lib/aurum-stores-integraciones.functions.ts` permite registrar un dominio pendiente, comprobar su TXT `_aurum-stores.<dominio>`, marcarlo verificado y revocarlo. Estas operaciones administrativas están restringidas al propietario. La tabla todavía no garantiza unicidad global del dominio entre participantes y no almacena estado de provisión TLS.
 
 **F. No se debe abrir la política de iframe globalmente.**  
 La solución debe permitir únicamente el origen web que el propietario del catálogo haya autorizado y que AURUM LAB haya verificado. No utilizar `frame-ancestors *`, ni retirar la protección de rutas autenticadas.
@@ -323,3 +323,50 @@ Antes de implementar dominios propios se debe confirmar si la infraestructura ac
 La auditoría de arquitectura y el diseño funcional están documentados. La corrección reciente de los parámetros `embed` y `returnTo` está en la rama `main`; la ejecución CI debe confirmarse. La siguiente fase de trabajo es completar la modalidad de integración en web existente, empezando por la autorización segura de orígenes y el flujo de instalación gestionado por AURUM LAB.
 
 Este documento no modifica componentes, rutas, migraciones, datos, configuración de hosting ni servicios externos.
+
+---
+
+## 11. Auditoría de preparación para dominio propio (actualización)
+
+**Fecha:** 2026-12-25  
+**Alcance:** inspección de `main`; sin cambios de runtime, base de datos, DNS, Lovable Cloud ni despliegue.
+
+### 11.1 Lo que ya existe
+
+- `catalogo_solicitudes_integracion`: solicitud del servicio por participante, dominio y estado de instalación/pago.
+- `catalogo_integraciones_dominios`: dominio asociado al participante, token TXT, estado pendiente/verificado/revocado y marcas de tiempo.
+- `registrarDominioIntegracionAurumStores`: crea el registro pendiente y genera token de verificación.
+- `verificarDominioIntegracionAurumStores`: consulta DNS TXT mediante Cloudflare DNS-over-HTTPS y verifica el token.
+- `revocarDominioIntegracionAurumStores`: revoca un registro.
+- `src/server.ts`: consulta dominios verificados para construir la política CSP de integración en iframe.
+
+### 11.2 Lo que todavía falta para servir un catálogo directamente por dominio
+
+1. **Resolución del host entrante:** `src/server.ts` todavía no resuelve `Host`/`request.url` a un participante y slug de catálogo. La verificación TXT sólo acredita control del dominio; no conecta el tráfico al catálogo.
+2. **Infraestructura multi-host y TLS:** el proyecto usa TanStack Start/Nitro con target Cloudflare configurado por `@lovable.dev/vite-tanstack-config`. El repositorio no demuestra que la infraestructura actualmente conectada acepte hostnames de clientes ni que emita/renueve sus certificados. Esto requiere confirmación externa antes de programar una integración dependiente del proveedor.
+3. **Unicidad global:** la restricción actual es `unique (participante_id, dominio)`, por lo que no impide que el mismo dominio se registre para dos participantes distintos. Antes de activar resolución se necesita una restricción global para dominios activos/pendientes y una comprobación transaccional.
+4. **SEO por host:** canonical, Open Graph, JSON-LD y enlaces absolutos del catálogo se construyen actualmente con `www.tallerdeljoyero.com`. Deben usar el host personalizado sólo cuando el registro esté verificado y el host haya sido resuelto de forma segura.
+5. **Aislamiento de rutas:** un dominio de cliente debe servir únicamente su catálogo, fichas, colecciones y recursos públicos relacionados. Nunca debe abrir ERP, autenticación ni rutas internas.
+6. **Caché:** las claves de caché deben conservar el hostname, y la respuesta de un dominio no debe reutilizarse para otro participante.
+7. **Dominio raíz y www:** definir si se acepta un dominio raíz, un subdominio o ambos; cada hostname que se sirva necesita registro, validación y TLS propios.
+
+### 11.3 Arquitectura de piloto recomendada
+
+- Elegir un único hostname de prueba propiedad del usuario.
+- Confirmar primero que el proveedor de hosting/edge permite asociar ese hostname al mismo deployment y provisionar TLS.
+- Mantener el registro de dominio y su verificación TXT existentes.
+- Añadir una resolución server-side estricta: hostname normalizado → dominio verificado → participante activo → slug de catálogo visible.
+- Reescribir internamente sólo las rutas públicas permitidas, preservando el host original para canonical y Open Graph.
+- Devolver una respuesta no-encontrado/host no autorizado para hosts desconocidos; nunca mostrar el catálogo de otro participante ni la homepage de AURUM LAB por defecto.
+- Mantener `www.tallerdeljoyero.com/{slug}` como dirección de recuperación.
+- No redirigir automáticamente ni cambiar canonical hasta validar el piloto.
+
+### 11.4 Condiciones previas al código de resolución
+
+No implementar todavía la resolución `Host → catálogo` hasta conocer:
+- el dominio exacto de prueba;
+- quién administra sus DNS;
+- si el deployment actual admite custom hostnames y cómo se aprovisiona TLS;
+- si el piloto se realizará en el dominio raíz o en un subdominio.
+
+**Conclusión:** el registro y la verificación de propiedad ya están parcialmente implementados. La pieza crítica que falta no es volver a crear la tabla o el TXT, sino confirmar la infraestructura multi-host y añadir la resolución segura del hostname en el servidor.
