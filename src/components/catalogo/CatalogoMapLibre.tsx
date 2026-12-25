@@ -117,7 +117,7 @@ export function CatalogoMapLibre({
           if (!cancelled) setError(true);
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
-        new maplibre.Marker({ color: "#B89A5A", scale: 1.15 })
+        new maplibre.Marker({ color: "#B3262E", scale: 1.2 })
           .setLngLat([longitud, latitud])
           .addTo(map);
       })
