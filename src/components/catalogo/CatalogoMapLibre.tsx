@@ -3,12 +3,18 @@ import { useEffect, useRef, useState } from "react";
 type MapLibreMap = {
   remove: () => void;
   addControl: (control: unknown, position?: string) => void;
+  on: (event: "error", callback: (event: { error?: Error }) => void) => void;
+};
+
+type MapStyle = {
+  sources?: Record<string, { url?: string; [key: string]: unknown }>;
+  [key: string]: unknown;
 };
 
 type MapLibreNamespace = {
   Map: new (options: {
     container: HTMLElement;
-    style: string;
+    style: string | MapStyle;
     center: [number, number];
     zoom: number;
     attributionControl: boolean;
@@ -84,15 +90,31 @@ export function CatalogoMapLibre({
     let map: MapLibreMap | null = null;
     let cancelled = false;
 
-    void loadMapLibre()
-      .then((maplibre) => {
+    setError(false);
+    void Promise.all([
+      loadMapLibre(),
+      fetch("https://tiles.openfreemap.org/styles/positron").then((response) => {
+        if (!response.ok) throw new Error("No se pudo descargar el estilo del mapa.");
+        return response.json() as Promise<MapStyle>;
+      }),
+    ])
+      .then(([maplibre, style]) => {
         if (cancelled || !containerRef.current) return;
+
+        // Ruta alternativa para evitar bloqueos de filtros de privacidad sobre /planet.
+        if (style.sources?.["openmaptiles"]?.url) {
+          style.sources["openmaptiles"].url = "https://tiles.openfreemap.org/backup_planet";
+        }
+
         map = new maplibre.Map({
           container,
-          style: "https://tiles.openfreemap.org/styles/positron",
+          style,
           center: [longitud, latitud],
           zoom: 15,
           attributionControl: true,
+        });
+        map.on("error", () => {
+          if (!cancelled) setError(true);
         });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
         new maplibre.Marker({ color: "#B89A5A", scale: 1.15 })
