@@ -1718,8 +1718,8 @@ function CatalogoPublicoPage() {
               <div className="overflow-hidden rounded-[16px]">
                 {coordenadasMapa ? (
                   <CatalogoMapLibre
-                    latitud={Number(coordenadasMapa[2])}
-                    longitud={Number(coordenadasMapa[1])}
+                    latitud={Number(coordenadasMapa[1])}
+                    longitud={Number(coordenadasMapa[2])}
                     nombre={config.nombre_publico}
                     direccion={config.direccion_contacto}
                     className="overflow-hidden"
