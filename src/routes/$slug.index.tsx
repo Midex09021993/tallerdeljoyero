@@ -4,6 +4,7 @@ import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, Heart, HeartHa
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
+import { CatalogoMapLibre } from "@/components/catalogo/CatalogoMapLibre";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
 import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColeccionesPublicas";
 import { usePressAndHold } from "@/hooks/usePressAndHold";
@@ -1715,7 +1716,17 @@ function CatalogoPublicoPage() {
             </div>
             <div className="overflow-hidden rounded-[22px] border border-[#d8c9a8]/70 bg-white p-1.5 shadow-[0_18px_50px_-28px_rgba(45,38,25,0.28)] sm:p-2">
               <div className="overflow-hidden rounded-[16px]">
-                <iframe title={"Ubicación de " + config.nombre_publico} src={config.mapa_google_url} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="h-[250px] w-full border-0 sm:h-[330px]" />
+                {coordenadasMapa ? (
+                  <CatalogoMapLibre
+                    latitud={Number(coordenadasMapa[2])}
+                    longitud={Number(coordenadasMapa[1])}
+                    nombre={config.nombre_publico}
+                    direccion={config.direccion_contacto}
+                    className="overflow-hidden"
+                  />
+                ) : (
+                  <iframe title={"Ubicación de " + config.nombre_publico} src={config.mapa_google_url} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="h-[250px] w-full border-0 sm:h-[330px]" />
+                )}
               </div>
             </div>
             <div className="mt-4 flex justify-center">
