@@ -12,7 +12,7 @@ import { nombreCategoriaPublica, normalizarSlugCategoria, separarCategoriaProduc
 
 function obtenerCoordenadasMapa(url?: string | null): { latitude: number; longitude: number } | null {
   if (!url) return null;
-  const match = url.match(/!2m2!1d(-?\\d+(?:\\.\\d+)?)!2d(-?\\d+(?:\\.\\d+)?)/);
+  const match = url.match(/!2m2!1d(-?\d+(?:\.\d+)?)!2d(-?\d+(?:\.\d+)?)/);
   if (!match) return null;
 
   const latitude = Number(match[1]);
