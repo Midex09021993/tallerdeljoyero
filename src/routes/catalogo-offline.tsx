@@ -35,7 +35,7 @@ function CatalogoOfflinePage() {
         if (!vigente) return;
         if (copias.length === 0) { setEstado("sin-datos"); return; }
         setCatalogos(copias);
-        if (copias.length === 1) { setSnapshot(copias[0]); setEstado("disponible"); }
+        if (copias.length === 1) { setSnapshot(copias[0] ?? null); setEstado("disponible"); }
         else { setEstado("elegir"); }
       } catch {
         if (vigente) setEstado("error");

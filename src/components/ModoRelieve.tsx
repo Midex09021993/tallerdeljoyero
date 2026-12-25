@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download, ImagePlus, LoaderCircle, Sparkles } from "lucide-react";
 import * as THREE from "three";
+import { BotonProfundidad } from "@/components/BotonProfundidad";
 import { ControlCalidadSTL } from "@/components/ControlCalidadSTL";
 import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { registrarEvento } from "@/lib/analytics";
@@ -8,13 +9,14 @@ import { repararMalla, revisarMalla } from "@/lib/aurum-ai-3d/calidad";
 import { exportarSTL, nombreBase } from "@/lib/aurum-ai-3d/malla";
 import type { OpcionesRelieve } from "@/lib/aurum-ai-3d/relieve";
 import { analizarZonasRelieve } from "@/lib/aurum-ai-3d/vision/analizar-imagen.functions";
+import type { MapaProfundidad } from "@/lib/aurum-ai-3d/profundidad";
 import type { Zona } from "@/lib/aurum-ai-3d/zonas";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Píxeles del lado mayor. Más resolución apenas añade detalle y pesa mucho más. */
 const RESOLUCION = 420;
 
-const INICIALES: OpcionesRelieve = { tamanoMm: 30, relieveMm: 4, baseMm: 1.2, volumen: 0.6, detalle: 0.6, invertir: false, talladoMm: 0.4 };
+const INICIALES: OpcionesRelieve = { tamanoMm: 30, relieveMm: 4, baseMm: 1.2, volumen: 0.6, detalle: 0.6, invertir: false, talladoMm: 0.4, pulido: 0.5 };
 
 const CONTROLES = [
   { clave: "tamanoMm", nombre: "Tamaño (lado mayor)", min: 5, max: 100, paso: 1, unidad: "mm" },
@@ -22,6 +24,7 @@ const CONTROLES = [
   { clave: "baseMm", nombre: "Grosor mínimo (base)", min: 0.5, max: 6, paso: 0.1, unidad: "mm" },
   { clave: "volumen", nombre: "Volumen redondeado", min: 0, max: 1, paso: 0.05, unidad: "" },
   { clave: "detalle", nombre: "Líneas finas", min: 0, max: 1, paso: 0.05, unidad: "" },
+  { clave: "pulido", nombre: "Pulido", min: 0, max: 1, paso: 0.05, unidad: "" },
   { clave: "talladoMm", nombre: "Esculpido por sombras", min: 0, max: 1.5, paso: 0.1, unidad: "mm" },
 ] as const;
 
@@ -59,10 +62,13 @@ type Props = {
   onElegir: (archivo: File | null) => void;
   zonas: Zona[];
   onZonas: (zonas: Zona[]) => void;
+  profundidad: MapaProfundidad | null;
+  onProfundidad: (mapa: MapaProfundidad | null) => void;
   aviso: string;
 };
 
-export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegir, zonas, onZonas, aviso }: Props) {
+export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegir, zonas, onZonas, profundidad, onProfundidad, aviso }: Props) {
+
   const [opciones, setOpciones] = useState(INICIALES);
   const [pieza, setPieza] = useState<Pieza | null>(null);
   const [calculando, setCalculando] = useState<{ fraccion: number; etapa: string } | null>(null);
@@ -119,13 +125,13 @@ export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegi
           setCalculando(null);
         };
         worker.onerror = () => fallar("No se pudo crear el relieve.");
-        worker.postMessage({ rgba: pixeles.data, ancho: pixeles.width, alto: pixeles.height, opciones: { ...opciones, zonas } });
+        worker.postMessage({ rgba: pixeles.data, ancho: pixeles.width, alto: pixeles.height, opciones: { ...opciones, zonas, profundidad: profundidad ?? undefined } });
       } catch (fallo) {
         fallar(fallo instanceof Error ? fallo.message : "No se pudo crear el relieve.");
       }
     }, 350);
     return () => { window.clearTimeout(espera); worker?.terminate(); };
-  }, [recorte, opciones, zonas]);
+  }, [recorte, opciones, zonas, profundidad]);
 
   const informe = useMemo(() => (pieza ? revisarMalla(pieza.geometria) : null), [pieza]);
   const archivo = useMemo(
@@ -165,7 +171,7 @@ export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegi
           <input id="relieve-fondo" type="range" min={5} max={100} value={tolerancia} onChange={(event) => onTolerancia(Number(event.target.value))} className="w-full accent-[#d8bd7b]" />
           {CONTROLES.map(({ clave, nombre: etiqueta, min, max, paso, unidad }) => (
             <div key={clave}>
-              <label htmlFor={`relieve-${clave}`} className="mt-3 block text-xs text-white/60">{etiqueta}: {unidad ? `${opciones[clave]} ${unidad}` : `${Math.round(opciones[clave] * 100)} %`}</label>
+              <label htmlFor={`relieve-${clave}`} className="mt-3 block text-xs text-white/60">{etiqueta}: {unidad ? `${opciones[clave]} ${unidad}` : `${Math.round((opciones[clave] ?? 0) * 100)} %`}</label>
               <input id={`relieve-${clave}`} type="range" min={min} max={max} step={paso} value={opciones[clave]} onChange={(event) => setOpciones((actual) => ({ ...actual, [clave]: Number(event.target.value) }))} className="w-full accent-[#d8bd7b]" />
             </div>
           ))}
@@ -173,6 +179,7 @@ export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegi
             <input type="checkbox" checked={opciones.invertir} onChange={(event) => setOpciones((actual) => ({ ...actual, invertir: event.target.checked }))} className="size-4 accent-[#d8bd7b]" />
             Las zonas oscuras quedan altas
           </label>
+          <BotonProfundidad recorte={recorte} nombre={nombre} profundidad={profundidad} onProfundidad={onProfundidad} />
           <div className="mt-3 rounded-xl border border-[#d8bd7b]/25 bg-[#d8bd7b]/[.06] p-3 text-xs leading-5 text-white/70">
             {conSesion === false
               ? <p><a href="/auth?next=/herramientas-publicas/aurum-ai-3d" className="font-semibold text-[#ead6a3] underline">Inicia sesión</a> para que Gemini decida la altura de cada elemento.</p>

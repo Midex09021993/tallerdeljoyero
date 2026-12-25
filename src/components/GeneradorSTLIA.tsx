@@ -12,7 +12,9 @@ import { borrarModeloGuardado, descargarModelo } from "@/lib/aurum-ai-3d/descarg
 import { quitarFondo } from "@/lib/aurum-ai-3d/fondo";
 import { muestrearVolumen, RADIO } from "@/lib/aurum-ai-3d/muestreo";
 import { conservarCuerpoPrincipal, exportarSTL, extraerSuperficie, nombreBase } from "@/lib/aurum-ai-3d/malla";
+import type { MapaProfundidad } from "@/lib/aurum-ai-3d/profundidad";
 import type { Zona } from "@/lib/aurum-ai-3d/zonas";
+import { BotonProfundidad } from "@/components/BotonProfundidad";
 import { ModoRelieve } from "@/components/ModoRelieve";
 
 const MODEL_BASE = "https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/main/";
@@ -252,10 +254,12 @@ export function GeneradorSTLIA() {
   const [message, setMessage] = useState("La imagen se procesa en tu navegador. Solo sale de tu equipo si usas Gemini.");
   const [malla, setMalla] = useState<Malla | null>(null);
   const [zonas, setZonas] = useState<Zona[]>([]);
+  const [profundidad, setProfundidad] = useState<MapaProfundidad | null>(null);
   const [refining, setRefining] = useState(false);
   const [dimensionTexto, setDimensionTexto] = useState("20");
   const [dimensionMm, setDimensionMm] = useState(20);
   const [tallaMm, setTallaMm] = useState(1);
+  const [fusion, setFusion] = useState(true);
   // Valor aplicado: se actualiza cuando el control deja de moverse.
   const [tallaAplicada, setTallaAplicada] = useState(1);
   const [esculpida, setEsculpida] = useState<{ base: THREE.BufferGeometry; geometria: THREE.BufferGeometry } | null>(null);
@@ -337,9 +341,9 @@ export function GeneradorSTLIA() {
       setMessage("No se pudo esculpir. Se muestra la forma sin esculpir.");
       worker.terminate();
     };
-    worker.postMessage({ posiciones, indices, foto, profundidad: tallaAplicada * porMm }, [posiciones.buffer, indices.buffer]);
+    worker.postMessage({ posiciones, indices, foto, profundidad: tallaAplicada * porMm, fusion: fusion ? { zonas, profundidad: profundidad ?? undefined } : undefined }, [posiciones.buffer, indices.buffer]);
     return () => worker.terminate();
-  }, [base, foto, dimensionMm, tallaAplicada, refining]);
+  }, [base, foto, dimensionMm, tallaAplicada, refining, fusion, zonas, profundidad]);
   const geometria = malla ? malla.reparada ?? (esculpida?.base === base ? esculpida!.geometria : base) : null;
   // El control se hace sobre la geometría ya escalada a milímetros.
   const informe = useMemo(() => {
@@ -418,7 +422,7 @@ export function GeneradorSTLIA() {
     if (!["image/png", "image/jpeg", "image/webp"].includes(next.type)) { setMessage("Usa una imagen PNG, JPG o WebP."); return; }
     if (next.size > 15 * 1024 * 1024) { setMessage("La imagen debe pesar 15 MB o menos."); return; }
     cancelRefineRef.current?.();
-    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setRecorte(null); setMalla(null); setZonas([]); setStage("idle");
+    setFile(next); setPreviewUrl(URL.createObjectURL(next)); setRecorte(null); setMalla(null); setZonas([]); setProfundidad(null); setStage("idle");
     setMessage("Imagen cargada. Revisa en el recorte que solo quede tu pieza.");
   };
 
@@ -528,7 +532,7 @@ export function GeneradorSTLIA() {
           <button type="button" onClick={() => setModo("imagen")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "imagen" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Imagen a escultura 3D</button>
           <button type="button" onClick={() => setModo("texto")} className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${modo === "texto" ? "bg-[#d8bd7b] text-[#17160f]" : "text-white/65 hover:bg-white/5"}`}>Importar STL de CAD</button>
         </div>
-        {modo === "relieve" ? <ModoRelieve recorte={recorte} nombre={file?.name} tolerancia={tolerancia} onTolerancia={setTolerancia} onElegir={chooseFile} zonas={zonas} onZonas={setZonas} aviso={recorteFallido ? message : ""} /> : modo === "imagen" ? <><div className="mt-5 grid gap-4 md:grid-cols-[1fr_1.1fr]">
+        {modo === "relieve" ? <ModoRelieve recorte={recorte} nombre={file?.name} tolerancia={tolerancia} onTolerancia={setTolerancia} onElegir={chooseFile} zonas={zonas} onZonas={setZonas} profundidad={profundidad} onProfundidad={setProfundidad} aviso={recorteFallido ? message : ""} /> : modo === "imagen" ? <><div className="mt-5 grid gap-4 md:grid-cols-[1fr_1.1fr]">
           <div
             className="rounded-xl border border-dashed border-white/20 bg-black/20 p-4"
             onDragOver={(event) => event.preventDefault()}
@@ -564,7 +568,12 @@ export function GeneradorSTLIA() {
             </div>
             <label htmlFor="stl-talla" className="mt-4 block text-sm font-medium text-white/80">Esculpido por etapas: {tallaMm === 0 ? "desactivado" : `hasta ${tallaMm.toFixed(1)} mm`}</label>
             <input id="stl-talla" type="range" min={0} max={2} step={0.1} value={tallaMm} disabled={busy} onChange={(event) => setTallaMm(Number(event.target.value))} className="mt-1 w-full accent-[#d8bd7b]" />
-            <p className="text-xs leading-5 text-white/45">Corrige el frente poco a poco comparando sus luces y sombras con tu foto. Funciona mejor con imágenes de un solo color y luz suave.</p>
+            <p className="text-xs leading-5 text-white/45">{fusion ? "La IA 3D pone el cuerpo de la pieza y el frente toma el detalle del modo relieve." : "Corrige el frente poco a poco comparando sus luces y sombras con tu foto."} Funciona mejor con imágenes de un solo color y luz suave.</p>
+            <label className="mt-2 flex min-h-11 items-center gap-2 text-sm text-white/75">
+              <input type="checkbox" checked={fusion} disabled={busy} onChange={(event) => setFusion(event.target.checked)} className="size-4 accent-[#d8bd7b]" />
+              Frente con detalle de relieve
+            </label>
+            {fusion && <BotonProfundidad recorte={recorte} nombre={file?.name} profundidad={profundidad} onProfundidad={setProfundidad} />}
             <button type="button" onClick={generate} disabled={!recorte || busy || !dimensionValida} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] transition hover:bg-[#ead6a3] disabled:cursor-not-allowed disabled:opacity-45">
               {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{busy ? "Procesando en tu equipo…" : "Generar modelo 3D"}
             </button>

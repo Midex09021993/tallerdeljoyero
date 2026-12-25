@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { refinarAlturas, type AvanceEsculpido } from "./esculpido";
+import { ajustarProfundidad, type MapaProfundidad } from "./profundidad";
 import { rasterizarZonas, type Zona } from "./zonas";
 
 export type OpcionesRelieve = {
@@ -16,9 +17,13 @@ export type OpcionesRelieve = {
   /** Las zonas oscuras de la foto quedan altas. */
   invertir: boolean;
   /** Alturas por elemento. Sin zonas, la altura sale de las luces y sombras. */
-  zonas?: Zona[];
+  zonas?: Zona[] | undefined;
   /** Corrección máxima del esculpido por sombreado; 0 lo desactiva. */
   talladoMm?: number;
+  /** Profundidad estimada por IA: decide qué está delante y qué detrás. */
+  profundidad?: MapaProfundidad | undefined;
+  /** 0–1: alisa el granulado conservando los bordes. */
+  pulido?: number;
 };
 
 const limitar = (n: number) => Math.max(0, Math.min(1, n));
@@ -111,6 +116,25 @@ function limpiarMascara(mascara: Uint8Array, ancho: number, alto: number): numbe
   for (let i = 0; i < mascara.length; i += 1) mascara[i] = region[i] === principal && principal ? 1 : 0;
   return Math.max(0, visibles - 1);}
 
+/**
+ * Filtro guiado: alisa las variaciones menores que `umbral` y deja intactos los
+ * saltos mayores, que son los bordes del diseño.
+ */
+export function pulir(altura: Float32Array, mascara: Uint8Array, ancho: number, alto: number, radio: number, umbral: number) {
+  const media = desenfocar(altura, mascara, ancho, alto, radio);
+  const cuadrados = desenfocar(altura.map((v) => v * v), mascara, ancho, alto, radio);
+  const a = new Float32Array(altura.length), b = new Float32Array(altura.length);
+  for (let i = 0; i < altura.length; i += 1) {
+    const varianza = Math.max(0, cuadrados[i]! - media[i]! * media[i]!);
+    a[i] = varianza / (varianza + umbral * umbral);
+    b[i] = media[i]! * (1 - a[i]!);
+  }
+  const am = desenfocar(a, mascara, ancho, alto, radio), bm = desenfocar(b, mascara, ancho, alto, radio);
+  for (let i = 0; i < altura.length; i += 1) {
+    if (mascara[i]) altura[i] = am[i]! * altura[i]! + bm[i]!;
+  }
+}
+
 /** Altura de cada píxel según su zona: el nivel manda y la forma modela el interior. */
 function alturasPorZonas(
   altura: Float32Array,
@@ -155,17 +179,16 @@ function alturasPorZonas(
 }
 
 /**
- * Convierte una imagen sin fondo en una pieza cerrada en milímetros, con la
- * espalda plana en z = 0 y el relieve hacia +Z. La altura se estima a partir de
- * las luces y sombras de la foto: no es una medición de profundidad.
+ * Altura de cada píxel de la pieza, en píxeles (la misma unidad que el ancho).
+ * La comparten el relieve y el frente de la escultura 3D.
  */
-export function generarRelieve(
+export function mapaRelieve(
   rgba: Uint8ClampedArray,
   ancho: number,
   alto: number,
   opciones: OpcionesRelieve,
   avisar?: (avance: AvanceEsculpido) => void,
-): THREE.BufferGeometry {
+) {
   const total = ancho * alto;
   const mascara = new Uint8Array(total);
   const luz = new Float32Array(total);
@@ -209,21 +232,26 @@ export function generarRelieve(
   const coberturaZonas = pieza ? cubiertos / pieza : 0;
 
   const altura = new Float32Array(total);
-  if (mapaZonas && coberturaZonas > 0.1) {
-    alturasPorZonas(altura, mapaZonas, zonas, mascara, ancho, alto, opciones.volumen);
-    for (let i = 0; i < total; i += 1) {
-      if (mascara[i]) altura[i] = altura[i]! + opciones.detalle * 1.3 * (suave[i]! - media[i]!);
-    }
-  } else {
-    for (let i = 0; i < total; i += 1) {
-      if (!mascara[i]) continue;
+  const conZonas = mapaZonas !== null && coberturaZonas > 0.1;
+  const fondo = opciones.profundidad ? ajustarProfundidad(opciones.profundidad, mascara, ancho, alto) : null;
+  if (conZonas) alturasPorZonas(altura, mapaZonas, zonas, mascara, ancho, alto, opciones.volumen);
+  for (let i = 0; i < total; i += 1) {
+    if (!mascara[i]) continue;
+    const fina = suave[i]! - media[i]!;
+    if (conZonas) {
+      // Con ambas, las zonas fijan el orden y la profundidad modela dentro de cada una.
+      altura[i] = (fondo ? 0.55 * altura[i]! + 0.45 * (0.08 + fondo[i]!) : altura[i]!) + opciones.detalle * (fondo ? 0.9 : 1.3) * fina;
+    } else if (fondo) {
+      const r = limitar(distancia[i]! / (lejos || 1));
+      altura[i] = 0.12 + fondo[i]! + opciones.volumen * 0.3 * Math.sqrt(r * (2 - r)) + opciones.detalle * 0.9 * fina;
+    } else {
       const r = limitar(distancia[i]! / (lejos || 1));
       const domo = Math.sqrt(r * (2 - r));
       altura[i] =
         opciones.volumen * domo +
         (1 - opciones.volumen) * 0.5 * suave[i]! +
         0.25 * suave[i]! +
-        opciones.detalle * 1.6 * (suave[i]! - media[i]!);
+        opciones.detalle * 1.6 * fina;
     }
   }
   // El borde baja suavemente para no dejar un canto vertical con ruido.
@@ -231,20 +259,45 @@ export function generarRelieve(
 
   const paso = opciones.tamanoMm / lado;
 
+  // En adelante las alturas van en píxeles, la misma unidad que el ancho.
+  let maximo = 0;
+  for (let i = 0; i < total; i += 1) maximo = Math.max(maximo, altura[i]!);
+  if (maximo > 0) {
+    for (let i = 0; i < total; i += 1) altura[i] = ((altura[i]! / maximo) * opciones.relieveMm) / paso;
+  }
+
   // Esculpido por etapas: la superficie se corrige hasta sombrearse como la foto.
   const tallado = opciones.invertir ? 0 : (opciones.talladoMm ?? 0);
-  if (tallado > 0) {
-    let maximo = 0;
-    for (let i = 0; i < total; i += 1) maximo = Math.max(maximo, altura[i]!);
-    if (maximo > 0) {
-      const enPixeles = new Float32Array(total);
-      for (let i = 0; i < total; i += 1) enPixeles[i] = ((altura[i]! / maximo) * opciones.relieveMm) / paso;
-      const delta = refinarAlturas(enPixeles, fotoLuz, Float32Array.from(mascara), ancho, alto, tallado / paso, avisar);
-      for (let i = 0; i < total; i += 1) {
-        if (mascara[i]) altura[i] = Math.max(0, enPixeles[i]! + delta[i]! * limitar(distancia[i]! / 4));
-      }
+  if (tallado > 0 && maximo > 0) {
+    const delta = refinarAlturas(altura, fotoLuz, Float32Array.from(mascara), ancho, alto, tallado / paso, avisar);
+    for (let i = 0; i < total; i += 1) {
+      if (mascara[i]) altura[i] = Math.max(0, altura[i]! + delta[i]! * limitar(distancia[i]! / 4));
     }
   }
+
+  const pulido = opciones.pulido ?? 0;
+  if (pulido > 0 && maximo > 0) {
+    avisar?.({ fraccion: 0.99, etapa: "Puliendo la superficie" });
+    pulir(altura, mascara, ancho, alto, Math.max(2, Math.round(lado / 140)), (pulido * 0.25) / paso);
+  }
+
+  return { altura, mascara, paso, minX, maxX, minY, maxY, piezasDescartadas, coberturaZonas };
+}
+
+/**
+ * Convierte una imagen sin fondo en una pieza cerrada en milímetros, con la
+ * espalda plana en z = 0 y el relieve hacia +Z. La altura se estima a partir de
+ * las luces y sombras de la foto: no es una medición de profundidad.
+ */
+export function generarRelieve(
+  rgba: Uint8ClampedArray,
+  ancho: number,
+  alto: number,
+  opciones: OpcionesRelieve,
+  avisar?: (avance: AvanceEsculpido) => void,
+): THREE.BufferGeometry {
+  const { altura, mascara, paso, minX, maxX, minY, maxY, piezasDescartadas, coberturaZonas } = mapaRelieve(rgba, ancho, alto, opciones, avisar);
+
   const nx = ancho + 1;
   const arriba = new Int32Array(nx * (alto + 1)).fill(-1);
   const posiciones: number[] = [];

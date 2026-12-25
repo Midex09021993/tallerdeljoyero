@@ -3,8 +3,11 @@
  *
  * Se estima la luz de la foto y se corrige la superficie, de menos a más
  * resolución, hasta que su sombreado se parezca al de la imagen ("forma a
- * partir del sombreado"). Sin DOM ni Three.js: se ejecuta en un Web Worker.
+ * partir del sombreado"). Sin DOM: se ejecuta en un Web Worker.
  */
+import type { MapaProfundidad } from "./profundidad";
+import { mapaRelieve } from "./relieve";
+import type { Zona } from "./zonas";
 
 /** Distancia de la cámara de TripoSR, en unidades del modelo. Mira desde +Z. */
 export const DISTANCIA_CAMARA = 1.9;
@@ -17,6 +20,8 @@ export type EntradaEsculpido = {
   foto: FotoEscultura;
   /** Corrección máxima, en unidades de la malla. */
   profundidad: number;
+  /** El frente toma el detalle del modo relieve en vez del ajuste por sombras. */
+  fusion?: { zonas?: Zona[] | undefined; profundidad?: MapaProfundidad | undefined; pulido?: number } | undefined;
 };
 
 export type SalidaEsculpido = { posiciones: Float32Array; indices: Uint32Array };
@@ -358,6 +363,43 @@ export function refinarAlturas(
   return delta;
 }
 
+/**
+ * Cuánto mover cada píxel del frente para que conserve el volumen general de la
+ * IA 3D y tome las formas menores del relieve calculado sobre la foto.
+ */
+function fusionarRelieve(
+  altura: Float32Array,
+  luz: Float32Array,
+  mascara: Float32Array,
+  ancho: number,
+  alto: number,
+  lado: number,
+  limite: number,
+  fusion: NonNullable<EntradaEsculpido["fusion"]>,
+  avisar?: (avance: AvanceEsculpido) => void,
+): Float32Array {
+  const rgba = new Uint8ClampedArray(ancho * alto * 4);
+  for (let i = 0; i < mascara.length; i += 1) {
+    if (mascara[i]) rgba.set([luz[i]! * 255, luz[i]! * 255, luz[i]! * 255, 255], i * 4);
+  }
+  // Las mismas medidas por defecto que el modo relieve: 4 mm de relieve en 30 mm.
+  const relieve = mapaRelieve(rgba, ancho, alto, {
+    tamanoMm: 30, relieveMm: 4, baseMm: 0, volumen: 0.6, detalle: 0.6, invertir: false,
+    talladoMm: 0.4, pulido: fusion.pulido ?? 0.5, zonas: fusion.zonas, profundidad: fusion.profundidad,
+  }, avisar);
+  const dentro = Float32Array.from(mascara, (v, i) => (v && relieve.mascara[i] ? 1 : 0));
+  const radio = Math.max(2, Math.round(lado / 16));
+  const general = (mapa: Float32Array) => desenfocar(desenfocar(mapa, dentro, ancho, alto, radio), dentro, ancho, alto, radio);
+  const cuerpo = general(altura), base = general(relieve.altura);
+  const delta = new Float32Array(mascara.length);
+  for (let i = 0; i < delta.length; i += 1) {
+    if (!dentro[i]) continue;
+    const d = cuerpo[i]! + relieve.altura[i]! - base[i]! - altura[i]!;
+    delta[i] = limite * Math.tanh(d / limite);
+  }
+  return delta;
+}
+
 export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEsculpido) => void): SalidaEsculpido {
   const { foto, profundidad } = entrada;
   const original = { posiciones: entrada.posiciones.slice(), indices: entrada.indices.slice() };
@@ -461,5 +503,9 @@ export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEscu
     return { posiciones: salida, indices };
   };
 
-  return aplicar(refinarAlturas(altura, luz, mascara, ancho, alto, profundidad * porUnidad, avisar), ancho, alto, 1);
+  const limite = profundidad * porUnidad;
+  const delta = entrada.fusion
+    ? fusionarRelieve(altura, luz, mascara, ancho, alto, Math.max(px1 - px0, py1 - py0), limite, entrada.fusion, avisar)
+    : refinarAlturas(altura, luz, mascara, ancho, alto, limite, avisar);
+  return aplicar(delta, ancho, alto, 1);
 }
