@@ -260,6 +260,9 @@ export function GeneradorSTLIA() {
   const [dimensionMm, setDimensionMm] = useState(20);
   const [tallaMm, setTallaMm] = useState(1);
   const [fusion, setFusion] = useState(true);
+  const [fino, setFino] = useState(true);
+  const [suavidad, setSuavidad] = useState(0.5);
+  const [suavidadAplicada, setSuavidadAplicada] = useState(0.5);
   // Valor aplicado: se actualiza cuando el control deja de moverse.
   const [tallaAplicada, setTallaAplicada] = useState(1);
   const [esculpida, setEsculpida] = useState<{ base: THREE.BufferGeometry; geometria: THREE.BufferGeometry } | null>(null);
@@ -308,6 +311,11 @@ export function GeneradorSTLIA() {
     return () => window.clearTimeout(espera);
   }, [tallaMm]);
 
+  useEffect(() => {
+    const espera = window.setTimeout(() => setSuavidadAplicada(suavidad), 400);
+    return () => window.clearTimeout(espera);
+  }, [suavidad]);
+
   // Esculpido por etapas en segundo plano. Se repite si cambia la base, el tamaño o la profundidad.
   const base = malla ? malla.refinada ?? malla.original : null;
   const foto = malla?.foto;
@@ -341,9 +349,9 @@ export function GeneradorSTLIA() {
       setMessage("No se pudo esculpir. Se muestra la forma sin esculpir.");
       worker.terminate();
     };
-    worker.postMessage({ posiciones, indices, foto, profundidad: tallaAplicada * porMm, fusion: fusion ? { zonas, profundidad: profundidad ?? undefined } : undefined }, [posiciones.buffer, indices.buffer]);
+    worker.postMessage({ posiciones, indices, foto, profundidad: tallaAplicada * porMm, fusion: fusion ? { zonas, profundidad: profundidad ?? undefined, pulido: suavidadAplicada, fino } : undefined }, [posiciones.buffer, indices.buffer]);
     return () => worker.terminate();
-  }, [base, foto, dimensionMm, tallaAplicada, refining, fusion, zonas, profundidad]);
+  }, [base, foto, dimensionMm, tallaAplicada, refining, fusion, zonas, profundidad, suavidadAplicada, fino]);
   const geometria = malla ? malla.reparada ?? (esculpida?.base === base ? esculpida!.geometria : base) : null;
   // El control se hace sobre la geometría ya escalada a milímetros.
   const informe = useMemo(() => {
@@ -573,7 +581,15 @@ export function GeneradorSTLIA() {
               <input type="checkbox" checked={fusion} disabled={busy} onChange={(event) => setFusion(event.target.checked)} className="size-4 accent-[#d8bd7b]" />
               Frente con detalle de relieve
             </label>
-            {fusion && <BotonProfundidad recorte={recorte} nombre={file?.name} profundidad={profundidad} onProfundidad={setProfundidad} />}
+            {fusion && <>
+              <label htmlFor="stl-suavidad" className="mt-2 block text-sm font-medium text-white/80">Suavidad: {Math.round(suavidad * 100)} %</label>
+              <input id="stl-suavidad" type="range" min={0} max={1} step={0.05} value={suavidad} disabled={busy} onChange={(event) => setSuavidad(Number(event.target.value))} className="mt-1 w-full accent-[#d8bd7b]" />
+              <label className="mt-2 flex min-h-11 items-center gap-2 text-sm text-white/75">
+                <input type="checkbox" checked={fino} disabled={busy} onChange={(event) => setFino(event.target.checked)} className="size-4 accent-[#d8bd7b]" />
+                Detalle fino (STL más pesado)
+              </label>
+              <BotonProfundidad recorte={recorte} nombre={file?.name} profundidad={profundidad} onProfundidad={setProfundidad} />
+            </>}
             <button type="button" onClick={generate} disabled={!recorte || busy || !dimensionValida} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d8bd7b] px-4 py-3 text-sm font-semibold text-[#17160f] transition hover:bg-[#ead6a3] disabled:cursor-not-allowed disabled:opacity-45">
               {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{busy ? "Procesando en tu equipo…" : "Generar modelo 3D"}
             </button>

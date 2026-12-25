@@ -21,7 +21,7 @@ export type EntradaEsculpido = {
   /** Corrección máxima, en unidades de la malla. */
   profundidad: number;
   /** El frente toma el detalle del modo relieve en vez del ajuste por sombras. */
-  fusion?: { zonas?: Zona[] | undefined; profundidad?: MapaProfundidad | undefined; pulido?: number } | undefined;
+  fusion?: { zonas?: Zona[] | undefined; profundidad?: MapaProfundidad | undefined; pulido?: number; fino?: boolean | undefined } | undefined;
 };
 
 export type SalidaEsculpido = { posiciones: Float32Array; indices: Uint32Array };
@@ -29,6 +29,10 @@ export type SalidaEsculpido = { posiciones: Float32Array; indices: Uint32Array }
 export type AvanceEsculpido = { fraccion: number; etapa: string };
 
 const RESOLUCION = 512;
+const RESOLUCION_FINA = 768;
+const MAXIMO_FINO = 1_400_000;
+/** Curvatura, en píxeles, a partir de la cual un triángulo se vuelve a partir. */
+const UMBRAL_DETALLE = 0.12;
 /** Lado, en píxeles, a partir del cual la forma la decide la IA y no la foto. */
 const FRACCION_FORMA_GENERAL = 6;
 
@@ -116,12 +120,21 @@ export function normalesDeVertice(posiciones: Float32Array, indices: Uint32Array
  * Parte en cuatro los triángulos del frente para que haya vértices donde tallar.
  * Los vecinos se dividen en dos o tres, así la malla sigue cerrada.
  */
-export function afinarFrente(posiciones: Float32Array, indices: Uint32Array, maximoTriangulos = 600_000): SalidaEsculpido {
+export function afinarFrente(
+  posiciones: Float32Array,
+  indices: Uint32Array,
+  maximoTriangulos = 600_000,
+  /** Limita el afinado a los triángulos que lo necesiten. */
+  hayDetalle?: (x: number, y: number, z: number) => boolean,
+): SalidaEsculpido {
   const vertices = posiciones.length / 3;
   const normales = normalesDeVertice(posiciones, indices);
   const clave = (a: number, b: number) => (a < b ? a * vertices + b : b * vertices + a);
+  const centro = (i: number, eje: number) =>
+    (posiciones[indices[i]! * 3 + eje]! + posiciones[indices[i + 1]! * 3 + eje]! + posiciones[indices[i + 2]! * 3 + eje]!) / 3;
   const delFrente = (i: number) =>
-    normales[indices[i]! * 3 + 2]! + normales[indices[i + 1]! * 3 + 2]! + normales[indices[i + 2]! * 3 + 2]! > 0.6;
+    normales[indices[i]! * 3 + 2]! + normales[indices[i + 1]! * 3 + 2]! + normales[indices[i + 2]! * 3 + 2]! > 0.6 &&
+    (!hayDetalle || hayDetalle(centro(i, 0), centro(i, 1), centro(i, 2)));
   let marcados = 0;
   for (let i = 0; i < indices.length; i += 3) if (delFrente(i)) marcados += 1;
   if (!marcados || indices.length / 3 + marcados * 3.2 > maximoTriangulos) return { posiciones, indices };
@@ -407,12 +420,14 @@ export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEscu
 
   avisar?.({ fraccion: 0.02, etapa: "Limpiando escalones y afinando la malla" });
   alisar(original.posiciones, original.indices, 4);
-  const { posiciones, indices } = afinarFrente(original.posiciones, original.indices);
-  const normales = normalesDeVertice(posiciones, indices);
-  const total = posiciones.length / 3;
+  let { posiciones, indices } = afinarFrente(original.posiciones, original.indices);
+  let normales = normalesDeVertice(posiciones, indices);
+  let total = posiciones.length / 3;
+  const fino = entrada.fusion?.fino === true;
+  const resolucion = fino ? RESOLUCION_FINA : RESOLUCION;
 
   // Recuadro del objeto en la foto, reducida a la resolución de trabajo.
-  const escalaFoto = Math.min(1, RESOLUCION / Math.max(foto.ancho, foto.alto));
+  const escalaFoto = Math.min(1, resolucion / Math.max(foto.ancho, foto.alto));
   const ancho = Math.max(1, Math.round(foto.ancho * escalaFoto));
   const alto = Math.max(1, Math.round(foto.alto * escalaFoto));
   const luz = new Float32Array(ancho * alto);
@@ -438,7 +453,7 @@ export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEscu
   }
 
   // Proyección de la malla encajada en ese recuadro.
-  const u = new Float32Array(total), v = new Float32Array(total);
+  let u = new Float32Array(total), v = new Float32Array(total);
   let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity, x0 = Infinity, x1 = -Infinity;
   for (let i = 0; i < total; i += 1) {
     const lejania = DISTANCIA_CAMARA - posiciones[i * 3 + 2]!;
@@ -449,9 +464,11 @@ export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEscu
     x0 = Math.min(x0, posiciones[i * 3]!); x1 = Math.max(x1, posiciones[i * 3]!);
   }
   if (px1 <= px0 || u1 <= u0 || v1 <= v0) return original;
+  const enFotoX = (p: number) => px0 + ((p - u0) / (u1 - u0)) * (px1 - px0);
+  const enFotoY = (p: number) => py0 + ((v1 - p) / (v1 - v0)) * (py1 - py0);
   for (let i = 0; i < total; i += 1) {
-    u[i] = px0 + ((u[i]! - u0) / (u1 - u0)) * (px1 - px0);
-    v[i] = py0 + ((v1 - v[i]!) / (v1 - v0)) * (py1 - py0);
+    u[i] = enFotoX(u[i]!);
+    v[i] = enFotoY(v[i]!);
   }
   const porUnidad = (px1 - px0) / (x1 - x0);
 
@@ -507,5 +524,33 @@ export function esculpir(entrada: EntradaEsculpido, avisar?: (avance: AvanceEscu
   const delta = entrada.fusion
     ? fusionarRelieve(altura, luz, mascara, ancho, alto, Math.max(px1 - px0, py1 - py0), limite, entrada.fusion, avisar)
     : refinarAlturas(altura, luz, mascara, ancho, alto, limite, avisar);
-  return aplicar(delta, ancho, alto, 1);
+  if (fino) {
+    // Segunda pasada de afinado, solo donde la superficie final cambia de pendiente.
+    const final = Float32Array.from(altura, (h, i) => h + delta[i]!);
+    const media = desenfocar(final, mascara, ancho, alto, 2);
+    const antes = total;
+    const densa = afinarFrente(posiciones, indices, MAXIMO_FINO, (x, y, z) => {
+      const lejania = DISTANCIA_CAMARA - z;
+      const px = limitar(enFotoX(x / lejania), 0, ancho - 1) | 0, py = limitar(enFotoY(y / lejania), 0, alto - 1) | 0;
+      const j = py * ancho + px;
+      return mascara[j] === 1 && Math.abs(final[j]! - media[j]!) > UMBRAL_DETALLE;
+    });
+    posiciones = densa.posiciones;
+    indices = densa.indices;
+    total = posiciones.length / 3;
+    if (total !== antes) {
+      normales = normalesDeVertice(posiciones, indices);
+      u = new Float32Array(total);
+      v = new Float32Array(total);
+      for (let i = 0; i < total; i += 1) {
+        const lejania = DISTANCIA_CAMARA - posiciones[i * 3 + 2]!;
+        u[i] = enFotoX(posiciones[i * 3]! / lejania);
+        v[i] = enFotoY(posiciones[i * 3 + 1]! / lejania);
+      }
+    }
+  }
+  const tallada = aplicar(delta, ancho, alto, 1);
+  // Alisado final: quita escalones y granos del tamaño de un triángulo.
+  if (entrada.fusion) alisar(tallada.posiciones, tallada.indices, Math.round((entrada.fusion.pulido ?? 0.5) * (fino ? 6 : 3)));
+  return tallada;
 }

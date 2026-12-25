@@ -306,6 +306,18 @@ describe("AURUM AI 3D: esculpido por etapas", () => {
     expect(frente).toBeLessThan(0.04);
   }, 30_000);
 
+  test("el detalle fino añade triángulos solo donde hacen falta y sigue cerrada", () => {
+    const base = lisa();
+    const normal = esculpir({ ...base, foto: foto(), profundidad: 0.03, fusion: {} });
+    const fina = esculpir({ ...base, foto: foto(), profundidad: 0.03, fusion: { fino: true } });
+    expect(fina.indices.length).toBeGreaterThan(normal.indices.length);
+    expect(fina.indices.length).toBeLessThan(1_400_000 * 3);
+    const informe = revisarMalla(malla(fina.posiciones, fina.indices).scale(20, 20, 20));
+    expect(informe.bordesAbiertos).toBe(0);
+    expect(informe.noManifold).toBe(0);
+    expect(informe.carasInvertidas).toBe(0);
+  }, 60_000);
+
   test("afinar el frente conserva la superficie cerrada", () => {
     const { posiciones, indices } = lisa();
     const fina = afinarFrente(posiciones, indices);
