@@ -11,7 +11,7 @@ import { ComunidadHispanoamerica } from "@/components/comunidad/ComunidadHispano
 // Decoración navideña: estrellas sutiles en los márgenes, sin cubrir el contenido.
 const EstrellasNavidad = lazy(() => import("@/components/EstrellasNavidad").then((m) => ({ default: m.EstrellasNavidad })));
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
-import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles, FolderOpen } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
 import catalogoShowcase from "@/assets/Collage de joyería premium en tonos dorados-1.webp";
 
@@ -171,15 +171,10 @@ function PlanesPublicos() {
                 const formatoLimite = (value: number | null | undefined) =>
                   value == null ? (cargandoCuotas ? "Cargando…" : errorCuotas ? "No disponible" : "—")
                     : value < 0 ? "Sin límite" : value.toLocaleString("es-PE");
-                const formatoAlmacenamiento = (mib: number | null | undefined) =>
-                  mib == null ? (cargandoCuotas ? "Cargando…" : errorCuotas ? "No disponible" : "—")
-                    : mib < 0 ? "Sin límite"
-                    : mib >= 1024 ? Number((mib / 1024).toFixed(2)).toLocaleString("es-PE") + " GB"
-                    : mib + " MB";
                 const campos = [
                   { label: "Productos catálogo", value: formatoLimite(cuota?.productos_catalogo_max) },
                   { label: "Operaciones/mes", value: formatoLimite(cuota?.operaciones_comerciales_mes) },
-                  { label: "Almacenamiento", value: formatoAlmacenamiento(cuota?.almacenamiento_mib) },
+                  { label: "Gestión de archivos", value: "Integrada" },
                   { label: "Carpetas Mi Nube", value: formatoLimite(cuota?.carpetas_mi_nube_max) },
                 ];
                 return <div className={"absolute inset-0 z-20 flex flex-col overflow-y-auto rounded-2xl border border-[#d4aa19] bg-gradient-to-br from-[#17232d] via-[#1d2c38] to-[#101a23] p-5 shadow-[0_20px_45px_rgba(10,20,32,.3)] transition duration-200 ease-out sm:p-6 " + (planCapacidadesAbierto === plan.nombre ? "visible translate-y-0 opacity-100" : "invisible pointer-events-none translate-y-1 opacity-0")} role="dialog" aria-modal="false" aria-labelledby={"capacidades-plan-title-" + plan.nombre}>
@@ -188,9 +183,8 @@ function PlanesPublicos() {
                     <button type="button" onClick={event => { event.stopPropagation(); setPlanCapacidadesAbierto(null); }} aria-label="Cerrar capacidades" className="shrink-0 rounded-lg p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"><X className="size-5" /></button>
                   </div>
                   <div className="mt-5 grid flex-1 content-start grid-cols-2 gap-3">
-                    {campos.map((campo, index) => { const Icono = [Gem, ChartNoAxesCombined, Cloud, Calculator][index]; return <div key={campo.label} className="rounded-xl border border-white/10 bg-white/[.06] p-3 shadow-inner"><div className="mb-2 flex size-7 items-center justify-center rounded-lg bg-[#d4aa19]/15 text-[#f2c94c]">{Icono ? <Icono className="size-4" /> : null}</div><p className="text-[10px] leading-4 text-slate-300">{campo.label}</p><p className="mt-1 text-2xl font-bold tabular-nums text-white">{campo.value}</p></div>; })}
+                    {campos.map((campo, index) => { const Icono = [Gem, ChartNoAxesCombined, FolderOpen, Calculator][index]; return <div key={campo.label} className="rounded-xl border border-white/10 bg-white/[.06] p-3 shadow-inner"><div className="mb-2 flex size-7 items-center justify-center rounded-lg bg-[#d4aa19]/15 text-[#f2c94c]">{Icono ? <Icono className="size-4" /> : null}</div><p className="text-[10px] leading-4 text-slate-300">{campo.label}</p><p className="mt-1 text-2xl font-bold tabular-nums text-white">{campo.value}</p></div>; })}
                   </div>
-                  <div className="mt-4 flex justify-end"><button type="button" onClick={event => { event.stopPropagation(); setPlanCapacidadesAbierto(null); }} className="rounded-xl border border-[#d4aa19]/40 bg-[#d4aa19] px-5 py-2.5 text-xs font-bold text-[#17232d] transition hover:bg-[#f2c94c]">Volver al plan</button></div>
                 </div>;
               })()}
             </article>
