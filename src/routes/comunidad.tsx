@@ -6,8 +6,8 @@ export const Route = createFileRoute("/comunidad")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/comunidad" }],
     meta: [
-      { title: "Comunidad Aurum | Comunidad de joyeros y talleres | AURUM LAB" },
-      { name: "description", content: "Conoce Comunidad Aurum: un espacio para joyeros, talleres, diseñadores y profesionales del sector. Conecta, comparte conocimientos, descubre formación y recursos para impulsar tu trabajo." },
+      { title: "Comunidad Aurum: red de joyeros y talleres | AURUM LAB" },
+      { name: "description", content: "Únete a Comunidad Aurum, el espacio para joyeros, talleres y diseñadores CAD. Conecta, comparte conocimiento y accede a formación y recursos del sector." },
       { name: "robots", content: "index, follow" },
       { property: "og:title", content: "Comunidad joyera: talleres y formación | AURUM LAB" },
       { property: "og:description", content: "Comunidad Aurum reúne a joyeros, talleres, diseñadores y profesionales para conectar, aprender y compartir recursos del sector." },
