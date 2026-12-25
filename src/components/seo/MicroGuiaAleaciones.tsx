@@ -99,6 +99,31 @@ export function MicroGuiaOro({ slug }: { slug: MicroGuiaOroSlug }) {
           <p className="mt-3 rounded-xl border border-[#eadfbe] bg-white p-4 text-center font-mono text-sm leading-6 text-[#17232d]">{guia.formula}</p>
           <p className="mt-4 text-sm leading-7 text-slate-700">{guia.example}</p>
         </section>
+        {slug === "diferencia-oro-14k-585-milesimas" ? (
+          <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <h2 className="text-xl font-bold">Tabla de equivalencias entre quilates y milésimas de oro</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Los quilates expresan partes de oro fino sobre 24; las milésimas expresan partes de oro fino sobre 1000. La conversión matemática es K ÷ 24 × 1000.</p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[440px] border-collapse text-left text-sm">
+                <thead><tr className="border-b border-slate-200 bg-slate-50 text-slate-700"><th className="p-3 font-semibold">Referencia</th><th className="p-3 font-semibold">Milésimas</th><th className="p-3 font-semibold">Oro fino</th></tr></thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tr><td className="p-3">24K</td><td className="p-3">1000‰ teóricas</td><td className="p-3">100 %</td></tr>
+                  <tr><td className="p-3">22K</td><td className="p-3">916,67‰</td><td className="p-3">91,667 %</td></tr>
+                  <tr><td className="p-3">18K</td><td className="p-3">750‰</td><td className="p-3">75 %</td></tr>
+                  <tr><td className="p-3">14K exactos</td><td className="p-3">583,33‰</td><td className="p-3">58,333 %</td></tr>
+                  <tr><td className="p-3">Marca 583</td><td className="p-3">583‰</td><td className="p-3">58,3 %</td></tr>
+                  <tr><td className="p-3">Marca 585</td><td className="p-3">585‰</td><td className="p-3">58,5 %</td></tr>
+                  <tr><td className="p-3">9K</td><td className="p-3">375‰</td><td className="p-3">37,5 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-xs leading-5 text-slate-500">Nota: 14K matemáticos equivalen a 583,33‰, no exactamente a 585‰. La marca 585 se utiliza comercialmente como referencia de 14K en determinados mercados. 24K = 1000‰ es una equivalencia teórica; la finura real del oro fino comercial puede ser inferior.</p>
+            <h2 className="mt-6 text-lg font-bold">Cómo usar una tabla de liga para ajustar el oro</h2>
+            <p className="mt-2 text-sm leading-7 text-slate-600">Una tabla de liga relaciona el peso inicial y la ley del oro con la cantidad de metal que se debe añadir para alcanzar una ley objetivo. Primero identifica la ley real del lote (por ejemplo, 750‰, 585‰ o 583‰), después determina el peso que quieres preparar y consulta la fila y la columna correspondientes. No confundas la cantidad total de liga con la composición de esa liga: la proporción de cobre, plata u otros metales depende del color y de la receta técnica elegida.</p>
+            <p className="mt-2 text-sm leading-7 text-slate-600">Para calcular cómo bajar la ley, conserva el contenido de oro fino: masa final = masa inicial × ley inicial ÷ ley objetivo. La liga total que se añade es la masa final menos la masa inicial. Por ejemplo, para bajar 10 g de oro 18K (750‰) a 14K exactos (583,33‰), la masa final teórica es 12,86 g y se añaden aproximadamente 2,86 g de liga sin oro fino. Si el objetivo es 585‰, el resultado cambia ligeramente: usa 0,585 en el cálculo.</p>
+            <p className="mt-2 text-xs leading-5 text-slate-500">Los valores son teóricos y suponen que la liga añadida no contiene oro fino. Para producción, confirma la ley del lote, la receta del fabricante y las pérdidas del proceso.</p>
+          </section>
+        ) : null}
         <section className="mt-8">
           <h2 className="text-xl font-bold">Procedimiento paso a paso</h2>
           <ol className="mt-4 space-y-3">
