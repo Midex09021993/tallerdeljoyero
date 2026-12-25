@@ -21,7 +21,7 @@ export type EntradaEsculpido = {
   /** Corrección máxima, en unidades de la malla. */
   profundidad: number;
   /** El frente toma el detalle del modo relieve en vez del ajuste por sombras. */
-  fusion?: { zonas?: Zona[]; profundidad?: MapaProfundidad; pulido?: number };
+  fusion?: { zonas?: Zona[] | undefined; profundidad?: MapaProfundidad | undefined; pulido?: number } | undefined;
 };
 
 export type SalidaEsculpido = { posiciones: Float32Array; indices: Uint32Array };

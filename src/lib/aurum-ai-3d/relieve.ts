@@ -17,11 +17,11 @@ export type OpcionesRelieve = {
   /** Las zonas oscuras de la foto quedan altas. */
   invertir: boolean;
   /** Alturas por elemento. Sin zonas, la altura sale de las luces y sombras. */
-  zonas?: Zona[];
+  zonas?: Zona[] | undefined;
   /** Corrección máxima del esculpido por sombreado; 0 lo desactiva. */
   talladoMm?: number;
   /** Profundidad estimada por IA: decide qué está delante y qué detrás. */
-  profundidad?: MapaProfundidad;
+  profundidad?: MapaProfundidad | undefined;
   /** 0–1: alisa el granulado conservando los bordes. */
   pulido?: number;
 };
