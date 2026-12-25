@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
-const COLORES = ["#B91C1C", "#EF4444", "#F87171", "#DC2626"];
+// Destellos ligeros de Año Nuevo: oro champagne y blanco cálido.
+const COLORES = ["#D6B45B", "#F2D98A", "#FFF4CF", "#B88A35"];
 
 type Estrella = { x: number; y: number; r: number; v: number; fase: number; color: string };
 
@@ -9,11 +10,11 @@ export function EstrellasNavidad() {
 
   useEffect(() => {
     const lienzo = ref.current;
-    const ctx = lienzo?.getContext("2d");
+    const ctx = lienzo?.getContext("2d", { alpha: true });
     if (!lienzo || !ctx) return;
 
     const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const velocidadMovimiento = movimientoReducido ? 0.65 : 1;
+    const velocidadMovimiento = movimientoReducido ? 0 : 1;
     let ancho = 0, alto = 0, cuadro = 0, antes = 0;
     let estrellas: Estrella[] = [];
 
@@ -23,30 +24,29 @@ export function EstrellasNavidad() {
       for (const e of estrellas) {
         if (animado) {
           e.y += e.v * velocidadMovimiento * dt;
-          e.x += Math.sin(ahora / 1000 + e.fase) * 12 * dt;
+          e.x += Math.sin(ahora / 1400 + e.fase) * 7 * dt;
           if (e.y > alto + e.r) {
             e.y = -e.r;
-            // Al salir por abajo, la estrella vuelve a entrar desde cualquier punto horizontal.
             e.x = Math.random() * ancho;
           }
         }
-        ctx.globalAlpha = animado ? 0.78 + 0.22 * Math.sin(ahora / 500 + e.fase) : 0.9;
+        ctx.globalAlpha = animado ? 0.62 + 0.25 * Math.sin(ahora / 850 + e.fase) : 0.78;
         ctx.fillStyle = e.color;
         ctx.shadowColor = e.color;
-        ctx.shadowBlur = 7;
+        ctx.shadowBlur = 4;
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r * 0.55, 0, Math.PI * 2);
+        ctx.arc(e.x, e.y, e.r * 0.38, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
         ctx.beginPath();
-        ctx.moveTo(e.x, e.y - e.r * 1.35);
-        ctx.lineTo(e.x + e.r * 0.24, e.y - e.r * 0.24);
-        ctx.lineTo(e.x + e.r * 1.35, e.y);
-        ctx.lineTo(e.x + e.r * 0.24, e.y + e.r * 0.24);
-        ctx.lineTo(e.x, e.y + e.r * 1.35);
-        ctx.lineTo(e.x - e.r * 0.24, e.y + e.r * 0.24);
-        ctx.lineTo(e.x - e.r * 1.35, e.y);
-        ctx.lineTo(e.x - e.r * 0.24, e.y - e.r * 0.24);
+        ctx.moveTo(e.x, e.y - e.r * 1.25);
+        ctx.lineTo(e.x + e.r * 0.2, e.y - e.r * 0.2);
+        ctx.lineTo(e.x + e.r * 1.25, e.y);
+        ctx.lineTo(e.x + e.r * 0.2, e.y + e.r * 0.2);
+        ctx.lineTo(e.x, e.y + e.r * 1.25);
+        ctx.lineTo(e.x - e.r * 0.2, e.y + e.r * 0.2);
+        ctx.lineTo(e.x - e.r * 1.25, e.y);
+        ctx.lineTo(e.x - e.r * 0.2, e.y - e.r * 0.2);
         ctx.closePath();
         ctx.fill();
       }
@@ -55,26 +55,27 @@ export function EstrellasNavidad() {
     };
 
     const ajustar = () => {
-      const escala = Math.min(window.devicePixelRatio || 1, 2);
-      ancho = window.innerWidth; alto = window.innerHeight;
-      lienzo.width = Math.round(ancho * escala); lienzo.height = Math.round(alto * escala);
+      const escala = Math.min(window.devicePixelRatio || 1, 1.5);
+      ancho = window.innerWidth;
+      alto = window.innerHeight;
+      lienzo.width = Math.round(ancho * escala);
+      lienzo.height = Math.round(alto * escala);
       ctx.setTransform(escala, 0, 0, escala, 0, 0);
-      estrellas = Array.from({ length: ancho < 700 ? 14 : 26 }, () => {
-        // Distribución uniforme en todo el ancho para que el efecto recorra la página completa.
-        const x = Math.random() * ancho;
-        return {
-          x, y: Math.random() * alto, r: 3 + Math.random() * 4,
-          v: 22 + Math.random() * 32, fase: Math.random() * Math.PI * 2,
-          color: COLORES[Math.floor(Math.random() * COLORES.length)] ?? "#ffffff",
-        };
-      });
+      estrellas = Array.from({ length: ancho < 700 ? 9 : 17 }, () => ({
+        x: Math.random() * ancho,
+        y: Math.random() * alto,
+        r: 2.5 + Math.random() * 3.2,
+        v: 14 + Math.random() * 18,
+        fase: Math.random() * Math.PI * 2,
+        color: COLORES[Math.floor(Math.random() * COLORES.length)] ?? "#F2D98A",
+      }));
       dibujar(0, false);
     };
 
     const animar = (ahora: number) => {
       if (document.hidden) { cuadro = 0; return; }
-      // Limita el efecto decorativo a ~30 FPS para reducir trabajo del canvas.
-      if (antes !== 0 && ahora - antes < 33) {
+      // 24 FPS como máximo: destellos suaves con poco trabajo de CPU.
+      if (antes !== 0 && ahora - antes < 42) {
         cuadro = requestAnimationFrame(animar);
         return;
       }
@@ -83,15 +84,27 @@ export function EstrellasNavidad() {
       cuadro = requestAnimationFrame(animar);
     };
     const iniciar = () => {
-      if (!document.hidden && cuadro === 0) { antes = 0; cuadro = requestAnimationFrame(animar); }
+      if (!movimientoReducido && !document.hidden && cuadro === 0) {
+        antes = 0;
+        cuadro = requestAnimationFrame(animar);
+      }
     };
-    const pausar = () => { if (cuadro) cancelAnimationFrame(cuadro); cuadro = 0; antes = 0; };
+    const pausar = () => {
+      if (cuadro) cancelAnimationFrame(cuadro);
+      cuadro = 0;
+      antes = 0;
+    };
     const visibilidad = () => document.hidden ? pausar() : iniciar();
 
-    ajustar(); iniciar();
+    ajustar();
+    iniciar();
     window.addEventListener("resize", ajustar, { passive: true });
     document.addEventListener("visibilitychange", visibilidad);
-    return () => { pausar(); window.removeEventListener("resize", ajustar); document.removeEventListener("visibilitychange", visibilidad); };
+    return () => {
+      pausar();
+      window.removeEventListener("resize", ajustar);
+      document.removeEventListener("visibilitychange", visibilidad);
+    };
   }, []);
 
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60] h-screen w-screen" />;
