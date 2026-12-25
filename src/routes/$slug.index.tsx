@@ -10,6 +10,19 @@ import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColec
 import { usePressAndHold } from "@/hooks/usePressAndHold";
 import { nombreCategoriaPublica, normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 
+function obtenerCoordenadasMapa(url?: string | null): { latitude: number; longitude: number } | null {
+  if (!url) return null;
+  const match = url.match(/!2m2!1d(-?\\d+(?:\\.\\d+)?)!2d(-?\\d+(?:\\.\\d+)?)/);
+  if (!match) return null;
+
+  const latitude = Number(match[1]);
+  const longitude = Number(match[2]);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
+
+  return { latitude, longitude };
+}
+
 export const Route = createFileRoute("/$slug/")({
   validateSearch: (search: Record<string, unknown>) => ({
     ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
@@ -54,6 +67,7 @@ export const Route = createFileRoute("/$slug/")({
     const description = profile?.descripcion_publica?.trim()
       || `Explora las joyas y colecciones publicadas por ${name} en su catálogo digital de Taller del Joyero.`;
     const url = `https://www.tallerdeljoyero.com/${encodeURIComponent(params.slug)}`;
+    const coordenadas = obtenerCoordenadasMapa(profile?.mapa_google_url);
     const schema = profile ? {
       "@context": "https://schema.org",
       "@graph": [
@@ -67,6 +81,7 @@ export const Route = createFileRoute("/$slug/")({
           ...(profile.telefono_contacto ? { "telephone": profile.telefono_contacto } : {}),
           ...(profile.email_contacto ? { "email": profile.email_contacto } : {}),
           ...(profile.direccion_contacto ? { "address": { "@type": "PostalAddress", "streetAddress": profile.direccion_contacto } } : {}),
+          ...(coordenadas ? { "geo": { "@type": "GeoCoordinates", "latitude": coordenadas.latitude, "longitude": coordenadas.longitude } } : {}),
         },
         {
           "@type": "BreadcrumbList",
