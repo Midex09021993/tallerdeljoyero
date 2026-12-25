@@ -68,6 +68,12 @@ export function createAurumSceneController(
                           ? "/backgrounds/navidad-esmeralda.svg"
                           : id === "navidadChampan"
                             ? "/backgrounds/joyeria-navidad-champan.svg"
+                          : id === "anoNuevoAmarilloCampanas"
+                            ? "/backgrounds/joyeria-ano-nuevo-amarillo-campanas.svg"
+                            : id === "anoNuevoAzulPlata"
+                              ? "/backgrounds/joyeria-ano-nuevo-azul-plata.svg"
+                              : id === "anoNuevoNegroDorado"
+                                ? "/backgrounds/joyeria-ano-nuevo-negro-dorado.svg"
                         : id === "auroraBlue"
               ? AURORA_BLUE_DATA_URL
               : id === "degradadoGrisBlanco"
