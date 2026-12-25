@@ -720,7 +720,10 @@ function InicioPublico() {
                   </Suspense>
                 </ClientOnly>
               ) : (
-                <div className="overflow-hidden rounded-xl">
+                <div
+                  className="overflow-hidden rounded-xl bg-[#FFD92E] bg-cover bg-center"
+                  style={{ backgroundImage: "url('/backgrounds/joyeria-ano-nuevo-amarillo-campanas.svg')" }}
+                >
                   <img
                     src={heroColgante}
                     alt="Vista previa de un diseño de joyería presentado en AURUM LAB"
@@ -730,7 +733,7 @@ function InicioPublico() {
                     height={600}
                     className="aspect-[4/3] w-full object-cover"
                   />
-                  <p className="bg-white/5 px-3 py-2 text-center text-xs text-slate-300">
+                  <p className="bg-[#8A5A00]/70 px-3 py-2 text-center text-xs text-white">
                     La vista 3D se activa al llegar a esta sección.
                   </p>
                 </div>
