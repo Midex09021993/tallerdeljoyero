@@ -10,12 +10,12 @@ import {
 export const Route = createFileRoute("/curso-diseno-cad-3d-joyeria")({
   head: () => ({
     meta: [
-      { title: "Diseño CAD 3D para Joyería · Nivel 1 | AURUM LAB" },
+      { title: "Curso de Rhinoceros para Joyería: Diseño CAD 3D | AURUM LAB" },
       {
         name: "description",
-        content: "Aprende CAD 3D para joyería con docente en vivo, laboratorios interactivos y AURI Tutor, el asistente inteligente de AURUM LAB. Reserva tu cupo.",
+        content: "Aprende Rhinoceros aplicado al diseño de joyería: modelado 3D, curvas NURBS, sólidos, superficies y preparación de modelos para fabricación. Curso online con docente y laboratorios.",
       },
-      { property: "og:title", content: "Diseño CAD 3D para Joyería con IA – Nivel 1 | AURUM LAB" },
+      { property: "og:title", content: "Curso de Rhinoceros para Joyería · Diseño CAD 3D | AURUM LAB" },
       { property: "og:description", content: "Curso online en vivo de Rhinoceros para joyería, con docente, 10 sesiones y laboratorios interactivos." },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/curso-diseno-cad-3d-joyeria" },
       { name: "robots", content: "index, follow, max-image-preview:large" },
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/curso-diseno-cad-3d-joyeria")({
 const courseStructuredData = {
   "@context": "https://schema.org",
   "@type": "Course",
-  "name": "Diseño CAD 3D para Joyería y Manufactura Aditiva con Inteligencia Artificial – Nivel 1",
+  "name": "Curso de Rhinoceros para Joyería: Diseño CAD 3D y Manufactura Aditiva – Nivel 1",
   "description": "Curso profesional online en vivo de CAD 3D para joyería, con 10 sesiones, laboratorios prácticos, proyecto integrador y acompañamiento de AURI Tutor.",
   "inLanguage": "es-PE",
   "educationalLevel": "Nivel 1",
@@ -152,6 +152,23 @@ function CursoDisenoCad3DJoyeriaPage() {
                 <p className="mt-1 text-sm leading-6 text-[#53677a]">Aprenderás desde la navegación básica hasta validar y exportar un modelo de joyería.</p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rhinoceros-joyeria" className="border-y border-[#e9e3d8] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-7 lg:grid-cols-[.9fr_1.1fr] lg:items-start lg:px-10 lg:py-18">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#a17a2e]">Rhinoceros aplicado a la joyería</p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#1d2b39] sm:text-4xl">Aprende a diseñar joyas en 3D con Rhinoceros</h2>
+            <p className="mt-4 text-sm leading-7 text-[#64778a]">Rhinoceros (Rhino) es el entorno de modelado 3D que utilizamos para desarrollar la base técnica del diseño digital de joyería. Durante el curso aprenderás a construir geometría precisa, controlar curvas y superficies y revisar tus modelos antes de prepararlos para fabricación.</p>
+            <p className="mt-3 text-sm leading-7 text-[#64778a]">La formación parte de los fundamentos y avanza mediante ejercicios guiados. No necesitas dominar previamente el modelado 3D: comenzarás reconociendo el espacio de trabajo y progresarás hacia piezas y formas aplicadas a joyería.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <article className="rounded-2xl border border-[#e5e8e9] bg-[#fbfcfd] p-5"><h3 className="text-sm font-bold text-[#26394b]">1. Construcción de geometría</h3><p className="mt-2 text-sm leading-6 text-[#687b8d]">Dibuja perfiles, trabaja con medidas y coordenadas, organiza elementos y transforma curvas para definir la forma de una pieza.</p></article>
+            <article className="rounded-2xl border border-[#e5e8e9] bg-[#fbfcfd] p-5"><h3 className="text-sm font-bold text-[#26394b]">2. Volúmenes y superficies</h3><p className="mt-2 text-sm leading-6 text-[#687b8d]">Explora extrusiones, revoluciones, barridos y herramientas NURBS para desarrollar anillos y formas orgánicas sencillas.</p></article>
+            <article className="rounded-2xl border border-[#e5e8e9] bg-[#fbfcfd] p-5"><h3 className="text-sm font-bold text-[#26394b]">3. Revisión del modelo</h3><p className="mt-2 text-sm leading-6 text-[#687b8d]">Comprueba sólidos cerrados, continuidad, espesores y detalles geométricos para detectar problemas antes de fabricar.</p></article>
+            <article className="rounded-2xl border border-[#e5e8e9] bg-[#fbfcfd] p-5"><h3 className="text-sm font-bold text-[#26394b]">4. Preparación para fabricación</h3><p className="mt-2 text-sm leading-6 text-[#687b8d]">Prepara la exportación STL y comprende cómo el modelo digital pasa a los procesos de prototipado y manufactura aditiva.</p></article>
           </div>
         </div>
       </section>
