@@ -472,15 +472,20 @@ function CatalogoPage() {
 
       <section aria-labelledby="directorio-estadisticas-titulo" className="mt-2 overflow-hidden rounded-2xl border border-gold/20 bg-card shadow-card">
         <details className="group">
-          <summary className="flex cursor-pointer list-none flex-col gap-1.5 px-4 py-3 outline-none transition-colors hover:bg-muted/20 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold sm:flex-row sm:items-center sm:justify-between sm:px-5 [&::-webkit-details-marker]:hidden">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Rendimiento público</p>
-              <h2 id="directorio-estadisticas-titulo" className="mt-0.5 text-base font-semibold tracking-tight">Estadísticas de tu catálogo</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">Actividad registrada en el Directorio y en el catálogo público.</p>
+          <summary className="flex cursor-pointer list-none flex-col gap-2 px-4 py-3 outline-none transition-colors hover:bg-muted/20 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold sm:flex-row sm:items-center sm:justify-between sm:px-5 [&::-webkit-details-marker]:hidden">
+            <div className="min-w-0">
+              <p className="text-[9px] font-bold uppercase tracking-[.18em] text-gold">Rendimiento público · últimos 30 días</p>
+              <h2 id="directorio-estadisticas-titulo" className="mt-0.5 text-sm font-semibold tracking-tight">Actividad de tu catálogo</h2>
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
+                <span><b className="font-semibold text-foreground tabular-nums">{estadisticasDirectorio?.ultimos_30_dias?.vistas ?? "—"}</b> visitas</span>
+                <span><b className="font-semibold text-foreground tabular-nums">{estadisticasDirectorio?.ultimos_30_dias?.me_gusta ?? "—"}</b> me gusta</span>
+                <span><b className="font-semibold text-foreground tabular-nums">{estadisticasDirectorio?.ultimos_30_dias?.compartidos ?? "—"}</b> compartidos</span>
+                <span><b className="font-semibold text-foreground tabular-nums">{estadisticasDirectorio?.ultimos_30_dias?.valoraciones ?? "—"}</b> valoraciones</span>
+              </div>
             </div>
-            <span className="flex items-center gap-3 text-xs text-muted-foreground">
-              Totales históricos · últimos 30 días
-              <ChevronDown className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+            <span className="flex shrink-0 items-center gap-2 text-xs font-medium text-muted-foreground">
+              Ver análisis
+              <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" />
             </span>
           </summary>
         {estadisticasLoading ? (
@@ -491,23 +496,6 @@ function CatalogoPage() {
           <div className="p-6 text-sm text-muted-foreground">Todavía no hay actividad registrada para este catálogo. Cuando recibas visitas, me gusta o compartidos, aparecerán aquí.</div>
         ) : (
           <div className="p-5 sm:p-6">
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {([
-                { label: "Visitas", value: estadisticasDirectorio.totales?.vistas ?? 0, recent: estadisticasDirectorio.ultimos_30_dias?.vistas ?? 0, icon: Eye },
-                { label: "Me gusta", value: estadisticasDirectorio.totales?.me_gusta ?? 0, recent: estadisticasDirectorio.ultimos_30_dias?.me_gusta ?? 0, icon: Heart },
-                { label: "Compartidos", value: estadisticasDirectorio.totales?.compartidos ?? 0, recent: estadisticasDirectorio.ultimos_30_dias?.compartidos ?? 0, icon: Share2 },
-                { label: "Valoraciones", value: estadisticasDirectorio.totales?.valoraciones ?? 0, recent: estadisticasDirectorio.ultimos_30_dias?.valoraciones ?? 0, icon: Star },
-              ]).map((item) => (
-                <div key={item.label} className="rounded-2xl border border-border bg-background/70 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-muted-foreground">{item.label}</span>
-                    <item.icon className="size-4 text-gold" />
-                  </div>
-                  <p className="mt-3 text-2xl font-semibold tabular-nums">{item.value.toLocaleString("es-PE")}</p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">{item.recent.toLocaleString("es-PE")} en los últimos 30 días</p>
-                </div>
-              ))}
-            </div>
             {estadisticasDirectorio.evolucion_30_dias?.length ? (
               <div className="mt-5 rounded-2xl border border-border bg-background/60 p-4 sm:p-5">
                 <div className="mb-4">
