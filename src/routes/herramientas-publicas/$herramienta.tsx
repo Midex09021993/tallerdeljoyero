@@ -158,7 +158,7 @@ const paginas = {
   "peso-gemas": {
     titulo: "Calculadora de peso de gemas en quilates y gramos",
     metaTitulo: "Gramos a Quilates: Calculadora de Peso de Gemas Gratis",
-    descripcion: "Convierte gramos a quilates al instante. Calcula el peso de diamantes y gemas por sus medidas, gratis y sin registro.",
+    descripcion: "Convierte gramos a quilates en segundos. Calcula el peso exacto de diamantes y gemas por sus medidas, gratis y sin registro. Pruébalo ahora.",
     contenido: "Convierte el peso de una piedra de gramos a quilates o estima su peso a partir de las dimensiones, la forma de talla y el material seleccionado.",
     id: "gemas",
     guiaSlug: "calcular-peso-gemas-por-medidas",
