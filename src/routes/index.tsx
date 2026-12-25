@@ -10,7 +10,6 @@ import { SolicitarDemo } from "@/components/SolicitarDemo";
 import { ComunidadHispanoamerica } from "@/components/comunidad/ComunidadHispanoamerica";
 // Decoración navideña: estrellas sutiles en los márgenes, sin cubrir el contenido.
 const EstrellasNavidad = lazy(() => import("@/components/EstrellasNavidad").then((m) => ({ default: m.EstrellasNavidad })));
-const CuentaRegresivaNavidad = lazy(() => import("@/components/CuentaRegresivaNavidad").then((m) => ({ default: m.CuentaRegresivaNavidad })));
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
 import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
@@ -364,7 +363,6 @@ function InicioPublico() {
       <ClientOnly fallback={null}>
         <Suspense fallback={null}>
           <EstrellasNavidad />
-          <CuentaRegresivaNavidad />
         </Suspense>
       </ClientOnly>
       <main ref={mainRef} className="min-h-screen bg-white text-[#17232d]">
