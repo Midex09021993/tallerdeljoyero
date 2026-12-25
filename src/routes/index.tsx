@@ -720,18 +720,12 @@ function InicioPublico() {
                   </Suspense>
                 </ClientOnly>
               ) : (
-                <div
-                  className="overflow-hidden rounded-xl bg-[#FFD92E] bg-cover bg-center"
-                  style={{ backgroundImage: "url('/backgrounds/joyeria-ano-nuevo-amarillo-campanas.svg')" }}
-                >
-                  <img
-                    src={heroColgante}
-                    alt="Vista previa de un diseño de joyería presentado en AURUM LAB"
-                    loading="lazy"
-                    decoding="async"
-                    width={800}
-                    height={600}
-                    className="aspect-[4/3] w-full object-cover"
+                <div className="overflow-hidden rounded-xl">
+                  <div
+                    role="img"
+                    aria-label="Fondo de joyería de Año Nuevo en amarillo y dorado"
+                    className="aspect-[4/3] w-full bg-[#FFD92E] bg-cover bg-center"
+                    style={{ backgroundImage: "url('/backgrounds/joyeria-ano-nuevo-amarillo-campanas.svg')" }}
                   />
                   <p className="bg-[#8A5A00]/70 px-3 py-2 text-center text-xs text-white">
                     La vista 3D se activa al llegar a esta sección.
