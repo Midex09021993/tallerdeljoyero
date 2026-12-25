@@ -596,7 +596,7 @@ function InicioPublico() {
             <a href="#contacto" className="transition hover:text-[#a77a00]">Contacto</a>
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <RegistroTaller className="hidden min-h-10 items-center justify-center rounded-xl bg-[#f8c928] px-4 text-xs font-bold text-[#17232d] shadow-sm transition hover:bg-[#ffdf65] sm:inline-flex" />
+            <RegistroTaller className="hidden min-h-10 items-center justify-center rounded-lg px-2 text-xs font-medium text-[#687887] underline-offset-4 transition hover:text-[#987400] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] sm:inline-flex" />
             <a href="/auth" onClick={(event) => { const esDispositivoTactil = navigator.maxTouchPoints > 0 || /Android|iPad|Tablet|Mobile/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); const esPC = !esDispositivoTactil && window.innerWidth >= 1024 && window.matchMedia("(pointer: fine)").matches; if (esPC) { event.preventDefault(); window.open("/auth", "_blank", "noopener,noreferrer"); } }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-[#17232d] transition hover:border-[#d4aa19] lg:px-4 lg:text-sm"><MonitorSmartphone className="size-4" /> Ingresar</a>
             <button
               type="button"
@@ -628,6 +628,9 @@ function InicioPublico() {
                 </div>}
               </div>
               <a href="#contacto" onClick={() => setMenuMovilAbierto(false)} className="rounded-lg px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-[#8f6b00]">Contacto</a>
+              <div className="border-t border-slate-100 px-3 pt-3">
+                <RegistroTaller className="inline-flex min-h-10 items-center justify-center rounded-lg px-0 text-sm font-medium text-[#687887] underline-offset-4 transition hover:text-[#987400] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]" />
+              </div>
             </div>
           </nav>
         )}
