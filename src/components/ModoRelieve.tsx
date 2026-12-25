@@ -202,7 +202,7 @@ export function ModoRelieve({ recorte, nombre, tolerancia, onTolerancia, onElegi
           <input id="relieve-fondo" type="range" min={5} max={100} value={tolerancia} onChange={(event) => onTolerancia(Number(event.target.value))} className="w-full accent-[#d8bd7b]" />
           {CONTROLES.map(({ clave, nombre: etiqueta, min, max, paso, unidad }) => (
             <div key={clave}>
-              <label htmlFor={`relieve-${clave}`} className="mt-3 block text-xs text-white/60">{etiqueta}: {unidad ? `${opciones[clave]} ${unidad}` : `${Math.round(opciones[clave] * 100)} %`}</label>
+              <label htmlFor={`relieve-${clave}`} className="mt-3 block text-xs text-white/60">{etiqueta}: {unidad ? `${opciones[clave]} ${unidad}` : `${Math.round((opciones[clave] ?? 0) * 100)} %`}</label>
               <input id={`relieve-${clave}`} type="range" min={min} max={max} step={paso} value={opciones[clave]} onChange={(event) => setOpciones((actual) => ({ ...actual, [clave]: Number(event.target.value) }))} className="w-full accent-[#d8bd7b]" />
             </div>
           ))}
