@@ -21,7 +21,7 @@ const paginas = {
   "aleacion-oro": {
     titulo: "Calculadora de aleación de oro: calcula la liga en gramos",
     metaTitulo: "Calculadora de Aleación de Oro Gratis 18K 14K 9K",
-    descripcion: "Calcula gratis los gramos de liga para ajustar tu oro a 18K, 14K o 9K. Resultado al instante, sin registro. Ideal para joyeros y talleres.",
+    descripcion: "¿Cuánta liga necesitas para ajustar tu oro? Calcúlalo gratis en segundos, sin registro. Resultado exacto para 18K, 14K y 9K al instante.",
     contenido: "Introduce el peso de tu oro, la ley inicial y el quilataje objetivo. Obtén una estimación de la liga que debes añadir en gramos y consulta la distribución por color según las recetas configuradas. Útil para planificar ajustes de ley en el taller; verifica la composición y la ley real del material antes de fabricar.",
     palabrasClave: ["calculadora de aleación de oro", "calcular liga de oro en gramos", "oro 18K", "oro 14K", "oro 9K", "bajar ley del oro", "aleación de oro para joyería", "quilataje", "oro fino", "metal de liga"],
     id: "oro",
