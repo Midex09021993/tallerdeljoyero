@@ -108,19 +108,20 @@ export function VisorPesoJoyeria({ compacto = false, archivoInicial = null, arch
       const entorno = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       escena.environment = entorno;
 
-      escena.add(new THREE.AmbientLight(0xfff8e8, 1.35));
-      escena.add(new THREE.HemisphereLight(0xf5f7ff, 0x332a24, 1.8));
+      escena.add(new THREE.AmbientLight(0xfff8e8, modoEscultura ? 0.15 : 1.35));
+      escena.add(new THREE.HemisphereLight(0xf5f7ff, 0x332a24, modoEscultura ? 0.7 : 1.8));
 
-      const key = new THREE.DirectionalLight(0xfff4d6, 5.2);
-      key.position.set(2.5, 3.5, 4);
+      const key = new THREE.DirectionalLight(0xfff4d6, modoEscultura ? 3 : 5.2);
+      // En escultura la luz entra de lado: así se lee el relieve.
+      key.position.set(...((modoEscultura ? [-3.5, 3, 2.2] : [2.5, 3.5, 4]) as [number, number, number]));
       key.castShadow = true;
       key.shadow.mapSize.set(1024, 1024);
       key.shadow.bias = -0.0002;
       escena.add(key);
-      const fill = new THREE.DirectionalLight(0xcbdcff, 3.1);
+      const fill = new THREE.DirectionalLight(0xcbdcff, modoEscultura ? 0.5 : 3.1);
       fill.position.set(-3.5, 1.5, 2.2);
       escena.add(fill);
-      const rim = new THREE.DirectionalLight(0xffdf9e, 4.2);
+      const rim = new THREE.DirectionalLight(0xffdf9e, modoEscultura ? 0.9 : 4.2);
       rim.position.set(1.2, 2.6, -4);
       escena.add(rim);
 

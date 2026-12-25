@@ -179,17 +179,16 @@ function alturasPorZonas(
 }
 
 /**
- * Convierte una imagen sin fondo en una pieza cerrada en milímetros, con la
- * espalda plana en z = 0 y el relieve hacia +Z. La altura se estima a partir de
- * las luces y sombras de la foto: no es una medición de profundidad.
+ * Altura de cada píxel de la pieza, en píxeles (la misma unidad que el ancho).
+ * La comparten el relieve y el frente de la escultura 3D.
  */
-export function generarRelieve(
+export function mapaRelieve(
   rgba: Uint8ClampedArray,
   ancho: number,
   alto: number,
   opciones: OpcionesRelieve,
   avisar?: (avance: AvanceEsculpido) => void,
-): THREE.BufferGeometry {
+) {
   const total = ancho * alto;
   const mascara = new Uint8Array(total);
   const luz = new Float32Array(total);
@@ -281,6 +280,23 @@ export function generarRelieve(
     avisar?.({ fraccion: 0.99, etapa: "Puliendo la superficie" });
     pulir(altura, mascara, ancho, alto, Math.max(2, Math.round(lado / 140)), (pulido * 0.25) / paso);
   }
+
+  return { altura, mascara, paso, minX, maxX, minY, maxY, piezasDescartadas, coberturaZonas };
+}
+
+/**
+ * Convierte una imagen sin fondo en una pieza cerrada en milímetros, con la
+ * espalda plana en z = 0 y el relieve hacia +Z. La altura se estima a partir de
+ * las luces y sombras de la foto: no es una medición de profundidad.
+ */
+export function generarRelieve(
+  rgba: Uint8ClampedArray,
+  ancho: number,
+  alto: number,
+  opciones: OpcionesRelieve,
+  avisar?: (avance: AvanceEsculpido) => void,
+): THREE.BufferGeometry {
+  const { altura, mascara, paso, minX, maxX, minY, maxY, piezasDescartadas, coberturaZonas } = mapaRelieve(rgba, ancho, alto, opciones, avisar);
 
   const nx = ancho + 1;
   const arriba = new Int32Array(nx * (alto + 1)).fill(-1);

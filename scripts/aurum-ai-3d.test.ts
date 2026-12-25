@@ -288,6 +288,24 @@ describe("AURUM AI 3D: esculpido por etapas", () => {
     expect(informe.carasInvertidas).toBe(0);
   }, 30_000);
 
+  test("la fusión con el relieve cambia solo el frente y la malla sigue cerrada", () => {
+    const base = lisa();
+    const salida = esculpir({ ...base, foto: foto(), profundidad: 0.03, fusion: {} });
+    const informe = revisarMalla(malla(salida.posiciones, salida.indices).scale(20, 20, 20));
+    expect(informe.bordesAbiertos).toBe(0);
+    expect(informe.noManifold).toBe(0);
+    expect(informe.carasInvertidas).toBe(0);
+    let atras = 0, frente = 0;
+    for (let i = 0; i < salida.posiciones.length; i += 3) {
+      const radio = Math.hypot(salida.posiciones[i]!, salida.posiciones[i + 1]!, salida.posiciones[i + 2]!);
+      if (salida.posiciones[i + 2]! < -0.2) atras = Math.max(atras, Math.abs(radio - R));
+      if (salida.posiciones[i + 2]! > 0.3) frente = Math.max(frente, Math.abs(radio - R));
+    }
+    expect(atras).toBeLessThan(0.002);
+    expect(frente).toBeGreaterThan(0.003);
+    expect(frente).toBeLessThan(0.04);
+  }, 30_000);
+
   test("afinar el frente conserva la superficie cerrada", () => {
     const { posiciones, indices } = lisa();
     const fina = afinarFrente(posiciones, indices);
