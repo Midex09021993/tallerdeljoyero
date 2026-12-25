@@ -181,7 +181,7 @@ export function MiniAurumRender({ className = "" }: MiniAurumRenderProps) {
   }, []);
 
   return (
-    <div className={`relative isolate overflow-hidden rounded-xl border border-white/[.08] bg-[#2a0a0c] bg-[url(/backgrounds/navidad-rojo-oro.svg)] bg-cover bg-center ${className}`}>
+    <div className={`relative isolate overflow-hidden rounded-xl border border-white/[.08] bg-[#FFD92E] bg-[url(/backgrounds/joyeria-ano-nuevo-amarillo-campanas.svg)] bg-cover bg-center ${className}`}>
       <div ref={hostRef} className="absolute inset-0" />
       {estadoModelo !== "listo" && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-6 text-center">
