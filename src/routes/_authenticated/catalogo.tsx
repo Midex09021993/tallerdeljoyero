@@ -436,55 +436,45 @@ function CatalogoPage() {
       titulo="Catálogo"
       subtitulo="Portafolio de modelos · gestión interna y publicación externa"
       acciones={
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2">
           {puedeGestionar ? (
             <>
-              {catalogoConfig?.slug ? (
-                <a href={`/${catalogoConfig.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold hover:border-gold/40">
-                  <ExternalLink className="size-4" /> Ver catálogo público
-                </a>
-              ) : null}
-              <button type="button" onClick={() => setConfigAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold hover:border-gold/40">
-                <Settings className="size-4" /> Configurar catálogo público
+              <button type="button" onClick={abrirNuevo} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gold px-4 text-xs font-semibold text-gold-foreground shadow-sm transition hover:brightness-105">
+                <Plus className="size-4" /> Nuevo modelo
               </button>
-              <button type="button" onClick={() => setSolicitudIntegracionAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-gold/30 bg-gold/5 px-3.5 py-2.5 text-xs font-semibold hover:border-gold/60 hover:bg-gold/10">
-                <ExternalLink className="size-4" /> Integrar en mi web
-              </button>
-              <button type="button" onClick={() => setCategoriasAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold hover:border-gold/40">
-                <Tags className="size-4" /> Categorías
-              </button>
-              <button type="button" onClick={() => setColeccionesAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold hover:border-gold/40">
-                <Sparkles className="size-4" /> Colecciones
-              </button>
-              {catalogoConfig?.slug ? (
-                <button type="button" onClick={() => setQrCardAbierta(true)} className="inline-flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/5 px-3.5 py-2.5 text-xs font-semibold hover:border-gold/70 hover:bg-gold/10">
-                  <QrCode className="size-4" /> Tarjeta QR
-                </button>
-              ) : null}
+              <details className="group relative">
+                <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold transition hover:border-gold/40 [&::-webkit-details-marker]:hidden">
+                  <Settings className="size-4" /> Herramientas <ChevronDown className="size-3.5 text-muted-foreground transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="absolute right-0 top-full z-30 mt-2 grid min-w-56 gap-1 rounded-xl border border-border bg-card p-2 shadow-xl">
+                  {catalogoConfig?.slug ? <a href={`/${catalogoConfig.slug}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium hover:bg-muted"><ExternalLink className="size-4" /> Ver catálogo público</a> : null}
+                  <button type="button" onClick={() => setConfigAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Settings className="size-4" /> Configurar catálogo público</button>
+                  <button type="button" onClick={() => setSolicitudIntegracionAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><ExternalLink className="size-4" /> Integrar en mi web</button>
+                  <div className="my-1 border-t border-border" />
+                  <button type="button" onClick={() => setCategoriasAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Tags className="size-4" /> Categorías</button>
+                  <button type="button" onClick={() => setColeccionesAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Sparkles className="size-4" /> Colecciones</button>
+                  {catalogoConfig?.slug ? <button type="button" onClick={() => setQrCardAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><QrCode className="size-4" /> Tarjeta QR</button> : null}
+                </div>
+              </details>
             </>
-          ) : null}
-          {puedeGestionar ? (
-            <button type="button" onClick={abrirNuevo} className="inline-flex items-center gap-2 rounded-xl bg-gold px-3.5 py-2.5 text-xs font-semibold text-gold-foreground">
-              <Plus className="size-4" /> Nuevo modelo
-            </button>
           ) : null}
         </div>
       }
     >
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Kpi label="Modelos" value={todosLosProductos.length.toString()} icon={BookOpen} />
         <Kpi label="Publicados" value={todosLosProductos.filter((p) => p.estado === "Publicado").length.toString()} icon={ExternalLink} />
         <Kpi label="Colecciones" value={new Set(todosLosProductos.map((p) => p.coleccion)).size.toString()} icon={Sparkles} />
         <Kpi label="Destacados" value={todosLosProductos.filter((p) => p.destacado).length.toString()} icon={Sparkles} />
       </div>
 
-      <section aria-labelledby="directorio-estadisticas-titulo" className="mt-6 overflow-hidden rounded-[26px] border border-gold/20 bg-card shadow-card">
+      <section aria-labelledby="directorio-estadisticas-titulo" className="mt-2 overflow-hidden rounded-2xl border border-gold/20 bg-card shadow-card">
         <details className="group">
-          <summary className="flex cursor-pointer list-none flex-col gap-2 px-5 py-5 outline-none transition-colors hover:bg-muted/20 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold sm:flex-row sm:items-end sm:justify-between sm:px-6 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none flex-col gap-1.5 px-4 py-3 outline-none transition-colors hover:bg-muted/20 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold sm:flex-row sm:items-center sm:justify-between sm:px-5 [&::-webkit-details-marker]:hidden">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Rendimiento público</p>
-              <h2 id="directorio-estadisticas-titulo" className="mt-1 text-xl font-semibold tracking-tight">Estadísticas de tu catálogo</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Actividad registrada en el Directorio y en el catálogo público.</p>
+              <h2 id="directorio-estadisticas-titulo" className="mt-0.5 text-base font-semibold tracking-tight">Estadísticas de tu catálogo</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">Actividad registrada en el Directorio y en el catálogo público.</p>
             </div>
             <span className="flex items-center gap-3 text-xs text-muted-foreground">
               Totales históricos · últimos 30 días
@@ -556,7 +546,7 @@ function CatalogoPage() {
 
       <AurumStoresMisSolicitudes participanteId={sesion?.participante?.id ?? ""} />
 
-      <section className="mt-6 overflow-hidden rounded-[26px] border border-gold/15 bg-card shadow-card">
+      <section className="mt-2 overflow-hidden rounded-2xl border border-gold/15 bg-card shadow-card">
         <div className="border-b border-border p-5 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -569,12 +559,12 @@ function CatalogoPage() {
               <button type="button" onClick={() => setVista("lista")} className={vista === "lista" ? "rounded-lg bg-gold/10 p-2 text-gold" : "rounded-lg p-2 text-muted-foreground"} aria-label="Vista de lista"><LayoutList className="size-4" /></button>
             </div>
           </div>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar modelo, código o colección…" className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-gold/40" />
+              <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar modelo, código o colección…" className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-gold/40" />
             </div>
-            <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="h-11 rounded-xl border border-border bg-background px-3 text-sm">
+            <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="h-10 rounded-xl border border-border bg-background px-3 text-sm sm:min-w-40">
               {categorias.map((c) => <option key={c}>{c}</option>)}
             </select>
           </div>
@@ -1347,7 +1337,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
 }
 
 function Kpi({ label, value, icon: Icon }: { label: string; value: string; icon: typeof BookOpen }) {
-  return <div className="rounded-2xl border border-border bg-card p-4 shadow-card"><div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</span><Icon className="size-4 text-gold" /></div><p className="mt-2 text-2xl font-semibold">{value}</p></div>;
+  return <div className="flex min-h-[68px] items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2 shadow-card sm:min-h-[72px] sm:px-4"><div className="min-w-0"><p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p><p className="mt-0.5 text-xl font-semibold tabular-nums">{value}</p></div><Icon className="size-4 shrink-0 text-gold" /></div>;
 }
 function Arch({ label, text }: { label: string; text: string }) {
   return <div className="rounded-xl border border-border bg-surface-muted/40 p-4"><p className="text-xs font-semibold text-gold">{label}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{text}</p></div>;
