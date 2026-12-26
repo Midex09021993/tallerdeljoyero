@@ -13,6 +13,8 @@ import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem,
 import heroColgante from "@/assets/diseno-colgante.jpg";
 import catalogoShowcase from "@/assets/Collage de joyería premium en tonos dorados-1.webp";
 import { LingotesKilataje } from "@/components/LingotesKilataje";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 
 
@@ -78,6 +80,18 @@ function formatoPrecio(valor: number) {
 }
 
 function PlanesPublicos() {
+  const [planDetalle, setPlanDetalle] = useState<string | null>(null);
+  const { data: cuotasPlanes } = useQuery({
+    queryKey: ["capacidades-publicas-planes"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("aurum_plan_quotas").select("plan_id, carpetas_mi_nube_max, productos_catalogo_max");
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+  const formatoCantidad = (valor: number | null | undefined) => valor == null ? "Consultando" : valor < 0 ? "Sin límite" : String(valor);
   const [periodicidad, setPeriodicidad] = useState<"mensual" | "trimestral" | "anual">("mensual");
   const periodos = {
     mensual: { etiqueta: "Mensual", meses: 1, descuento: 0 },
@@ -91,6 +105,7 @@ function PlanesPublicos() {
       id: "emprendedor", nombre: "Emprendedor", precioMensual: 0, gratis: true,
       descripcion: "Empieza a organizar tu actividad y descubre las herramientas de AURUM LAB.",
       funciones: ["Calculadoras para el taller", "Visor 3D público", "Catálogo digital para tus joyas", "Acceso a herramientas públicas"],
+      capacidades: ["Clientes, cotizaciones, pedidos y contratos", "Ventas y catálogo digital", "Visualizador y peso 3D y AURUM Render", "Mi Nube y AURUM Transfer", "Producción, inventario, compras y gestión de equipo", "Herramientas y calculadoras para joyeros"],
       etiqueta: "100 % GRATIS", estilo: "free",
       accion: "Explorar herramientas", href: "/herramientas-publicas" as const,
     },
@@ -98,6 +113,7 @@ function PlanesPublicos() {
       id: "taller", nombre: "Taller", precioMensual: precios.taller, gratis: false,
       descripcion: "Todo lo esencial para gestionar el trabajo diario de tu taller.",
       funciones: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Mi Nube", "Herramientas de gestión del taller"],
+      capacidades: ["Todo lo esencial de Emprendedor", "Contratos y documentos comerciales", "Ventas y seguimiento de pedidos", "Catálogo digital con imágenes y vídeos", "Mi Nube para archivos del taller", "AURUM Transfer para compartir archivos"],
       etiqueta: null, estilo: "standard",
       accion: "Comenzar con Taller", href: "/auth" as const,
     },
@@ -105,6 +121,7 @@ function PlanesPublicos() {
       id: "profesional", nombre: "Profesional", precioMensual: precios.profesional, gratis: false,
       descripcion: "Más capacidad y recursos para talleres que están creciendo.",
       funciones: ["Todo lo incluido en Taller", "Mayor capacidad de catálogo", "Más espacio para guardar archivos", "Más carpetas en Mi Nube", "Mayor capacidad de operaciones comerciales"],
+      capacidades: ["Funciones del plan Taller", "Visualizador y peso 3D", "AURUM Render para materiales, gemas y escenas", "Órdenes de producción, trabajos y piezas", "Inventario, materiales y compras", "Procesos especializados: casting y corte láser", "Dominio propio desde este plan"],
       etiqueta: "MÁS POPULAR", estilo: "featured",
       accion: "Elegir Profesional", href: "/auth" as const,
     },
@@ -112,6 +129,7 @@ function PlanesPublicos() {
       id: "empresarial", nombre: "Empresarial", precioMensual: 49, gratis: false,
       descripcion: "Recursos ampliados para empresas, equipos y operaciones con varias sedes.",
       funciones: ["Capacidades empresariales ampliadas", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio gratis para los primeros 10 clientes", "Beneficio de dominio mientras la suscripción siga activa"],
+      capacidades: ["Funciones del plan Profesional", "Gestión de usuarios, roles y permisos", "Organización por áreas y sedes", "Seguimiento de producción y control de calidad", "Analítica e informes de operación", "Administración centralizada multi-sede", "Dominio incluido para los primeros 10 clientes, sujeto a condiciones"],
       etiqueta: "PARA EMPRESAS", estilo: "business",
       accion: "Contratar Empresarial", href: "/auth" as const,
     },
@@ -134,8 +152,16 @@ function PlanesPublicos() {
           const totalPeriodo = precioMensual * periodo.meses * (1 - periodo.descuento);
           const destacado = plan.estilo === "featured";
           const oscuro = destacado;
+          const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
+          const operacionesPorMes: Record<string, number> = { emprendedor: 10, taller: 50, profesional: 1500, empresarial: -1 };
+          const cuadros = [
+            { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
+            { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[plan.id]) },
+            { etiqueta: "Almacenamiento", valor: "Interno" },
+            { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
+          ];
           return (
-            <article key={plan.id} className={"relative flex min-w-0 flex-col rounded-2xl border p-5 shadow-[0_8px_28px_rgba(15,23,42,.055)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(15,23,42,.12)] sm:p-6 " + (oscuro ? "border-[#c6a052] bg-gradient-to-br from-[#29475a] via-[#1d384b] to-[#142b3c] text-white ring-2 ring-[#c6a052]/70" : plan.estilo === "business" ? "border-[#d4aa19]/50 bg-gradient-to-b from-white to-[#fbf8ef] text-[#17232d]" : "border-slate-200 bg-white text-[#17232d]")}>
+            <article key={plan.id} role="button" tabIndex={0} aria-label={`Ver capacidades del plan ${plan.nombre}`} onClick={() => setPlanDetalle(plan.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setPlanDetalle(plan.id); } }} className={"group relative flex min-w-0 cursor-pointer flex-col rounded-2xl border p-5 shadow-[0_8px_28px_rgba(15,23,42,.055)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(15,23,42,.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] sm:p-6 " + (oscuro ? "border-[#c6a052] bg-gradient-to-br from-[#29475a] via-[#1d384b] to-[#142b3c] text-white ring-2 ring-[#c6a052]/70" : plan.estilo === "business" ? "border-[#d4aa19]/50 bg-gradient-to-b from-white to-[#fbf8ef] text-[#17232d]" : "border-slate-200 bg-white text-[#17232d]")}>
               {plan.etiqueta ? <span className={"absolute -top-3 left-5 rounded-full px-3 py-1 text-[9px] font-extrabold tracking-[.12em] shadow-sm " + (plan.estilo === "free" ? "bg-emerald-600 text-white" : plan.estilo === "featured" ? "bg-[#d4aa19] text-[#17232d]" : "bg-[#17232d] text-[#f2d98a]")}>{plan.etiqueta}</span> : null}
               <div className="mt-1 flex min-h-7 items-center justify-between gap-2">
                 <h3 className={"text-xl font-bold tracking-tight " + (oscuro ? "text-white" : "text-[#17232d]")}>{plan.nombre}</h3>
@@ -154,13 +180,29 @@ function PlanesPublicos() {
               <ul className="mt-3 flex-1 space-y-3">
                 {plan.funciones.map((funcion) => <li key={funcion} className={"flex items-start gap-2.5 text-xs leading-[1.55] " + (oscuro ? "text-slate-100" : "text-slate-700")}><Check className={"mt-0.5 size-4 shrink-0 " + (oscuro ? "text-[#f2d98a]" : "text-[#b58b2a]")} strokeWidth={2.5} />{funcion}</li>)}
               </ul>
-              <a href={plan.href} className={"mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " + (oscuro ? "bg-[#f2d98a] text-[#17232d] shadow-md hover:bg-white focus-visible:ring-[#f2d98a]" : "bg-[#17232d] text-white hover:bg-[#263b4b] focus-visible:ring-[#d4aa19]")}>
+              <div aria-hidden="true" className={"pointer-events-none absolute inset-2 z-20 grid grid-cols-2 content-center gap-3 rounded-[20px] border p-4 opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 " + (oscuro ? "border-[#e4ca7a]/60 bg-[#1d394a] text-white" : plan.estilo === "business" ? "border-[#d8c58f] bg-[#fffdf7] text-[#17232d]" : "border-[#d8c58f] bg-white text-[#17232d]")}>
+                {cuadros.map((cuadro) => <div key={cuadro.etiqueta} className={"flex min-h-[76px] flex-col justify-center rounded-xl border p-3 " + (oscuro ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]")}><p className={"text-[10px] leading-tight " + (oscuro ? "text-white/60" : "text-[#778087]")}>{cuadro.etiqueta}</p><p className="mt-2 text-xl font-extrabold leading-none tabular-nums">{cuadro.valor}</p></div>)}
+              </div>
+              <a href={plan.href} onClick={(event) => event.stopPropagation()} className={"mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " + (oscuro ? "bg-[#f2d98a] text-[#17232d] shadow-md hover:bg-white focus-visible:ring-[#f2d98a]" : "bg-[#17232d] text-white hover:bg-[#263b4b] focus-visible:ring-[#d4aa19]")}>
                 {plan.accion}<ArrowRight className="size-4" />
               </a>
             </article>
           );
         })}
       </div>
+      {planDetalle && (() => {
+        const plan = planes.find((item) => item.id === planDetalle);
+        if (!plan) return null;
+        const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
+        const operacionesPorMes: Record<string, number> = { emprendedor: 10, taller: 50, profesional: 1500, empresarial: -1 };
+        const cuadros = [
+          { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
+          { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[plan.id]) },
+          { etiqueta: "Almacenamiento", valor: "Interno" },
+          { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
+        ];
+        return <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#17232d]/55 p-4 backdrop-blur-sm" role="presentation" onClick={() => setPlanDetalle(null)}><section role="dialog" aria-modal="true" aria-labelledby="plan-detalle-home-title" className="relative w-full max-w-lg rounded-2xl border border-[#d8c58f] bg-white p-5 text-[#17232d] shadow-2xl" onClick={(event) => event.stopPropagation()}><button type="button" onClick={() => setPlanDetalle(null)} aria-label="Cerrar capacidades del plan" className="absolute right-3 top-3 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100"><X className="size-5" /></button><h3 id="plan-detalle-home-title" className="mb-4 pr-10 text-lg font-bold">Capacidades · {plan.nombre}</h3><div className="grid grid-cols-2 gap-3">{cuadros.map((cuadro) => <div key={cuadro.etiqueta} className="flex min-h-[92px] flex-col justify-center rounded-xl border border-[#e7e0d2] bg-[#f8f6f0] p-3"><p className="text-[10px] leading-tight text-[#778087]">{cuadro.etiqueta}</p><p className="mt-2 text-2xl font-extrabold leading-none tabular-nums">{cuadro.valor}</p></div>)}</div></section></div>;
+      })()}
       <p className="mx-auto mt-5 max-w-3xl text-center text-[11px] leading-5 text-slate-500">Los precios se muestran en USD. Los descuentos se aplican según el periodo seleccionado. Consulta las condiciones comerciales antes de contratar.</p>
     </>
   );
