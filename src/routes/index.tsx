@@ -135,7 +135,7 @@ function PlanesPublicos() {
           const destacado = plan.estilo === "featured";
           const oscuro = destacado;
           return (
-            <article key={plan.id} className={"relative flex min-w-0 flex-col rounded-2xl border p-5 shadow-[0_8px_28px_rgba(15,23,42,.055)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(15,23,42,.12)] sm:p-6 " + (oscuro ? "border-[#17232d] bg-[#17232d] text-white ring-2 ring-[#d4aa19]/70" : plan.estilo === "business" ? "border-[#d4aa19]/50 bg-gradient-to-b from-white to-[#fbf8ef] text-[#17232d]" : "border-slate-200 bg-white text-[#17232d]")}>
+            <article key={plan.id} className={"relative flex min-w-0 flex-col rounded-2xl border p-5 shadow-[0_8px_28px_rgba(15,23,42,.055)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(15,23,42,.12)] sm:p-6 " + (oscuro ? "border-[#c6a052] bg-gradient-to-br from-[#29475a] via-[#1d384b] to-[#142b3c] text-white ring-2 ring-[#c6a052]/70" : plan.estilo === "business" ? "border-[#d4aa19]/50 bg-gradient-to-b from-white to-[#fbf8ef] text-[#17232d]" : "border-slate-200 bg-white text-[#17232d]")}>
               {plan.etiqueta ? <span className={"absolute -top-3 left-5 rounded-full px-3 py-1 text-[9px] font-extrabold tracking-[.12em] shadow-sm " + (plan.estilo === "free" ? "bg-emerald-600 text-white" : plan.estilo === "featured" ? "bg-[#d4aa19] text-[#17232d]" : "bg-[#17232d] text-[#f2d98a]")}>{plan.etiqueta}</span> : null}
               <div className="mt-1 flex min-h-7 items-center justify-between gap-2">
                 <h3 className={"text-xl font-bold tracking-tight " + (oscuro ? "text-white" : "text-[#17232d]")}>{plan.nombre}</h3>
