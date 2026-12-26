@@ -8,6 +8,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
+import { CatalogoPoweredBy } from "@/components/catalogo/CatalogoPoweredBy";
 const PublicJewelConfigurator = lazy(() => import("@/components/PublicJewelConfigurator").then((m) => ({ default: m.PublicJewelConfigurator })));
 
 export const Route = createFileRoute("/$slug/$producto")({
@@ -323,7 +324,7 @@ export function CatalogoProductoPublicoPage() {
         </div>
       ) : null}
 
-      <footer className="mx-auto max-w-6xl px-5 py-10 sm:px-8"><div className="border-t border-[#1f1b1815] pt-6 text-xs text-[#746b62]">© {config.nombre_publico} · Catálogo digital</div></footer>
+      <footer className="mx-auto max-w-6xl px-5 py-10 sm:px-8"><div className="border-t border-[#1f1b1815] pt-6 text-xs text-[#746b62]">© {config.nombre_publico} · Catálogo digital</div><CatalogoPoweredBy /></footer>
     </main>
   );
 }
