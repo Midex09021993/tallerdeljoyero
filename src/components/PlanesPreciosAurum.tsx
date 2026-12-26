@@ -121,15 +121,31 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                   {plan.id === "profesional" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Dominio propio disponible desde este plan</span></li>}
                 </ul>
 
-                {(() => { const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id); return (
-                  <div aria-hidden="true" className={`pointer-events-none absolute inset-x-3 bottom-3 z-20 rounded-2xl border p-3 opacity-0 shadow-xl transition-all duration-200 group-hover:opacity-100 group-focus-within:opacity-100 ${destacado ? "border-[#e4ca7a]/50 bg-[#102b3a] text-white" : empresarial ? "border-[#d8c58f] bg-[#fffdf7] text-[#17232d]" : "border-[#d8c58f] bg-white text-[#17232d]"}`}>
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className={`rounded-lg border p-2 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Productos</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
-                      <div className={`rounded-lg border p-2 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Carpetas</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
-                      <div className={`rounded-lg border p-2 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Mi Nube</p><p className="mt-1 text-sm font-extrabold">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
+                {(() => {
+                  const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
+                  const operacionesPorMes: Record<PlanTarjeta["id"], number> = {
+                    emprendedor: 10,
+                    taller: 50,
+                    profesional: 1500,
+                    empresarial: -1,
+                  };
+                  const cuadros = [
+                    { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
+                    { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[plan.id]) },
+                    { etiqueta: "Almacenamiento", valor: formatoAlmacenamiento(cuota?.almacenamiento_mib) },
+                    { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
+                  ];
+                  return (
+                    <div aria-hidden="true" className={`pointer-events-none absolute inset-2 z-20 grid grid-cols-2 content-center gap-3 rounded-[20px] border p-4 opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${destacado ? "border-[#e4ca7a]/60 bg-[#1d394a] text-white" : empresarial ? "border-[#d8c58f] bg-[#fffdf7] text-[#17232d]" : "border-[#d8c58f] bg-white text-[#17232d]"}`}>
+                      {cuadros.map((cuadro) => (
+                        <div key={cuadro.etiqueta} className={`flex min-h-[76px] flex-col justify-center rounded-xl border p-3 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}>
+                          <p className={`text-[10px] leading-tight ${destacado ? "text-white/60" : "text-[#778087]"}`}>{cuadro.etiqueta}</p>
+                          <p className="mt-2 text-xl font-extrabold leading-none tabular-nums">{cuadro.valor}</p>
+                        </div>
+                      ))}
                     </div>
-                  </div>
-                ); })()}
+                  );
+                })()}
 
               </article>
             );
@@ -139,17 +155,30 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
 
         {planDetalle && (() => {
           const cuota = cuotasPlanes?.find((item) => item.plan_id === planDetalle.id);
-          const destacado = planDetalle.estilo === "destacado";
+          const operacionesPorMes: Record<PlanTarjeta["id"], number> = {
+            emprendedor: 10,
+            taller: 50,
+            profesional: 1500,
+            empresarial: -1,
+          };
+          const cuadros = [
+            { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
+            { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[planDetalle.id]) },
+            { etiqueta: "Almacenamiento", valor: formatoAlmacenamiento(cuota?.almacenamiento_mib) },
+            { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
+          ];
           return (
-            <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="presentation" onClick={() => setPlanDetalle(null)}>
-              <section role="dialog" aria-modal="true" aria-labelledby="plan-detalle-title" className="relative w-full max-w-md rounded-2xl border border-[#c5a45b]/40 bg-white p-5 text-[#17232d] shadow-2xl" onClick={(event) => event.stopPropagation()}>
-                <button type="button" onClick={() => setPlanDetalle(null)} aria-label="Cerrar capacidades del plan" className="absolute right-3 top-3 rounded-full border border-slate-200 p-2 text-slate-500 transition hover:text-[#17232d]"><X className="size-4" /></button>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#92733b]">Capacidades incluidas</p>
-                <h3 id="plan-detalle-title" className="mt-2 pr-10 text-xl font-extrabold">{planDetalle.nombre}</h3>
-                <div className="mt-5 grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-[#e7e0d2] bg-[#f8f6f0] p-3"><p className="text-[9px] text-[#778087]">Productos</p><p className="mt-1 text-base font-extrabold">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
-                  <div className="rounded-xl border border-[#e7e0d2] bg-[#f8f6f0] p-3"><p className="text-[9px] text-[#778087]">Carpetas</p><p className="mt-1 text-base font-extrabold">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
-                  <div className="rounded-xl border border-[#e7e0d2] bg-[#f8f6f0] p-3"><p className="text-[9px] text-[#778087]">Mi Nube</p><p className="mt-1 text-base font-extrabold">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
+            <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#17232d]/55 p-4 backdrop-blur-sm" role="presentation" onClick={() => setPlanDetalle(null)}>
+              <section role="dialog" aria-modal="true" aria-labelledby="plan-detalle-title" className="relative w-full max-w-lg rounded-2xl border border-[#d8c58f] bg-white p-5 text-[#17232d] shadow-2xl" onClick={(event) => event.stopPropagation()}>
+                <button type="button" onClick={() => setPlanDetalle(null)} aria-label="Cerrar capacidades del plan" className="absolute right-3 top-3 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100"><X className="size-5" /></button>
+                <h3 id="plan-detalle-title" className="mb-4 pr-10 text-lg font-bold">Capacidades · {planDetalle.nombre}</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {cuadros.map((cuadro) => (
+                    <div key={cuadro.etiqueta} className="flex min-h-[92px] flex-col justify-center rounded-xl border border-[#e7e0d2] bg-[#f8f6f0] p-3">
+                      <p className="text-[10px] leading-tight text-[#778087]">{cuadro.etiqueta}</p>
+                      <p className="mt-2 text-2xl font-extrabold leading-none tabular-nums">{cuadro.valor}</p>
+                    </div>
+                  ))}
                 </div>
               </section>
             </div>
