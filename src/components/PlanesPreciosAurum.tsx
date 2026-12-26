@@ -105,7 +105,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
             <p className="text-sm font-extrabold text-[#17232d]">Tu marca, tu dirección digital.</p>
             <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu propio dominio desde el plan Taller. La configuración inicial cuesta US$35 por única vez; la compra y renovación del dominio se realizan directamente con tu proveedor.</p>
           </div>
-          <a href="#modalidades" className="mt-4 inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-4 py-2 text-xs font-bold text-[#755a20] transition hover:bg-[#f8f1e2] sm:mt-0">Ver modalidades <ArrowRight className="size-4"/></a>
+          <a href={mostrarDominio ? "#modalidades" : "/aurum-catalogo#modalidades"} className="mt-4 inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-4 py-2 text-xs font-bold text-[#755a20] transition hover:bg-[#f8f1e2] sm:mt-0">Ver modalidades <ArrowRight className="size-4"/></a>
         </div>}
         <p className="mt-5 text-center text-[11px] leading-5 text-[#75818a]">Los importes anuales corresponden al descuento del 25 %. Consulta condiciones, funcionalidades y límites antes de contratar.</p>
       </div>
