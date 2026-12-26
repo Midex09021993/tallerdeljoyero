@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ComunidadPublicaPage, type EntradaPublica } from "@/routes/catalogo-publico";
-import { supabasePublic } from "@/integrations/supabase/client";\nimport { getCatalogDomainsBySlugs } from "@/lib/catalogo-dominios.functions";
+import { supabasePublic } from "@/integrations/supabase/client";
+import { getCatalogDomainsBySlugs } from "@/lib/catalogo-dominios.functions";
 
 export const Route = createFileRoute("/directorio")({
   loader: async () => {
@@ -9,7 +10,10 @@ export const Route = createFileRoute("/directorio")({
       console.error("[Directorio] No se pudo obtener el listado público:", error);
       return undefined;
     }
-    const entries = (data ?? []) as EntradaPublica[];\n    const slugs = entries.filter((item) => item.tipo === "taller" && item.catalogo_visible && item.slug).map((item) => item.slug!);\n    const domains = await getCatalogDomainsBySlugs({ data: { slugs } });\n    return entries.map((item) => ({ ...item, catalogo_dominio: item.slug ? domains[item.slug] ?? null : null }));
+    const entries = (data ?? []) as EntradaPublica[];
+    const slugs = entries.filter((item) => item.tipo === "taller" && item.catalogo_visible && item.slug).map((item) => item.slug!);
+    const domains = await getCatalogDomainsBySlugs({ data: { slugs } });
+    return entries.map((item) => ({ ...item, catalogo_dominio: item.slug ? domains[item.slug] ?? null : null }));
   },
   head: ({ loaderData }) => {
     const entries = loaderData ?? [];
