@@ -131,7 +131,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                   const cuadros = [
                     { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
                     { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[plan.id]) },
-                    { etiqueta: "Capacidad incluida en AURUM LAB", valor: "Incluida" },
+                    { etiqueta: "Capacidad de almacenamiento", valor: "Según tu plan" },
                     { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
                   ];
                   return (
@@ -163,7 +163,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
           const cuadros = [
             { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
             { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[planDetalle.id]) },
-            { etiqueta: "Capacidad incluida en AURUM LAB", valor: "Incluida" },
+            { etiqueta: "Capacidad de almacenamiento", valor: "Según tu plan" },
             { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
           ];
           return (
