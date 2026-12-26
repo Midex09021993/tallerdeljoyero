@@ -537,26 +537,38 @@ function CatalogoPage() {
       {mostrarSeguimientoIntegracion ? <AurumStoresMisSolicitudes participanteId={sesion?.participante?.id ?? ""} /> : null}
 
       <section className="mt-2 overflow-hidden rounded-2xl border border-gold/15 bg-card shadow-card">
-        <div className="border-b border-border p-5 sm:p-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-gold">Portafolio</p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight">Modelos de joyería</h2>
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Una fuente maestra para colecciones, imágenes, variantes, 3D y publicación. Los costos y datos de producción permanecen fuera del catálogo público.</p>
+        <div className="border-b border-border p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="text-[9px] font-bold uppercase tracking-[.18em] text-gold">Portafolio</p>
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Modelos de joyería</h2>
+                <span className="text-xs text-muted-foreground">{productos.length} {productos.length === 1 ? "modelo" : "modelos"}</span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Busca, abre y edita tus diseños.</p>
             </div>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setVista("grid")} className={vista === "grid" ? "rounded-lg bg-gold/10 p-2 text-gold" : "rounded-lg p-2 text-muted-foreground"} aria-label="Vista de tarjetas"><Grid2X2 className="size-4" /></button>
-              <button type="button" onClick={() => setVista("lista")} className={vista === "lista" ? "rounded-lg bg-gold/10 p-2 text-gold" : "rounded-lg p-2 text-muted-foreground"} aria-label="Vista de lista"><LayoutList className="size-4" /></button>
+            <div className="flex items-center gap-1 self-end rounded-xl border border-border bg-background p-1 sm:self-auto">
+              <button type="button" onClick={() => setVista("grid")} className={vista === "grid" ? "rounded-lg bg-gold/10 p-2 text-gold" : "rounded-lg p-2 text-muted-foreground hover:bg-muted"} aria-label="Vista de tarjetas"><Grid2X2 className="size-4" /></button>
+              <button type="button" onClick={() => setVista("lista")} className={vista === "lista" ? "rounded-lg bg-gold/10 p-2 text-gold" : "rounded-lg p-2 text-muted-foreground hover:bg-muted"} aria-label="Vista de lista"><LayoutList className="size-4" /></button>
             </div>
           </div>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <div className="relative flex-1">
+          <div className="mt-4 flex items-center gap-2">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar modelo, código o colección…" className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-gold/40" />
+              <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por nombre, código o colección…" aria-label="Buscar modelos" className="h-11 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none transition focus:border-gold/50 focus:ring-2 focus:ring-gold/10" />
             </div>
-            <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="h-10 rounded-xl border border-border bg-background px-3 text-sm sm:min-w-40">
-              {categorias.map((c) => <option key={c}>{c}</option>)}
-            </select>
+            <details className="group relative shrink-0">
+              <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl border border-border bg-background px-3 text-xs font-semibold hover:border-gold/40 [&::-webkit-details-marker]:hidden">
+                <Settings className="size-4 text-muted-foreground" /><span className="hidden sm:inline">Filtrar</span><ChevronDown className="size-3.5 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="absolute right-0 top-full z-30 mt-2 min-w-52 rounded-xl border border-border bg-card p-3 shadow-xl">
+                <label className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Categoría</label>
+                <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm">
+                  {categorias.map((c) => <option key={c}>{c}</option>)}
+                </select>
+                {categoria !== "Todos" ? <button type="button" onClick={() => setCategoria("Todos")} className="mt-2 text-xs font-semibold text-gold">Limpiar filtro</button> : null}
+              </div>
+            </details>
           </div>
         </div>
 
@@ -577,13 +589,18 @@ function CatalogoPage() {
                   <div className="grid size-full place-items-center"><ImageIcon className="size-10 text-muted-foreground" /></div>
                 )}
                 <span className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider shadow-sm ${p.estado === "Publicado" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>{p.estado}</span>
-                {vista === "grid" ? <div className="absolute right-3 top-3 flex gap-1.5">{p.imagen ? <button type="button" onClick={() => void abrirEncuadreExistente(p)} aria-label="Editar encuadre de imagen" title="Editar encuadre" disabled={encuadreGuardando} className="grid size-9 place-items-center rounded-full border border-border/60 bg-background/85 shadow-sm backdrop-blur hover:bg-background disabled:opacity-50"><Crop className="size-4" /></button> : null}<button type="button" onClick={() => abrirEdicion(p)} aria-label="Editar ficha" title="Editar ficha" className="grid size-9 place-items-center rounded-full border border-border/60 bg-background/85 shadow-sm backdrop-blur hover:bg-background"><Pencil className="size-4" /></button><button type="button" onClick={() => setMenuProductoAbierto(menuProductoAbierto === p.id ? null : p.id)} aria-label="Más acciones" aria-expanded={menuProductoAbierto === p.id} title="Más acciones" className="grid size-9 place-items-center rounded-full border border-border/60 bg-background/85 shadow-sm backdrop-blur hover:bg-background"><MoreHorizontal className="size-4" /></button></div> : null}
+                {vista === "grid" ? <div className="absolute right-3 top-3"><button type="button" onClick={() => setMenuProductoAbierto(menuProductoAbierto === p.id ? null : p.id)} aria-label="Más acciones" aria-expanded={menuProductoAbierto === p.id} title="Más acciones" className="grid size-9 place-items-center rounded-full border border-border/60 bg-background/90 shadow-sm backdrop-blur transition hover:bg-background"><MoreHorizontal className="size-4" /></button></div> : null}
               </div>
               <div className={vista === "grid" ? "flex min-w-0 flex-1 flex-col p-5" : "flex min-w-0 flex-1 flex-col justify-center gap-3 sm:flex-row sm:items-center sm:justify-between"}>
                 <div className={vista === "grid" ? "min-w-0" : "min-w-0 flex-1"}>
                   <p className="truncate text-[9px] font-bold uppercase tracking-[.16em] text-gold" title={`${p.codigo} · ${p.coleccion}`}>{p.codigo} · {p.coleccion}</p>
-                  <h3 className={vista === "grid" ? "mt-2 line-clamp-2 min-h-[3.5rem] text-lg font-semibold leading-7" : "mt-1 line-clamp-2 text-lg font-semibold"}>{p.nombre}</h3>
-                  <p className={vista === "grid" ? "mt-4 text-sm font-semibold" : "mt-3 text-sm font-semibold"}>{p.precioDesde ?? "Consultar"}</p>
+                  {vista === "grid" ? (
+                    <button type="button" onClick={() => abrirEdicion(p)} className="mt-2 block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+                      <h3 className="line-clamp-2 min-h-[3.5rem] text-base font-semibold leading-6 transition-colors group-hover:text-gold">{p.nombre}</h3>
+                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors group-hover:text-gold">Editar modelo <span aria-hidden="true">→</span></span>
+                    </button>
+                  ) : <h3 className="mt-1 line-clamp-2 text-lg font-semibold">{p.nombre}</h3>}
+                  <p className={vista === "grid" ? "mt-2 text-xs font-medium text-muted-foreground" : "mt-3 text-sm font-semibold"}>{p.precioDesde ?? "Precio a consultar"}</p>
                   {vista === "grid" && menuProductoAbierto === p.id ? <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-3">
                     {p.estado === "Publicado" && catalogoConfig?.slug ? <a href={`/${catalogoConfig.slug}/${p.slug}`} target="_blank" rel="noreferrer" onClick={() => setMenuProductoAbierto(null)} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2.5 text-xs font-semibold hover:bg-surface-muted"><ExternalLink className="size-3.5" /> Público</a> : null}
                     {puedeGestionar ? <button type="button" onClick={() => { setMenuProductoAbierto(null); void cambiarFlag(p.id, "publicado", p.estado !== "Publicado"); }} disabled={Boolean(guardandoAccion)} className="rounded-lg bg-surface-muted px-3 py-2.5 text-xs font-semibold disabled:opacity-50">{p.estado === "Publicado" ? "Retirar" : "Publicar"}</button> : null}
