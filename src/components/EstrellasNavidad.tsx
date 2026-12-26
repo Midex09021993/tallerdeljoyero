@@ -24,7 +24,7 @@ export function EstrellasNavidad() {
       for (const e of estrellas) {
         if (animado) {
           e.y += e.v * velocidadMovimiento * dt;
-          e.x += Math.sin(ahora / 1400 + e.fase) * 7 * dt;
+          e.x += Math.sin(ahora / 1100 + e.fase) * 10 * dt;
           if (e.y > alto + e.r) {
             e.y = -e.r;
             e.x = Math.random() * ancho;
@@ -65,7 +65,7 @@ export function EstrellasNavidad() {
         x: Math.random() * ancho,
         y: Math.random() * alto,
         r: 2.5 + Math.random() * 3.2,
-        v: 14 + Math.random() * 18,
+        v: 38 + Math.random() * 34,
         fase: Math.random() * Math.PI * 2,
         color: COLORES[Math.floor(Math.random() * COLORES.length)] ?? "#F2D98A",
       }));
