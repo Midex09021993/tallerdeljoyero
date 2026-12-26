@@ -27,7 +27,7 @@ export type EntradaPublica = {
   descripcion: string | null;
   imagen_url: string | null;
   slug: string | null;
-  catalogo_visible: boolean;
+  catalogo_visible: boolean;\n  catalogo_dominio?: string | null;
   formacion_titulo: string | null;
   formacion_descripcion: string | null;
   productos_publicados: number;
@@ -63,7 +63,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       return (data ?? []) as EntradaPublica[];
     },
     initialData,
-    staleTime: 60_000,
+    staleTime: initialData ? Infinity : 60_000,
     retry: 1,
   });
   const { data: metricas = [] } = useQuery({
@@ -100,7 +100,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
   const urlCompartir = (item: EntradaPublica) => {
     if (!item.slug) return "";
     const ruta = item.tipo === "curso" ? "/formacion/" : "/";
-    return window.location.origin + ruta + encodeURIComponent(item.slug);
+    if (item.tipo === "taller" && item.catalogo_dominio) return `https://${item.catalogo_dominio}/`;\n    return window.location.origin + ruta + encodeURIComponent(item.slug);
   };
   const mensajeCompartir = (item: EntradaPublica) => {
     const nombre = item.tipo === "curso"
@@ -190,7 +190,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         const esCurso = item.tipo === "curso";
         const titulo = esCurso ? (item.formacion_titulo || "Cursos y formación") : (item.identidad_nombre?.trim() || item.nombre);
         const descripcion = esCurso ? (item.formacion_descripcion || item.descripcion) : item.descripcion;
-        const href = esCurso && item.slug ? `/formacion/${encodeURIComponent(item.slug)}` : item.catalogo_visible && item.slug ? `/${encodeURIComponent(item.slug)}` : null;
+        const href = esCurso && item.slug ? `/formacion/${encodeURIComponent(item.slug)}` : item.catalogo_visible && item.slug ? (item.catalogo_dominio ? `https://${item.catalogo_dominio}/` : `/${encodeURIComponent(item.slug)}`) : null;\n        const hrefExterno = !esCurso && Boolean(item.catalogo_dominio);
         const logo = esCurso ? item.imagen_url : (item.identidad_logo || item.imagen_url);
         const country = item.identidad_pais?.trim() || "";
         const city = item.identidad_ciudad?.trim() || "";
@@ -246,7 +246,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
               </div>;
             })()}
             <div className="mt-auto border-t border-slate-200 pt-5">
-              {href ? <Link to={href as never} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></Link> : <span className="inline-flex items-center gap-2 text-xs text-slate-500"><Building2 className="size-3.5 shrink-0"/> Perfil público · catálogo no publicado</span>}
+              {href ? (hrefExterno ? <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></a> : <Link to={href as never} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></Link>) : <span className="inline-flex items-center gap-2 text-xs text-slate-500"><Building2 className="size-3.5 shrink-0"/> Perfil público · catálogo no publicado</span>}
             </div>
           </div>
         </article>;      })}</div>}
