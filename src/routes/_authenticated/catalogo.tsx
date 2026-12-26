@@ -473,12 +473,12 @@ function CatalogoPage() {
               <button type="button" onClick={abrirNuevo} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gold px-4 text-xs font-semibold text-gold-foreground shadow-sm transition hover:brightness-105">
                 <Plus className="size-4" /> Nuevo modelo
               </button>
+              {catalogoConfig?.slug ? <a href={`/${catalogoConfig.slug}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold transition hover:border-gold/40 hover:bg-muted"><ExternalLink className="size-4" /> Ver catálogo público</a> : null}
               <details className="group relative">
                 <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold transition hover:border-gold/40 [&::-webkit-details-marker]:hidden">
                   <Settings className="size-4" /> Herramientas <ChevronDown className="size-3.5 text-muted-foreground transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="absolute right-0 top-full z-30 mt-2 grid min-w-56 gap-1 rounded-xl border border-border bg-card p-2 shadow-xl">
-                  {catalogoConfig?.slug ? <a href={`/${catalogoConfig.slug}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium hover:bg-muted"><ExternalLink className="size-4" /> Ver catálogo público</a> : null}
                   <button type="button" onClick={() => setConfigAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Settings className="size-4" /> Configurar catálogo público</button>
                   <button type="button" onClick={() => setSolicitudIntegracionAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><ExternalLink className="size-4" /> Integrar en mi web</button>
                   <button type="button" onClick={() => setMostrarSeguimientoIntegracion((actual) => !actual)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Grid2X2 className="size-4" /> Mis integraciones web</button>
