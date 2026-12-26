@@ -128,7 +128,13 @@ export function useSesion(enabled = true) {
       // temporalmente profiles.participante_id y luego profiles.sede_id para
       // resolver el participante canónico. Esto evita perder la identidad visual
       // durante la migración sin convertir sede_id en fuente de autorización.
-      let participanteResuelto = participantes[0] ?? null;
+      // El dueño de plataforma vinculado a FADILAB opera con ese participante
+      // como contexto principal; nunca debe heredar por orden alfabético
+      // el contexto de otra joyería (por ejemplo, Aurum Joyería).
+      const participanteFadilab = esDuenoFadilab
+        ? participantes.find((p) => p.nombre.trim().toLocaleLowerCase("es") === "fadilab") ?? null
+        : null;
+      let participanteResuelto = participanteFadilab ?? participantes[0] ?? null;
 
       if (!participanteResuelto && perfil?.sede_id) {
         const { data, error } = await supabase
