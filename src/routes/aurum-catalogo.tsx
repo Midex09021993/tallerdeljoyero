@@ -7,7 +7,7 @@ const faqs = [
   { q: "¿Puedo compartir mi catálogo por WhatsApp?", a: "Sí. El catálogo público permite compartir el enlace y recibir consultas de clientes por los canales de contacto configurados." },
   { q: "¿En qué planes está incluido el catálogo?", a: "El catálogo público está disponible en los planes Emprendedor, Taller y Profesional." },
   { q: "¿Puedo integrar el catálogo en mi página actual?", a: "Sí. Puedes solicitar la instalación desde Catálogo si tienes el plan Taller (US$9/mes) o Profesional (US$24/mes). La configuración inicial cuesta US$35, en un solo pago. AURUM LAB revisará tu web, coordinará los accesos técnicos necesarios y realizará la instalación y las pruebas contigo. La fecha de entrega se confirma después de revisar el sitio." },
-  { q: "¿Puedo usar mi propio dominio?", a: "Sí. Puedes conectar tu propio dominio desde el plan Profesional (US$24/mes) y también en Empresarial. El dominio se contrata y renueva directamente con el proveedor que elijas. La configuración inicial por parte de AURUM LAB cuesta US$35, en un solo pago. La activación se realiza mediante solicitud y validación técnica. El dominio se contrata y renueva directamente con el proveedor que elijas. La configuración inicial por parte de AURUM LAB cuesta US$35, en un solo pago. La activación se realiza mediante solicitud y validación técnica." },
+  { q: "¿Puedo usar mi propio dominio?", a: "Sí. Puedes conectar tu propio dominio desde el plan Profesional (US$24/mes) y también en Empresarial. AURUM LAB cobra US$35 por la configuración inicial, en un solo pago. El dominio se contrata con el proveedor que elijas y se renueva anualmente; la compra y cada renovación anual se pagan directamente a ese proveedor. La activación requiere solicitud y validación técnica." },
   { q: "¿El catálogo permite cobrar online?", a: "La disponibilidad de un catálogo público no implica que los pagos online estén habilitados. Consulta las funciones vigentes antes de ofrecer medios de pago." },
 ];
 
@@ -157,11 +157,11 @@ function AurumStoresPage() {
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu dominio</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Usa una dirección propia, como www.tujoyeria.com, para que tus clientes entren directamente a tu catálogo. Tú sigues administrando productos, colecciones y contenido desde AURUM LAB. Disponible desde el plan Taller, previa solicitud y validación técnica.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Usa una dirección propia, como www.tujoyeria.com, para que tus clientes entren directamente a tu catálogo. Tú sigues administrando productos, colecciones y contenido desde AURUM LAB. Disponible desde el plan Profesional, previa solicitud y validación técnica.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Plan Profesional: US$24/mes. Desde este plan puedes conectar tu dominio propio sin una mensualidad adicional por la conexión. El plan Empresarial también incluye esta modalidad.</li>
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Administra tus productos, colecciones y contenido desde AURUM LAB, conservando la dirección de tu propia marca.</li>
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Configuración de AURUM LAB: US$35 por única vez. Es un pago de instalación, no una suscripción. La compra y renovación del nombre de dominio se pagan aparte directamente al proveedor que elijas.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Configuración de AURUM LAB: US$35 por única vez. Es un pago de instalación, no una suscripción. El nombre de dominio se contrata con el proveedor que elijas y se renueva anualmente; tanto la compra como cada renovación anual se pagan directamente a ese proveedor.</li>
               </ul>
 
             </article>
