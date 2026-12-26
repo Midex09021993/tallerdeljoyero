@@ -99,7 +99,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                 <p className={`mt-4 text-[9px] font-extrabold uppercase tracking-[.18em] ${destacado ? "text-[#d9c58a]" : "text-[#92733b]"}`}>Incluye</p>
                 <ul className="mt-3 flex-1 space-y-3 text-xs leading-5">
                   {plan.beneficios.map((beneficio) => <li key={beneficio} className="flex items-start gap-2.5"><span className={`mt-0.5 font-bold ${destacado ? "text-[#e8d58e]" : "text-[#a88739]"}`}>✓</span><span>{beneficio}</span></li>)}
-                  {plan.id === "taller" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Dominio propio disponible desde este plan</span></li>}
+                  {plan.id === "profesional" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Dominio propio disponible desde este plan</span></li>}
                 </ul>
                 <Link to="/auth" className={`mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "bg-[#f3d982] text-[#17232d] hover:bg-[#ffe79b]" : "bg-[#17232d] text-white hover:bg-[#293b4a]"}`}>
                   {plan.id === "emprendedor" ? "Explorar herramientas" : plan.id === "taller" ? "Comenzar con Taller" : plan.id === "profesional" ? "Elegir Profesional" : "Contratar Empresarial"} <ArrowRight className="size-4" aria-hidden="true"/>
@@ -112,7 +112,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
         {mostrarDominio && <div className="mx-auto mt-7 max-w-5xl rounded-2xl border border-[#d8c58f] bg-[#fffdf7] p-5 shadow-[0_8px_24px_rgba(23,35,45,.05)] sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
             <p className="text-sm font-extrabold text-[#17232d]">Tu marca, tu dirección digital.</p>
-            <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu propio dominio desde el plan Taller. La configuración inicial cuesta US$35 por única vez; la compra y renovación del dominio se realizan directamente con tu proveedor.</p>
+            <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu propio dominio desde el plan Profesional. La configuración inicial cuesta US$35 por única vez; la compra y renovación del dominio se realizan directamente con tu proveedor.</p>
           </div>
           <a href={mostrarDominio ? "#modalidades" : "/aurum-catalogo#modalidades"} className="mt-4 inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-4 py-2 text-xs font-bold text-[#755a20] transition hover:bg-[#f8f1e2] sm:mt-0">Ver modalidades <ArrowRight className="size-4"/></a>
         </div>}
