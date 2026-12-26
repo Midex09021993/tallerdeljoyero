@@ -138,7 +138,7 @@ function AurumStoresPage() {
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En tu web</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Mostramos tu catálogo dentro de la página web que ya tienes. Disponible en los planes Taller y Profesional. La instalación cuesta US$35 por única vez.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Integramos tu catálogo dentro de la página web que tu joyería ya tiene. Disponible en los planes Taller, Profesional y Empresarial. Este servicio de integración tiene un costo de configuración de US$35 por única vez.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Tu catálogo aparece dentro de tu web.</li>
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Mantiene el estilo de tu página.</li>
@@ -157,11 +157,11 @@ function AurumStoresPage() {
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#92734B]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu dominio</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Conecta tu propio dominio para que tus clientes visiten el catálogo directamente en la dirección de tu joyería. Seguirás administrando productos, colecciones y contenido desde AURUM LAB. Activación mediante solicitud y validación técnica.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Usa una dirección propia, como www.tujoyeria.com, para que tus clientes entren directamente a tu catálogo. Tú sigues administrando productos, colecciones y contenido desde AURUM LAB. Disponible desde el plan Taller, previa solicitud y validación técnica.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Desde Taller · US$9/mes: puedes conectar un dominio que contratas y renuevas con el proveedor que elijas.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Plan Taller: US$9/mes. El dominio propio está incluido como modalidad de publicación; no se añade otra mensualidad por conectarlo. Profesional y Empresarial también pueden utilizar esta modalidad.</li>
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Administra tus productos, colecciones y contenido desde AURUM LAB, conservando la dirección de tu propia marca.</li>
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Configuración inicial: US$35 por única vez. No hay un cargo mensual adicional por conectar el dominio.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Configuración de AURUM LAB: US$35 por única vez. Es un pago de instalación, no una suscripción. La compra y renovación del nombre de dominio se pagan aparte directamente al proveedor que elijas.</li>
               </ul>
 
             </article>
@@ -192,10 +192,10 @@ function AurumStoresPage() {
         </div>
         <div className="mt-10 rounded-2xl border border-[#C5A36B]/40 bg-[#F0E8DA] p-5 text-sm leading-6 text-[#293B4A] sm:p-6">
           <strong className="block text-[#182838]">Información importante</strong>
-          El catálogo en AURUM LAB está disponible en Emprendedor, Taller y Profesional. La integración en una web existente está disponible en Taller y Profesional y tiene un costo único de US$35. La modalidad de dominio propio está disponible desde el plan Taller (US$9/mes), mediante solicitud y validación técnica. El cliente contrata y renueva su dominio con el proveedor que elija. La configuración inicial cuesta US$35 por única vez. La publicación del catálogo no habilita pagos online.
+          El catálogo alojado en AURUM LAB está disponible en Emprendedor, Taller, Profesional y Empresarial. La integración dentro de una web existente está disponible en Taller, Profesional y Empresarial y tiene un costo de instalación de US$35 por única vez. El dominio propio está disponible desde Taller (US$9/mes); ese importe corresponde al plan, no a un cargo adicional por el dominio. Para conectar el dominio, AURUM LAB cobra US$35 por la configuración inicial, una sola vez. El cliente compra y renueva el dominio directamente con su proveedor. La activación requiere solicitud y validación técnica. La publicación del catálogo no habilita pagos online.
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#293B4A]/[0.11] pt-8">
-          <div><h2 className="text-xl font-extrabold">Empieza con tu catálogo digital.</h2><p className="mt-1 text-sm text-[#687887]">Disponible en AURUM LAB para planes Taller y Profesional.</p></div>
+          <div><h2 className="text-xl font-extrabold">Empieza con tu catálogo digital.</h2><p className="mt-1 text-sm text-[#687887]">Catálogo alojado en AURUM LAB disponible desde el plan Emprendedor.</p></div>
           <Link to="/auth" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#182838] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#293B4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5] focus-visible:ring-offset-2">Acceder a AURUM LAB <ArrowRight className="size-4" aria-hidden="true" /></Link>
         </div>
       </section>
