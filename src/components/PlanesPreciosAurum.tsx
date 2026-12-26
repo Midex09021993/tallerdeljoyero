@@ -140,6 +140,34 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
         </div>
 
 
+        {planDetalle && (() => {
+          const cuota = cuotasPlanes?.find((item) => item.plan_id === planDetalle.id);
+          const precioDetalle = precios[planDetalle.id];
+          return (
+            <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm" role="presentation" onClick={() => setPlanDetalle(null)}>
+              <section role="dialog" aria-modal="true" aria-labelledby="plan-detalle-title" className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#c5a45b]/40 bg-[#111311] p-5 text-white shadow-2xl sm:p-6" onClick={(event) => event.stopPropagation()}>
+                <button type="button" onClick={() => setPlanDetalle(null)} aria-label="Cerrar capacidades del plan" className="absolute right-4 top-4 rounded-full border border-white/10 p-2 text-white/60 transition hover:text-white"><X className="size-4" /></button>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#d8bd70]">AURUM LAB · Detalle del plan</p>
+                <h3 id="plan-detalle-title" className="mt-2 pr-10 font-display text-3xl italic text-white">{planDetalle.nombre}</h3>
+                <p className="mt-1 text-sm font-bold text-[#d8bd70]">{precioDetalle ? `US$ ${precioDetalle[periodo].usd.toFixed(2)} ${periodo === "mensual" ? "al mes" : "al año"}` : "Gratis"}</p>
+                <p className="mt-3 text-sm leading-relaxed text-white/60">{planDetalle.descripcion}</p>
+                <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.025] p-4">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-white/75">Capacidades incluidas</h4>
+                  <ul className="mt-3 space-y-2.5">
+                    {planDetalle.capacidades.map((item) => <li key={item} className="flex gap-2 text-sm leading-relaxed text-white/80"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-300" /><span>{item}</span></li>)}
+                  </ul>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] text-white/45">Carpetas Mi Nube</p><p className="mt-1 text-base font-semibold text-white">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
+                  <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] text-white/45">Almacenamiento</p><p className="mt-1 text-base font-semibold text-white">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
+                  <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] text-white/45">Productos de catálogo</p><p className="mt-1 text-base font-semibold text-white">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
+                </div>
+                <p className="mt-4 text-[10px] leading-relaxed text-white/35">Las capacidades se muestran según los límites configurados para cada plan.</p>
+              </section>
+            </div>
+          );
+        })()}
+
         {mostrarDominio && <div className="mx-auto mt-7 max-w-5xl rounded-2xl border border-[#d8c58f] bg-[#fffdf7] p-5 shadow-[0_8px_24px_rgba(23,35,45,.05)] sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
             <p className="text-sm font-extrabold text-[#17232d]">Tu marca, tu dirección digital.</p>
