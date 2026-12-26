@@ -121,6 +121,21 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                   {plan.beneficios.map((beneficio) => <li key={beneficio} className="flex items-start gap-2.5"><span className={`mt-0.5 font-bold ${destacado ? "text-[#e8d58e]" : "text-[#a88739]"}`}>✓</span><span>{beneficio}</span></li>)}
                   {plan.id === "profesional" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Dominio propio disponible desde este plan</span></li>}
                 </ul>
+                <button type="button" onClick={() => setPlanDetalle(plan)} className="mt-4 inline-flex min-h-8 items-center gap-1.5 self-start rounded-lg border border-current/15 px-2.5 py-1.5 text-[10px] font-bold opacity-75 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] [@media(hover:hover)]:hidden">
+                  <Info className="size-3.5" aria-hidden="true"/> Ver capacidades y límites
+                </button>
+                <div aria-hidden="true" className={`pointer-events-none absolute inset-2 z-20 flex flex-col overflow-y-auto rounded-[18px] border p-5 opacity-0 shadow-2xl transition-all duration-200 group-hover:opacity-100 group-focus-within:opacity-100 ${destacado ? "border-[#e4ca7a]/50 bg-[#102b3a]/[.98] text-white" : empresarial ? "border-[#d8c58f] bg-[#fffdf7]/[.98] text-[#17232d]" : "border-[#d8c58f] bg-white/[.98] text-[#17232d]"}`}>
+                  <p className={`text-[9px] font-extrabold uppercase tracking-[.18em] ${destacado ? "text-[#e5ce82]" : "text-[#92733b]"}`}>AURUM LAB · Detalle del plan</p>
+                  <h4 className="mt-1 text-xl font-extrabold">{plan.nombre}</h4>
+                  <p className={`mt-2 text-xs leading-5 ${destacado ? "text-white/75" : "text-[#657078]"}`}>{plan.descripcion}</p>
+                  <ul className="mt-4 space-y-2.5 text-xs leading-5">{plan.capacidades.map((capacidad) => <li key={capacidad} className="flex items-start gap-2"><span className={`mt-0.5 font-bold ${destacado ? "text-[#e5ce82]" : "text-[#a88739]"}`}>✓</span><span>{capacidad}</span></li>)}</ul>
+                  {(() => { const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id); return <div className={`mt-4 grid grid-cols-3 gap-2 rounded-xl border p-3 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}>
+                    <div><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Productos</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
+                    <div><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Carpetas</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
+                    <div><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Mi Nube</p><p className="mt-1 text-sm font-extrabold">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
+                  </div>; })()}
+                  <p className={`mt-auto pt-4 text-[9px] ${destacado ? "text-white/50" : "text-[#778087]"}`}>En dispositivos táctiles, usa «Ver capacidades y límites».</p>
+                </div>
                 <Link to="/auth" className={`mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "bg-[#f3d982] text-[#17232d] hover:bg-[#ffe79b]" : "bg-[#17232d] text-white hover:bg-[#293b4a]"}`}>
                   {plan.id === "emprendedor" ? "Explorar herramientas" : plan.id === "taller" ? "Comenzar con Taller" : plan.id === "profesional" ? "Elegir Profesional" : "Contratar Empresarial"} <ArrowRight className="size-4" aria-hidden="true"/>
                 </Link>
@@ -138,6 +153,23 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
         </div>}
         <p className="mt-5 text-center text-[11px] leading-5 text-[#75818a]">Los importes anuales corresponden al descuento del 25 %. Consulta condiciones, funcionalidades y límites antes de contratar.</p>
       </div>
+      {planDetalle && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#101820]/75 p-4 backdrop-blur-sm" role="presentation" onClick={() => setPlanDetalle(null)}>
+        <section role="dialog" aria-modal="true" aria-labelledby="plan-capacidades-title" className="relative max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#c5a45b]/50 bg-[#172b37] p-6 text-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+          <button type="button" onClick={() => setPlanDetalle(null)} aria-label="Cerrar capacidades del plan" className="absolute right-4 top-4 rounded-full border border-white/15 p-2 text-white/70 transition hover:bg-white/10 hover:text-white"><X className="size-4"/></button>
+          <p className="text-[9px] font-extrabold uppercase tracking-[.2em] text-[#e5ce82]">AURUM LAB · Capacidades del plan</p>
+          <h3 id="plan-capacidades-title" className="mt-2 pr-10 text-3xl font-extrabold">{planDetalle.nombre}</h3>
+          <p className="mt-1 text-sm font-bold text-[#e5ce82]">{planDetalle.id === "emprendedor" ? "Gratis" : `US${precios[planDetalle.id]?.[periodo].usd.toFixed(2)} ${periodo === "mensual" ? "al mes" : "al año"}`}</p>
+          <p className="mt-3 text-sm leading-6 text-white/65">{planDetalle.descripcion}</p>
+          <h4 className="mt-5 text-xs font-extrabold uppercase tracking-wider text-[#e5ce82]">Capacidades incluidas</h4>
+          <ul className="mt-3 space-y-2.5">{planDetalle.capacidades.map((capacidad) => <li key={capacidad} className="flex gap-2 text-sm leading-6 text-white/85"><span className="text-[#e5ce82]">✓</span>{capacidad}</li>)}</ul>
+          {(() => { const cuota = cuotasPlanes?.find((item) => item.plan_id === planDetalle.id); return <div className="mt-5 grid grid-cols-3 gap-2">
+            <div className="rounded-xl border border-white/10 bg-white/[.04] p-3"><p className="text-[10px] text-white/55">Productos catálogo</p><p className="mt-1 text-lg font-bold">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
+            <div className="rounded-xl border border-white/10 bg-white/[.04] p-3"><p className="text-[10px] text-white/55">Carpetas Mi Nube</p><p className="mt-1 text-lg font-bold">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
+            <div className="rounded-xl border border-white/10 bg-white/[.04] p-3"><p className="text-[10px] text-white/55">Almacenamiento</p><p className="mt-1 text-lg font-bold">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
+          </div>; })()}
+          <p className="mt-4 text-[10px] leading-5 text-white/45">Las cantidades se consultan desde las cuotas públicas configuradas para cada plan. Las capacidades descritas son informativas y no modifican permisos ni límites operativos.</p>
+        </section>
+      </div>}
     </section>
   );
 }
