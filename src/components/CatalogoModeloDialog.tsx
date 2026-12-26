@@ -24,6 +24,7 @@ export type CatalogoProductoEditor = {
   id: string;
   codigo: string;
   nombre: string;
+  slug: string;
   categoria: string;
   descripcion: string | null;
   imagen_principal_url: string | null;
@@ -170,7 +171,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
     setForm({
       codigo: producto?.codigo ?? "",
       nombre: producto?.nombre ?? initialName ?? "",
-      slug: producto ? slugify(producto.nombre) : "",
+      slug: producto?.slug ?? (producto ? slugify(producto.nombre) : ""),
       categoria: producto?.categoria?.split(" / ")[0] ?? categorias[0] ?? CATEGORIAS_PREDETERMINADAS[0],
       descripcion: producto?.descripcion ?? "",
       imagen_principal_url: producto?.imagen_principal_url ?? initialImageUrl ?? "",
