@@ -148,11 +148,14 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
     return data.filter((item) => {
       if (filtro === "talleres" && item.tipo !== "taller") return false;
       if (filtro === "cursos" && item.tipo !== "curso") return false;
+      if (soloDominioPropio && (item.tipo !== "taller" || !item.catalogo_dominio)) return false;
       return !q || [item.nombre, item.descripcion, item.formacion_titulo, item.formacion_descripcion, item.identidad_nombre, item.identidad_ciudad, item.identidad_pais, item.identidad_sitio_web].filter(Boolean).join(" ").toLocaleLowerCase("es").includes(q);
     });
-  }, [data, busqueda, filtro]);
+  }, [data, busqueda, filtro, soloDominioPropio]);
   const paises = useMemo(() => [...new Set(data.filter(x => x.tipo === "taller").map(x => x.identidad_pais?.trim()).filter((x): x is string => Boolean(x)))].sort((a,b)=>a.localeCompare(b,"es")), [data]);
   const [paisFiltro, setPaisFiltro] = useState("todos");
+  const [soloDominioPropio, setSoloDominioPropio] = useState(false);
+  const cantidadDominiosPropios = useMemo(() => data.filter((item) => item.tipo === "taller" && Boolean(item.catalogo_dominio)).length, [data]);
   const [orden, setOrden] = useState<"alfabetico"|"productos"|"ranking">("ranking");
   const entradasOrdenadas = useMemo(() => {
     const lista = entradas.filter(item => filtro !== "talleres" || paisFiltro === "todos" || item.identidad_pais?.trim() === paisFiltro);
@@ -179,6 +182,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {filtro === "talleres" ? <label className="flex items-center gap-2 text-xs text-slate-600">País<select value={paisFiltro} onChange={e=>setPaisFiltro(e.target.value)} className="min-h-10 rounded-full border border-slate-200 bg-white px-3 text-xs text-[#17232d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9a227]"><option value="todos">Todos los países</option>{paises.map(p=><option key={p} value={p}>{p}</option>)}</select></label> : null}
+        {filtro === "talleres" && <button type="button" onClick={() => setSoloDominioPropio((actual) => !actual)} disabled={cantidadDominiosPropios === 0} aria-pressed={soloDominioPropio} className={"inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a227] disabled:cursor-not-allowed disabled:opacity-50 " + (soloDominioPropio ? "border-[#9a7625] bg-[#f3e6bd] text-[#60480f] shadow-[0_3px_12px_rgba(154,118,37,.16)]" : "border-[#d7c18a] bg-gradient-to-r from-[#fffdf6] to-[#f7efd9] text-[#80621e] hover:border-[#a98532] hover:shadow-sm")}><Crown className="size-3.5" />Dominio propio <span className="rounded-full border border-current/20 bg-white/80 px-1.5 py-0.5 text-[10px] tabular-nums">{cantidadDominiosPropios}</span></button>}
         <label className="flex items-center gap-2 text-xs text-slate-600">Ordenar<select value={orden} onChange={e=>setOrden(e.target.value as typeof orden)} className="min-h-10 rounded-full border border-slate-200 bg-white px-3 text-xs text-[#17232d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9a227]"><option value="ranking">Mejor ranking</option><option value="alfabetico">Nombre A–Z</option><option value="productos">Más productos</option></select></label>
         <span className="ml-auto text-xs font-medium text-slate-500" aria-live="polite">{entradasOrdenadas.length} {entradasOrdenadas.length===1?"resultado":"resultados"}</span>
       </div>
