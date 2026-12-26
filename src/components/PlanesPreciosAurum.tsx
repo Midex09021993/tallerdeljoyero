@@ -136,9 +136,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                   </div>; })()}
                   <p className={`mt-auto pt-4 text-[9px] ${destacado ? "text-white/50" : "text-[#778087]"}`}>En dispositivos táctiles, usa «Ver capacidades y límites».</p>
                 </div>
-                <Link to="/auth" className={`mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "bg-[#f3d982] text-[#17232d] hover:bg-[#ffe79b]" : "bg-[#17232d] text-white hover:bg-[#293b4a]"}`}>
-                  {plan.id === "emprendedor" ? "Explorar herramientas" : plan.id === "taller" ? "Comenzar con Taller" : plan.id === "profesional" ? "Elegir Profesional" : "Contratar Empresarial"} <ArrowRight className="size-4" aria-hidden="true"/>
-                </Link>
+
               </article>
             );
           })}
