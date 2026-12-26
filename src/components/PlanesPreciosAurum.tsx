@@ -92,9 +92,6 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                   {plan.beneficios.map((beneficio) => <li key={beneficio} className="flex items-start gap-2.5"><span className={`mt-0.5 font-bold ${destacado ? "text-[#e8d58e]" : "text-[#a88739]"}`}>✓</span><span>{beneficio}</span></li>)}
                   {plan.id === "taller" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Dominio propio disponible desde este plan</span></li>}
                 </ul>
-                <Link to="/auth" className={`mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "bg-[#f3d982] text-[#17232d] hover:bg-[#ffe79b]" : empresarial ? "bg-[#17232d] text-white hover:bg-[#293b4a]" : "bg-[#17232d] text-white hover:bg-[#293b4a]"}`}>
-                  {plan.id === "emprendedor" ? "Explorar herramientas" : plan.id === "taller" ? "Comenzar con Taller" : plan.id === "profesional" ? "Elegir Profesional" : "Contratar Empresarial"} <ArrowRight className="size-4" aria-hidden="true"/>
-                </Link>
               </article>
             );
           })}
