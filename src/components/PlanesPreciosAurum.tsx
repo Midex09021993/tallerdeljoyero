@@ -121,6 +121,18 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                   {plan.id === "profesional" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Dominio propio disponible desde este plan</span></li>}
                 </ul>
 
+                <div aria-hidden="true" className={`pointer-events-none absolute inset-2 z-20 flex flex-col overflow-y-auto rounded-[18px] border p-5 opacity-0 shadow-2xl transition-all duration-200 group-hover:opacity-100 group-focus-within:opacity-100 ${destacado ? "border-[#e4ca7a]/50 bg-[#102b3a]/[.98] text-white" : empresarial ? "border-[#d8c58f] bg-[#fffdf7]/[.98] text-[#17232d]" : "border-[#d8c58f] bg-white/[.98] text-[#17232d]"}`}>
+                  <p className={`text-[9px] font-extrabold uppercase tracking-[.18em] ${destacado ? "text-[#e5ce82]" : "text-[#92733b]"}`}>AURUM LAB · Detalle del plan</p>
+                  <h4 className="mt-1 text-xl font-extrabold">{plan.nombre}</h4>
+                  <p className={`mt-2 text-xs leading-5 ${destacado ? "text-white/75" : "text-[#657078]"}`}>{plan.descripcion}</p>
+                  <ul className="mt-4 space-y-2.5 text-xs leading-5">{plan.capacidades.map((capacidad) => <li key={capacidad} className="flex items-start gap-2"><span className={`mt-0.5 font-bold ${destacado ? "text-[#e5ce82]" : "text-[#a88739]"}`}>✓</span><span>{capacidad}</span></li>)}</ul>
+                  {(() => { const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id); return <div className={`mt-4 grid grid-cols-3 gap-2 rounded-xl border p-3 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}>
+                    <div><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Productos</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
+                    <div><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Carpetas</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
+                    <div><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Mi Nube</p><p className="mt-1 text-sm font-extrabold">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
+                  </div>; })()}
+                  <p className={`mt-auto pt-4 text-[9px] ${destacado ? "text-white/50" : "text-[#778087]"}`}>En dispositivos táctiles, usa «Ver capacidades y límites».</p>
+                </div>
 
               </article>
             );
