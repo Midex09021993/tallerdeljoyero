@@ -14,6 +14,7 @@ const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((
 import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles, FolderOpen } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
 import catalogoShowcase from "@/assets/Collage de joyería premium en tonos dorados-1.webp";
+import { LingotesKilataje } from "@/components/LingotesKilataje";
 
 
 
@@ -963,20 +964,7 @@ function InicioPublico() {
                   <div className="absolute -right-12 -top-16 size-48 rounded-full border border-[#d8bd72]/30" />
                   <div className="absolute -right-5 -top-9 size-36 rounded-full border border-[#d8bd72]/35" />
                   <div className="absolute bottom-5 left-6 right-6 h-8 rounded-[50%] bg-[#c5a04a]/10 blur-xl" />
-                  <div className="relative flex w-full max-w-[310px] items-end justify-center gap-3">
-                    <div className="w-[29%]">
-                      <div className="flex h-[76px] items-center justify-center rounded-t-lg border border-[#b88c2b] bg-gradient-to-br from-[#f8e8a5] via-[#d4ad48] to-[#a97919] shadow-[0_12px_18px_rgba(124,91,20,.18)]"><span className="text-lg font-black tracking-tight text-[#fff8dc] drop-shadow">18K</span></div>
-                      <div className="h-3 -skew-x-6 rounded-b-md border-x border-b border-[#a77b24] bg-gradient-to-r from-[#c0922c] via-[#f0d47b] to-[#a77b24]" />
-                    </div>
-                    <div className="w-[29%]">
-                      <div className="flex h-[62px] items-center justify-center rounded-t-lg border border-[#b88c2b] bg-gradient-to-br from-[#f4e4a1] via-[#cba13c] to-[#a97919] shadow-[0_12px_18px_rgba(124,91,20,.16)]"><span className="text-lg font-black tracking-tight text-[#fff8dc] drop-shadow">14K</span></div>
-                      <div className="h-3 -skew-x-6 rounded-b-md border-x border-b border-[#a77b24] bg-gradient-to-r from-[#c0922c] via-[#e8ca69] to-[#a77b24]" />
-                    </div>
-                    <div className="w-[29%]">
-                      <div className="flex h-[49px] items-center justify-center rounded-t-lg border border-[#b88c2b] bg-gradient-to-br from-[#f0dc8d] via-[#bf9631] to-[#956817] shadow-[0_12px_18px_rgba(124,91,20,.14)]"><span className="text-lg font-black tracking-tight text-[#fff8dc] drop-shadow">9K</span></div>
-                      <div className="h-3 -skew-x-6 rounded-b-md border-x border-b border-[#956817] bg-gradient-to-r from-[#aa7d22] via-[#dfbf5b] to-[#956817]" />
-                    </div>
-                  </div>
+                  <LingotesKilataje />
                   <span className="absolute bottom-4 right-5 rounded-full border border-white/80 bg-white/75 px-3 py-1 text-[9px] font-bold uppercase tracking-[.18em] text-[#987400] shadow-sm">Oro · Leyes</span>
                 </div>
               </div>
