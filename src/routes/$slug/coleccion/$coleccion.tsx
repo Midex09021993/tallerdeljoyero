@@ -1,5 +1,6 @@
 import { catalogUrl } from "@/lib/catalogo-dominios";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
+import { CatalogoPoweredBy } from "@/components/catalogo/CatalogoPoweredBy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Box, MessageCircle, Share2, Sparkles } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -114,7 +115,7 @@ function ColeccionPublicaPage() {
           ))}
         </div>
       </section>
-      {!embed ? <footer className="mx-auto max-w-7xl px-5 py-10 sm:px-8 text-xs text-[#746b62]"><Sparkles className="size-4 text-[#8a6b36]" /></footer> : null}
+      {!embed ? <footer className="mx-auto max-w-7xl px-5 py-10 sm:px-8 text-xs text-[#746b62]"><CatalogoPoweredBy /></footer> : null}
     </main>
   );
 }
