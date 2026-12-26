@@ -81,23 +81,6 @@ function formatoPrecio(valor: number) {
 
 function PlanesPublicos() {
   const [periodicidad, setPeriodicidad] = useState<"mensual" | "trimestral" | "anual">("mensual");
-  const [planCapacidadesAbierto, setPlanCapacidadesAbierto] = useState<string | null>(null);
-  const moneda = "USD";
-
-  const { data: cuotasPlanes, isLoading: cargandoCuotas, isError: errorCuotas } = useQuery({
-    queryKey: ["planes-comerciales-publicos"],
-    queryFn: async () => {
-      const { data, error } = await supabasePublic
-        .from("aurum_plan_quotas")
-        .select("plan_id,operaciones_comerciales_mes,almacenamiento_mib,productos_catalogo_max,carpetas_mi_nube_max");
-      if (error) throw error;
-      return data ?? [];
-    },
-    staleTime: 5 * 60_000,
-    refetchOnWindowFocus: false,
-    retry: 1,
-    enabled: planCapacidadesAbierto !== null,
-  });
   const periodos = {
     mensual: { etiqueta: "Mensual", meses: 1, descuento: 0 },
     trimestral: { etiqueta: "Trimestral", meses: 3, descuento: 0.10 },
@@ -108,95 +91,82 @@ function PlanesPublicos() {
   const planes = [
     {
       id: "emprendedor", nombre: "Emprendedor", precioMensual: 0, gratis: true,
-      descripcion: "Empieza con herramientas para tu taller.",
-      funciones: ["Calculadoras para el taller", "Visor 3D público", "Catálogo digital para tus joyas", "Conoce AURUM LAB"],
-      destacado: false, accion: "Explorar herramientas", href: "/herramientas-publicas" as const,
+      descripcion: "Empieza a organizar tu actividad y descubre las herramientas de AURUM LAB.",
+      funciones: ["Calculadoras para el taller", "Visor 3D público", "Catálogo digital para tus joyas", "Acceso a herramientas públicas"],
+      etiqueta: "100 % GRATIS", estilo: "free",
+      accion: "Explorar herramientas", href: "/herramientas-publicas" as const,
     },
     {
       id: "taller", nombre: "Taller", precioMensual: precios.taller, gratis: false,
-      descripcion: "Lleva el control de tu trabajo diario.",
-      funciones: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Mi Nube", "Más herramientas según tu plan"],
-      destacado: false, accion: "Acceder a la plataforma", href: "/auth" as const,
+      descripcion: "Todo lo esencial para gestionar el trabajo diario de tu taller.",
+      funciones: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Mi Nube", "Herramientas de gestión del taller"],
+      etiqueta: null, estilo: "standard",
+      accion: "Comenzar con Taller", href: "/auth" as const,
     },
     {
       id: "profesional", nombre: "Profesional", precioMensual: precios.profesional, gratis: false,
-      descripcion: "Incluye todo lo del plan Taller y permite trabajar con más capacidad.",
-      funciones: ["Todo lo del plan Taller", "Integración del catálogo en tu propia web", "Más espacio para gestionar el trabajo", "Más espacio para guardar archivos", "Más uso de las herramientas"],
-      destacado: true, accion: "Acceder a la plataforma", href: "/auth" as const,
+      descripcion: "Más capacidad y recursos para talleres que están creciendo.",
+      funciones: ["Todo lo incluido en Taller", "Mayor capacidad de catálogo", "Más espacio para guardar archivos", "Más carpetas en Mi Nube", "Mayor capacidad de operaciones comerciales"],
+      etiqueta: "MÁS POPULAR", estilo: "featured",
+      accion: "Elegir Profesional", href: "/auth" as const,
     },
     {
       id: "empresarial", nombre: "Empresarial", precioMensual: 49, gratis: false,
-      descripcion: "Capacidad ilimitada para organizaciones, equipos y talleres con varias sedes.",
-      funciones: ["Todas las capacidades del plan sin límites", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio gratis para los primeros 10 clientes Empresariales", "Beneficio de dominio mantenido mientras la suscripción siga activa"],
-      destacado: false, accion: "Contratar plan Empresarial", href: "/auth" as const,
+      descripcion: "Recursos ampliados para empresas, equipos y operaciones con varias sedes.",
+      funciones: ["Capacidades empresariales ampliadas", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio gratis para los primeros 10 clientes", "Beneficio de dominio mientras la suscripción siga activa"],
+      etiqueta: "PARA EMPRESAS", estilo: "business",
+      accion: "Contratar Empresarial", href: "/auth" as const,
     },
   ];
   return (
     <>
       <p className="mt-4 text-center text-xs font-semibold text-slate-600">Precios en dólares estadounidenses (USD).</p>
-      <p className="mt-2 text-center text-xs text-slate-500">Elige un periodo de pago y ahorra.</p>
-      <div className="mx-auto mt-4 flex w-fit flex-wrap justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-1.5" role="group" aria-label="Modalidad de pago">
+      <p className="mt-2 text-center text-xs text-slate-500">Elige tu periodo de pago y aprovecha los descuentos.</p>
+      <div className="mx-auto mt-4 flex w-fit flex-wrap justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm" role="group" aria-label="Modalidad de pago">
         {(["mensual", "trimestral", "anual"] as const).map((opcion) => (
           <button key={opcion} type="button" onClick={() => setPeriodicidad(opcion)} aria-pressed={periodicidad === opcion}
-            className={"rounded-xl px-4 py-2.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] " + (periodicidad === opcion ? "bg-[#17232d] text-white" : "text-slate-600 hover:bg-slate-100")}>
+            className={"rounded-xl px-4 py-2.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] " + (periodicidad === opcion ? "bg-[#17232d] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100")}>
             {periodos[opcion].etiqueta}{opcion === "trimestral" ? " · 10 % menos" : opcion === "anual" ? " · 25 % menos" : ""}
           </button>
         ))}
       </div>
-      <div className="mt-7 grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-8 grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {planes.map((plan) => {
-          const tienePrecio = typeof plan.precioMensual === "number";
-          const precioMensual = plan.precioMensual ?? 0;
+          const precioMensual = plan.precioMensual;
           const totalPeriodo = precioMensual * periodo.meses * (1 - periodo.descuento);
+          const destacado = plan.estilo === "featured";
+          const oscuro = destacado;
           return (
-            <article key={plan.nombre} role="button" tabIndex={0} aria-haspopup="dialog" aria-expanded={planCapacidadesAbierto === plan.nombre} aria-label={"Ver capacidades del plan " + plan.nombre} onMouseEnter={() => setPlanCapacidadesAbierto(plan.nombre)} onMouseLeave={() => setPlanCapacidadesAbierto(current => current === plan.nombre ? null : current)} onClick={() => setPlanCapacidadesAbierto(plan.nombre)} onFocus={() => setPlanCapacidadesAbierto(plan.nombre)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPlanCapacidadesAbierto(current => current === plan.nombre ? null : current); }} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setPlanCapacidadesAbierto(current => current === plan.nombre ? null : plan.nombre); } }} className={"relative flex h-full cursor-pointer flex-col rounded-2xl border bg-white p-5 shadow-[0_4px_18px_rgba(15,23,42,.035)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(15,23,42,.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19] sm:p-6 " + (plan.destacado ? "border-[#d4aa19] ring-1 ring-[#d4aa19]" : "border-slate-200")}>
-              {plan.destacado && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#f8c928] px-3 py-1 text-[10px] font-bold text-[#17232d]">Más capacidades</span>}
-              <p className="mt-1 text-lg font-bold text-[#17232d]">{plan.nombre}</p>
-              <p className="mt-2 min-h-10 text-xs leading-5 text-slate-500">{plan.descripcion}</p>
-              <div className="mt-5 min-h-[108px]">
-                {!tienePrecio && <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#17232d]">A medida</p>}
-                {tienePrecio && plan.gratis && <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#17232d]">Gratis</p>}
-                {tienePrecio && !plan.gratis && (
-                  <>
-                    <p className="mt-1 text-2xl font-extrabold tracking-tight text-[#17232d]">{formatoPrecio(totalPeriodo)}<span className="ml-1 text-xs font-medium text-slate-500">{periodicidad === "mensual" ? "al mes" : "por " + periodo.meses + " meses"}</span></p>
-                    {periodo.descuento > 0 && <p className="mt-1 text-xs text-slate-500"><span className="line-through">{formatoPrecio(precioMensual * periodo.meses)}</span> <span className="font-semibold text-emerald-700">Ahorra {formatoPrecio(precioMensual * periodo.meses - totalPeriodo)} ({Math.round(periodo.descuento * 100)} %)</span></p>}
-                    {periodicidad !== "mensual" && <p className="mt-1 text-[10px] text-slate-500">Equivale a {formatoPrecio(totalPeriodo / periodo.meses)} al mes</p>}
-                  </>
-                )}
+            <article key={plan.id} className={"relative flex min-w-0 flex-col rounded-2xl border p-5 shadow-[0_8px_28px_rgba(15,23,42,.055)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(15,23,42,.12)] sm:p-6 " + (oscuro ? "border-[#17232d] bg-[#17232d] text-white ring-2 ring-[#d4aa19]/70" : plan.estilo === "business" ? "border-[#d4aa19]/50 bg-gradient-to-b from-white to-[#fbf8ef] text-[#17232d]" : "border-slate-200 bg-white text-[#17232d]")}>
+              {plan.etiqueta ? <span className={"absolute -top-3 left-5 rounded-full px-3 py-1 text-[9px] font-extrabold tracking-[.12em] shadow-sm " + (plan.estilo === "free" ? "bg-emerald-600 text-white" : plan.estilo === "featured" ? "bg-[#d4aa19] text-[#17232d]" : "bg-[#17232d] text-[#f2d98a]")}>{plan.etiqueta}</span> : null}
+              <div className="mt-1 flex min-h-7 items-center justify-between gap-2">
+                <h3 className={"text-xl font-bold tracking-tight " + (oscuro ? "text-white" : "text-[#17232d]")}>{plan.nombre}</h3>
+                {plan.estilo === "business" ? <Building2 className="size-5 text-[#b58b2a]" /> : plan.estilo === "featured" ? <Gem className="size-5 text-[#f2d98a]" /> : null}
               </div>
-              <ul className="mt-4 flex-1 space-y-3 border-t border-slate-100 pt-4">
-                {plan.funciones.map((funcion) => <li key={funcion} className="flex items-start gap-2 text-xs leading-5 text-slate-600"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />{funcion}</li>)}
+              <p className={"mt-2 min-h-[4.5rem] text-xs leading-5 " + (oscuro ? "text-slate-300" : "text-slate-600")}>{plan.descripcion}</p>
+              <div className="mt-4 border-b pb-5 " + (oscuro ? "border-white/15" : "border-slate-100")}>
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className={"text-3xl font-extrabold tracking-tight tabular-nums sm:text-[2.1rem] " + (oscuro ? "text-white" : "text-[#17232d]")}>{plan.gratis ? "Gratis" : formatoPrecio(totalPeriodo)}</span>
+                  <span className={"text-xs " + (oscuro ? "text-slate-300" : "text-slate-500")}>{plan.gratis ? "para siempre" : periodicidad === "mensual" ? "/ mes" : "/ " + periodo.meses + " meses"}</span>
+                </div>
+                {!plan.gratis && periodo.descuento > 0 ? <p className={"mt-2 text-[11px] " + (oscuro ? "text-slate-300" : "text-slate-500")}><span className="line-through">{formatoPrecio(precioMensual * periodo.meses)}</span><span className={"ml-2 font-bold " + (oscuro ? "text-[#f2d98a]" : "text-emerald-700")}>Ahorras {formatoPrecio(precioMensual * periodo.meses - totalPeriodo)}</span></p> : null}
+                {!plan.gratis && periodicidad !== "mensual" ? <p className={"mt-1 text-[10px] " + (oscuro ? "text-slate-400" : "text-slate-500")}>Equivale a {formatoPrecio(totalPeriodo / periodo.meses)} al mes</p> : null}
+              </div>
+              <p className={"mt-4 text-[9px] font-extrabold uppercase tracking-[.16em] " + (oscuro ? "text-[#f2d98a]" : "text-[#9b7927]")}>Incluye</p>
+              <ul className="mt-3 flex-1 space-y-3">
+                {plan.funciones.map((funcion) => <li key={funcion} className={"flex items-start gap-2.5 text-xs leading-[1.55] " + (oscuro ? "text-slate-100" : "text-slate-700")}><Check className={"mt-0.5 size-4 shrink-0 " + (oscuro ? "text-[#f2d98a]" : "text-[#b58b2a]")} strokeWidth={2.5} />{funcion}</li>)}
               </ul>
-              {(() => {
-                const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
-                const formatoLimite = (value: number | null | undefined) =>
-                  value == null ? (cargandoCuotas ? "Cargando…" : errorCuotas ? "No disponible" : "—")
-                    : value < 0 ? "Sin límite" : value.toLocaleString("es-PE");
-                const campos = [
-                  { label: "Productos catálogo", value: formatoLimite(cuota?.productos_catalogo_max) },
-                  { label: "Operaciones/mes", value: formatoLimite(cuota?.operaciones_comerciales_mes) },
-                  { label: "Gestión de archivos", value: "Integrada" },
-                  { label: "Carpetas Mi Nube", value: formatoLimite(cuota?.carpetas_mi_nube_max) },
-                ];
-                return <div className={"absolute inset-0 z-20 flex flex-col overflow-y-auto rounded-2xl border border-[#d4aa19] bg-gradient-to-br from-[#17232d] via-[#1d2c38] to-[#101a23] p-5 shadow-[0_20px_45px_rgba(10,20,32,.3)] transition duration-200 ease-out sm:p-6 " + (planCapacidadesAbierto === plan.nombre ? "visible translate-y-0 opacity-100" : "invisible pointer-events-none translate-y-1 opacity-0")} role="dialog" aria-modal="false" aria-labelledby={"capacidades-plan-title-" + plan.nombre}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div><span className="inline-flex rounded-full border border-[#d4aa19]/40 bg-[#d4aa19]/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.16em] text-[#f2c94c]">Capacidades del plan</span><p id={"capacidades-plan-title-" + plan.nombre} className="mt-2 text-lg font-bold text-white">Plan {plan.nombre}</p><p className="mt-1 text-xs text-slate-300">Recursos disponibles para tu taller.</p></div>
-                    <button type="button" onClick={event => { event.stopPropagation(); setPlanCapacidadesAbierto(null); }} aria-label="Cerrar capacidades" className="shrink-0 rounded-lg p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"><X className="size-5" /></button>
-                  </div>
-                  <div className="mt-5 grid flex-1 content-start grid-cols-2 gap-3">
-                    {campos.map((campo, index) => { const Icono = [Gem, ChartNoAxesCombined, FolderOpen, Calculator][index]; return <div key={campo.label} className="rounded-xl border border-white/10 bg-white/[.06] p-3 shadow-inner"><div className="mb-2 flex size-7 items-center justify-center rounded-lg bg-[#d4aa19]/15 text-[#f2c94c]">{Icono ? <Icono className="size-4" /> : null}</div><p className="text-[10px] leading-4 text-slate-300">{campo.label}</p><p className="mt-1 text-2xl font-bold tabular-nums text-white">{campo.value}</p></div>; })}
-                  </div>
-                </div>;
-              })()}
+              <a href={plan.href} className={"mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " + (oscuro ? "bg-[#f2d98a] text-[#17232d] shadow-md hover:bg-white focus-visible:ring-[#f2d98a]" : "bg-[#17232d] text-white hover:bg-[#263b4b] focus-visible:ring-[#d4aa19]")}>
+                {plan.accion}<ArrowRight className="size-4" />
+              </a>
             </article>
           );
         })}
       </div>
-      <p className="mx-auto mt-5 max-w-3xl text-center text-[11px] leading-5 text-slate-500">El total depende del periodo elegido. Revisa las condiciones antes de suscribirte.</p>
+      <p className="mx-auto mt-5 max-w-3xl text-center text-[11px] leading-5 text-slate-500">Los precios se muestran en USD. Los descuentos se aplican según el periodo seleccionado. Consulta las condiciones comerciales antes de contratar.</p>
     </>
   );
 }
-
 
 
 const palabrasHero = ["Renderizado 3D", "Catálogo digital", "Diseño 3D", "Ventas", "Inventario", "Producción", "Clientes", "Cotizaciones", "Finanzas"] as const;
