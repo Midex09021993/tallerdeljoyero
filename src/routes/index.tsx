@@ -141,10 +141,10 @@ function PlanesPublicos() {
               {plan.etiqueta ? <span className={"absolute -top-3 left-5 rounded-full px-3 py-1 text-[9px] font-extrabold tracking-[.12em] shadow-sm " + (plan.estilo === "free" ? "bg-emerald-600 text-white" : plan.estilo === "featured" ? "bg-[#d4aa19] text-[#17232d]" : "bg-[#17232d] text-[#f2d98a]")}>{plan.etiqueta}</span> : null}
               <div className="mt-1 flex min-h-7 items-center justify-between gap-2">
                 <h3 className={"text-xl font-bold tracking-tight " + (oscuro ? "text-white" : "text-[#17232d]")}>{plan.nombre}</h3>
-                {plan.estilo === "business" ? <Building2 className="size-5 text-[#b58b2a]" /> : plan.estilo === "featured" ? <Gem className="size-5 text-[#f2d98a]" /> : null}
+                {plan.estilo === "business" ? <Sparkles className="size-5 text-[#b58b2a]" /> : plan.estilo === "featured" ? <Gem className="size-5 text-[#f2d98a]" /> : null}
               </div>
               <p className={"mt-2 min-h-[4.5rem] text-xs leading-5 " + (oscuro ? "text-slate-300" : "text-slate-600")}>{plan.descripcion}</p>
-              <div className="mt-4 border-b pb-5 " + (oscuro ? "border-white/15" : "border-slate-100")}>
+              <div className={"mt-4 border-b pb-5 " + (oscuro ? "border-white/15" : "border-slate-100")}>
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className={"text-3xl font-extrabold tracking-tight tabular-nums sm:text-[2.1rem] " + (oscuro ? "text-white" : "text-[#17232d]")}>{plan.gratis ? "Gratis" : formatoPrecio(totalPeriodo)}</span>
                   <span className={"text-xs " + (oscuro ? "text-slate-300" : "text-slate-500")}>{plan.gratis ? "para siempre" : periodicidad === "mensual" ? "/ mes" : "/ " + periodo.meses + " meses"}</span>
