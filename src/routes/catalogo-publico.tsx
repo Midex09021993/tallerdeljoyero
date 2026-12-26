@@ -27,7 +27,8 @@ export type EntradaPublica = {
   descripcion: string | null;
   imagen_url: string | null;
   slug: string | null;
-  catalogo_visible: boolean;\n  catalogo_dominio?: string | null;
+  catalogo_visible: boolean;
+  catalogo_dominio?: string | null;
   formacion_titulo: string | null;
   formacion_descripcion: string | null;
   productos_publicados: number;
@@ -100,7 +101,8 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
   const urlCompartir = (item: EntradaPublica) => {
     if (!item.slug) return "";
     const ruta = item.tipo === "curso" ? "/formacion/" : "/";
-    if (item.tipo === "taller" && item.catalogo_dominio) return `https://${item.catalogo_dominio}/`;\n    return window.location.origin + ruta + encodeURIComponent(item.slug);
+    if (item.tipo === "taller" && item.catalogo_dominio) return `https://${item.catalogo_dominio}/`;
+    return window.location.origin + ruta + encodeURIComponent(item.slug);
   };
   const mensajeCompartir = (item: EntradaPublica) => {
     const nombre = item.tipo === "curso"
@@ -190,7 +192,8 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         const esCurso = item.tipo === "curso";
         const titulo = esCurso ? (item.formacion_titulo || "Cursos y formación") : (item.identidad_nombre?.trim() || item.nombre);
         const descripcion = esCurso ? (item.formacion_descripcion || item.descripcion) : item.descripcion;
-        const href = esCurso && item.slug ? `/formacion/${encodeURIComponent(item.slug)}` : item.catalogo_visible && item.slug ? (item.catalogo_dominio ? `https://${item.catalogo_dominio}/` : `/${encodeURIComponent(item.slug)}`) : null;\n        const hrefExterno = !esCurso && Boolean(item.catalogo_dominio);
+        const href = esCurso && item.slug ? `/formacion/${encodeURIComponent(item.slug)}` : item.catalogo_visible && item.slug ? (item.catalogo_dominio ? `https://${item.catalogo_dominio}/` : `/${encodeURIComponent(item.slug)}`) : null;
+        const hrefExterno = !esCurso && Boolean(item.catalogo_dominio);
         const logo = esCurso ? item.imagen_url : (item.identidad_logo || item.imagen_url);
         const country = item.identidad_pais?.trim() || "";
         const city = item.identidad_ciudad?.trim() || "";
