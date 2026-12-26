@@ -65,7 +65,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
   const { data: cuotasPlanes } = useQuery({
     queryKey: ["capacidades-publicas-planes"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("aurum_plan_quotas").select("plan_id, carpetas_mi_nube_max, productos_catalogo_max");
+      const { data, error } = await supabase.from("aurum_plan_quotas").select("plan_id, carpetas_mi_nube_max, productos_catalogo_max, operaciones_comerciales_mes");
       if (error) throw error;
       return data ?? [];
     },
@@ -122,15 +122,9 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
 
                 {(() => {
                   const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
-                  const operacionesPorMes: Record<PlanTarjeta["id"], number> = {
-                    emprendedor: 10,
-                    taller: 50,
-                    profesional: 1500,
-                    empresarial: -1,
-                  };
-                  const cuadros = [
+                                    const cuadros = [
                     { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
-                    { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[plan.id]) },
+                    { etiqueta: "Operaciones / mes", valor: formatoCantidad(cuota?.operaciones_comerciales_mes) },
                     { etiqueta: "Almacenamiento", valor: "Interno" },
                     { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
                   ];
@@ -154,15 +148,9 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
 
         {planDetalle && (() => {
           const cuota = cuotasPlanes?.find((item) => item.plan_id === planDetalle.id);
-          const operacionesPorMes: Record<PlanTarjeta["id"], number> = {
-            emprendedor: 10,
-            taller: 50,
-            profesional: 1500,
-            empresarial: -1,
-          };
-          const cuadros = [
+                    const cuadros = [
             { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
-            { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[planDetalle.id]) },
+            { etiqueta: "Operaciones / mes", valor: formatoCantidad(cuota?.operaciones_comerciales_mes) },
             { etiqueta: "Almacenamiento", valor: "Interno" },
             { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
           ];
