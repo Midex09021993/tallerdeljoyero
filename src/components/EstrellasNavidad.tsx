@@ -14,7 +14,7 @@ export function EstrellasNavidad() {
     if (!lienzo || !ctx) return;
 
     const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const velocidadMovimiento = movimientoReducido ? 0 : 1;
+    const velocidadMovimiento = movimientoReducido ? 0.42 : 1;
     let ancho = 0, alto = 0, cuadro = 0, antes = 0;
     let estrellas: Estrella[] = [];
 
@@ -24,13 +24,13 @@ export function EstrellasNavidad() {
       for (const e of estrellas) {
         if (animado) {
           e.y += e.v * velocidadMovimiento * dt;
-          e.x += Math.sin(ahora / 1100 + e.fase) * 10 * dt;
+          if (!movimientoReducido) e.x += Math.sin(ahora / 1100 + e.fase) * 10 * dt;
           if (e.y > alto + e.r) {
             e.y = -e.r;
             e.x = Math.random() * ancho;
           }
         }
-        ctx.globalAlpha = animado ? 0.62 + 0.25 * Math.sin(ahora / 850 + e.fase) : 0.78;
+        ctx.globalAlpha = animado && !movimientoReducido ? 0.62 + 0.25 * Math.sin(ahora / 850 + e.fase) : 0.78;
         ctx.fillStyle = e.color;
         ctx.shadowColor = e.color;
         ctx.shadowBlur = 4;
@@ -74,7 +74,7 @@ export function EstrellasNavidad() {
 
     const animar = (ahora: number) => {
       if (document.hidden) { cuadro = 0; return; }
-      // 24 FPS como máximo: destellos suaves con poco trabajo de CPU.
+      // 24 FPS como máximo: caída ligera, sin animaciones laterales si el usuario reduce movimiento.
       if (antes !== 0 && ahora - antes < 42) {
         cuadro = requestAnimationFrame(animar);
         return;
@@ -84,7 +84,7 @@ export function EstrellasNavidad() {
       cuadro = requestAnimationFrame(animar);
     };
     const iniciar = () => {
-      if (!movimientoReducido && !document.hidden && cuadro === 0) {
+      if (!document.hidden && cuadro === 0) {
         antes = 0;
         cuadro = requestAnimationFrame(animar);
       }
