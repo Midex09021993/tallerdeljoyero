@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ComunidadPublicaPage, type EntradaPublica } from "@/routes/catalogo-publico";
-import { supabasePublic } from "@/integrations/supabase/client";
+import { supabasePublic } from "@/integrations/supabase/client";\nimport { getCatalogDomainsBySlugs } from "@/lib/catalogo-dominios.functions";
 
 export const Route = createFileRoute("/directorio")({
   loader: async () => {
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/directorio")({
       console.error("[Directorio] No se pudo obtener el listado público:", error);
       return undefined;
     }
-    return (data ?? []) as EntradaPublica[];
+    const entries = (data ?? []) as EntradaPublica[];\n    const slugs = entries.filter((item) => item.tipo === "taller" && item.catalogo_visible && item.slug).map((item) => item.slug!);\n    const domains = await getCatalogDomainsBySlugs({ data: { slugs } });\n    return entries.map((item) => ({ ...item, catalogo_dominio: item.slug ? domains[item.slug] ?? null : null }));
   },
   head: ({ loaderData }) => {
     const entries = loaderData ?? [];
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/directorio")({
             name: item.tipo === "curso" ? item.formacion_titulo || item.nombre : item.identidad_nombre || item.nombre,
             url: item.tipo === "curso"
               ? `https://www.tallerdeljoyero.com/formacion/${encodeURIComponent(item.slug!)}`
-              : `https://www.tallerdeljoyero.com/${encodeURIComponent(item.slug!)}`
+              : (item.catalogo_dominio ? `https://${item.catalogo_dominio}/` : `https://www.tallerdeljoyero.com/${encodeURIComponent(item.slug!)}`)
           }))
         },
         {
