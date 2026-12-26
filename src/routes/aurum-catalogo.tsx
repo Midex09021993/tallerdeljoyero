@@ -92,6 +92,80 @@ function AurumStoresPage() {
         </div>
       </section>
 
+      <section aria-labelledby="planes-catalogo-title" className="relative border-b border-[#293B4A]/[0.11] bg-white px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+        <div className="mx-auto max-w-[1240px]">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-extrabold uppercase tracking-[.22em] text-[#92734B]">Planes AURUM LAB</p>
+            <h2 id="planes-catalogo-title" className="mt-3 text-3xl font-black tracking-tight text-[#182838] sm:text-4xl">Elige tu plan. Haz crecer tu catálogo.</h2>
+            <p className="mt-3 text-sm leading-7 text-[#687887] sm:text-base">El catálogo digital acompaña tu plan. Y desde Taller puedes conectarlo al dominio de tu propia joyería.</p>
+          </div>
+
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article className="flex flex-col rounded-2xl border border-[#e3ded3] bg-[#FAF9F6] p-5">
+              <p className="text-xs font-bold uppercase tracking-[.12em] text-[#687887]">Para comenzar</p>
+              <h3 className="mt-2 font-serif text-2xl font-semibold text-[#182838]">Emprendedor</h3>
+              <p className="mt-4 text-3xl font-black text-[#182838]">Gratis</p>
+              <p className="mt-2 min-h-10 text-xs leading-5 text-[#687887]">Empieza a organizar y mostrar tus joyas.</p>
+              <ul className="mt-5 flex-1 space-y-2 border-t border-[#e3ded3] pt-4 text-xs leading-5 text-[#4d5b61]">
+                <li>• Catálogo digital en AURUM LAB</li>
+                <li>• Productos y colecciones</li>
+                <li>• Dirección dentro de Taller del Joyero</li>
+              </ul>
+              <Link to="/auth" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#d7c9a9] px-4 py-2.5 text-xs font-bold text-[#755a20] transition hover:bg-[#f5efdf]">Comenzar gratis</Link>
+            </article>
+
+            <article className="relative flex flex-col rounded-2xl border-2 border-[#b9954b] bg-gradient-to-b from-[#fffdf7] to-white p-5 shadow-[0_12px_32px_rgba(185,149,75,.13)]">
+              <span className="absolute -top-3 left-5 rounded-full bg-[#b9954b] px-3 py-1 text-[9px] font-extrabold uppercase tracking-[.12em] text-white">Dominio propio desde aquí</span>
+              <p className="mt-2 text-xs font-bold uppercase tracking-[.12em] text-[#80621e]">Para tu taller</p>
+              <h3 className="mt-2 font-serif text-2xl font-semibold text-[#182838]">Taller</h3>
+              <p className="mt-4 text-3xl font-black text-[#182838]">US$ 9<span className="ml-1 text-xs font-semibold text-[#687887]">/ mes</span></p>
+              <p className="mt-2 min-h-10 text-xs leading-5 text-[#687887]">Gestiona tu trabajo y presenta tu catálogo con tu marca.</p>
+              <ul className="mt-5 flex-1 space-y-2 border-t border-[#e3ded3] pt-4 text-xs leading-5 text-[#4d5b61]">
+                <li>• Catálogo digital en AURUM LAB</li>
+                <li>• Integración en tu web existente</li>
+                <li className="font-bold text-[#80621e]">• Conexión de dominio propio disponible</li>
+              </ul>
+              <Link to="/auth" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#b9954b] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#9f7d37]">Elegir Taller</Link>
+            </article>
+
+            <article className="flex flex-col rounded-2xl border border-[#e3ded3] bg-[#FAF9F6] p-5">
+              <p className="text-xs font-bold uppercase tracking-[.12em] text-[#687887]">Para crecer</p>
+              <h3 className="mt-2 font-serif text-2xl font-semibold text-[#182838]">Profesional</h3>
+              <p className="mt-4 text-3xl font-black text-[#182838]">US$ 24<span className="ml-1 text-xs font-semibold text-[#687887]">/ mes</span></p>
+              <p className="mt-2 min-h-10 text-xs leading-5 text-[#687887]">Más capacidad para talleres en expansión.</p>
+              <ul className="mt-5 flex-1 space-y-2 border-t border-[#e3ded3] pt-4 text-xs leading-5 text-[#4d5b61]">
+                <li>• Todo lo incluido en Taller</li>
+                <li>• Capacidades ampliadas</li>
+                <li className="font-semibold text-[#80621e]">• Dominio propio disponible</li>
+              </ul>
+              <Link to="/auth" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#d7c9a9] px-4 py-2.5 text-xs font-bold text-[#755a20] transition hover:bg-[#f5efdf]">Elegir Profesional</Link>
+            </article>
+
+            <article className="flex flex-col rounded-2xl border border-[#e3ded3] bg-[#FAF9F6] p-5">
+              <p className="text-xs font-bold uppercase tracking-[.12em] text-[#687887]">Para organizaciones</p>
+              <h3 className="mt-2 font-serif text-2xl font-semibold text-[#182838]">Empresarial</h3>
+              <p className="mt-4 text-3xl font-black text-[#182838]">US$ 49<span className="ml-1 text-xs font-semibold text-[#687887]">/ mes</span></p>
+              <p className="mt-2 min-h-10 text-xs leading-5 text-[#687887]">Funciones para equipos y operaciones de mayor escala.</p>
+              <ul className="mt-5 flex-1 space-y-2 border-t border-[#e3ded3] pt-4 text-xs leading-5 text-[#4d5b61]">
+                <li>• Funciones para equipos y multi-sede</li>
+                <li>• Capacidades empresariales</li>
+                <li className="font-semibold text-[#80621e]">• Dominio propio disponible</li>
+              </ul>
+              <Link to="/auth" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#d7c9a9] px-4 py-2.5 text-xs font-bold text-[#755a20] transition hover:bg-[#f5efdf]">Consultar Empresarial</Link>
+            </article>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#d8c79f] bg-[#f8f3e8] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div>
+              <p className="text-sm font-extrabold text-[#182838]">Tu dominio, tu marca.</p>
+              <p className="mt-1 text-xs leading-5 text-[#655b49]">Desde el plan Taller puedes conectar un dominio contratado por ti. La configuración inicial cuesta US$35 por única vez; la compra y renovación del dominio se pagan directamente al proveedor.</p>
+            </div>
+            <a href="https://tallerdeljoyero.com/aurum-catalogo#modalidades" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] bg-white px-4 py-2 text-xs font-bold text-[#755a20] transition hover:bg-[#fffaf0]">Ver modalidades <ArrowRight className="size-4"/></a>
+          </div>
+          <p className="mt-5 text-center text-xs text-[#687887]">Consulta límites, condiciones y todas las funcionalidades de cada plan en <Link to="/precios" className="font-bold text-[#80621e] underline underline-offset-4">planes y precios generales</Link>.</p>
+        </div>
+      </section>
+
       <section id="modalidades" aria-labelledby="formatos-title" className="relative border-b border-[#293B4A]/[0.11] bg-[#EAE6DE] px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
         <div className="mx-auto max-w-[1240px]">
           <div className="mx-auto mb-8 max-w-3xl text-center">
