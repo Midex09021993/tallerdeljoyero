@@ -324,7 +324,7 @@ export function CatalogoProductoPublicoPage() {
         </div>
       ) : null}
 
-      <footer className="mx-auto max-w-6xl px-5 py-10 sm:px-8"><div className="border-t border-[#1f1b1815] pt-6 text-xs text-[#746b62]">© {config.nombre_publico} · Catálogo digital</div><CatalogoPoweredBy /></footer>
+      <footer className="mx-auto max-w-6xl px-5 py-10 sm:px-8"><div className="border-t border-[#1f1b1815] pt-6 text-xs text-[#746b62]">© {config.nombre_publico} · Catálogo digital</div>{!embed ? <CatalogoPoweredBy /> : null}</footer>
     </main>
   );
 }
