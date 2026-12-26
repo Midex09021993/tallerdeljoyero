@@ -99,7 +99,7 @@ function AurumStoresPage() {
         <div className="mx-auto max-w-[1240px]">
           <div className="mx-auto mb-8 max-w-3xl text-center">
             <p className="text-xs font-extrabold uppercase tracking-[.22em] text-[#00A99E]">Tu joyería merece su propio espacio</p>
-            <h2 id="formatos-title" className="mt-3 text-3xl font-black tracking-tight text-[#182838] sm:text-4xl">Una tienda digital. La dirección que mejor va con tu marca.</h2>
+            <h2 id="formatos-title" className="mt-3 text-3xl font-black tracking-tight text-[#182838] sm:text-4xl">Un catálogo digital. La dirección que mejor va con tu marca.</h2>
             <p className="mt-3 text-base leading-7 text-[#687887]">Elige dónde quieres mostrar tu catálogo: en AURUM LAB, en tu web actual o con tu propio dominio.</p>
           </div>
 
