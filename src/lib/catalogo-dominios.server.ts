@@ -23,3 +23,39 @@ export async function resolveCatalogDomain(hostname: string): Promise<CatalogDom
   if (catalogError) throw catalogError;
   return catalog?.slug ? { slug: catalog.slug, canonicalHost } : null;
 }
+
+export async function resolveCatalogDomainsBySlugs(slugs: string[]): Promise<Record<string, string>> {
+  const uniqueSlugs = [...new Set(slugs.map((slug) => slug.trim()).filter(Boolean))];
+  if (uniqueSlugs.length === 0) return {};
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: catalogs, error: catalogError } = await supabaseAdmin.from("catalogo_configuracion")
+    .select("participante_id,slug").in("slug", uniqueSlugs).eq("visible", true);
+  if (catalogError) throw catalogError;
+  if (!catalogs?.length) return {};
+
+  const participantIds = [...new Set(catalogs.map((catalog) => catalog.participante_id))];
+  const { data: domains, error: domainError } = await supabaseAdmin.from("catalogo_integraciones_dominios")
+    .select("participante_id,dominio,host_canonico").in("participante_id", participantIds)
+    .eq("estado", "verificado").eq("modo_uso", "dominio_propio").is("revocado_at", null);
+  if (domainError) throw domainError;
+  if (!domains?.length) return {};
+
+  const canonicalHosts = [...new Set(domains.map((domain) => domain.host_canonico || domain.dominio))];
+  const { data: canonicalDomains, error: canonicalError } = await supabaseAdmin.from("catalogo_integraciones_dominios")
+    .select("participante_id,dominio").in("participante_id", participantIds).in("dominio", canonicalHosts)
+    .eq("estado", "verificado").eq("modo_uso", "dominio_propio").is("revocado_at", null);
+  if (canonicalError) throw canonicalError;
+
+  const result: Record<string, string> = {};
+  for (const catalog of catalogs) {
+    const domain = domains.find((entry) => entry.participante_id === catalog.participante_id);
+    if (!domain) continue;
+    const canonicalHost = domain.host_canonico || domain.dominio;
+    const canonicalIsVerified = canonicalDomains?.some((entry) =>
+      entry.participante_id === catalog.participante_id && entry.dominio === canonicalHost
+    );
+    if (canonicalIsVerified) result[catalog.slug] = canonicalHost;
+  }
+  return result;
+}
