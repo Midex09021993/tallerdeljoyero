@@ -1,5 +1,6 @@
 import { catalogUrl } from "@/lib/catalogo-dominios";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
+import { CatalogoPoweredBy } from "@/components/catalogo/CatalogoPoweredBy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpDown, Box, Filter, Menu, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -200,6 +201,7 @@ function CategoriaPublicaPage() {
           </section>
         </div>
       </div>
+      {!embed ? <CatalogoPoweredBy /> : null}
     </main>
   );
 }
