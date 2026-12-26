@@ -154,7 +154,7 @@ function normalizarSlugCatalogo(value: string) {
 }
 
 function CatalogoPage() {
-  const { data: sesion } = useSesion();
+  const { data: sesion, isLoading: sesionLoading, isError: sesionError, error: errorSesion, refetch: reintentarSesion } = useSesion();
   const queryClient = useQueryClient();
   const [editorAbierto, setEditorAbierto] = useState(false);
   const [configAbierta, setConfigAbierta] = useState(false);
@@ -418,6 +418,29 @@ function CatalogoPage() {
     );
   }, [todosLosProductos, busqueda, categoria]);
 
+  if (sesionLoading) return (
+    <AppShell titulo="Catálogo" subtitulo="Verificando acceso al taller…">
+      <div className="rounded-2xl border border-border bg-card p-8 text-sm text-muted-foreground">Estamos validando tu sesión y el taller asociado antes de consultar los modelos.</div>
+    </AppShell>
+  );
+  if (sesionError) return (
+    <AppShell titulo="Catálogo" subtitulo="No se pudo verificar tu acceso">
+      <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-8">
+        <p className="font-semibold text-destructive">Error al validar la sesión</p>
+        <p className="mt-2 text-sm text-muted-foreground">{errorSesion instanceof Error ? errorSesion.message : "No se pudo recuperar la información de tu cuenta."}</p>
+        <button type="button" onClick={() => void reintentarSesion()} className="mt-4 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold">Reintentar</button>
+      </div>
+    </AppShell>
+  );
+  if (!sesion?.participante?.id) return (
+    <AppShell titulo="Catálogo" subtitulo="No se encontró un taller activo">
+      <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-8">
+        <p className="font-semibold">Tu cuenta todavía no tiene un taller activo asociado.</p>
+        <p className="mt-2 text-sm text-muted-foreground">No mostraremos un catálogo vacío mientras no podamos identificar el participante correspondiente.</p>
+        <button type="button" onClick={() => void reintentarSesion()} className="mt-4 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold">Volver a comprobar</button>
+      </div>
+    </AppShell>
+  );
   if (productosLoading) return (
     <AppShell titulo="Catálogo" subtitulo="Cargando modelos publicados y borradores…">
       <div className="rounded-2xl border border-border bg-card p-8 text-sm text-muted-foreground">Consultando el catálogo maestro de esta sede.</div>
