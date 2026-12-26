@@ -144,7 +144,11 @@ function AurumStoresPage() {
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Mantiene el estilo de tu página.</li>
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Gestiona tus productos desde AURUM LAB.</li>
               </ul>
-
+              <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5">
+                <a href="mailto:fabricaciondigital@hotmail.com?subject=Solicitud%20de%20integraci%C3%B3n%20de%20AURUM%20CAT%C3%81LOGO&body=Hola%2C%20quisiera%20solicitar%20la%20integraci%C3%B3n%20de%20AURUM%20CAT%C3%81LOGO%20en%20la%20web%20de%20mi%20joyer%C3%ADa.%0A%0ANombre%20de%20la%20joyer%C3%ADa%3A%20%0AWeb%20actual%3A%20%0APlan%20AURUM%20LAB%3A%20" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#182838] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#293B4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5] focus-visible:ring-offset-2">
+                  Solicitar integración <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </div>
             </article>
             <article className="group rounded-[28px] border border-white bg-white p-6 shadow-[0_18px_50px_rgba(23,43,64,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(23,43,64,.13)] sm:p-8">
               <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F0EDE6] px-4 py-3">
@@ -163,7 +167,11 @@ function AurumStoresPage() {
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Administra tus productos, colecciones y contenido desde AURUM LAB, conservando la dirección de tu propia marca.</li>
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" /><span><strong>Configuración inicial: US$35 por única vez.</strong> Si solicitas el dominio a AURUM LAB, te informaremos su precio anual y gestionaremos el registro y la renovación. El dominio se registra a nombre de AURUM LAB mientras gestionamos el servicio; si lo finalizas, puedes solicitar su entrega y transferencia. También puedes contratarlo por tu cuenta con otro proveedor.</span></li>
               </ul>
-
+              <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5">
+                <a href="mailto:fabricaciondigital@hotmail.com?subject=Consulta%20sobre%20dominio%20propio%20para%20AURUM%20CAT%C3%81LOGO&body=Hola%2C%20quisiera%20solicitar%20informaci%C3%B3n%20para%20conectar%20un%20dominio%20propio%20a%20mi%20cat%C3%A1logo.%0A%0AJoyer%C3%ADa%3A%20%0ADominio%20deseado%3A%20%0APlan%20AURUM%20LAB%3A%20%0A%0AMe%20interesa%3A%20conectar%20un%20dominio%20que%20ya%20tengo%20%2F%20solicitar%20que%20AURUM%20LAB%20gestione%20el%20dominio." className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-5 py-2.5 text-sm font-bold text-[#755a20] transition hover:bg-[#f8f1e2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5] focus-visible:ring-offset-2">
+                  Solicitar dominio propio <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </div>
             </article>
 
           </div>
