@@ -167,6 +167,8 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       return nameA.localeCompare(nameB,"es");
     });
   }, [entradas, filtro, paisFiltro, orden]);
+  const dominiosDestacados = useMemo(() => entradasOrdenadas.filter((item) => item.tipo === "taller" && Boolean(item.catalogo_dominio)), [entradasOrdenadas]);
+  const entradasRegulares = useMemo(() => soloDominioPropio ? entradasOrdenadas : entradasOrdenadas.filter((item) => item.tipo !== "taller" || !item.catalogo_dominio), [entradasOrdenadas, soloDominioPropio]);
 
   return <main className="min-h-screen bg-[#f8f9fb] text-[#17232d]">
     <header className="border-b border-slate-200 bg-white">
@@ -189,10 +191,28 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       <div className="mt-7 flex flex-wrap gap-2 border-b border-slate-200 pb-5" role="group" aria-label="Filtrar comunidad">
         {([{id:"talleres",label:"Talleres y joyerías"},{id:"cursos",label:"Cursos y formación"}] as const).map((item)=><button key={item.id} type="button" onClick={()=>setFiltro(item.id)} aria-pressed={filtro===item.id} className={"rounded-full border px-5 py-3 text-xs font-semibold transition duration-200 " + (filtro===item.id ? "border-[#17232d] bg-[#17232d] text-white shadow-[0_4px_14px_rgba(23,35,45,.12)]" : "border-slate-200 bg-white/70 text-slate-600 hover:border-[#d4aa19] hover:bg-white")}>{item.label}</button>)}
       </div>
+      {!isLoading && !isError && filtro === "talleres" && !soloDominioPropio && dominiosDestacados.length > 0 ? <section className="mt-8" aria-labelledby="dominios-destacados-titulo">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-[10px] font-bold uppercase tracking-[.24em] text-[#987400]">Selección premium · Comunidad AURUM</p><h2 id="dominios-destacados-titulo" className="mt-1 font-display text-2xl text-[#17232d] sm:text-3xl">Joyerías con dominio propio</h2><p className="mt-1 text-xs text-slate-500">Marcas que ya cuentan con una dirección digital independiente.</p></div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c5a45b]/50 bg-gradient-to-r from-[#fffdf7] to-[#f5ecd6] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.1em] text-[#80621e]"><Crown className="size-3.5"/> {dominiosDestacados.length} {dominiosDestacados.length === 1 ? "joyería destacada" : "joyerías destacadas"}</span>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{dominiosDestacados.map((item) => {
+          const title = item.identidad_nombre?.trim() || item.nombre;
+          const logo = item.identidad_logo || item.imagen_url;
+          const location = [item.identidad_ciudad?.trim(), item.identidad_pais?.trim()].filter(Boolean).join(" · ");
+          const domain = item.catalogo_dominio!;
+          return <article key={"dominio-" + item.participante_id} className="group rounded-2xl border border-[#b99a52] bg-gradient-to-br from-[#fffefa] via-white to-[#f8f1df] p-4 shadow-[0_8px_26px_rgba(145,112,42,.10)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(145,112,42,.16)]">
+            <div className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 rounded-full border border-[#b99a52]/55 bg-[#fff8e7] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.11em] text-[#80621e]"><span className="size-1.5 rounded-full bg-emerald-600"/> Dominio propio verificado</span><Crown className="size-4 shrink-0 text-[#a58235]"/></div>
+            <div className="mt-4 flex items-center gap-3">{logo ? <img src={logo} alt={"Logo de " + title} width="48" height="48" loading="lazy" decoding="async" className="size-12 shrink-0 rounded-xl border border-[#b99a52]/30 bg-white object-contain p-1.5"/> : <div className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#b99a52]/30 bg-white font-display text-lg text-[#80621e]">{title.slice(0,1).toLocaleUpperCase("es")}</div>}<div className="min-w-0"><h3 className="truncate font-display text-xl leading-tight text-[#17232d]">{title}</h3><p className="mt-1 truncate text-xs text-slate-500">{location || "Comunidad joyera"}</p></div></div>
+            <div className="mt-4 rounded-xl border border-[#d8c79f]/70 bg-white/80 px-3 py-2"><p className="text-[9px] font-bold uppercase tracking-[.14em] text-[#92743a]">Su dirección digital</p><p className="mt-0.5 truncate text-xs font-semibold text-[#70551d]">{domain}</p></div>
+            <a href={"https://" + domain + "/"} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-[#b99a52] bg-white px-4 text-xs font-bold text-[#765b22] transition hover:bg-[#fff5d9]">Visitar catálogo <ArrowRight className="size-4 transition group-hover:translate-x-1"/></a>
+          </article>;
+        })}</div>
+      </section> : null}
       {isLoading ? <div className="grid gap-5 py-8 sm:grid-cols-2 lg:grid-cols-3">{[0,1,2].map(n=><div key={n} className="h-64 animate-pulse rounded-2xl border border-[#211d1910] bg-white/70" />)}</div>
       : isError ? <div className="mt-8 rounded-2xl border border-[#b453091f] bg-white p-6"><h3 className="font-semibold">No pudimos cargar la comunidad</h3><p className="mt-2 text-sm text-slate-600">La interfaz está preparada; falta habilitar la consulta pública segura en la base de datos. No se muestran datos inventados.</p><button type="button" onClick={() => void refetch()} className="mt-3 rounded-lg border border-[#b453091f] px-3 py-2 text-xs font-semibold">Reintentar</button></div>
       : entradasOrdenadas.length===0 ? <div className="mt-8 rounded-2xl border border-slate-200 bg-white/75 px-6 py-12 text-center"><BookOpen className="mx-auto size-8 text-[#987400]" /><h3 className="mt-4 text-lg font-semibold">Aún no hay resultados para mostrar</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">{busqueda?"Prueba con otro término de búsqueda.":"Los talleres y profesores aparecerán aquí cuando haya información pública disponible."}</p></div>
-      : <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{entradasOrdenadas.map(item=>{
+      : <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{entradasRegulares.map(item=>{
         const esCurso = item.tipo === "curso";
         const titulo = esCurso ? (item.formacion_titulo || "Cursos y formación") : (item.identidad_nombre?.trim() || item.nombre);
         const descripcion = esCurso ? (item.formacion_descripcion || item.descripcion) : item.descripcion;
@@ -205,7 +225,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         const initials = titulo.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase("es") || "").join("") || "AL";
         const category = esCurso ? "Curso y formación" : "Taller / joyería";
         const count = esCurso ? null : item.productos_publicados;
-        return <article key={`${item.tipo}-${item.participante_id}`} className={`group flex h-full flex-col overflow-hidden rounded-[1.35rem] border bg-white shadow-[0_8px_28px_rgba(40,30,20,.045)] transition duration-300 motion-reduce:transition-none hover:-translate-y-1 hover:border-[#d4aa19] hover:shadow-[0_20px_45px_rgba(40,30,20,.10)] ${item.ranking_diamond_position === 1 ? "border-[#d4aa19] shadow-[0_8px_30px_rgba(212,170,25,.13)]" : "border-slate-200"}`}>
+        return <article key={`${item.tipo}-${item.participante_id}`} className={`group flex h-full flex-col overflow-hidden rounded-[1.35rem] border bg-white shadow-[0_8px_28px_rgba(40,30,20,.045)] transition duration-300 motion-reduce:transition-none hover:-translate-y-1 hover:border-[#d4aa19] hover:shadow-[0_20px_45px_rgba(40,30,20,.10)] ${item.catalogo_dominio ? "border-[#b99a52] shadow-[0_8px_28px_rgba(185,154,82,.12)]" : item.ranking_diamond_position === 1 ? "border-[#d4aa19] shadow-[0_8px_30px_rgba(212,170,25,.13)]" : "border-slate-200"}`}>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-[#fbfaf7] px-5 py-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2"><span className="inline-flex items-center rounded-full border border-[#d4aa19]/35 bg-[#fff8e7] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-[#8c6800]">{esCurso ? "Formación" : "Comunidad"}</span>{!esCurso && item.catalogo_dominio && <span className="inline-flex items-center gap-1 rounded-full border border-[#b9954b]/45 bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.1em] text-[#80621e]"><span className="size-1.5 rounded-full bg-emerald-600"/> Dominio propio</span>}</div>
             <span className="shrink-0 text-[10px] font-medium text-slate-500">{category}</span>
@@ -213,7 +233,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
           <div className="flex flex-1 flex-col p-5 sm:p-6">
             <div className="flex items-center gap-3">
               {logo ? <img src={logo} alt={`Logo de ${titulo}`} width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-2"/> : <div aria-label={`Iniciales de ${titulo}`} className="grid size-14 shrink-0 place-items-center rounded-xl border border-[#d4aa19]/35 bg-[#fff4d2] text-lg font-semibold text-[#987400]">{initials}</div>}
-              <div className="min-w-0 flex-1"><h2 className="line-clamp-2 font-display text-xl leading-tight tracking-[-.02em] text-[#17232d]">{titulo}</h2><p className="mt-1 truncate text-xs text-slate-500">{[city,country].filter(Boolean).join(" · ") || "Comunidad joyera"}</p></div>
+              <div className="min-w-0 flex-1"><h2 className="line-clamp-2 font-display text-xl leading-tight tracking-[-.02em] text-[#17232d]">{titulo}</h2><p className="mt-1 truncate text-xs text-slate-500">{[city,country].filter(Boolean).join(" · ") || "Comunidad joyera"}</p>{item.catalogo_dominio && <p className="mt-1 truncate text-[10px] font-semibold text-[#80621e]">{item.catalogo_dominio}</p>}</div>
             </div>
             <p className="mt-4 line-clamp-2 min-h-[3rem] text-sm leading-6 text-slate-600">{descripcion?.trim() || "Descripción pendiente de completar."}</p>
             {(() => {
