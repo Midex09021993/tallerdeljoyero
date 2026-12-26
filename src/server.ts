@@ -167,7 +167,8 @@ async function resolveCustomCatalogDomain(hostname: string): Promise<CustomCatal
 
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: domain, error: domainError } = await supabaseAdmin
+    const admin = supabaseAdmin as any;
+    const { data: domain, error: domainError } = await admin
       .from("catalogo_integraciones_dominios")
       .select("participante_id, dominio, estado, modo_uso, host_canonico")
       .eq("dominio", host)
@@ -177,7 +178,7 @@ async function resolveCustomCatalogDomain(hostname: string): Promise<CustomCatal
     if (domainError) throw domainError;
     if (!domain || domain.modo_uso !== "dominio_propio") return null;
 
-    const { data: catalog, error: catalogError } = await supabaseAdmin
+    const { data: catalog, error: catalogError } = await admin
       .from("catalogo_configuracion")
       .select("slug, visible")
       .eq("participante_id", domain.participante_id)
@@ -207,14 +208,14 @@ function isCatalogAssetOrPlatformPath(pathname: string): boolean {
 }
 
 function rewriteCustomCatalogPath(pathname: string, slug: string): string | null {
-  if (pathname === "/" || pathname === "") return \`/\${slug}\`;
+  if (pathname === "/" || pathname === "") return `/${slug}`;
   if (isCatalogAssetOrPlatformPath(pathname)) return null;
-  if (pathname === \`/\${slug}\` || pathname.startsWith(\`/\${slug}/\`)) return null;
-  return \`/\${slug}\${pathname.startsWith("/") ? pathname : \`/\${pathname}\`}\`;
+  if (pathname === `/${slug}` || pathname.startsWith(`/${slug}/`)) return null;
+  return `/${slug}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
 }
 
 function customCatalogRobots(origin: string): Response {
-  return new Response(\`User-agent: *\\nAllow: /\\nSitemap: \${origin}/sitemap.xml\\n\`, {
+  return new Response(`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`, {
     status: 200,
     headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=300" },
   });
@@ -222,7 +223,7 @@ function customCatalogRobots(origin: string): Response {
 
 function customCatalogSitemap(origin: string): Response {
   const escapedOrigin = origin.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return new Response(\`<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>\${escapedOrigin}/</loc></url></urlset>\\n\`, {
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${escapedOrigin}/</loc></url></urlset>\n`, {
     status: 200,
     headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" },
   });
@@ -233,13 +234,13 @@ async function rewriteCustomCatalogResponse(response: Response, slug: string, ca
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
-  const internalCatalogOrigin = \`https://www.tallerdeljoyero.com/\${slug}\`;
+  const internalCatalogOrigin = `https://www.tallerdeljoyero.com/${slug}`;
   html = html.replaceAll(internalCatalogOrigin, canonicalOrigin);
-  html = html.replaceAll(\`https://www.tallerdeljoyero.com/\${slug}/\`, \`\${canonicalOrigin}/\`);
-  html = html.replace(new RegExp(\`(["'])/\${slug}(?=[/?#"'])\`, "g"), "$1/");
+  html = html.replaceAll(`https://www.tallerdeljoyero.com/${slug}/`, `${canonicalOrigin}/`);
+  html = html.replace(new RegExp(`(["'])/${slug}(?=[/?#"'])`, "g"), "$1/");
 
-  const navigationGuard = \`<script>(function(){if(window.__aurumCustomCatalogNavigation)return;window.__aurumCustomCatalogNavigation=true;document.addEventListener("click",function(event){var link=event.target&&event.target.closest?event.target.closest("a[href]"):null;if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target&&link.target!=="_self")return;var url=new URL(link.href,location.href);if(url.origin!==location.origin)return;if(url.pathname==="/"||!url.pathname.startsWith("/_")&&!url.pathname.startsWith("/api/")){event.preventDefault();event.stopImmediatePropagation();location.assign(url.href);}},true);})();</script>\`;
-  html = html.replace("</body>", \`\${navigationGuard}</body>\`);
+  const navigationGuard = `<script>(function(){if(window.__aurumCustomCatalogNavigation)return;window.__aurumCustomCatalogNavigation=true;document.addEventListener("click",function(event){var link=event.target&&event.target.closest?event.target.closest("a[href]"):null;if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target&&link.target!=="_self")return;var url=new URL(link.href,location.href);if(url.origin!==location.origin)return;if(url.pathname==="/"||!url.pathname.startsWith("/_")&&!url.pathname.startsWith("/api/")){event.preventDefault();event.stopImmediatePropagation();location.assign(url.href);}},true);})();</script>`;
+  html = html.replace("</body>", `${navigationGuard}</body>`);
 
   const headers = new Headers(response.headers);
   headers.delete("content-length");
@@ -277,7 +278,7 @@ export default {
     const customDomain = await resolveCustomCatalogDomain(incomingUrl.hostname);
 
     if (customDomain) {
-      const canonicalOrigin = \`https://\${customDomain.canonicalHost}\`;
+      const canonicalOrigin = `https://${customDomain.canonicalHost}`;
       if (incomingUrl.hostname.toLowerCase() !== customDomain.canonicalHost) {
         incomingUrl.hostname = customDomain.canonicalHost;
         return Response.redirect(incomingUrl.toString(), 308);
@@ -289,7 +290,7 @@ export default {
       const rewrittenPath = rewriteCustomCatalogPath(incomingUrl.pathname, customDomain.slug);
       if (rewrittenPath) {
         incomingUrl.pathname = rewrittenPath;
-        const rewrittenRequest = new Request(incomingUrl.toString(), request);
+        const rewrittenRequest = new Request(incomingUrl.toString(), request as unknown as RequestInit);
         try {
           const handler = await getServerEntry();
           const response = await handler.fetch(rewrittenRequest, env, ctx);
@@ -333,7 +334,7 @@ export default {
         const headers = new Headers(protectedResponse.headers);
         headers.set(
           "Cache-Control",
-          \`public, max-age=0, s-maxage=\${cacheTtlSeconds}, stale-while-revalidate=60\`,
+          `public, max-age=0, s-maxage=${cacheTtlSeconds}, stale-while-revalidate=60`,
         );
         const cacheable = addCacheStatus(new Response(protectedResponse.body, {
           status: protectedResponse.status,
