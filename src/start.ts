@@ -2,6 +2,30 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+import { resolveCatalogDomain } from "./lib/catalogo-dominios.server";
+import { catalogPath } from "./lib/catalogo-dominios";
+
+const catalogDomainMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const url = new URL(request.url);
+  // RPC, APIs and assets are not navigations; leave their protocol unchanged.
+  if (url.pathname.startsWith("/_") || url.pathname.startsWith("/api/") ||
+      url.pathname.startsWith("/assets/") || url.pathname.startsWith("/lovable/")) return next();
+  const domain = await resolveCatalogDomain(url.hostname);
+  if (!domain) return next();
+  const publicPath = catalogPath(url.pathname, domain.slug, "output");
+  if (url.hostname !== domain.canonicalHost || publicPath !== url.pathname) {
+    url.protocol = "https:";
+    url.hostname = domain.canonicalHost;
+    url.port = "";
+    url.pathname = publicPath;
+    return Response.redirect(url.toString(), 308);
+  }
+  const result = await next();
+  if (url.pathname !== "/sitemap.xml" && url.pathname !== "/robots.txt") {
+    result.response.headers.set("Cache-Control", "no-store");
+  }
+  return result;
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   const url = new URL(request.url);
@@ -31,5 +55,5 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, csrfMiddleware, catalogDomainMiddleware],
 }));

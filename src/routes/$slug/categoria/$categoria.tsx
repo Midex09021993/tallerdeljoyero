@@ -1,3 +1,4 @@
+import { catalogUrl } from "@/lib/catalogo-dominios";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpDown, Box, Filter, Menu, Search, SlidersHorizontal, X } from "lucide-react";
@@ -29,7 +30,8 @@ export const Route = createFileRoute("/$slug/categoria/$categoria")({
   validateSearch: (search: Record<string, unknown>) => ({
     ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
-  head: ({ params }) => ({
+  head: ({ params, match }) => ({
+    links: [{ rel: "canonical", href: catalogUrl(`/${params.slug}/categoria/${params.categoria}`, match.context.catalogDomain) }],
     meta: [
       { title: `${params.categoria === "todas-las-joyas" ? "Todas las joyas" : params.categoria.replace(/-/g, " ")} | Catálogo de joyería` },
       { name: "description", content: `Explora ${params.categoria === "todas-las-joyas" ? "todas las joyas" : "joyas y modelos de " + params.categoria.replace(/-/g, " ")} en el catálogo digital.` },

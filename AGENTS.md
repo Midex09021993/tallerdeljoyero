@@ -25,6 +25,11 @@
 
 - Desktop nav dropdowns use `src/components/nav/NavDropdown.tsx` (hover bridge + 150 ms cancelable close, click, keyboard, Escape/outside/route close). Why: one consistent, robust pattern instead of ad-hoc mouseleave handlers.
 
+## Catalog domains
+
+- Resolve only verified, unrevoked storefront domains against their visible participant catalog; canonical hosts must be verified for the same participant. Why: prevent tenant mixups and unsafe redirects.
+- Use TanStack Router input/output rewrites on both server and browser, preserving the incoming request and serialized HTML; keep storefront responses out of the platform homepage cache. Why: preserve hydration, clean URLs and tenant isolation.
+
 ## Pagos
 
 - Suscripciones con Lovable Payments: catálogo y reglas puras en `src/lib/suscripcion-planes.ts`, servidor en `src/lib/paddle.server.ts` y `src/lib/payments.functions.ts`, avisos del proveedor en `src/routes/api/public/payments/webhook.ts` (firma verificada). Solo el webhook cambia `plan_comercial` del taller, tras comprobar que el usuario pertenece a él. Why: el navegador nunca decide el plan.

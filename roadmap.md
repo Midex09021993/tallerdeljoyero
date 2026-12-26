@@ -25,3 +25,8 @@
 - [x] Planes Taller, Profesional y Empresarial creados (mensual y anual, USD)
 - [x] Checkout, estado de suscripción y cambio de plan en la tarjeta «Suscripción y consumo»
 - [ ] Prueba manual de un pago de prueba (la ventana de pago no se puede automatizar)
+
+## Dominio de Joyería Lily
+- [x] Completar navegación, enlaces y SEO independientes sin slug visible.
+- [x] Verificar portada, categorías, recarga, móvil, sitemap y separación del sitio principal; productos y colecciones sin publicaciones, comprobados como no disponibles.
+- [ ] Activación pública: publicar y quitar el dominio principal en Dominios (requiere acción del propietario).

@@ -18,6 +18,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { useSesion, useSincronizarSesion } from "@/lib/auth";
 import { registrarServiceWorker } from "@/lib/pwa-push";
+import type { CatalogDomain } from "@/lib/catalogo-dominios";
 
 const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton").then((module) => ({ default: module.AuriPublicoBoton })));
 
@@ -74,8 +75,8 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient; catalogDomain: CatalogDomain | null }>()({
+  head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -86,6 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "AURUM LAB" },
       { property: "og:locale", content: "es" },
+      ...(match.context.catalogDomain ? [{ name: "twitter:card", content: "summary_large_image" }] : [
       { property: "og:image", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
       { property: "og:image:secure_url", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
       { property: "og:image:type", content: "image/png" },
@@ -96,6 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "AURUM LAB | Software para talleres de joyería" },
       { name: "twitter:description", content: "Herramientas técnicas, render 3D, formación y gestión para talleres de joyería." },
       { name: "twitter:image", content: "https://www.tallerdeljoyero.com/og-aurum-lab.png" },
+      ]),
       { name: "theme-color", content: "#111111" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
@@ -122,6 +125,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // Aplica la hoja de fuentes cuando llega, sin retrasar el primer pintado.
         children: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(GOOGLE_FONTS_CSS)};document.head.appendChild(l);})();`,
       },
+      ...(match.context.catalogDomain ? [] : [
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -133,7 +137,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           url: "https://www.tallerdeljoyero.com/",
           logo: "https://www.tallerdeljoyero.com/icon-512.png",
         }),
-      },
+      },      ]),
     ],
   }),
   shellComponent: RootShell,
@@ -271,7 +275,8 @@ function ContactoFlotante() {
 
 function SesionSync() {
   useSincronizarSesion();
-  useEffect(() => { registrarServiceWorker(); }, []);
+  const { catalogDomain } = Route.useRouteContext();
+  useEffect(() => { if (!catalogDomain) registrarServiceWorker(); }, [catalogDomain]);
   return null;
 }
 

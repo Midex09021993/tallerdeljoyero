@@ -1,3 +1,4 @@
+import { catalogUrl } from "@/lib/catalogo-dominios";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, Heart, HeartHandshake, MessageCircle, Star, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
@@ -61,12 +62,13 @@ export const Route = createFileRoute("/$slug/")({
       mapa_google_url: mapaGoogleUrl,
     }));
   },
-  head: ({ params, loaderData }) => {
+  head: ({ params, loaderData, match }) => {
+    const domain = match.context.catalogDomain;
     const profile = (loaderData as CatalogoRow[] | undefined)?.[0];
     const name = profile?.nombre_publico?.trim() || params.slug;
     const description = profile?.descripcion_publica?.trim()
       || `Explora las joyas y colecciones publicadas por ${name} en su catálogo digital de Taller del Joyero.`;
-    const url = `https://www.tallerdeljoyero.com/${encodeURIComponent(params.slug)}`;
+    const url = catalogUrl(`/${encodeURIComponent(params.slug)}`, domain);
     const coordenadas = obtenerCoordenadasMapa(profile?.mapa_google_url);
     const schema = profile ? {
       "@context": "https://schema.org",
@@ -85,7 +87,7 @@ export const Route = createFileRoute("/$slug/")({
         },
         {
           "@type": "BreadcrumbList",
-          "itemListElement": [
+          "itemListElement": domain ? [{ "@type": "ListItem", "position": 1, "name": name, "item": url }] : [
             { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://www.tallerdeljoyero.com/" },
             { "@type": "ListItem", "position": 2, "name": "Directorio", "item": "https://www.tallerdeljoyero.com/directorio" },
             { "@type": "ListItem", "position": 3, "name": name, "item": url },
@@ -95,14 +97,17 @@ export const Route = createFileRoute("/$slug/")({
     } : null;
     return {
       meta: [
-        { title: `Catálogo de joyería | ${name} · Taller del Joyero` },
+        { title: domain ? `Catálogo de joyería | ${name}` : `Catálogo de joyería | ${name} · Taller del Joyero` },
         { name: "description", content: description },
         { name: "robots", content: profile ? "index, follow, max-image-preview:large" : "noindex, follow" },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "Taller del Joyero" },
+        { property: "og:site_name", content: domain ? name : "Taller del Joyero" },
         { property: "og:title", content: `Catálogo de joyería | ${name}` },
         { property: "og:description", content: description },
         { property: "og:url", content: url },
+        { name: "twitter:title", content: `Catálogo de joyería | ${name}` },
+        { name: "twitter:description", content: description },
+        ...(profile?.logo_url ? [{ name: "twitter:image", content: profile.logo_url }] : []),
         ...(profile?.logo_url ? [{ property: "og:image", content: profile.logo_url }] : []),
       ],
       links: [{ rel: "canonical", href: url }],
@@ -1162,9 +1167,8 @@ function CatalogoPublicoPage() {
     ? `https://wa.me/${config.whatsapp.replace(/\D/g, "")}`
     : null;
 
-  const urlCatalogo = typeof window !== "undefined"
-    ? window.location.origin + "/" + encodeURIComponent(slugNormalizado)
-    : "https://www.tallerdeljoyero.com/" + encodeURIComponent(slugNormalizado);
+  const { catalogDomain } = Route.useRouteContext();
+  const urlCatalogo = catalogUrl("/" + encodeURIComponent(slugNormalizado), catalogDomain);
   const nombreCatalogo = config?.nombre_publico?.trim() || "esta joyería";
   const mensajeCompartirCatalogo = [
     `💎 ¡Descubre el showroom digital de ${nombreCatalogo}!`,

@@ -18,6 +18,7 @@ import { Route as AurumDiamondLabRouteImport } from './routes/aurum-diamond-lab'
 import { Route as AurumRenderPublicRouteImport } from './routes/aurum-render-public'
 import { Route as AurumStoresRouteImport } from './routes/aurum-stores'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CatalogoOfflineRouteImport } from './routes/catalogo-offline'
 import { Route as CatalogoPublicoRouteImport } from './routes/catalogo-publico'
 import { Route as ClienteRouteImport } from './routes/cliente'
 import { Route as ComunidadRouteImport } from './routes/comunidad'
@@ -34,6 +35,8 @@ import { Route as PreciosRouteImport } from './routes/precios'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as RecuperarContrasenaRouteImport } from './routes/recuperar-contrasena'
 import { Route as ReembolsosRouteImport } from './routes/reembolsos'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as TiendaRouteImport } from './routes/tienda'
 import { Route as SlugIndexRouteImport } from './routes/$slug.index'
@@ -151,6 +154,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CatalogoOfflineRoute = CatalogoOfflineRouteImport.update({
+  id: '/catalogo-offline',
+  path: '/catalogo-offline',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CatalogoPublicoRoute = CatalogoPublicoRouteImport.update({
   id: '/catalogo-publico',
   path: '/catalogo-publico',
@@ -229,6 +237,16 @@ const RecuperarContrasenaRoute = RecuperarContrasenaRouteImport.update({
 const ReembolsosRoute = ReembolsosRouteImport.update({
   id: '/reembolsos',
   path: '/reembolsos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TerminosRoute = TerminosRouteImport.update({
@@ -631,6 +649,7 @@ export interface FileRoutesByFullPath {
   '/aurum-render-public': typeof AurumRenderPublicRoute
   '/aurum-stores': typeof AurumStoresRoute
   '/auth': typeof AuthRoute
+  '/catalogo-offline': typeof CatalogoOfflineRoute
   '/catalogo-publico': typeof CatalogoPublicoRoute
   '/cliente': typeof ClienteRoute
   '/comunidad': typeof ComunidadRoute
@@ -647,6 +666,8 @@ export interface FileRoutesByFullPath {
   '/privacidad': typeof PrivacidadRoute
   '/recuperar-contrasena': typeof RecuperarContrasenaRoute
   '/reembolsos': typeof ReembolsosRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terminos': typeof TerminosRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
@@ -728,6 +749,7 @@ export interface FileRoutesByTo {
   '/aurum-render-public': typeof AurumRenderPublicRoute
   '/aurum-stores': typeof AurumStoresRoute
   '/auth': typeof AuthRoute
+  '/catalogo-offline': typeof CatalogoOfflineRoute
   '/catalogo-publico': typeof CatalogoPublicoRoute
   '/cliente': typeof ClienteRoute
   '/comunidad': typeof ComunidadRoute
@@ -744,6 +766,8 @@ export interface FileRoutesByTo {
   '/privacidad': typeof PrivacidadRoute
   '/recuperar-contrasena': typeof RecuperarContrasenaRoute
   '/reembolsos': typeof ReembolsosRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terminos': typeof TerminosRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
@@ -826,6 +850,7 @@ export interface FileRoutesById {
   '/aurum-render-public': typeof AurumRenderPublicRoute
   '/aurum-stores': typeof AurumStoresRoute
   '/auth': typeof AuthRoute
+  '/catalogo-offline': typeof CatalogoOfflineRoute
   '/catalogo-publico': typeof CatalogoPublicoRoute
   '/cliente': typeof ClienteRoute
   '/comunidad': typeof ComunidadRoute
@@ -842,6 +867,8 @@ export interface FileRoutesById {
   '/privacidad': typeof PrivacidadRoute
   '/recuperar-contrasena': typeof RecuperarContrasenaRoute
   '/reembolsos': typeof ReembolsosRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terminos': typeof TerminosRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
@@ -926,6 +953,7 @@ export interface FileRouteTypes {
     | '/aurum-render-public'
     | '/aurum-stores'
     | '/auth'
+    | '/catalogo-offline'
     | '/catalogo-publico'
     | '/cliente'
     | '/comunidad'
@@ -942,6 +970,8 @@ export interface FileRouteTypes {
     | '/privacidad'
     | '/recuperar-contrasena'
     | '/reembolsos'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/terminos'
     | '/tienda'
     | '/$slug/$producto'
@@ -1023,6 +1053,7 @@ export interface FileRouteTypes {
     | '/aurum-render-public'
     | '/aurum-stores'
     | '/auth'
+    | '/catalogo-offline'
     | '/catalogo-publico'
     | '/cliente'
     | '/comunidad'
@@ -1039,6 +1070,8 @@ export interface FileRouteTypes {
     | '/privacidad'
     | '/recuperar-contrasena'
     | '/reembolsos'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/terminos'
     | '/tienda'
     | '/$slug/$producto'
@@ -1120,6 +1153,7 @@ export interface FileRouteTypes {
     | '/aurum-render-public'
     | '/aurum-stores'
     | '/auth'
+    | '/catalogo-offline'
     | '/catalogo-publico'
     | '/cliente'
     | '/comunidad'
@@ -1136,6 +1170,8 @@ export interface FileRouteTypes {
     | '/privacidad'
     | '/recuperar-contrasena'
     | '/reembolsos'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/terminos'
     | '/tienda'
     | '/$slug/$producto'
@@ -1220,6 +1256,7 @@ export interface RootRouteChildren {
   AurumRenderPublicRoute: typeof AurumRenderPublicRoute
   AurumStoresRoute: typeof AurumStoresRoute
   AuthRoute: typeof AuthRoute
+  CatalogoOfflineRoute: typeof CatalogoOfflineRoute
   CatalogoPublicoRoute: typeof CatalogoPublicoRoute
   ClienteRoute: typeof ClienteRoute
   ComunidadRoute: typeof ComunidadRoute
@@ -1236,6 +1273,8 @@ export interface RootRouteChildren {
   PrivacidadRoute: typeof PrivacidadRoute
   RecuperarContrasenaRoute: typeof RecuperarContrasenaRoute
   ReembolsosRoute: typeof ReembolsosRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TerminosRoute: typeof TerminosRoute
   TiendaRoute: typeof TiendaRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1317,6 +1356,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalogo-offline': {
+      id: '/catalogo-offline'
+      path: '/catalogo-offline'
+      fullPath: '/catalogo-offline'
+      preLoaderRoute: typeof CatalogoOfflineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/catalogo-publico': {
@@ -1429,6 +1475,20 @@ declare module '@tanstack/react-router' {
       path: '/reembolsos'
       fullPath: '/reembolsos'
       preLoaderRoute: typeof ReembolsosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terminos': {
@@ -2134,6 +2194,7 @@ const rootRouteChildren: RootRouteChildren = {
   AurumRenderPublicRoute: AurumRenderPublicRoute,
   AurumStoresRoute: AurumStoresRoute,
   AuthRoute: AuthRoute,
+  CatalogoOfflineRoute: CatalogoOfflineRoute,
   CatalogoPublicoRoute: CatalogoPublicoRoute,
   ClienteRoute: ClienteRoute,
   ComunidadRoute: ComunidadRoute,
@@ -2150,6 +2211,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacidadRoute: PrivacidadRoute,
   RecuperarContrasenaRoute: RecuperarContrasenaRoute,
   ReembolsosRoute: ReembolsosRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TerminosRoute: TerminosRoute,
   TiendaRoute: TiendaRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:

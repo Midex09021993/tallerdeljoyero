@@ -7,7 +7,7 @@ type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
 
-let serverEntryPromise: Promise<ServerEntry> | undefined;
+let loadedServerEntry: ServerEntry | undefined;
 type EdgeCacheRuntime = { default?: Cache };
 type ExecutionContextLike = { waitUntil?: (promise: Promise<unknown>) => void };
 
@@ -64,12 +64,10 @@ function addCacheStatus(response: Response, status: "HIT" | "MISS" | "BYPASS"): 
 
 
 async function getServerEntry(): Promise<ServerEntry> {
-  if (!serverEntryPromise) {
-    serverEntryPromise = import("@tanstack/react-start/server-entry").then(
-      (m) => (m.default ?? m) as ServerEntry,
-    );
-  }
-  return serverEntryPromise;
+  if (loadedServerEntry) return loadedServerEntry;
+  const module = await import("@tanstack/react-start/server-entry");
+  loadedServerEntry = (module.default ?? module) as ServerEntry;
+  return loadedServerEntry;
 }
 
 // h3 swallows in-handler throws into a normal 500 Response with body
@@ -157,97 +155,6 @@ async function applyFrameProtection(response: Response, requestUrl: URL): Promis
 }
 
 
-type CustomCatalogDomain = { slug: string; canonicalHost: string };
-
-async function resolveCustomCatalogDomain(hostname: string): Promise<CustomCatalogDomain | null> {
-  const host = hostname.trim().toLowerCase().replace(/\.$/, "");
-  if (!host || host === "localhost" || host === "www.tallerdeljoyero.com" || host === "tallerdeljoyero.com") {
-    return null;
-  }
-
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const admin = supabaseAdmin as any;
-    const { data: domain, error: domainError } = await admin
-      .from("catalogo_integraciones_dominios")
-      .select("participante_id, dominio, estado, modo_uso, host_canonico")
-      .eq("dominio", host)
-      .eq("estado", "verificado")
-      .maybeSingle();
-
-    if (domainError) throw domainError;
-    if (!domain || domain.modo_uso !== "dominio_propio") return null;
-
-    const { data: catalog, error: catalogError } = await admin
-      .from("catalogo_configuracion")
-      .select("slug, visible")
-      .eq("participante_id", domain.participante_id)
-      .eq("visible", true)
-      .maybeSingle();
-
-    if (catalogError) throw catalogError;
-    if (!catalog?.slug || typeof catalog.slug !== "string") return null;
-
-    const canonicalHost = typeof domain.host_canonico === "string" && domain.host_canonico.trim()
-      ? domain.host_canonico.trim().toLowerCase()
-      : host;
-
-    return { slug: catalog.slug.trim().toLowerCase(), canonicalHost };
-  } catch (error) {
-    console.warn("[AURUM CATÁLOGO] No se pudo resolver el dominio propio; se conserva el enrutamiento normal.", error);
-    return null;
-  }
-}
-
-function isCatalogAssetOrPlatformPath(pathname: string): boolean {
-  return pathname.startsWith("/_") ||
-    pathname.startsWith("/assets/") ||
-    pathname.startsWith("/api/") ||
-    pathname.startsWith("/lovable/") ||
-    /\.[a-z0-9]{2,8}$/i.test(pathname);
-}
-
-function rewriteCustomCatalogPath(pathname: string, slug: string): string | null {
-  if (pathname === "/" || pathname === "") return `/${slug}`;
-  if (isCatalogAssetOrPlatformPath(pathname)) return null;
-  if (pathname === `/${slug}` || pathname.startsWith(`/${slug}/`)) return null;
-  return `/${slug}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
-}
-
-function customCatalogRobots(origin: string): Response {
-  return new Response(`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`, {
-    status: 200,
-    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=300" },
-  });
-}
-
-function customCatalogSitemap(origin: string): Response {
-  const escapedOrigin = origin.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${escapedOrigin}/</loc></url></urlset>\n`, {
-    status: 200,
-    headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" },
-  });
-}
-
-async function rewriteCustomCatalogResponse(response: Response, slug: string, canonicalOrigin: string): Promise<Response> {
-  const contentType = response.headers.get("content-type") ?? "";
-  if (!contentType.includes("text/html")) return response;
-
-  let html = await response.text();
-  const internalCatalogOrigin = `https://www.tallerdeljoyero.com/${slug}`;
-  html = html.replaceAll(internalCatalogOrigin, canonicalOrigin);
-  html = html.replaceAll(`https://www.tallerdeljoyero.com/${slug}/`, `${canonicalOrigin}/`);
-  html = html.replace(new RegExp(`(["'])/${slug}(?=[/?#"'])`, "g"), "$1/");
-
-  const navigationGuard = `<script>(function(){if(window.__aurumCustomCatalogNavigation)return;window.__aurumCustomCatalogNavigation=true;document.addEventListener("click",function(event){var link=event.target&&event.target.closest?event.target.closest("a[href]"):null;if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target&&link.target!=="_self")return;var url=new URL(link.href,location.href);if(url.origin!==location.origin)return;if(url.pathname==="/"||!url.pathname.startsWith("/_")&&!url.pathname.startsWith("/api/")){event.preventDefault();event.stopImmediatePropagation();location.assign(url.href);}},true);})();</script>`;
-  html = html.replace("</body>", `${navigationGuard}</body>`);
-
-  const headers = new Headers(response.headers);
-  headers.delete("content-length");
-  headers.set("cache-control", "public, max-age=0, s-maxage=30, stale-while-revalidate=60");
-  return new Response(html, { status: response.status, statusText: response.statusText, headers });
-}
-
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
@@ -274,41 +181,10 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    const incomingUrl = new URL(request.url);
-    const customDomain = await resolveCustomCatalogDomain(incomingUrl.hostname);
-
-    if (customDomain) {
-      const canonicalOrigin = `https://${customDomain.canonicalHost}`;
-      if (incomingUrl.hostname.toLowerCase() !== customDomain.canonicalHost) {
-        incomingUrl.hostname = customDomain.canonicalHost;
-        return Response.redirect(incomingUrl.toString(), 308);
-      }
-
-      if (incomingUrl.pathname === "/robots.txt") return customCatalogRobots(canonicalOrigin);
-      if (incomingUrl.pathname === "/sitemap.xml") return customCatalogSitemap(canonicalOrigin);
-
-      const rewrittenPath = rewriteCustomCatalogPath(incomingUrl.pathname, customDomain.slug);
-      if (rewrittenPath) {
-        incomingUrl.pathname = rewrittenPath;
-        const rewrittenRequest = new Request(incomingUrl.toString(), request as unknown as RequestInit);
-        try {
-          const handler = await getServerEntry();
-          const response = await handler.fetch(rewrittenRequest, env, ctx);
-          const normalized = await normalizeCatastrophicSsrResponse(response);
-          const protectedResponse = await applyFrameProtection(normalized, new URL(rewrittenRequest.url));
-          return rewriteCustomCatalogResponse(protectedResponse, customDomain.slug, canonicalOrigin);
-        } catch (error) {
-          console.error("[AURUM CATÁLOGO] Error al servir dominio propio:", error);
-          return applyFrameProtection(new Response(renderErrorPage(), {
-            status: 500,
-            headers: { "content-type": "text/html; charset=utf-8" },
-          }), new URL(rewrittenRequest.url));
-        }
-      }
-    }
-
-    const homepageKey = homepageCacheKey(request);
-    const catalogKey = publicCatalogCacheKey(request);
+    const hostname = new URL(request.url).hostname;
+    const platformHost = hostname === "localhost" || hostname === "tallerdeljoyero.com" || hostname === "www.tallerdeljoyero.com" || hostname.endsWith(".lovable.app");
+    const homepageKey = platformHost ? homepageCacheKey(request) : null;
+    const catalogKey = platformHost ? publicCatalogCacheKey(request) : null;
     const cacheKey = homepageKey ?? catalogKey;
     const cacheTtlSeconds = homepageKey ? HOMEPAGE_CACHE_TTL_SECONDS : PUBLIC_CATALOG_CACHE_TTL_SECONDS;
     const edgeCache = (globalThis as typeof globalThis & { caches?: EdgeCacheRuntime }).caches?.default;

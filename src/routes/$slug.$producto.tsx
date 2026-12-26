@@ -1,5 +1,6 @@
 /* eslint-disable-next-line @typescript-eslint/ban-ts-comment -- excepción temporal: corregir tipos heredados requiere una tarea separada */
 // @ts-nocheck
+import { catalogUrl } from "@/lib/catalogo-dominios";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Box, ExternalLink, FileText, Image, MessageCircle, Play, Share2, Sparkles, ShoppingBag, X, Ruler, Truck, CheckCircle2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/$slug/$producto")({
     ...(typeof search["returnTo"] === "string" ? { returnTo: search["returnTo"] } : {}),
     ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
-  head: ({ params }) => ({
+  head: ({ params, match }) => ({
     meta: [
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { title: `Joya ${params.producto} | Catálogo ${params.slug} · Taller del Joyero` },
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/$slug/$producto")({
       { property: "og:title", content: `Joya ${params.producto} | ${params.slug}` },
       { property: "og:description", content: `Ficha de joya publicada en el catálogo digital ${params.slug}.` },
     ],
-    links: [{ rel: "canonical", href: `https://www.tallerdeljoyero.com/${encodeURIComponent(params.slug)}/${encodeURIComponent(params.producto)}` }],
+    links: [{ rel: "canonical", href: catalogUrl(`/${encodeURIComponent(params.slug)}/${encodeURIComponent(params.producto)}`, match.context.catalogDomain) }],
   }),
   component: CatalogoProductoPublicoPage,
 });

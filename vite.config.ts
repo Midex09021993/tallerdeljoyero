@@ -24,6 +24,9 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    server: {
+      allowedHosts: ["joyerialily3d.com", "www.joyerialily3d.com"],
+    },
     build: {
       // Production bundles must never publish source maps for public viewer code.
       sourcemap: false,

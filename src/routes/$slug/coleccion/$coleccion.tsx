@@ -1,3 +1,4 @@
+import { catalogUrl } from "@/lib/catalogo-dominios";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Box, MessageCircle, Share2, Sparkles } from "lucide-react";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/$slug/coleccion/$coleccion")({
   validateSearch: (search: Record<string, unknown>) => ({
     ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
-  head: ({ params }) => ({
+  head: ({ params, match }) => ({
     meta: [
       { title: `Colección ${params.coleccion} | ${params.slug} · Taller del Joyero` },
       { name: "description", content: `Descubre las joyas de la colección ${params.coleccion} publicadas por ${params.slug} en su catálogo digital.` },
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/$slug/coleccion/$coleccion")({
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Taller del Joyero" },
     ],
-    links: [{ rel: "canonical", href: `https://www.tallerdeljoyero.com/${encodeURIComponent(params.slug)}/coleccion/${encodeURIComponent(params.coleccion)}` }],
+    links: [{ rel: "canonical", href: catalogUrl(`/${encodeURIComponent(params.slug)}/coleccion/${encodeURIComponent(params.coleccion)}`, match.context.catalogDomain) }],
   }),
   component: ColeccionPublicaPage,
 });
