@@ -143,6 +143,8 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       window.prompt("Copia el enlace del catálogo:", urlCompartir(compartirItem));
     }
   };
+  const [soloDominioPropio, setSoloDominioPropio] = useState(false);
+  const cantidadDominiosPropios = useMemo(() => data.filter((item) => item.tipo === "taller" && Boolean(item.catalogo_dominio)).length, [data]);
   const entradas = useMemo(() => {
     const q = busqueda.trim().toLocaleLowerCase("es");
     return data.filter((item) => {
@@ -154,8 +156,6 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
   }, [data, busqueda, filtro, soloDominioPropio]);
   const paises = useMemo(() => [...new Set(data.filter(x => x.tipo === "taller").map(x => x.identidad_pais?.trim()).filter((x): x is string => Boolean(x)))].sort((a,b)=>a.localeCompare(b,"es")), [data]);
   const [paisFiltro, setPaisFiltro] = useState("todos");
-  const [soloDominioPropio, setSoloDominioPropio] = useState(false);
-  const cantidadDominiosPropios = useMemo(() => data.filter((item) => item.tipo === "taller" && Boolean(item.catalogo_dominio)).length, [data]);
   const [orden, setOrden] = useState<"alfabetico"|"productos"|"ranking">("ranking");
   const entradasOrdenadas = useMemo(() => {
     const lista = entradas.filter(item => filtro !== "talleres" || paisFiltro === "todos" || item.identidad_pais?.trim() === paisFiltro);
