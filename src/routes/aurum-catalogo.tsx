@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Cloud, Globe2, Gem, ShieldCheck, Sparkles } from "lucide-react";
 import { PlanesPreciosAurum } from "@/components/PlanesPreciosAurum";
+import { useQuery } from "@tanstack/react-query";
+import { supabasePublic } from "@/integrations/supabase/client";
 
 const faqs = [
   { q: "¿Necesito tener una página web para usar AURUM CATÁLOGO?", a: "No. Puedes comenzar con el catálogo público alojado en AURUM LAB y compartir su enlace con tus clientes." },
@@ -193,6 +195,8 @@ function AurumStoresPage() {
         </div>
       </section>
 
+      <ComunidadDestacada />
+
       <section aria-labelledby="faq-title" className="mx-auto max-w-[1000px] px-5 py-16 sm:px-8 sm:py-20">
         <div className="max-w-2xl"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#00A99E]">Preguntas frecuentes</p><h2 id="faq-title" className="mt-3 text-3xl font-black tracking-tight">Lo que necesitas saber sobre AURUM CATÁLOGO.</h2></div>
         <div className="mt-8 divide-y divide-slate-200 border-y border-[#293B4A]/[0.11]">
@@ -208,5 +212,71 @@ function AurumStoresPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+
+type JoyeríaComunidad = {
+  participante_id: string;
+  nombre: string;
+  descripcion: string | null;
+  slug: string | null;
+  catalogo_visible: boolean;
+  catalogo_dominio?: string | null;
+  productos_publicados: number;
+  identidad_nombre: string | null;
+  identidad_logo: string | null;
+  identidad_ciudad: string | null;
+  identidad_pais: string | null;
+};
+
+function ComunidadDestacada() {
+  const { data = [], isLoading, isError } = useQuery({
+    queryKey: ["aurum-catalogo-comunidad-destacada"],
+    queryFn: async () => {
+      const { data, error } = await (supabasePublic as any).rpc("obtener_directorio_comunidad_publica_ranking");
+      if (error) throw error;
+      return ((data ?? []) as JoyeríaComunidad[])
+        .filter((item) => item.catalogo_visible && Boolean(item.slug))
+        .slice(0, 3);
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  return (
+    <section aria-labelledby="comunidad-destacada-title" className="border-y border-[#293B4A]/[0.11] bg-white px-5 py-14 sm:px-8 sm:py-18 lg:px-12">
+      <div className="mx-auto max-w-[1240px]">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#00A99E]">Comunidad AURUM LAB</p>
+            <h2 id="comunidad-destacada-title" className="mt-3 text-3xl font-black tracking-tight text-[#182838] sm:text-4xl">Joyerías que ya muestran su trabajo.</h2>
+            <p className="mt-3 text-sm leading-7 text-[#687887] sm:text-base">Conoce talleres y joyerías reales de nuestra comunidad y descubre cómo presentan sus colecciones con AURUM CATÁLOGO.</p>
+          </div>
+          <Link to="/directorio" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-5 py-3 text-sm font-bold text-[#755a20] transition hover:bg-[#f8f1e2]">Explorar la comunidad <ArrowRight className="size-4" aria-hidden="true" /></Link>
+        </div>
+        {isLoading ? (
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">{[0, 1, 2].map((item) => <div key={item} className="h-44 animate-pulse rounded-2xl border border-slate-200 bg-[#F8F7F4]" />)}</div>
+        ) : isError ? (
+          <p className="mt-8 rounded-xl border border-slate-200 bg-[#F8F7F4] p-5 text-sm text-[#687887]">La comunidad está disponible en el directorio público.</p>
+        ) : data.length > 0 ? (
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            {data.map((item) => {
+              const name = item.identidad_nombre?.trim() || item.nombre;
+              const location = [item.identidad_ciudad, item.identidad_pais].filter(Boolean).join(" · ");
+              const href = item.catalogo_dominio ? `https://${item.catalogo_dominio}/` : `/${encodeURIComponent(item.slug || "")}`;
+              return (
+                <article key={item.participante_id} className="flex min-w-0 items-center gap-4 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F8F7F4] p-5 transition hover:border-[#b9954b]">
+                  {item.identidad_logo ? <img src={item.identidad_logo} alt={`Logo de ${name}`} width={64} height={64} loading="lazy" decoding="async" className="size-16 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-2" /> : <div className="grid size-16 shrink-0 place-items-center rounded-xl border border-[#d8c79f] bg-white text-lg font-bold text-[#92734B]">{name.slice(0, 2).toLocaleUpperCase("es")}</div>}
+                  <div className="min-w-0 flex-1"><h3 className="truncate font-bold text-[#182838]">{name}</h3><p className="mt-1 truncate text-xs text-[#687887]">{location || "Comunidad joyera"}</p><p className="mt-1 text-xs text-[#687887]">{item.productos_publicados} {item.productos_publicados === 1 ? "producto publicado" : "productos publicados"}</p><a href={href} target={item.catalogo_dominio ? "_blank" : undefined} rel={item.catalogo_dominio ? "noopener noreferrer" : undefined} className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#92734B] hover:underline">Ver catálogo <ArrowRight className="size-3.5" aria-hidden="true" /></a></div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="mt-8 text-sm text-[#687887]">Explora los talleres y joyerías que forman parte de nuestra comunidad.</p>
+        )}
+      </div>
+    </section>
   );
 }
