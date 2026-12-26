@@ -465,7 +465,9 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
   async function guardar(event: FormEvent) {
     event.preventDefault();
     const nombre = form.nombre.trim();
-    let slug = slugify(nombre);
+    // Mantener la URL pública existente al editar el nombre de un producto.
+    // Solo los productos nuevos reciben un slug derivado del nombre.
+    let slug = producto?.slug?.trim() || slugify(nombre);
     const precio = form.precio_desde.trim() === "" ? null : Number(form.precio_desde);
     const peso = form.peso_gramos.trim() === "" ? null : Number(form.peso_gramos);
     const tiempo = form.tiempo_fabricacion_dias.trim() === "" ? null : Number(form.tiempo_fabricacion_dias);
