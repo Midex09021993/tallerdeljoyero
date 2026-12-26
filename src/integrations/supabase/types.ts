@@ -945,6 +945,94 @@ export type Database = {
         }
         Relationships: []
       }
+      aurum_catalogo_cuotas_especiales: {
+        Row: {
+          activo: boolean
+          actualizado_en: string
+          creado_en: string
+          creado_por: string | null
+          motivo: string
+          participante_id: string
+          productos_catalogo_max: number
+          vigencia_hasta: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          actualizado_en?: string
+          creado_en?: string
+          creado_por?: string | null
+          motivo: string
+          participante_id: string
+          productos_catalogo_max: number
+          vigencia_hasta?: string | null
+        }
+        Update: {
+          activo?: boolean
+          actualizado_en?: string
+          creado_en?: string
+          creado_por?: string | null
+          motivo?: string
+          participante_id?: string
+          productos_catalogo_max?: number
+          vigencia_hasta?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_catalogo_cuotas_especiales_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: true
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_catalogo_productos_eventos: {
+        Row: {
+          created_at: string
+          dia_utc: string
+          id: string
+          participante_id: string
+          producto_id: string
+          tipo: string
+          visitante_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dia_utc?: string
+          id?: string
+          participante_id: string
+          producto_id: string
+          tipo: string
+          visitante_key: string
+        }
+        Update: {
+          created_at?: string
+          dia_utc?: string
+          id?: string
+          participante_id?: string
+          producto_id?: string
+          tipo?: string
+          visitante_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_catalogo_productos_eventos_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aurum_catalogo_productos_eventos_producto_id_fkey"
+            columns: ["producto_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_productos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aurum_community_activity: {
         Row: {
           activity_type: string
@@ -1030,6 +1118,77 @@ export type Database = {
           suffix?: string | null
           updated_at?: string
           value?: number
+        }
+        Relationships: []
+      }
+      aurum_comunicacion_global: {
+        Row: {
+          alerta_autorizacion_produccion_activa: boolean
+          id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alerta_autorizacion_produccion_activa?: boolean
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          alerta_autorizacion_produccion_activa?: boolean
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      aurum_comunicados: {
+        Row: {
+          activo: boolean
+          audiencia: string
+          created_at: string
+          created_by: string | null
+          etiqueta_boton: string | null
+          id: string
+          imagen_url: string | null
+          inicia_en: string | null
+          mensaje: string
+          termina_en: string | null
+          tipo: string
+          titulo: string
+          updated_at: string
+          url_boton: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          audiencia?: string
+          created_at?: string
+          created_by?: string | null
+          etiqueta_boton?: string | null
+          id?: string
+          imagen_url?: string | null
+          inicia_en?: string | null
+          mensaje: string
+          termina_en?: string | null
+          tipo?: string
+          titulo: string
+          updated_at?: string
+          url_boton?: string | null
+        }
+        Update: {
+          activo?: boolean
+          audiencia?: string
+          created_at?: string
+          created_by?: string | null
+          etiqueta_boton?: string | null
+          id?: string
+          imagen_url?: string | null
+          inicia_en?: string | null
+          mensaje?: string
+          termina_en?: string | null
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+          url_boton?: string | null
         }
         Relationships: []
       }
@@ -1430,6 +1589,109 @@ export type Database = {
         }
         Relationships: []
       }
+      aurum_pruebas_comerciales: {
+        Row: {
+          aprobado_por: string | null
+          created_at: string
+          estado: string
+          id: string
+          inicia_en: string | null
+          motivo: string | null
+          nota_administrador: string | null
+          participante_id: string
+          plan_solicitado: string
+          resuelto_en: string | null
+          solicitada_en: string
+          solicitada_por: string
+          updated_at: string
+          vence_en: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aprobado_por?: string | null
+          created_at?: string
+          estado?: string
+          id?: string
+          inicia_en?: string | null
+          motivo?: string | null
+          nota_administrador?: string | null
+          participante_id: string
+          plan_solicitado: string
+          resuelto_en?: string | null
+          solicitada_en?: string
+          solicitada_por: string
+          updated_at?: string
+          vence_en?: string | null
+        }
+        Update: {
+          aprobado_por?: string | null
+          created_at?: string
+          estado?: string
+          id?: string
+          inicia_en?: string | null
+          motivo?: string | null
+          nota_administrador?: string | null
+          participante_id?: string
+          plan_solicitado?: string
+          resuelto_en?: string | null
+          solicitada_en?: string
+          solicitada_por?: string
+          updated_at?: string
+          vence_en?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_pruebas_comerciales_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_regalos_reclamaciones: {
+        Row: {
+          campana: string
+          comparticion_id: string
+          created_at: string
+          destinatario_participante_id: string
+          id: string
+          usuario_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campana: string
+          comparticion_id: string
+          created_at?: string
+          destinatario_participante_id: string
+          id?: string
+          usuario_id: string
+        }
+        Update: {
+          campana?: string
+          comparticion_id?: string
+          created_at?: string
+          destinatario_participante_id?: string
+          id?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_regalos_reclamaciones_comparticion_id_fkey"
+            columns: ["comparticion_id"]
+            isOneToOne: false
+            referencedRelation: "mi_nube_compartidas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aurum_regalos_reclamaciones_destinatario_participante_id_fkey"
+            columns: ["destinatario_participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aurum_transfer_usage: {
         Row: {
           consumed_at: string | null
@@ -1743,8 +2005,10 @@ export type Database = {
           created_at: string
           dominio: string
           estado: string
+          host_canonico: string | null
           id: string
           metodo_verificacion: string
+          modo_uso: string
           participante_id: string
           revocado_at: string | null
           solicitud_id: string | null
@@ -1758,8 +2022,10 @@ export type Database = {
           created_at?: string
           dominio: string
           estado?: string
+          host_canonico?: string | null
           id?: string
           metodo_verificacion?: string
+          modo_uso?: string
           participante_id: string
           revocado_at?: string | null
           solicitud_id?: string | null
@@ -1772,8 +2038,10 @@ export type Database = {
           created_at?: string
           dominio?: string
           estado?: string
+          host_canonico?: string | null
           id?: string
           metodo_verificacion?: string
+          modo_uso?: string
           participante_id?: string
           revocado_at?: string | null
           solicitud_id?: string | null
@@ -6593,6 +6861,30 @@ export type Database = {
         Args: { _afiliado_id: string }
         Returns: boolean
       }
+      aurum_aprobar_prueba_comercial: {
+        Args: { _nota?: string; _prueba_id: string }
+        Returns: boolean
+      }
+      aurum_cancelar_prueba_comercial: {
+        Args: { _nota?: string; _prueba_id: string }
+        Returns: boolean
+      }
+      aurum_catalogo_estadisticas_productos: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          participante_id: string
+          productos: Json
+        }[]
+      }
+      aurum_catalogo_registrar_evento: {
+        Args: {
+          _catalogo_slug: string
+          _producto_slug: string
+          _tipo: string
+          _visitante_key: string
+        }
+        Returns: boolean
+      }
       aurum_confirmar_pago_afiliado: {
         Args: {
           _importe_confirmado: number
@@ -6656,6 +6948,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      aurum_plan_comercial_efectivo: {
+        Args: { _participante_id: string }
+        Returns: string
+      }
+      aurum_plan_comercial_efectivo_interno: {
+        Args: { _participante_id: string }
+        Returns: string
+      }
+      aurum_rechazar_prueba_comercial: {
+        Args: { _nota?: string; _prueba_id: string }
+        Returns: boolean
+      }
       aurum_registrar_visita_afiliado: {
         Args: { _codigo: string; _visitante_hash: string }
         Returns: string
@@ -6690,6 +6994,10 @@ export type Database = {
       aurum_revertir_comision_afiliado: {
         Args: { _motivo: string; _pago_id: string }
         Returns: undefined
+      }
+      aurum_solicitar_prueba_comercial: {
+        Args: { _detalle?: string; _motivo?: string; _participante_id: string }
+        Returns: string
       }
       aurum_solicitar_retiro_afiliado: {
         Args: {
@@ -6860,6 +7168,10 @@ export type Database = {
       es_admin: { Args: { _user_id: string }; Returns: boolean }
       es_dueno_fadilab: { Args: { _user_id: string }; Returns: boolean }
       es_interno: { Args: { _user_id: string }; Returns: boolean }
+      estado_regalo_navidad_aurum: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       formacion_es_docente: {
         Args: { _participante_id: string }
         Returns: boolean
@@ -6928,6 +7240,16 @@ export type Database = {
           id: string
           nombre: string
           tipo_participante: string
+        }[]
+      }
+      listar_reclamaciones_regalo_navidad_aurum: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          acceso_activo: boolean
+          ciudad: string
+          reclamado_en: string
+          taller_id: string
+          taller_nombre: string
         }[]
       }
       listar_respuestas_cotizacion: {
@@ -7304,6 +7626,14 @@ export type Database = {
       }
       recalcular_costos_orden: { Args: { _orden_id: string }; Returns: Json }
       recibir_compra: { Args: { _compra_id: string }; Returns: Json }
+      reclamar_regalo_navidad_aurum: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          comparticion_id: string
+          taller_nombre: string
+          ya_reclamado: boolean
+        }[]
+      }
       reconciliar_servicios_externos_pendientes: {
         Args: { _orden_produccion_id: string }
         Returns: Json
