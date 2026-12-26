@@ -1,0 +1,114 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Gem, Sparkles } from "lucide-react";
+import { PLANES_DE_PAGO } from "@/lib/suscripcion-planes";
+
+type Periodo = "mensual" | "anual";
+
+const planes = [
+  {
+    id: "emprendedor",
+    nombre: "Emprendedor",
+    descripcion: "Empieza a organizar tu actividad y descubre las herramientas de AURUM LAB.",
+    beneficios: ["Calculadoras para el taller", "Visor 3D público", "Catálogo digital para tus joyas", "Acceso a herramientas públicas"],
+    etiqueta: "100 % gratis",
+    estilo: "base",
+  },
+  {
+    id: "taller",
+    nombre: "Taller",
+    descripcion: "Todo lo esencial para gestionar el trabajo diario de tu taller.",
+    beneficios: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Mi Nube", "Herramientas de gestión del taller"],
+    estilo: "base",
+  },
+  {
+    id: "profesional",
+    nombre: "Profesional",
+    descripcion: "Más capacidad y recursos para talleres que están creciendo.",
+    beneficios: ["Todo lo incluido en Taller", "Mayor capacidad de catálogo", "Más espacio para guardar archivos", "Más carpetas en Mi Nube", "Mayor capacidad de operaciones comerciales"],
+    etiqueta: "Más popular",
+    estilo: "destacado",
+  },
+  {
+    id: "empresarial",
+    nombre: "Empresarial",
+    descripcion: "Recursos ampliados para empresas, equipos y operaciones con varias sedes.",
+    beneficios: ["Capacidades empresariales ampliadas", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Herramientas para escalar tu negocio"],
+    etiqueta: "Para empresas",
+    estilo: "empresarial",
+  },
+] as const;
+
+const precios = Object.fromEntries(PLANES_DE_PAGO.map((p) => [p.planId, p])) as Record<
+  string,
+  (typeof PLANES_DE_PAGO)[number]
+>;
+
+export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?: boolean }) {
+  const [periodo, setPeriodo] = useState<Periodo>("mensual");
+
+  return (
+    <section aria-labelledby="planes-precios-aurum-title" className="relative isolate overflow-hidden bg-[#f7f8fa] px-5 py-14 text-[#17232d] sm:px-8 sm:py-16 lg:px-12">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="absolute left-[17%] top-10 text-sm text-[#d7bd70]">✦</span>
+        <span className="absolute right-[8%] top-1/3 text-lg text-[#d7bd70]">✧</span>
+        <span className="absolute bottom-12 left-[48%] text-xl text-[#d7bd70]">✦</span>
+      </div>
+      <div className="relative mx-auto max-w-[1344px]">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-[10px] font-extrabold uppercase tracking-[.24em] text-[#9a7833]">Planes para cada etapa</p>
+          <h2 id="planes-precios-aurum-title" className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Planes y precios</h2>
+          <p className="mt-3 text-sm leading-6 text-[#59666c] sm:text-base">Compara los planes y elige el ideal para tu taller.</p>
+          <p className="mt-4 text-xs font-semibold text-[#45535d]">Precios en dólares estadounidenses (USD).</p>
+          <p className="mt-1 text-xs text-[#75818a]">Elige tu periodo de pago y aprovecha los descuentos.</p>
+          <div className="mx-auto mt-5 inline-flex flex-wrap justify-center gap-1 rounded-2xl border border-[#e0e4e7] bg-white p-1.5 shadow-[0_4px_14px_rgba(23,35,45,.06)]" role="group" aria-label="Periodo de facturación">
+            <button type="button" onClick={() => setPeriodo("mensual")} aria-pressed={periodo === "mensual"} className={`min-h-10 rounded-xl px-4 py-2 text-xs font-bold transition ${periodo === "mensual" ? "bg-[#17232d] text-white shadow-sm" : "text-[#59666c] hover:bg-[#f1f3f4]"}`}>Mensual</button>
+            <button type="button" onClick={() => setPeriodo("anual")} aria-pressed={periodo === "anual"} className={`min-h-10 rounded-xl px-4 py-2 text-xs font-bold transition ${periodo === "anual" ? "bg-[#17232d] text-white shadow-sm" : "text-[#59666c] hover:bg-[#f1f3f4]"}`}>Anual · 25 % menos</button>
+          </div>
+        </div>
+
+        <div className="mt-9 grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {planes.map((plan) => {
+            const precioPlan = precios[plan.id];
+            const precio = precioPlan ? precioPlan[periodo] : null;
+            const destacado = plan.estilo === "destacado";
+            const empresarial = plan.estilo === "empresarial";
+            return (
+              <article key={plan.id} className={`relative flex min-w-0 flex-col rounded-[24px] border p-6 shadow-[0_12px_36px_rgba(23,35,45,.06)] ${destacado ? "border-[#c5a45b] bg-[#1d394a] text-white ring-2 ring-[#c5a45b]/70" : empresarial ? "border-[#d8c58f] bg-gradient-to-b from-white to-[#fffdf7] text-[#17232d]" : "border-[#e2e5e7] bg-white text-[#17232d]"}`}>
+                {plan.etiqueta && <span className={`absolute -top-3 left-5 rounded-full px-3 py-1 text-[9px] font-extrabold uppercase tracking-[.13em] ${destacado ? "bg-[#d9ad24] text-[#30280f]" : empresarial ? "bg-[#17232d] text-[#e7cd82]" : "bg-[#079b78] text-white"}`}>{plan.etiqueta}</span>}
+                <div className="flex min-h-7 items-center justify-between gap-2">
+                  <span className={`text-[10px] font-bold uppercase tracking-[.14em] ${destacado ? "text-[#d9c58a]" : empresarial ? "text-[#92733b]" : "text-[#75818a]"}`}>{plan.id === "emprendedor" ? "Para comenzar" : plan.id === "taller" ? "Para tu taller" : plan.id === "profesional" ? "Para crecer" : "Para organizaciones"}</span>
+                  {destacado ? <Gem className="size-5 text-[#e5ce82]" aria-hidden="true"/> : empresarial ? <Sparkles className="size-5 text-[#a88739]" aria-hidden="true"/> : null}
+                </div>
+                <h3 className="mt-3 text-2xl font-extrabold tracking-tight">{plan.nombre}</h3>
+                <p className={`mt-2 min-h-[58px] text-xs leading-5 ${destacado ? "text-slate-200" : "text-[#5f6b72]"}`}>{plan.descripcion}</p>
+                <div className={`mt-5 flex min-h-[58px] items-end gap-2 border-b pb-5 ${destacado ? "border-white/15" : "border-[#e9e9e6]"}`}>
+                  <span className="text-3xl font-black tracking-tight">{precio ? `US$${precio.usd.toFixed(2)}` : "Gratis"}</span>
+                  {precio && <span className={`pb-1 text-xs ${destacado ? "text-slate-200" : "text-[#75818a]"}`}>{periodo === "mensual" ? "/ mes" : "/ año"}</span>}
+                  {!precio && <span className="pb-1 text-xs text-[#75818a]">para siempre</span>}
+                </div>
+                <p className={`mt-4 text-[9px] font-extrabold uppercase tracking-[.18em] ${destacado ? "text-[#d9c58a]" : "text-[#92733b]"}`}>Incluye</p>
+                <ul className="mt-3 flex-1 space-y-3 text-xs leading-5">
+                  {plan.beneficios.map((beneficio) => <li key={beneficio} className="flex items-start gap-2.5"><span className={`mt-0.5 font-bold ${destacado ? "text-[#e8d58e]" : "text-[#a88739]"}`}>✓</span><span>{beneficio}</span></li>)}
+                  {plan.id === "taller" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Dominio propio disponible desde este plan</span></li>}
+                </ul>
+                <Link to="/auth" className={`mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "bg-[#f3d982] text-[#17232d] hover:bg-[#ffe79b]" : empresarial ? "bg-[#17232d] text-white hover:bg-[#293b4a]" : "bg-[#17232d] text-white hover:bg-[#293b4a]"}`}>
+                  {plan.id === "emprendedor" ? "Explorar herramientas" : plan.id === "taller" ? "Comenzar con Taller" : plan.id === "profesional" ? "Elegir Profesional" : "Contratar Empresarial"} <ArrowRight className="size-4" aria-hidden="true"/>
+                </Link>
+              </article>
+            );
+          })}
+        </div>
+
+        {mostrarDominio && <div className="mx-auto mt-7 max-w-5xl rounded-2xl border border-[#d8c58f] bg-[#fffdf7] p-5 shadow-[0_8px_24px_rgba(23,35,45,.05)] sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div>
+            <p className="text-sm font-extrabold text-[#17232d]">Tu marca, tu dirección digital.</p>
+            <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu propio dominio desde el plan Taller. La configuración inicial cuesta US$35 por única vez; la compra y renovación del dominio se realizan directamente con tu proveedor.</p>
+          </div>
+          <a href="#modalidades" className="mt-4 inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-4 py-2 text-xs font-bold text-[#755a20] transition hover:bg-[#f8f1e2] sm:mt-0">Ver modalidades <ArrowRight className="size-4"/></a>
+        </div>}
+        <p className="mt-5 text-center text-[11px] leading-5 text-[#75818a]">Los importes anuales corresponden al descuento del 25 %. Consulta condiciones, funcionalidades y límites antes de contratar.</p>
+      </div>
+    </section>
+  );
+}
