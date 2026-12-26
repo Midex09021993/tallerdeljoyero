@@ -193,10 +193,9 @@ function PlanesPublicos() {
         const plan = planes.find((item) => item.id === planDetalle);
         if (!plan) return null;
         const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
-        const operacionesPorMes: Record<string, number> = { emprendedor: 10, taller: 50, profesional: 1500, empresarial: -1 };
         const cuadros = [
           { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
-          { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[plan.id]) },
+          { etiqueta: "Operaciones / mes", valor: formatoCantidad(cuota?.operaciones_comerciales_mes) },
           { etiqueta: "Almacenamiento", valor: "Interno" },
           { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
         ];
