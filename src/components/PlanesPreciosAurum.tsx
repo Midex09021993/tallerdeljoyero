@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Gem, Info, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowRight, Gem, Info, Sparkles, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PLANES_DE_PAGO } from "@/lib/suscripcion-planes";
 
@@ -121,18 +121,15 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                   {plan.id === "profesional" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Dominio propio disponible desde este plan</span></li>}
                 </ul>
 
-                <div aria-hidden="true" className={`pointer-events-none absolute inset-2 z-20 flex flex-col overflow-y-auto rounded-[18px] border p-5 opacity-0 shadow-2xl transition-all duration-200 group-hover:opacity-100 group-focus-within:opacity-100 ${destacado ? "border-[#e4ca7a]/50 bg-[#102b3a] text-white" : empresarial ? "border-[#d8c58f] bg-[#fffdf7] text-[#17232d]" : "border-[#d8c58f] bg-white text-[#17232d]"}`}>
-                  <p className={`text-[9px] font-extrabold uppercase tracking-[.18em] ${destacado ? "text-[#e5ce82]" : "text-[#92733b]"}`}>AURUM LAB · Detalle del plan</p>
-                  <h4 className="mt-1 text-xl font-extrabold">{plan.nombre}</h4>
-                  <p className={`mt-2 text-xs leading-5 ${destacado ? "text-white/75" : "text-[#657078]"}`}>{plan.descripcion}</p>
-                  <ul className="mt-4 space-y-2.5 text-xs leading-5">{plan.capacidades.map((capacidad) => <li key={capacidad} className="flex items-start gap-2"><span className={`mt-0.5 font-bold ${destacado ? "text-[#e5ce82]" : "text-[#a88739]"}`}>✓</span><span>{capacidad}</span></li>)}</ul>
-                  {(() => { const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id); return <div className={`mt-4 grid grid-cols-3 gap-2 rounded-xl border p-3 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}>
-                    <div><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Productos</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
-                    <div><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Carpetas</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
-                    <div><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Mi Nube</p><p className="mt-1 text-sm font-extrabold">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
-                  </div>; })()}
-                  <p className={`mt-auto pt-4 text-[9px] ${destacado ? "text-white/50" : "text-[#778087]"}`}>En dispositivos táctiles, usa «Ver capacidades y límites».</p>
-                </div>
+                {(() => { const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id); return (
+                  <div aria-hidden="true" className={`pointer-events-none absolute inset-x-3 bottom-3 z-20 rounded-2xl border p-3 opacity-0 shadow-xl transition-all duration-200 group-hover:opacity-100 group-focus-within:opacity-100 ${destacado ? "border-[#e4ca7a]/50 bg-[#102b3a] text-white" : empresarial ? "border-[#d8c58f] bg-[#fffdf7] text-[#17232d]" : "border-[#d8c58f] bg-white text-[#17232d]"}`}>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className={`rounded-lg border p-2 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Productos</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
+                      <div className={`rounded-lg border p-2 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Carpetas</p><p className="mt-1 text-sm font-extrabold">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
+                      <div className={`rounded-lg border p-2 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}><p className={`text-[9px] ${destacado ? "text-white/55" : "text-[#778087]"}`}>Mi Nube</p><p className="mt-1 text-sm font-extrabold">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
+                    </div>
+                  </div>
+                ); })()}
 
               </article>
             );
@@ -142,27 +139,18 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
 
         {planDetalle && (() => {
           const cuota = cuotasPlanes?.find((item) => item.plan_id === planDetalle.id);
-          const precioDetalle = precios[planDetalle.id];
+          const destacado = planDetalle.estilo === "destacado";
           return (
-            <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm" role="presentation" onClick={() => setPlanDetalle(null)}>
-              <section role="dialog" aria-modal="true" aria-labelledby="plan-detalle-title" className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#c5a45b]/40 bg-[#111311] p-5 text-white shadow-2xl sm:p-6" onClick={(event) => event.stopPropagation()}>
-                <button type="button" onClick={() => setPlanDetalle(null)} aria-label="Cerrar capacidades del plan" className="absolute right-4 top-4 rounded-full border border-white/10 p-2 text-white/60 transition hover:text-white"><X className="size-4" /></button>
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#d8bd70]">AURUM LAB · Detalle del plan</p>
-                <h3 id="plan-detalle-title" className="mt-2 pr-10 font-display text-3xl italic text-white">{planDetalle.nombre}</h3>
-                <p className="mt-1 text-sm font-bold text-[#d8bd70]">{precioDetalle ? `US$ ${precioDetalle[periodo].usd.toFixed(2)} ${periodo === "mensual" ? "al mes" : "al año"}` : "Gratis"}</p>
-                <p className="mt-3 text-sm leading-relaxed text-white/60">{planDetalle.descripcion}</p>
-                <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.025] p-4">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-white/75">Capacidades incluidas</h4>
-                  <ul className="mt-3 space-y-2.5">
-                    {planDetalle.capacidades.map((item) => <li key={item} className="flex gap-2 text-sm leading-relaxed text-white/80"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-300" /><span>{item}</span></li>)}
-                  </ul>
+            <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="presentation" onClick={() => setPlanDetalle(null)}>
+              <section role="dialog" aria-modal="true" aria-labelledby="plan-detalle-title" className="relative w-full max-w-md rounded-2xl border border-[#c5a45b]/40 bg-white p-5 text-[#17232d] shadow-2xl" onClick={(event) => event.stopPropagation()}>
+                <button type="button" onClick={() => setPlanDetalle(null)} aria-label="Cerrar capacidades del plan" className="absolute right-3 top-3 rounded-full border border-slate-200 p-2 text-slate-500 transition hover:text-[#17232d]"><X className="size-4" /></button>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#92733b]">Capacidades incluidas</p>
+                <h3 id="plan-detalle-title" className="mt-2 pr-10 text-xl font-extrabold">{planDetalle.nombre}</h3>
+                <div className="mt-5 grid grid-cols-3 gap-2">
+                  <div className="rounded-xl border border-[#e7e0d2] bg-[#f8f6f0] p-3"><p className="text-[9px] text-[#778087]">Productos</p><p className="mt-1 text-base font-extrabold">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
+                  <div className="rounded-xl border border-[#e7e0d2] bg-[#f8f6f0] p-3"><p className="text-[9px] text-[#778087]">Carpetas</p><p className="mt-1 text-base font-extrabold">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
+                  <div className="rounded-xl border border-[#e7e0d2] bg-[#f8f6f0] p-3"><p className="text-[9px] text-[#778087]">Mi Nube</p><p className="mt-1 text-base font-extrabold">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] text-white/45">Carpetas Mi Nube</p><p className="mt-1 text-base font-semibold text-white">{formatoCantidad(cuota?.carpetas_mi_nube_max)}</p></div>
-                  <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] text-white/45">Almacenamiento</p><p className="mt-1 text-base font-semibold text-white">{formatoAlmacenamiento(cuota?.almacenamiento_mib)}</p></div>
-                  <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] text-white/45">Productos de catálogo</p><p className="mt-1 text-base font-semibold text-white">{formatoCantidad(cuota?.productos_catalogo_max)}</p></div>
-                </div>
-                <p className="mt-4 text-[10px] leading-relaxed text-white/35">Las capacidades se muestran según los límites configurados para cada plan.</p>
               </section>
             </div>
           );
