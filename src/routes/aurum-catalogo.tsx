@@ -131,7 +131,7 @@ function AurumStoresPage() {
               <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F0EDE6] px-4 py-3">
                 <span aria-hidden="true" className="text-sm text-[#718096]">⌑</span>
                 <p className="min-w-0 truncate text-sm font-extrabold text-[#182838]">tuweb.com/catalogo</p>
-                <span className="ml-auto shrink-0 rounded-full bg-[#E8F5EE] px-2.5 py-1 text-[10px] font-bold text-[#18794e]">Taller y Profesional</span>
+                <span className="ml-auto shrink-0 rounded-full bg-[#E8F5EE] px-2.5 py-1 text-[10px] font-bold text-[#18794e]">Taller · Profesional · Empresarial</span>
               </div>
               <div className="mt-7 flex items-center gap-3">
                 <div className="flex size-11 items-center justify-center rounded-2xl bg-[#EAE6DE] text-[#182838]"><Globe2 className="size-5" aria-hidden="true" /></div>
@@ -159,7 +159,7 @@ function AurumStoresPage() {
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">Con tu dominio</h3>
               <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Usa una dirección propia, como www.tujoyeria.com, para que tus clientes entren directamente a tu catálogo. Tú sigues administrando productos, colecciones y contenido desde AURUM LAB. Disponible desde el plan Profesional, previa solicitud y validación técnica.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Plan Profesional: US$24/mes. Desde este plan puedes conectar tu dominio propio sin una mensualidad adicional por la conexión. El plan Empresarial también incluye esta modalidad.</li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Disponible en Profesional y Empresarial. La conexión no añade una mensualidad al plan; el registro y la renovación anual del dominio, si lo gestiona AURUM LAB, se cotizan por separado.</li>
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Administra tus productos, colecciones y contenido desde AURUM LAB, conservando la dirección de tu propia marca.</li>
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" /><span><strong>Configuración inicial: US$35 por única vez.</strong> Si solicitas el dominio a AURUM LAB, te informaremos su precio anual y gestionaremos el registro y la renovación. El dominio se registra a nombre de AURUM LAB mientras gestionamos el servicio; si lo finalizas, puedes solicitar su entrega y transferencia. También puedes contratarlo por tu cuenta con otro proveedor.</span></li>
               </ul>
