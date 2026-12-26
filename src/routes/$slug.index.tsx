@@ -8,6 +8,7 @@ import { CatalogoNieve } from "@/components/CatalogoNieve";
 import { CatalogoMapLibre } from "@/components/catalogo/CatalogoMapLibre";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
 import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColeccionesPublicas";
+import { CatalogoPoweredBy } from "@/components/catalogo/CatalogoPoweredBy";
 import { usePressAndHold } from "@/hooks/usePressAndHold";
 import { nombreCategoriaPublica, normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 
@@ -1828,6 +1829,7 @@ function CatalogoPublicoPage() {
               <span className="uppercase tracking-[.16em] text-[#9b8150]">Catálogo digital · Showroom</span>
             </div>
           </div>
+          <CatalogoPoweredBy />
         </div>
       </footer>
       ) : null}
