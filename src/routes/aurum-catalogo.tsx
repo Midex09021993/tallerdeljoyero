@@ -237,7 +237,7 @@ function ComunidadDestacada() {
       const { data, error } = await (supabasePublic as any).rpc("obtener_directorio_comunidad_publica_ranking");
       if (error) throw error;
       return ((data ?? []) as JoyeríaComunidad[])
-        .filter((item) => item.catalogo_visible && Boolean(item.slug))
+        .filter((item) => item.catalogo_visible && Boolean(item.slug) && item.productos_publicados >= 3)
         .slice(0, 3);
     },
     staleTime: 60_000,
