@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Gem, Sparkles } from "lucide-react";
+import { ArrowRight, Gem, Info, Sparkles, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { PLANES_DE_PAGO } from "@/lib/suscripcion-planes";
 
 type Periodo = "mensual" | "anual";
@@ -10,6 +12,7 @@ type PlanTarjeta = {
   nombre: string;
   descripcion: string;
   beneficios: readonly string[];
+  capacidades: readonly string[];
   etiqueta?: string;
   estilo: "base" | "destacado" | "empresarial";
 };
@@ -20,6 +23,7 @@ const planes: readonly PlanTarjeta[] = [
     nombre: "Emprendedor",
     descripcion: "Empieza a organizar tu actividad y descubre las herramientas de AURUM LAB.",
     beneficios: ["Calculadoras para el taller", "Visor 3D público", "Catálogo digital para tus joyas", "Acceso a herramientas públicas"],
+    capacidades: ["Clientes, cotizaciones, pedidos y contratos", "Ventas y catálogo digital", "Visualizador y peso 3D y AURUM Render", "Mi Nube y AURUM Transfer", "Producción, inventario, compras y gestión de equipo", "Herramientas y calculadoras para joyeros"],
     etiqueta: "100 % gratis",
     estilo: "base",
   },
@@ -28,6 +32,7 @@ const planes: readonly PlanTarjeta[] = [
     nombre: "Taller",
     descripcion: "Todo lo esencial para gestionar el trabajo diario de tu taller.",
     beneficios: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Mi Nube", "Herramientas de gestión del taller"],
+    capacidades: ["Todo lo esencial de Emprendedor", "Contratos y documentos comerciales", "Ventas y seguimiento de pedidos", "Catálogo digital con imágenes y vídeos", "Mi Nube para archivos del taller", "AURUM Transfer para compartir archivos"],
     estilo: "base",
   },
   {
@@ -35,6 +40,7 @@ const planes: readonly PlanTarjeta[] = [
     nombre: "Profesional",
     descripcion: "Más capacidad y recursos para talleres que están creciendo.",
     beneficios: ["Todo lo incluido en Taller", "Mayor capacidad de catálogo", "Más espacio para guardar archivos", "Más carpetas en Mi Nube", "Mayor capacidad de operaciones comerciales"],
+    capacidades: ["Funciones del plan Taller", "Visualizador y peso 3D", "AURUM Render para materiales, gemas y escenas", "Órdenes de producción, trabajos y piezas", "Inventario, materiales y compras", "Procesos especializados: casting y corte láser", "Dominio propio desde este plan"],
     etiqueta: "Más popular",
     estilo: "destacado",
   },
@@ -43,6 +49,7 @@ const planes: readonly PlanTarjeta[] = [
     nombre: "Empresarial",
     descripcion: "Recursos ampliados para empresas, equipos y operaciones con varias sedes.",
     beneficios: ["Capacidades empresariales ampliadas", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio gratis para los primeros 10 clientes mientras mantengan activa su suscripción, sujeto a condiciones de configuración"],
+    capacidades: ["Funciones del plan Profesional", "Gestión de usuarios, roles y permisos", "Organización por áreas y sedes", "Seguimiento de producción y control de calidad", "Analítica e informes de operación", "Administración centralizada multi-sede", "Dominio incluido para los primeros 10 clientes, sujeto a condiciones"],
     etiqueta: "Para empresas",
     estilo: "empresarial",
   },
@@ -55,6 +62,19 @@ const precios = Object.fromEntries(PLANES_DE_PAGO.map((p) => [p.planId, p])) as 
 
 export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?: boolean }) {
   const [periodo, setPeriodo] = useState<Periodo>("mensual");
+  const [planDetalle, setPlanDetalle] = useState<PlanTarjeta | null>(null);
+  const { data: cuotasPlanes } = useQuery({
+    queryKey: ["capacidades-publicas-planes"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("aurum_plan_quotas").select("plan_id, carpetas_mi_nube_max, almacenamiento_mib, productos_catalogo_max");
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+  const formatoCantidad = (valor: number | null | undefined) => valor == null ? "Consultando" : valor < 0 ? "Sin límite" : String(valor);
+  const formatoAlmacenamiento = (valor: number | null | undefined) => valor == null ? "Consultando" : valor < 0 ? "Sin límite" : valor >= 1024 ? `${Number((valor / 1024).toFixed(2))} GB` : `${valor} MB`;
 
   return (
     <section aria-labelledby="planes-precios-aurum-title" className="relative isolate overflow-hidden bg-[#f7f8fa] px-5 py-14 text-[#17232d] sm:px-8 sm:py-16 lg:px-12">
@@ -83,7 +103,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
             const destacado = plan.estilo === "destacado";
             const empresarial = plan.estilo === "empresarial";
             return (
-              <article key={plan.id} className={`relative flex min-w-0 flex-col rounded-[24px] border p-6 shadow-[0_12px_36px_rgba(23,35,45,.06)] ${destacado ? "border-[#c5a45b] bg-[#1d394a] text-white ring-2 ring-[#c5a45b]/70" : empresarial ? "border-[#d8c58f] bg-gradient-to-b from-white to-[#fffdf7] text-[#17232d]" : "border-[#e2e5e7] bg-white text-[#17232d]"}`}>
+              <article key={plan.id} className={`group relative flex min-w-0 flex-col rounded-[24px] border p-6 shadow-[0_12px_36px_rgba(23,35,45,.06)] ${destacado ? "border-[#c5a45b] bg-[#1d394a] text-white ring-2 ring-[#c5a45b]/70" : empresarial ? "border-[#d8c58f] bg-gradient-to-b from-white to-[#fffdf7] text-[#17232d]" : "border-[#e2e5e7] bg-white text-[#17232d]"}`}>
                 {plan.etiqueta && <span className={`absolute -top-3 left-5 rounded-full px-3 py-1 text-[9px] font-extrabold uppercase tracking-[.13em] ${destacado ? "bg-[#d9ad24] text-[#30280f]" : empresarial ? "bg-[#17232d] text-[#e7cd82]" : "bg-[#079b78] text-white"}`}>{plan.etiqueta}</span>}
                 <div className="flex min-h-7 items-center justify-between gap-2">
                   <span className={`text-[10px] font-bold uppercase tracking-[.14em] ${destacado ? "text-[#d9c58a]" : empresarial ? "text-[#92733b]" : "text-[#75818a]"}`}>{plan.id === "emprendedor" ? "Para comenzar" : plan.id === "taller" ? "Para tu taller" : plan.id === "profesional" ? "Para crecer" : "Para organizaciones"}</span>
