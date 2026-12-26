@@ -173,6 +173,13 @@ function CatalogoPage() {
   const [imagenAEncuadrar, setImagenAEncuadrar] = useState<{ file: File; productoId: string } | null>(null);
   const [encuadreGuardando, setEncuadreGuardando] = useState(false);
   const puedeGestionar = Boolean(sesion?.esAdmin);
+  // El catálogo maestro siempre pertenece al participante FADILAB.
+  // Los dueños vinculados a varios participantes no deben depender del
+  // participante que useSesion haya seleccionado por orden alfabético.
+  const participanteFadilab = sesion?.participantes.find(
+    (item) => item.nombre.trim().toLocaleLowerCase("es") === "fadilab",
+  ) ?? null;
+  const puedeGestionarCategoriasMaestras = Boolean(puedeGestionar && participanteFadilab?.id);
 
   useEffect(() => {
     try {
@@ -655,7 +662,7 @@ function CatalogoPage() {
       <CatalogoModeloDialog open={editorAbierto} producto={modeloEditando} participanteId={sesion?.participante?.id ?? ""} categorias={categoriasDisponibles} initialImageUrl={imagenDesdeMiNube?.imagen_principal_url ?? null} initialName={imagenDesdeMiNube?.nombre ?? null} initialProject={proyectoDesdeMiNube ?? null} initialPdf={pdfDesdeMiNube ?? null} onClose={() => { sessionStorage.removeItem("mi-nube-catalogo-pendiente"); setEditorAbierto(false); setImagenDesdeMiNube(null); setProyectoDesdeMiNube(null); setPdfDesdeMiNube(null); }} onSaved={() => { sessionStorage.removeItem("mi-nube-catalogo-pendiente"); setImagenDesdeMiNube(null); setProyectoDesdeMiNube(null); setPdfDesdeMiNube(null); if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion.participante.id] }); }} />
       <AurumStoresSolicitudIntegracionDialog open={solicitudIntegracionAbierta} participanteId={sesion?.participante?.id ?? ""} onClose={() => setSolicitudIntegracionAbierta(false)} />
       <CatalogoConfiguracionDialog open={configAbierta} participanteId={sesion?.participante?.id ?? ""} initial={catalogoConfig} onClose={() => setConfigAbierta(false)} onSaved={() => { if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-config-publico", sesion.participante.id] }); }} />
-      <CatalogoCategoriasDialog open={categoriasAbierta && puedeGestionar} participanteId={sesion?.participante?.id ?? ""} canManageCategories={Boolean(puedeGestionar && sesion?.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab")} onClose={() => setCategoriasAbierta(false)} onChanged={() => { if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-categorias", sesion.participante.id] }); }} />
+      <CatalogoCategoriasDialog open={categoriasAbierta && puedeGestionar} participanteId={participanteFadilab?.id ?? sesion?.participante?.id ?? ""} canManageCategories={puedeGestionarCategoriasMaestras} onClose={() => setCategoriasAbierta(false)} onChanged={() => { if (participanteFadilab?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-categorias", participanteFadilab.id] }); }} />
       <CatalogoColeccionesDialog open={coleccionesAbierta} participanteId={sesion?.participante?.id ?? ""} productos={productoRows.map((p) => ({ id: p.id, nombre: p.nombre, codigo: p.codigo }))} onClose={() => setColeccionesAbierta(false)} onChanged={() => { if (sesion?.participante?.id) { void queryClient.invalidateQueries({ queryKey: ["catalogo-producto-colecciones", sesion.participante.id] }); void queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion.participante.id] }); } }} />
       <CatalogoQrCardDialog open={qrCardAbierta} onOpenChange={setQrCardAbierta} publicUrl={catalogoConfig?.slug ? window.location.origin + "/" + catalogoConfig.slug : ""} businessName={catalogoConfig?.nombre_publico || sesion?.participante?.nombre || "Nuestra joyería"} logoUrl={catalogoConfig?.logo_url ?? null} />
 
