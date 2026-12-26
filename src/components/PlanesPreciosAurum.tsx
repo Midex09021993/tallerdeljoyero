@@ -65,7 +65,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
   const { data: cuotasPlanes } = useQuery({
     queryKey: ["capacidades-publicas-planes"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("aurum_plan_quotas").select("plan_id, carpetas_mi_nube_max, almacenamiento_mib, productos_catalogo_max");
+      const { data, error } = await supabase.from("aurum_plan_quotas").select("plan_id, carpetas_mi_nube_max, productos_catalogo_max");
       if (error) throw error;
       return data ?? [];
     },
@@ -73,7 +73,6 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
     retry: false,
   });
   const formatoCantidad = (valor: number | null | undefined) => valor == null ? "Consultando" : valor < 0 ? "Sin límite" : String(valor);
-  const formatoAlmacenamiento = (valor: number | null | undefined) => valor == null ? "Consultando" : valor < 0 ? "Sin límite" : valor >= 1024 ? `${Number((valor / 1024).toFixed(2))} GB` : `${valor} MB`;
 
   return (
     <section aria-labelledby="planes-precios-aurum-title" className="relative isolate overflow-hidden bg-[#f7f8fa] px-5 py-14 text-[#17232d] sm:px-8 sm:py-16 lg:px-12">
@@ -132,7 +131,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                   const cuadros = [
                     { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
                     { etiqueta: "Operaciones / mes", valor: formatoCantidad(operacionesPorMes[plan.id]) },
-                    { etiqueta: "Capacidad incluida en AURUM LAB", valor: formatoAlmacenamiento(cuota?.almacenamiento_mib) },
+                    { etiqueta: "Capacidad incluida en AURUM LAB", valor: "Incluida" },
                     { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
                   ];
                   return (
