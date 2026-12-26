@@ -5,8 +5,8 @@ import { PlanesPreciosAurum } from "@/components/PlanesPreciosAurum";
 const faqs = [
   { q: "¿Necesito tener una página web para usar AURUM CATÁLOGO?", a: "No. Puedes comenzar con el catálogo público alojado en AURUM LAB y compartir su enlace con tus clientes." },
   { q: "¿Puedo compartir mi catálogo por WhatsApp?", a: "Sí. El catálogo público permite compartir el enlace y recibir consultas de clientes por los canales de contacto configurados." },
-  { q: "¿En qué planes está incluido el catálogo?", a: "El catálogo público está disponible en los planes Emprendedor, Taller y Profesional." },
-  { q: "¿Puedo integrar el catálogo en mi página actual?", a: "Sí. Puedes solicitar la instalación desde Catálogo si tienes el plan Taller (US$9/mes) o Profesional (US$24/mes). La configuración inicial cuesta US$35, en un solo pago. AURUM LAB revisará tu web, coordinará los accesos técnicos necesarios y realizará la instalación y las pruebas contigo. La fecha de entrega se confirma después de revisar el sitio." },
+  { q: "¿En qué planes está incluido el catálogo?", a: "AURUM CATÁLOGO está incluido en todos los planes: Emprendedor, Taller, Profesional y Empresarial. Lo que cambia entre planes es la cantidad de productos que puedes publicar y las modalidades disponibles, como el uso de un dominio propio." },
+  { q: "¿Puedo integrar el catálogo en mi página actual?", a: "Sí. Puedes solicitar la integración desde Catálogo si tienes el plan Taller, Profesional o Empresarial. La configuración inicial cuesta US$35, en un solo pago. AURUM LAB revisará tu web, coordinará los accesos técnicos necesarios y realizará la instalación y las pruebas contigo. La fecha de entrega se confirma después de revisar el sitio." },
   { q: "¿Puedo solicitar mi dominio a AURUM LAB?", a: "Sí. Desde Profesional puedes solicitar que AURUM LAB gestione el registro y la conexión de un dominio. Te informaremos previamente la disponibilidad, el precio anual y las condiciones de renovación. Durante el servicio, el dominio se registra a nombre de AURUM LAB. Si más adelante cancelas tu plan, puedes solicitar su entrega y transferencia para continuar utilizándolo por tu cuenta, sujeto a los requisitos técnicos y del registrador. También puedes contratarlo directamente con otro proveedor y pedirnos la conexión técnica." },
   { q: "¿El catálogo permite cobrar online?", a: "La disponibilidad de un catálogo público no implica que los pagos online estén habilitados. Consulta las funciones vigentes antes de ofrecer medios de pago." },
 ];
@@ -88,7 +88,7 @@ function AurumStoresPage() {
                 Conocer modalidades
               </a>
             </div>
-            <p className="mt-4 text-xs leading-5 text-slate-300">Catálogo público disponible en Emprendedor, Taller y Profesional.</p>
+            <p className="mt-4 text-xs leading-5 text-slate-300">AURUM CATÁLOGO está incluido en los cuatro planes. Cada plan tiene un límite de productos publicables; el dominio propio está disponible desde Profesional.</p>
           </div>
         </div>
       </section>
@@ -122,7 +122,7 @@ function AurumStoresPage() {
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Actualiza tu catálogo desde un solo lugar.</li>
               </ul>
               <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#293B4A]/[0.08] pt-5">
-                <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-semibold text-[#687887]">Planes</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Emprendedor</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Taller</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Profesional</span></div>
+                <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-semibold text-[#687887]">Planes</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Emprendedor</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Taller</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Profesional</span><span className="rounded-full bg-[#E8F5EE] px-3 py-1.5 font-bold text-[#18794e]">Empresarial</span></div>
                 <Link to="/auth" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#182838] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#293B4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5] focus-visible:ring-offset-2">Crear mi catálogo <ArrowRight className="size-4" aria-hidden="true" /></Link>
               </div>
             </article>
@@ -192,10 +192,10 @@ function AurumStoresPage() {
         </div>
         <div className="mt-10 rounded-2xl border border-[#C5A36B]/40 bg-[#F0E8DA] p-5 text-sm leading-6 text-[#293B4A] sm:p-6">
           <strong className="block text-[#182838]">Información importante</strong>
-          El catálogo alojado en AURUM LAB está disponible en Emprendedor, Taller, Profesional y Empresarial. La integración dentro de una web existente está disponible en Taller, Profesional y Empresarial y tiene un costo de instalación de US$35 por única vez. El dominio propio está disponible desde Profesional (US$24/mes); ese importe corresponde al plan, no a un cargo adicional por el dominio. Para conectar el dominio, AURUM LAB cobra US$35 por la configuración inicial, una sola vez. Puedes solicitar que AURUM LAB gestione el registro y la renovación anual del dominio, con precio informado antes de contratar. Durante el servicio, el registro estará a nombre de AURUM LAB; si finalizas el servicio, podrás solicitar la entrega y transferencia, sujeta a los requisitos del registrador. También puedes contratar el dominio por tu cuenta con otro proveedor. La activación requiere solicitud y validación técnica. La publicación del catálogo no habilita pagos online.
+          AURUM CATÁLOGO está incluido en los cuatro planes: Emprendedor, Taller, Profesional y Empresarial. Cada plan tiene un límite de productos publicables según sus capacidades. La integración dentro de una web existente está disponible en Taller, Profesional y Empresarial y tiene un costo de instalación de US$35 por única vez. El dominio propio está disponible desde Profesional (US$24/mes); ese importe corresponde al plan, no a un cargo adicional por el dominio. Para conectar el dominio, AURUM LAB cobra US$35 por la configuración inicial, una sola vez. Puedes solicitar que AURUM LAB gestione el registro y la renovación anual del dominio, con precio informado antes de contratar. Durante el servicio, el registro estará a nombre de AURUM LAB; si finalizas el servicio, podrás solicitar la entrega y transferencia, sujeta a los requisitos del registrador. También puedes contratar el dominio por tu cuenta con otro proveedor. La activación requiere solicitud y validación técnica. La publicación del catálogo no habilita pagos online.
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#293B4A]/[0.11] pt-8">
-          <div><h2 className="text-xl font-extrabold">Empieza con tu catálogo digital.</h2><p className="mt-1 text-sm text-[#687887]">Catálogo alojado en AURUM LAB disponible desde el plan Emprendedor.</p></div>
+          <div><h2 className="text-xl font-extrabold">Empieza con tu catálogo digital.</h2><p className="mt-1 text-sm text-[#687887]">AURUM CATÁLOGO está incluido en todos los planes, con límites de publicación según el plan. Puedes comenzar sin dominio propio y solicitar uno desde Profesional.</p></div>
           <Link to="/auth" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#182838] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#293B4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5] focus-visible:ring-offset-2">Acceder a AURUM LAB <ArrowRight className="size-4" aria-hidden="true" /></Link>
         </div>
       </section>
