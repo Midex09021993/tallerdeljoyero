@@ -46,14 +46,14 @@ function loadMapLibre(): Promise<MapLibreNamespace> {
       stylesheet = document.createElement("link");
       stylesheet.rel = "stylesheet";
       stylesheet.href = MAPLIBRE_CSS;
-      stylesheet.dataset.aurumMaplibre = "true";
+      stylesheet.dataset["aurumMaplibre"] = "true";
       document.head.appendChild(stylesheet);
     }
 
     const script = document.createElement("script");
     script.src = MAPLIBRE_JS;
     script.async = true;
-    script.dataset.aurumMaplibre = "true";
+    script.dataset["aurumMaplibre"] = "true";
     script.onload = () => {
       if (window.maplibregl) resolve(window.maplibregl);
       else reject(new Error("MapLibre GL JS no quedó disponible."));
@@ -69,7 +69,7 @@ type CatalogoMapLibreProps = {
   latitud: number;
   longitud: number;
   nombre: string;
-  direccion?: string | null;
+  direccion?: string | null | undefined;
   className?: string;
 };
 
