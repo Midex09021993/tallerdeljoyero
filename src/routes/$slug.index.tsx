@@ -1,7 +1,7 @@
 import { catalogUrl } from "@/lib/catalogo-dominios";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, Heart, HeartHandshake, MessageCircle, Star, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin, CalendarDays, Store, Video } from "lucide-react";
+import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, Heart, HeartHandshake, MessageCircle, Star, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin, CalendarDays, Store, Video, Gift, Wrench } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
@@ -1391,23 +1391,35 @@ function CatalogoPublicoPage() {
                 </div>
                 {pasoCita === 1 ? (
                   <div>
-                    <h3 className="font-display text-2xl sm:text-3xl">Elige tu experiencia</h3>
-                    <p className="mt-1 text-sm text-[#777168]">¿Cómo prefieres conversar con nuestro equipo?</p>
-                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                      {([{ value: "presencial", title: "Visita en tienda", detail: "Descubre las piezas en persona.", icon: Store }, { value: "virtual", title: "Asesoría virtual", detail: "Conecta con un especialista.", icon: Video }] as const).map((opcion) => {
+                    <h3 className="font-display text-2xl sm:text-3xl">Elige el tipo de cita</h3>
+                    <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
+                      {([{ value: "presencial", title: "Visita en tienda", detail: "Vive la experiencia en nuestra joyería.", icon: Store }, { value: "virtual", title: "Asesoría virtual", detail: "Conéctate con un especialista desde donde estés.", icon: Video }] as const).map((opcion) => {
                         const Icono = opcion.icon;
                         const activo = tipoCita === opcion.value;
-                        return <button key={opcion.value} type="button" onClick={() => setTipoCita(opcion.value)} aria-pressed={activo} className={"flex min-h-28 items-start gap-3 rounded-2xl border p-4 text-left transition " + (activo ? "border-[#a8874e] bg-[#f5f0e5] shadow-[0_0_0_1px_rgba(168,135,78,.18)]" : "border-[#e5dfd5] bg-white hover:border-[#c9b58f]")}>
-                          <Icono className="mt-0.5 size-6 shrink-0 text-[#9a7840]" />
-                          <span className="min-w-0 flex-1"><span className="block font-display text-xl">{opcion.title}</span><span className="mt-1 block text-xs leading-5 text-[#777168]">{opcion.detail}</span></span>
-                          <span className={"grid size-5 shrink-0 place-items-center rounded-full border " + (activo ? "border-[#a8874e] bg-[#a8874e] text-white" : "border-[#cfc8bc]")} aria-hidden="true">{activo ? "✓" : ""}</span>
+                        return <button key={opcion.value} type="button" onClick={() => setTipoCita(opcion.value)} aria-pressed={activo} className={"relative flex min-h-[126px] flex-col items-start rounded-2xl border p-3 text-left transition-all duration-200 sm:min-h-[142px] sm:p-4 " + (activo ? "border-[#ad9058] bg-[#f7f0e2] shadow-[0_5px_18px_rgba(133,105,57,.10)]" : "border-[#e6e0d6] bg-white/75 hover:border-[#c9b58f] hover:bg-white")}>
+                          <span className="flex w-full items-center justify-between">
+                            <Icono className="size-6 text-[#9a7840] sm:size-7" strokeWidth={1.5} />
+                            <span className={"grid size-[18px] place-items-center rounded-full border " + (activo ? "border-[#a8874e] bg-[#a8874e] text-white" : "border-[#cfc8bc] bg-transparent")}>{activo ? <span className="text-[11px] leading-none">✓</span> : null}</span>
+                          </span>
+                          <span className="mt-2 font-display text-[17px] leading-tight text-[#302b24] sm:text-xl">{opcion.title}</span>
+                          <span className="mt-1 text-[11px] leading-[1.35] text-[#777168] sm:text-xs">{opcion.detail}</span>
                         </button>;
                       })}
                     </div>
-                    <label className="mt-6 block text-xs font-semibold text-[#514a40]">¿Qué te gustaría descubrir?</label>
-                    <select value={motivoCita} onChange={(event) => setMotivoCita(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-[#e0d9ce] bg-white px-3 text-sm outline-none transition focus:border-[#a8874e] focus:ring-2 focus:ring-[#a8874e]/15">
-                      <option>Conocer anillos y alianzas</option><option>Explorar joyas especiales</option><option>Elegir un regalo</option><option>Diseñar una joya personalizada</option><option>Consultar cuidado o reparación</option><option>Otro motivo</option>
-                    </select>
+                    <div className="mt-5">
+                      <h4 className="font-display text-xl sm:text-2xl">¿Qué te gustaría descubrir?</h4>
+                      <div className="mt-3 grid grid-cols-2 gap-2.5">
+                        {([{ value: "Conocer anillos y alianzas", title: "Anillos y alianzas", icon: Gem }, { value: "Explorar joyas especiales", title: "Joyas especiales", icon: Sparkles }, { value: "Elegir un regalo", title: "Regalos", icon: Gift }, { value: "Consultar cuidado o reparación", title: "Cuidado y reparación", icon: Wrench }] as const).map((opcion) => {
+                          const Icono = opcion.icon;
+                          const activo = motivoCita === opcion.value;
+                          return <button key={opcion.value} type="button" onClick={() => setMotivoCita(opcion.value)} aria-pressed={activo} className={"flex min-h-[48px] items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all sm:min-h-[54px] sm:gap-3 sm:px-3 " + (activo ? "border-[#ad9058] bg-[#f7f0e2] shadow-[0_3px_12px_rgba(133,105,57,.08)]" : "border-[#e6e0d6] bg-white/75 hover:border-[#c9b58f] hover:bg-white")}>
+                            <Icono className="size-5 shrink-0 text-[#9a7840]" strokeWidth={1.5} />
+                            <span className="min-w-0 flex-1 font-display text-[13px] leading-tight text-[#302b24] sm:text-[15px]">{opcion.title}</span>
+                            <span className={"grid size-4 shrink-0 place-items-center rounded-full border " + (activo ? "border-[#a8874e] bg-[#a8874e] text-white" : "border-[#cfc8bc]")}>{activo ? <span className="text-[9px] leading-none">✓</span> : null}</span>
+                          </button>;
+                        })}
+                      </div>
+                    </div>
                   </div>
                 ) : null}
                 {pasoCita === 2 ? (
@@ -1441,9 +1453,9 @@ function CatalogoPublicoPage() {
                     {!enlaceSolicitud ? <p className="mt-4 rounded-xl bg-[#f8eee8] p-3 text-xs leading-5 text-[#8a4b35]">Esta joyería todavía no tiene un WhatsApp configurado en su catálogo. Puedes volver al catálogo y utilizar sus datos de contacto.</p> : null}
                   </div>
                 ) : null}
-                <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#e8e1d6] pt-5">
-                  {pasoCita > 1 ? <button type="button" onClick={() => setPasoCita((paso) => Math.max(1, paso - 1))} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#6b6255] hover:bg-[#f1eee8]"><ChevronLeft className="size-4" /> Atrás</button> : <span className="text-[10px] text-[#948b7d]">Experiencia privada · Atención personalizada</span>}
-                  {pasoCita < 4 ? <button type="button" disabled={!puedeContinuar} onClick={() => setPasoCita((paso) => Math.min(4, paso + 1))} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#a8874e] px-6 text-xs font-bold tracking-[.12em] text-white shadow-[0_8px_20px_rgba(168,135,78,.2)] transition hover:bg-[#8e703d] disabled:cursor-not-allowed disabled:opacity-40">CONTINUAR <ArrowRight className="size-4" /></button> : enlaceSolicitud ? <a href={enlaceSolicitud} target="_blank" rel="noopener noreferrer" onClick={() => setReservaCitaAbierta(false)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#a8874e] px-5 text-xs font-bold tracking-[.08em] text-white shadow-[0_8px_20px_rgba(168,135,78,.2)] transition hover:bg-[#8e703d]"><MessageCircle className="size-4" /> ENVIAR SOLICITUD</a> : <button type="button" onClick={() => setReservaCitaAbierta(false)} className="min-h-12 rounded-full bg-[#a8874e] px-6 text-xs font-bold text-white">CERRAR</button>}
+                <div className={"mt-6 flex gap-3 border-t border-[#e8e1d6] pt-4 " + (pasoCita === 1 ? "flex-col" : "items-center justify-between")}>
+                  {pasoCita > 1 ? <button type="button" onClick={() => setPasoCita((paso) => Math.max(1, paso - 1))} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#6b6255] hover:bg-[#f1eee8]"><ChevronLeft className="size-4" /> Atrás</button> : null}
+                  {pasoCita < 4 ? <button type="button" disabled={!puedeContinuar} onClick={() => setPasoCita((paso) => Math.min(4, paso + 1))} className={"inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#b99a5d] via-[#a8874e] to-[#98783f] px-6 text-xs font-bold tracking-[.14em] text-white shadow-[0_7px_18px_rgba(168,135,78,.22)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40 " + (pasoCita === 1 ? "w-full" : "min-w-[160px]")}>CONTINUAR <ArrowRight className="size-4" /></button> : enlaceSolicitud ? <a href={enlaceSolicitud} target="_blank" rel="noopener noreferrer" onClick={() => setReservaCitaAbierta(false)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#b99a5d] via-[#a8874e] to-[#98783f] px-5 text-xs font-bold tracking-[.08em] text-white shadow-[0_7px_18px_rgba(168,135,78,.22)] transition hover:brightness-105"><MessageCircle className="size-4" /> ENVIAR SOLICITUD</a> : <button type="button" onClick={() => setReservaCitaAbierta(false)} className="min-h-12 rounded-full bg-[#a8874e] px-6 text-xs font-bold text-white">CERRAR</button>}
                 </div>
               </div>
             </section>
