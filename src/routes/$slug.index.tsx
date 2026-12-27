@@ -1580,12 +1580,12 @@ function CatalogoPublicoPage() {
                         height={920}
                         quality={78}
                         responsive
-                        fit="cover"
+                        fit="contain"
                         sizes="(max-width: 768px) 90vw, 460px"
                         loading={Math.abs(renderIndex - indiceCategoriaActiva) <= 2 ? "eager" : "lazy"}
                         fetchPriority={renderIndex === indiceCategoriaActiva ? "high" : "auto"}
                         decoding="async"
-                        className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]"
+                        className="size-full object-contain object-center p-4 transition-transform duration-700 group-hover:scale-[1.025]"
                         style={{ objectPosition: "50% 50%" }}
                       />
                     ) : <div className="grid size-full place-items-center"><Gem className="size-14 text-[#b89a5b]" /></div>}
