@@ -1679,6 +1679,29 @@ function MiNubePage() {
     }
   };
 
+  const prepararParaVoxelDance = async (archivo: ArchivoNube) => {
+    if (archivo.origen !== "supabase") {
+      toast.error("Descarga este modelo desde Mi Nube antes de prepararlo para VoxelDance.");
+      return;
+    }
+    try {
+      const nombre = nombreVisible(archivo.nombre);
+      const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60, { download: nombre });
+      if (error || !data?.signedUrl) throw error ?? new Error("No se pudo preparar el modelo para VoxelDance.");
+      const enlace = document.createElement("a");
+      enlace.href = data.signedUrl;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      enlace.download = nombre;
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      toast.success("Modelo preparado. Ahora impórtalo en VoxelDance Tango 4.0.");
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "No se pudo preparar el modelo para VoxelDance.");
+    }
+  };
+
   const abrirArchivo = async (archivo: ArchivoNube) => {
     if (archivo.origen === "nas") {
       try {
@@ -2282,6 +2305,11 @@ function MiNubePage() {
                               <div className="min-w-0 flex-1"><p className="text-sm font-semibold leading-5">{etiquetaTipoArchivo(archivo.nombre)}</p><p className="mt-0.5 text-[11px] text-muted-foreground">{etiquetaTamano(archivo.bytes)}</p><span className={`mt-2 inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold ${archivo.origen === "nas" ? "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"}`}><CheckCircle2 className="size-3" /> {archivo.origen === "nas" ? "NAS · Nextcloud" : "Supabase Storage"}</span></div>
                             </div>
                             <div className="mt-3 flex flex-wrap gap-1.5">
+                              {archivo.origen === "supabase" && [".stl", ".3mf", ".obj"].some((ext) => archivo.nombre.toLowerCase().endsWith(ext)) && (
+                                <button type="button" onClick={() => void prepararParaVoxelDance(archivo)} className="rounded-lg border border-[#c5a15d]/60 bg-[#c5a15d]/10 px-2.5 py-1.5 text-[11px] font-semibold text-foreground hover:bg-[#c5a15d]/20">
+                                  Preparar para VoxelDance
+                                </button>
+                              )}
                               {archivo.nombre.toLowerCase().endsWith(".stl") && (
                                 <button type="button" onClick={async () => {
                                   const { data, error: urlError } = await supabase.storage.from(BUCKET).createSignedUrl(archivo.ruta, 60 * 10);
