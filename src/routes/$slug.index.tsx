@@ -1483,7 +1483,7 @@ function CatalogoPublicoPage() {
               <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-[#625b54] sm:text-base">{config.descripcion_publica?.trim() || "Explora los modelos publicados por " + config.nombre_publico + " y solicita una propuesta personalizada directamente con el taller."}</p>
             </div>
             <div className="group relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-[26px] border border-white/70 bg-[radial-gradient(ellipse_at_50%_42%,#ffffff_0%,#fffdfa_54%,#eee7dc_100%)] shadow-[0_24px_70px_-30px_rgba(39,30,19,0.35)] sm:rounded-[32px]">
-              {destacado?.imagen ? <CatalogoStorageImage draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={destacado.imagen} alt={destacado.nombre} width={1200} height={900} quality={76} loading="eager" fetchPriority="high" decoding="async" className="size-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.02]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_35%,rgba(180,145,75,.28),transparent_55%)]"><Sparkles className="size-12 text-[#8a6b36]" /></div>}
+              {destacado?.imagen ? <CatalogoStorageImage draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={destacado.imagen} alt={destacado.nombre} width={1200} height={900} quality={76} responsive sizes="(max-width: 768px) 100vw, 50vw" loading="eager" fetchPriority="high" decoding="async" className="size-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.02]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_35%,rgba(180,145,75,.28),transparent_55%)]"><Sparkles className="size-12 text-[#8a6b36]" /></div>}
             </div>
           </div>
         )}
@@ -1519,7 +1519,7 @@ function CatalogoPublicoPage() {
                     className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#f7f4ef] focus-visible:bg-[#f7f4ef] focus-visible:outline-none"
                   >
                     <span className="size-11 shrink-0 overflow-hidden rounded-lg bg-[#f7f4ef]">
-                      {producto.imagen ? <CatalogoStorageImage src={producto.imagen} alt={producto.nombre} width={88} height={88} loading="lazy" decoding="async" fetchPriority="low" className="size-full object-contain p-1" quality={68} /> : <Gem className="m-3 size-5 text-[#a48750]" />}
+                      {producto.imagen ? <CatalogoStorageImage src={producto.imagen} alt={producto.nombre} width={64} height={64} loading="lazy" decoding="async" fetchPriority="low" className="size-full object-contain p-1" quality={68} /> : <Gem className="m-3 size-5 text-[#a48750]" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-semibold text-[#29251f]">{producto.nombre}</span>
