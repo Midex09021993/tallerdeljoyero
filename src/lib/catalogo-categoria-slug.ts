@@ -14,8 +14,8 @@ export function normalizarSlugCategoria(value: string) {
 export function nombreCategoriaPublica(value: string) {
   const slug = normalizarBase(value);
   if (slug === "plseras") return "Pulseras";
-  // Corrige el nombre legado de esta categoría sin alterar su slug ni sus rutas.
-  if (slug === "co-raices-colombiana") return "Raíces Colombianas";
+  // Normaliza las variantes históricas de esta categoría sin alterar sus slugs ni rutas.
+  if (slug.startsWith("co-raices-colombian")) return "Raíces Colombianas";
   return value;
 }
 
