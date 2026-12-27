@@ -663,8 +663,8 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
             <label className="grid gap-1.5 text-xs font-semibold">Disponibilidad<select value={form.disponibilidad} onChange={e => setForm(v => ({ ...v, disponibilidad: e.target.value }))} className={input}><option>Consultar</option><option>Disponible</option><option>A pedido</option><option>No disponible</option></select></label>
             <label className="grid gap-1.5 text-xs font-semibold">Fabricación (días)<input type="number" min="1" step="1" value={form.tiempo_fabricacion_dias} onChange={e => setForm(v => ({ ...v, tiempo_fabricacion_dias: e.target.value }))} className={input} placeholder="7" /></label>
             <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Ficha técnica externa (URL)<input type="url" value={form.ficha_tecnica_url} onChange={e => setForm(v => ({ ...v, ficha_tecnica_url: e.target.value }))} className={input} placeholder="https://..." /></label>
+            <label className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 text-xs sm:col-span-2"><input type="checkbox" checked={form.mostrar_ficha_tecnica} onChange={e => setForm(v => ({ ...v, mostrar_ficha_tecnica: e.target.checked }))} /> Mostrar ficha técnica pública</label>
           </section>
-          <label className="flex items-center gap-3 rounded-xl border border-border p-3 text-xs"><input type="checkbox" checked={form.mostrar_precio} onChange={e => setForm(v => ({ ...v, mostrar_precio: e.target.checked }))} /> Mostrar precio en el catálogo público</label>
 
           <section className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-gold">Comercial</p></div>
@@ -690,6 +690,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
                 <button type="button" disabled={precioCalculado === null || !Number.isFinite(precioCalculado) || costoBase <= 0} onClick={() => setForm(v => ({ ...v, precio_desde: precioCalculado!.toFixed(2) }))} className="mt-3 w-full rounded-xl bg-gold px-4 py-2.5 text-xs font-semibold text-gold-foreground disabled:cursor-not-allowed disabled:opacity-50">Usar precio calculado</button>
               </div>
             </div>
+            <label className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 text-xs sm:col-span-2"><input type="checkbox" checked={form.mostrar_precio} onChange={e => setForm(v => ({ ...v, mostrar_precio: e.target.checked }))} /> Mostrar precio en el catálogo público</label>
           </section>
 
           <section className="grid gap-3 rounded-2xl border border-gold/30 bg-gold/5 p-4">
@@ -765,7 +766,6 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
               <textarea id="catalogo-descripcion-publica" rows={4} value={form.descripcion} onChange={e => setForm(v => ({ ...v, descripcion: e.target.value }))} className="rounded-xl border border-border bg-background px-3 py-3 text-sm font-normal outline-none focus:border-gold/40" placeholder="Describe la pieza para tus clientes o genera una propuesta con IA a partir de la imagen principal." />
               <p className="text-[11px] font-normal text-muted-foreground">La IA combina lo visible en la imagen con los datos técnicos disponibles. Puedes editar el texto; nada se publica hasta que guardes la ficha.</p>
             </div>
-            <label className="flex items-center gap-3 rounded-xl border border-border p-3 text-xs sm:col-span-2"><input type="checkbox" checked={form.mostrar_ficha_tecnica} onChange={e => setForm(v => ({ ...v, mostrar_ficha_tecnica: e.target.checked }))} /> Mostrar ficha técnica pública</label>
             <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Notas internas<textarea rows={3} value={form.notas_internas} onChange={e => setForm(v => ({ ...v, notas_internas: e.target.value }))} className="rounded-xl border border-border bg-background px-3 py-3 text-sm font-normal outline-none focus:border-gold/40" placeholder="Información interna que nunca se publica." /></label>
           </section>
 
