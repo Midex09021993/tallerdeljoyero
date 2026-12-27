@@ -75,6 +75,7 @@ function CategoriaPublicaPage() {
     staleTime: 60_000,
   });
   const identidadVisual = colorTitulosRows[0];
+  const colorFondoProductos = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo_productos ?? "") ? identidadVisual?.color_fondo_productos ?? "#FFFFFF" : "#FFFFFF";
   const colorFondo = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo ?? "") ? identidadVisual?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_acento ?? "") ? identidadVisual?.color_acento ?? "#668A9C" : "#668A9C";
   const config = rows[0];
