@@ -1230,6 +1230,25 @@ function CatalogoPublicoPage() {
     );
   }
 
+  if (plantillaActiva.id === "signature") {
+    return (
+      <CatalogoSignature
+        config={config}
+        productos={productosFiltrados}
+        productosDestacados={productos.filter((producto) => producto.destacado).slice(0, 4)}
+        colecciones={colecciones}
+        imagenPortada={imagenPortadaActiva}
+        busqueda={busqueda}
+        onBusquedaChange={setBusqueda}
+        cantidadCarrito={cantidadCarrito}
+        onAbrirCarrito={() => setCarritoAbierto(true)}
+        onAbrirCompartir={() => setCompartirAbierto(true)}
+        whatsappHref={whatsappHref}
+        urlCatalogo={urlCatalogo}
+      />
+    );
+  }
+
   return (
     <main data-catalogo-plantilla={plantillaActiva.id} className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
       {plantillaActiva.id === "signature" ? (
@@ -2008,4 +2027,156 @@ function EstadoCatalogo({ titulo, texto }: { titulo: string; texto: string }) {
 
 function Feature({ icon: Icon, title, text }: { icon: typeof Box; title: string; text: string }) {
   return <div><Icon className="size-5 text-[#8a6b36]" /><h3 className="mt-3 font-semibold">{title}</h3><p className="mt-1 text-sm leading-6 text-[#746b62]">{text}</p></div>;
+}
+
+
+function CatalogoSignature({
+  config,
+  productos,
+  productosDestacados,
+  colecciones,
+  imagenPortada,
+  busqueda,
+  onBusquedaChange,
+  cantidadCarrito,
+  onAbrirCarrito,
+  onAbrirCompartir,
+  whatsappHref,
+  urlCatalogo,
+}: {
+  config: CatalogoRow;
+  productos: Producto[];
+  productosDestacados: Producto[];
+  colecciones: readonly (readonly [string, string, string | null])[];
+  imagenPortada: string | null;
+  busqueda: string;
+  onBusquedaChange: (value: string) => void;
+  cantidadCarrito: number;
+  onAbrirCarrito: () => void;
+  onAbrirCompartir: () => void;
+  whatsappHref: string | null;
+  urlCatalogo: string;
+}) {
+  const coleccionPrincipal = colecciones.slice(0, 5);
+  const destacados = productosDestacados.length ? productosDestacados : productos.slice(0, 4);
+  return (
+    <main data-catalogo-plantilla="signature" className="aurum-signature min-h-screen overflow-hidden bg-[#faf7f2] text-[#29251f]">
+      <style>{\`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+        .aurum-signature{font-family:'DM Sans',Arial,sans-serif}
+        .aurum-signature .signature-display{font-family:'Cormorant Garamond',Georgia,serif}
+        .aurum-signature .signature-kicker{letter-spacing:.24em}
+        .aurum-signature .signature-link{position:relative}
+        .aurum-signature .signature-link:after{content:'';position:absolute;left:0;right:100%;bottom:-5px;height:1px;background:#a8874e;transition:right .25s ease}
+        .aurum-signature .signature-link:hover:after{right:0}
+        .aurum-signature .signature-product img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+        .aurum-signature .signature-product:hover img{transform:scale(1.045)}
+        .aurum-signature a:focus-visible,.aurum-signature button:focus-visible,.aurum-signature input:focus-visible{outline:2px solid #a8874e;outline-offset:4px}
+        @media(prefers-reduced-motion:reduce){.aurum-signature *{scroll-behavior:auto!important;transition:none!important}}
+      \`}</style>
+      <div className="border-b border-[#e8dfd3] bg-[#29251f] px-4 py-2 text-center text-[9px] font-medium uppercase tracking-[.2em] text-[#f5ead8] sm:text-[10px]">
+        Una selección especial · Descubre el universo de {config.nombre_publico}
+      </div>
+      <header className="relative z-20 border-b border-[#e8dfd3] bg-[#faf7f2]">
+        <div className="mx-auto flex min-h-[76px] max-w-[1500px] items-center justify-between gap-4 px-5 sm:px-9 lg:min-h-[92px]">
+          <a href="#signature-inicio" className="flex min-w-0 items-center gap-3">
+            {config.logo_url ? <CatalogoStorageImage src={config.logo_url} alt={config.nombre_publico} width={150} height={110} fit="contain" className="h-11 w-12 shrink-0 object-contain sm:h-14 sm:w-16" /> : <span className="signature-display text-2xl tracking-[.08em] sm:text-3xl">{config.nombre_publico}</span>}
+            {config.logo_url ? <span className="signature-display truncate text-xl tracking-[.08em] sm:text-2xl">{config.nombre_publico}</span> : null}
+          </a>
+          <nav className="hidden items-center gap-8 text-[10px] font-semibold uppercase tracking-[.16em] text-[#5e574e] lg:flex" aria-label="Navegación principal">
+            <a className="signature-link" href="#signature-colecciones">Colecciones</a>
+            <a className="signature-link" href="#signature-destacados">Piezas destacadas</a>
+            <a className="signature-link" href="#signature-historia">Nuestra esencia</a>
+          </nav>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <button type="button" onClick={onAbrirCompartir} aria-label="Compartir catálogo" className="grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><Share2 className="size-4" /></button>
+            <button type="button" onClick={onAbrirCarrito} aria-label={"Abrir carrito, " + cantidadCarrito + " artículos"} className="relative grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><ShoppingBag className="size-4" />{cantidadCarrito > 0 ? <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#a8874e] px-1 text-[10px] font-semibold text-white">{cantidadCarrito}</span> : null}</button>
+          </div>
+        </div>
+      </header>
+
+      <section id="signature-inicio" className="relative isolate min-h-[590px] overflow-hidden bg-[#e9e0d3] sm:min-h-[650px] lg:min-h-[min(760px,78vw)]">
+        {imagenPortada ? <CatalogoStorageImage src={imagenPortada} alt={"Colección de " + config.nombre_publico} width={2200} height={1400} responsive sizes="100vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1800} height={1300} responsive sizes="100vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_42%,#fffdf8_0%,#e9e0d3_58%,#d9cbb8_100%)]" />}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#17130f]/65 via-[#17130f]/25 to-transparent" />
+        <div className="relative mx-auto flex min-h-[590px] max-w-[1500px] items-end px-6 pb-24 pt-24 sm:min-h-[650px] sm:px-12 sm:pb-28 lg:min-h-[min(760px,78vw)] lg:items-center lg:px-20">
+          <div className="max-w-[650px] text-white">
+            <p className="signature-kicker text-[9px] font-semibold uppercase text-[#f0d9a9] sm:text-[11px]">{config.texto_superior_portada?.trim() || "AURUM SIGNATURE · FINE JEWELRY"}</p>
+            <h1 className="signature-display mt-5 text-5xl font-medium leading-[.96] sm:text-7xl lg:text-[clamp(4.5rem,7vw,7.5rem)]">{config.frase_portada?.trim() || "El brillo de lo extraordinario."}</h1>
+            <p className="mt-6 max-w-lg text-sm leading-7 text-white/85 sm:text-base">{config.descripcion_publica?.trim() || "Piezas que celebran tu esencia. Descubre una selección creada para acompañar los momentos que merecen permanecer."}</p>
+            <a href="#signature-destacados" className="mt-8 inline-flex min-h-12 items-center gap-8 border border-[#e7d5b2] px-6 text-[10px] font-semibold uppercase tracking-[.18em] text-white transition hover:bg-[#a8874e]">Descubrir colección <ArrowRight className="size-4" /></a>
+          </div>
+        </div>
+        <div className="absolute bottom-0 right-0 hidden w-[36%] border-l border-t border-white/30 bg-[#f8f4ed]/90 px-8 py-5 backdrop-blur-md lg:block">
+          <p className="signature-kicker text-[9px] uppercase text-[#9a7840]">La belleza está en los detalles</p>
+          <p className="signature-display mt-1 text-2xl text-[#342d24]">Diseño para llevar siempre.</p>
+        </div>
+      </section>
+
+      <section className="border-b border-[#e8dfd3] bg-[#f4efe7] px-5 py-5 sm:px-9">
+        <form role="search" aria-label="Buscar joyas" onSubmit={(event) => { event.preventDefault(); document.getElementById("signature-destacados")?.scrollIntoView({ behavior: "smooth" }); }} className="mx-auto flex max-w-2xl items-center gap-3 border-b border-[#b8a88f] py-3">
+          <Search className="size-4 shrink-0 text-[#927849]" />
+          <input type="search" value={busqueda} onChange={(event) => onBusquedaChange(event.target.value)} placeholder="Buscar una pieza, material o referencia" className="min-w-0 flex-1 bg-transparent text-sm text-[#29251f] outline-none placeholder:text-[#91877a]" />
+          <span className="hidden text-[9px] uppercase tracking-[.16em] text-[#887d6e] sm:inline">Buscar</span>
+        </form>
+      </section>
+
+      {coleccionPrincipal.length ? <section id="signature-colecciones" className="mx-auto max-w-[1500px] px-5 py-16 sm:px-9 sm:py-24">
+        <div className="mb-9 flex flex-col items-start justify-between gap-4 sm:mb-12 sm:flex-row sm:items-end">
+          <div><p className="signature-kicker text-[9px] font-semibold uppercase text-[#9a7840]">Explora por inspiración</p><h2 className="signature-display mt-2 text-4xl text-[#29251f] sm:text-5xl">Colecciones seleccionadas</h2></div>
+          <p className="max-w-sm text-xs leading-6 text-[#756c60]">Encuentra la pieza que acompaña tu estilo y convierte cada ocasión en un recuerdo.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5">
+          {coleccionPrincipal.map(([collectionSlug, collectionName, collectionImage], index) => <Link key={collectionSlug} to="/$slug/coleccion/$coleccion" params={{ slug: config.slug, coleccion: collectionSlug }} className="group">
+            <div className="relative aspect-[4/5] overflow-hidden bg-[#e8e0d5]">
+              {collectionImage ? <CatalogoStorageImage src={collectionImage} alt={collectionName} width={620} height={780} responsive sizes="(max-width: 640px) 48vw, 20vw" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" /> : <div className="grid size-full place-items-center"><Gem className="size-8 text-[#a8874e]" /></div>}
+              <span className="absolute left-3 top-3 text-[9px] tracking-[.16em] text-white drop-shadow">{String(index + 1).padStart(2, "0")}</span>
+            </div>
+            <p className="signature-display mt-3 text-xl text-[#332c23] sm:text-2xl">{collectionName}</p>
+            <span className="mt-1 inline-flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[.14em] text-[#9a7840]">Explorar <ArrowRight className="size-3" /></span>
+          </Link>)}
+        </div>
+      </section> : null}
+
+      <section id="signature-destacados" className="bg-[#f0ebe3] px-5 py-16 sm:px-9 sm:py-24">
+        <div className="mx-auto max-w-[1500px]">
+          <div className="mb-9 flex flex-col justify-between gap-4 sm:mb-12 sm:flex-row sm:items-end">
+            <div><p className="signature-kicker text-[9px] font-semibold uppercase text-[#9a7840]">Una selección para ti</p><h2 className="signature-display mt-2 text-4xl text-[#29251f] sm:text-5xl">Piezas destacadas</h2></div>
+            <p className="max-w-sm text-xs leading-6 text-[#756c60]">{productos.length} {productos.length === 1 ? "pieza disponible" : "piezas disponibles"} en el catálogo.</p>
+          </div>
+          {productos.length ? <div className="grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">
+            {productos.slice(0, 16).map((producto, index) => <Link key={producto.id} to="/$slug/$producto" params={{ slug: config.slug, producto: producto.slug }} className="signature-product group min-w-0">
+              <div className="relative aspect-[4/5] overflow-hidden bg-[#e6dfd5]">
+                {producto.imagen ? <CatalogoStorageImage src={producto.imagen} alt={producto.nombre} width={780} height={980} responsive sizes="(max-width: 640px) 48vw, (max-width: 1024px) 30vw, 23vw" loading={index < 4 ? "eager" : "lazy"} className="size-full object-cover" /> : <div className="grid size-full place-items-center"><Gem className="size-9 text-[#a8874e]" /></div>}
+                {producto.destacado ? <span className="absolute left-2 top-2 bg-[#faf7f2] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.12em] text-[#806438]">Destacado</span> : null}
+              </div>
+              <p className="mt-4 text-[9px] uppercase tracking-[.17em] text-[#9a7840]">{producto.categoria}</p>
+              <h3 className="signature-display mt-1 text-xl leading-tight text-[#29251f] sm:text-2xl">{producto.nombre}</h3>
+              <p className="mt-2 text-[11px] text-[#776e62]">{producto.mostrarPrecio && producto.precioDesde != null ? formatPrice(producto.precioDesde, producto.moneda) : "Consultar disponibilidad"}</p>
+            </Link>)}
+          </div> : <p className="py-16 text-center text-sm text-[#776e62]">Estamos preparando nuevas piezas para esta colección.</p>}
+        </div>
+      </section>
+
+      <section id="signature-historia" className="mx-auto grid max-w-[1500px] gap-8 px-5 py-16 sm:px-9 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-20">
+        <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e0d5]">
+          {destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1200} height={960} responsive sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-cover" /> : <div className="grid size-full place-items-center"><Gem className="size-12 text-[#a8874e]" /></div>}
+        </div>
+        <div className="max-w-xl">
+          <p className="signature-kicker text-[9px] font-semibold uppercase text-[#9a7840]">La esencia de {config.nombre_publico}</p>
+          <h2 className="signature-display mt-4 text-5xl leading-[1.02] text-[#29251f] sm:text-6xl">Joyas con una historia propia.</h2>
+          <p className="mt-6 text-sm leading-7 text-[#756c60]">{config.descripcion_publica?.trim() || "Creemos en la belleza que permanece: en los detalles cuidados, en los materiales elegidos y en las piezas que se convierten en parte de tu historia."}</p>
+          {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-3 border-b border-[#a8874e] pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[#806438]">Conversa con nuestro equipo <ArrowRight className="size-4" /></a> : null}
+        </div>
+      </section>
+
+      <footer className="bg-[#29251f] px-5 py-12 text-[#f5efe6] sm:px-9 sm:py-16">
+        <div className="mx-auto grid max-w-[1500px] gap-8 sm:grid-cols-2 sm:items-end">
+          <div><p className="signature-display text-3xl tracking-[.08em]">{config.nombre_publico}</p><p className="mt-3 max-w-md text-xs leading-6 text-white/60">El arte de elegir algo único. Descubre nuestras piezas y contáctanos para recibir atención personalizada.</p></div>
+          <div className="sm:text-right"><p className="signature-kicker text-[9px] uppercase text-[#d2b77d]">Visita nuestro showroom digital</p><a href={urlCatalogo} className="mt-3 inline-block text-xs text-white/75 underline underline-offset-4">Compartir catálogo</a>{config.email_contacto ? <p className="mt-2 text-xs text-white/60">{config.email_contacto}</p> : null}</div>
+        </div>
+        <div className="mx-auto mt-10 max-w-[1500px] border-t border-white/15 pt-5 text-[9px] uppercase tracking-[.14em] text-white/45">© {new Date().getFullYear()} {config.nombre_publico}. Todos los derechos reservados.</div>
+      </footer>
+      {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp" className="fixed bottom-5 right-5 z-50 grid size-14 place-items-center rounded-full bg-[#a8874e] text-white shadow-[0_8px_28px_rgba(53,40,20,.28)] transition hover:scale-105 hover:bg-[#8f713f]"><MessageCircle className="size-6" /></a> : null}
+    </main>
+  );
 }
