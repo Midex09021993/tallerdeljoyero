@@ -217,12 +217,12 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
   const formatoActual = PERFILES[perfil];
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="catalogo-editor-title">
-      <div className="max-h-[95dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-border bg-background shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/95 px-5 py-4 backdrop-blur">
+      <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
+        <div className="z-10 flex shrink-0 items-center justify-between border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:px-5">
           <div><h2 id="catalogo-editor-title" className="text-base font-semibold">AURUM Image Studio</h2><p className="mt-1 text-xs text-muted-foreground">Encuadra la fotografía para su destino. Arrastra para posicionar.</p></div>
           <button type="button" onClick={onCancel} disabled={guardando} className="rounded-lg p-2 text-muted-foreground hover:bg-surface-muted" aria-label="Cerrar editor"><X className="size-5" /></button>
         </div>
-        <div className="grid gap-4 p-4 sm:p-5">
+        <div className="grid min-h-0 gap-3 overflow-y-auto p-3 sm:gap-4 sm:p-4 lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.2fr)] lg:items-start">
           <section className="grid gap-2">
             <span className="text-xs font-semibold">Formato de destino</span>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -233,13 +233,13 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
             <p className="text-[11px] text-muted-foreground">{formatoActual.help} · {formatoActual.width} × {formatoActual.height} px</p>
             <p className="text-[10px] text-muted-foreground">Salida WebP optimizada cuando está disponible; si el navegador no puede codificarla, se usa JPEG optimizado. Objetivo máximo 1,5 MB cuando la imagen lo permite. La fotografía original no se modifica.</p>
           </section>
-          <div className="mx-auto w-full max-w-[620px]">
+          <div className="mx-auto flex w-full min-w-0 max-w-[620px] flex-col items-center lg:sticky lg:top-0">
             <canvas
               ref={canvasRef}
               width={PREVIEW_WIDTH}
               height={Math.round(PREVIEW_WIDTH * formatoActual.height / formatoActual.width)}
               className="block w-full touch-none cursor-grab rounded-xl border border-border bg-surface-muted shadow-inner active:cursor-grabbing"
-              style={{ aspectRatio: formatoActual.width + " / " + formatoActual.height }}
+              style={{ aspectRatio: formatoActual.width + " / " + formatoActual.height, width: "auto", maxWidth: "100%", maxHeight: "42dvh" }}
               onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); dragRef.current = { x: event.clientX, y: event.clientY, offsetX: offset.x, offsetY: offset.y }; }}
               onPointerMove={mover}
               onPointerUp={() => { dragRef.current = null; }}
@@ -266,7 +266,7 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
             </div>
           </section>
           {error ? <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">{error}</p> : null}
-          <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t border-border bg-background/95 pt-3 backdrop-blur sm:flex-row sm:justify-end">
+          <div className="sticky bottom-0 z-10 flex shrink-0 flex-col-reverse gap-2 border-t border-border bg-background/95 px-3 py-3 backdrop-blur sm:flex-row sm:justify-end sm:px-4">
             <button type="button" onClick={onCancel} disabled={guardando} className="rounded-xl border border-border px-4 py-2.5 text-xs font-semibold">Cancelar</button>
             <button type="button" onClick={() => void confirmar()} disabled={!dimensiones || guardando} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-semibold text-gold-foreground disabled:opacity-50"><Check className="size-4" />{guardando ? "Preparando fotografía…" : "Usar esta fotografía"}</button>
           </div>
