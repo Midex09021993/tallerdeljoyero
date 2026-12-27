@@ -579,6 +579,7 @@ function CatalogoPublicoPage() {
   });
   const colorTitulosRow = colorTitulosRows[0];
   const colorFondo = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_fondo ?? "") ? colorTitulosRow?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
+  const colorFondoProductos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_fondo_productos ?? "") ? colorTitulosRow?.color_fondo_productos ?? "#FFFFFF" : "#FFFFFF";
   const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#19364D" : "#19364D";
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_acento ?? "") ? colorTitulosRow?.color_acento ?? "#668A9C" : "#668A9C";
   const colorColecciones = colorCategorias;
