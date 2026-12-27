@@ -2076,49 +2076,63 @@ function CatalogoSignature({
         .aurum-signature a:focus-visible,.aurum-signature button:focus-visible,.aurum-signature input:focus-visible{outline:2px solid #a8874e;outline-offset:4px}
         @media(prefers-reduced-motion:reduce){.aurum-signature *{scroll-behavior:auto!important;transition:none!important}}
       `}</style>
-      <div className="border-b border-[#e8dfd3] bg-[#29251f] px-4 py-2 text-center text-[9px] font-medium uppercase tracking-[.2em] text-[#f5ead8] sm:text-[10px]">
-        Una selección especial · Descubre el universo de {config.nombre_publico}
+      <div className="border-b border-[#e8dfd3] bg-[#29251f] px-4 py-2 text-center text-[9px] font-semibold uppercase tracking-[.16em] text-[#f5ead8] sm:text-[10px]">
+        Atención personalizada · Piezas para momentos extraordinarios
       </div>
-      <header className="relative z-20 border-b border-[#e8dfd3] bg-[#faf7f2]">
-        <div className="mx-auto flex min-h-[76px] max-w-[1500px] items-center justify-between gap-4 px-5 sm:px-9 lg:min-h-[92px]">
-          <a href="#signature-inicio" className="flex min-w-0 items-center gap-3">
-            {config.logo_url ? <CatalogoStorageImage src={config.logo_url} alt={config.nombre_publico} width={150} height={110} fit="contain" className="h-11 w-12 shrink-0 object-contain sm:h-14 sm:w-16" /> : <span className="signature-display text-2xl tracking-[.08em] sm:text-3xl">{config.nombre_publico}</span>}
-            {config.logo_url ? <span className="signature-display truncate text-xl tracking-[.08em] sm:text-2xl">{config.nombre_publico}</span> : null}
+      <header className="relative z-30 border-b border-[#e8dfd3] bg-[#faf7f2]">
+        <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-7 lg:min-h-[88px] lg:px-10">
+          <a href="#signature-inicio" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label={"Inicio " + config.nombre_publico}>
+            {config.logo_url ? <CatalogoStorageImage src={config.logo_url} alt={config.nombre_publico} width={150} height={110} fit="contain" className="h-10 w-11 shrink-0 object-contain sm:h-12 sm:w-14" /> : null}
+            <span className="signature-display max-w-[170px] truncate text-xl tracking-[.06em] text-[#29251f] sm:max-w-[240px] sm:text-2xl">{config.nombre_publico}</span>
           </a>
-          <nav className="hidden items-center gap-8 text-[10px] font-semibold uppercase tracking-[.16em] text-[#5e574e] lg:flex" aria-label="Navegación principal">
+          <nav className="hidden items-center gap-5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#51483b] xl:flex" aria-label="Navegación principal">
+            <a className="signature-link" href="#signature-inicio">Inicio</a>
             <a className="signature-link" href="#signature-colecciones">Colecciones</a>
-            <a className="signature-link" href="#signature-destacados">Piezas destacadas</a>
+            <a className="signature-link" href="#signature-destacados">Joyas</a>
             <a className="signature-link" href="#signature-historia">Nuestra esencia</a>
           </nav>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+            <form role="search" aria-label="Buscar joyas" onSubmit={(event) => { event.preventDefault(); document.getElementById("signature-destacados")?.scrollIntoView({ behavior: "smooth" }); }} className="hidden h-10 w-[190px] items-center gap-2 rounded-full border border-[#d8cbb8] bg-white/70 px-3 md:flex lg:w-[230px]">
+              <Search className="size-4 shrink-0 text-[#927849]" />
+              <input type="search" value={busqueda} onChange={(event) => onBusquedaChange(event.target.value)} placeholder="Buscar una joya..." className="min-w-0 w-full bg-transparent text-xs text-[#29251f] outline-none placeholder:text-[#91877a]" />
+            </form>
             <button type="button" onClick={() => { void navigator.clipboard.writeText(urlCatalogo).then(() => setMensajeEstado("Enlace copiado")).catch(() => setMensajeEstado(urlCatalogo)); }} aria-label="Copiar enlace del catálogo" className="grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><Share2 className="size-4" /></button>
             <button type="button" onClick={() => setCarritoAbierto(true)} aria-label={"Abrir carrito, " + cantidadCarrito + " artículos"} className="relative grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><ShoppingBag className="size-4" />{cantidadCarrito > 0 ? <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#a8874e] px-1 text-[10px] font-semibold text-white">{cantidadCarrito}</span> : null}</button>
           </div>
         </div>
+        <nav className="flex gap-6 overflow-x-auto border-t border-[#eee6db] px-4 py-3 text-[9px] font-semibold uppercase tracking-[.14em] text-[#756c60] xl:hidden" aria-label="Navegación móvil">
+          <a className="shrink-0" href="#signature-inicio">Inicio</a>
+          <a className="shrink-0" href="#signature-colecciones">Colecciones</a>
+          <a className="shrink-0" href="#signature-destacados">Joyas</a>
+          <a className="shrink-0" href="#signature-historia">Nuestra esencia</a>
+        </nav>
       </header>
 
-      <section id="signature-inicio" className="relative isolate min-h-[590px] overflow-hidden bg-[#e9e0d3] sm:min-h-[650px] lg:min-h-[min(760px,78vw)]">
-        {imagenPortada ? <CatalogoStorageImage src={imagenPortada} alt={"Colección de " + config.nombre_publico} width={2200} height={1400} responsive sizes="100vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1800} height={1300} responsive sizes="100vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_42%,#fffdf8_0%,#e9e0d3_58%,#d9cbb8_100%)]" />}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#17130f]/65 via-[#17130f]/25 to-transparent" />
-        <div className="relative mx-auto flex min-h-[590px] max-w-[1500px] items-end px-6 pb-24 pt-24 sm:min-h-[650px] sm:px-12 sm:pb-28 lg:min-h-[min(760px,78vw)] lg:items-center lg:px-20">
-          <div className="max-w-[650px] text-white">
-            <p className="signature-kicker text-[9px] font-semibold uppercase text-[#f0d9a9] sm:text-[11px]">{config.texto_superior_portada?.trim() || "AURUM SIGNATURE · FINE JEWELRY"}</p>
-            <h1 className="signature-display mt-5 text-5xl font-medium leading-[.96] sm:text-7xl lg:text-[clamp(4.5rem,7vw,7.5rem)]">{config.frase_portada?.trim() || "El brillo de lo extraordinario."}</h1>
-            <p className="mt-6 max-w-lg text-sm leading-7 text-white/85 sm:text-base">{config.descripcion_publica?.trim() || "Piezas que celebran tu esencia. Descubre una selección creada para acompañar los momentos que merecen permanecer."}</p>
-            <a href="#signature-destacados" className="mt-8 inline-flex min-h-12 items-center gap-8 border border-[#e7d5b2] px-6 text-[10px] font-semibold uppercase tracking-[.18em] text-white transition hover:bg-[#a8874e]">Descubrir colección <ArrowRight className="size-4" /></a>
-          </div>
+      <section id="signature-inicio" className="grid min-h-[560px] bg-[#8b1720] lg:min-h-[min(720px,68vw)] lg:grid-cols-2">
+        <div className="relative min-h-[360px] overflow-hidden bg-[#e6ded2] sm:min-h-[470px] lg:min-h-full">
+          {imagenPortada ? <CatalogoStorageImage src={imagenPortada} alt={"Colección de " + config.nombre_publico} width={2200} height={1600} responsive sizes="(max-width: 1023px) 100vw, 50vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1800} height={1400} responsive sizes="(max-width: 1023px) 100vw, 50vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_72%_42%,#fffdf8_0%,#e9e0d3_58%,#d9cbb8_100%)]"><Gem className="size-16 text-[#a8874e]" /></div>}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/25 via-transparent to-transparent" />
+          <span className="absolute bottom-5 left-5 text-[9px] font-semibold uppercase tracking-[.2em] text-white drop-shadow sm:bottom-8 sm:left-8">Una pieza, una historia · {config.nombre_publico}</span>
         </div>
-        <div className="absolute bottom-0 right-0 hidden w-[36%] border-l border-t border-white/30 bg-[#f8f4ed]/90 px-8 py-5 backdrop-blur-md lg:block">
-          <p className="signature-kicker text-[9px] uppercase text-[#9a7840]">La belleza está en los detalles</p>
-          <p className="signature-display mt-1 text-2xl text-[#342d24]">Diseño para llevar siempre.</p>
+        <div className="flex items-center bg-[#8b1720] px-6 py-14 text-[#fffaf3] sm:px-10 sm:py-16 lg:px-[clamp(2.5rem,6vw,6.5rem)]">
+          <div className="mx-auto w-full max-w-[610px]">
+            <p className="signature-kicker text-[9px] font-semibold uppercase text-[#e8cda4] sm:text-[11px]">{config.texto_superior_portada?.trim() || "AURUM SIGNATURE · FINE JEWELRY"}</p>
+            <h1 className="signature-display mt-5 text-5xl font-medium leading-[.98] sm:text-6xl xl:text-[clamp(4rem,5.4vw,6.3rem)]">{config.frase_portada?.trim() || "El brillo de lo extraordinario."}</h1>
+            <p className="mt-5 max-w-lg text-sm leading-7 text-white/85 sm:text-base">{config.descripcion_publica?.trim() || "Piezas que celebran tu esencia. Descubre una selección creada para acompañar los momentos que merecen permanecer."}</p>
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {coleccionPrincipal.slice(0, 4).map(([collectionSlug, collectionName]) => <Link key={collectionSlug} to="/$slug/coleccion/$coleccion" params={{ slug: config.slug, coleccion: collectionSlug }} className="flex min-h-12 items-center justify-between gap-3 rounded-md bg-[#f8f3ea] px-4 py-3 text-[9px] font-bold uppercase tracking-[.13em] text-[#74151d] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8cda4]"><span className="truncate">{collectionName}</span><ArrowRight className="size-4 shrink-0" /></Link>)}
+              <a href="#signature-destacados" className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-[#e8cda4]/70 px-4 py-3 text-[9px] font-bold uppercase tracking-[.13em] text-white transition hover:bg-white/10"><span>Ver todas las piezas</span><ArrowRight className="size-4 shrink-0" /></a>
+              {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-[#e8cda4]/70 px-4 py-3 text-[9px] font-bold uppercase tracking-[.13em] text-white transition hover:bg-white/10"><span>Atención personalizada</span><ArrowRight className="size-4 shrink-0" /></a> : null}
+            </div>
+            <div className="mt-8 flex items-center gap-3 border-t border-white/20 pt-5 text-[9px] uppercase tracking-[.16em] text-white/65"><span className="h-px w-8 bg-[#e8cda4]" />Diseño · Detalle · Distinción</div>
+          </div>
         </div>
       </section>
 
-      <section className="border-b border-[#e8dfd3] bg-[#f4efe7] px-5 py-5 sm:px-9">
-        <form role="search" aria-label="Buscar joyas" onSubmit={(event) => { event.preventDefault(); document.getElementById("signature-destacados")?.scrollIntoView({ behavior: "smooth" }); }} className="mx-auto flex max-w-2xl items-center gap-3 border-b border-[#b8a88f] py-3">
+      <section className="border-b border-[#e8dfd3] bg-[#f4efe7] px-5 py-4 sm:px-9 md:hidden">
+        <form role="search" aria-label="Buscar joyas" onSubmit={(event) => { event.preventDefault(); document.getElementById("signature-destacados")?.scrollIntoView({ behavior: "smooth" }); }} className="mx-auto flex max-w-2xl items-center gap-3 rounded-full border border-[#d8cbb8] bg-white/75 px-4 py-3">
           <Search className="size-4 shrink-0 text-[#927849]" />
           <input type="search" value={busqueda} onChange={(event) => onBusquedaChange(event.target.value)} placeholder="Buscar una pieza, material o referencia" className="min-w-0 flex-1 bg-transparent text-sm text-[#29251f] outline-none placeholder:text-[#91877a]" />
-          <span className="hidden text-[9px] uppercase tracking-[.16em] text-[#887d6e] sm:inline">Buscar</span>
         </form>
       </section>
 
