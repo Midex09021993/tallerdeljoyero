@@ -62,9 +62,8 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
     if (!ctx) return;
     const width = canvas.width;
     const height = canvas.height;
+    // Keep the canvas pixels transparent; the beige preview background is CSS-only.
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#f7f6f2";
-    ctx.fillRect(0, 0, width, height);
 
     const quarterTurn = Math.abs(rotacion % 180) === 90;
     const visualWidth = quarterTurn ? dimensiones.height : dimensiones.width;
@@ -145,8 +144,7 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
       output.height = formato.height;
       const ctx = output.getContext("2d");
       if (!ctx) throw new Error("No se pudo preparar la imagen final.");
-      ctx.fillStyle = "#f7f6f2";
-      ctx.fillRect(0, 0, formato.width, formato.height);
+      // Do not paint a background: preserve the source image's alpha channel.
       const quarterTurn = Math.abs(rotacion % 180) === 90;
       const visualWidth = quarterTurn ? dimensiones.height : dimensiones.width;
       const visualHeight = quarterTurn ? dimensiones.width : dimensiones.height;
@@ -165,7 +163,7 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
       ctx.restore();
       // Priorizar detalle fotográfico: empezar con calidad alta y reducir solo
       // cuando el archivo resultante supera el umbral de peso del catálogo.
-      const exportar = (mime: "image/webp" | "image/jpeg", quality: number) =>
+      const exportar = (mime: "image/webp" | "image/png", quality?: number) =>
         new Promise<Blob>((resolve, reject) => {
           output.toBlob(
             (value) => {
@@ -182,9 +180,9 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
           );
         });
 
-      // Algunos navegadores móviles pueden mostrar WebP, pero no codificarlo
-      // desde canvas. En ese caso se genera JPEG optimizado como alternativa.
-      let mime: "image/webp" | "image/jpeg" = "image/webp";
+      // WebP supports alpha transparency. If this browser cannot encode WebP,
+      // fall back to PNG (lossless and alpha-capable), never JPEG.
+      let mime: "image/webp" | "image/png" = "image/webp";
       let extension = "webp";
       const calidades = [0.86, 0.82, 0.78, 0.74, 0.70];
       let blob: Blob;
@@ -195,14 +193,9 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
           blob = await exportar("image/webp", calidad);
         }
       } catch {
-        mime = "image/jpeg";
-        extension = "jpg";
-        const calidadesJpeg = [0.88, 0.84, 0.80, 0.76, 0.72];
-        blob = await exportar("image/jpeg", calidadesJpeg[0] ?? 0.88);
-        for (const calidad of calidadesJpeg.slice(1)) {
-          if (blob.size <= 1.5 * 1024 * 1024) break;
-          blob = await exportar("image/jpeg", calidad);
-        }
+        mime = "image/png";
+        extension = "png";
+        blob = await exportar("image/png");
       }
 
       const base = file.name.replace(/\\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
@@ -231,7 +224,7 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
               ))}
             </div>
             <p className="text-[11px] text-muted-foreground">{formatoActual.help} · {formatoActual.width} × {formatoActual.height} px</p>
-            <p className="text-[10px] text-muted-foreground">Salida WebP optimizada cuando está disponible; si el navegador no puede codificarla, se usa JPEG optimizado. Objetivo máximo 1,5 MB cuando la imagen lo permite. La fotografía original no se modifica.</p>
+            <p className="text-[10px] text-muted-foreground">Salida WebP optimizada conservando transparencias; si el navegador no puede codificarla, se usa PNG. Objetivo máximo 1,5 MB cuando la imagen lo permite. La fotografía original no se modifica.</p>
           </section>
           <div className="mx-auto flex w-full min-w-0 max-w-[620px] flex-col items-center lg:sticky lg:top-0">
             <canvas
