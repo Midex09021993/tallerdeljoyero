@@ -1497,14 +1497,6 @@ function CatalogoPublicoPage() {
         ) : colecciones.length ? (
         <nav aria-label="Explorar colecciones">
           <div className="mx-auto flex max-w-[1440px] items-start justify-center gap-[clamp(12px,1.45vw,28px)] overflow-x-auto px-[clamp(12px,2vw,32px)] py-[clamp(7px,.75vw,14px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <Link to="/$slug" params={{ slug: slugNormalizado }} aria-label={"Inicio de " + config.nombre_publico} className="group flex w-[clamp(54px,4.3vw,82px)] shrink-0 flex-col items-center gap-1.5 text-center sm:hidden">
-              <span className="grid size-[clamp(54px,4.3vw,82px)] place-items-center overflow-hidden rounded-full border-[3px] border-[#0b8063] bg-white p-[3px] shadow-[0_2px_10px_rgba(31,27,24,.08)]">
-                <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#f5f1e9]">
-                  {config.logo_url && !logoError ? <CatalogoStorageImage src={config.logo_url} alt={"Logotipo de " + config.nombre_publico} width={152} height={152} fit="contain" sizes="76px" loading="eager" decoding="async" className="size-full object-contain p-1" /> : <span className="px-1 text-[9px] font-bold uppercase text-[#806331]">{config.nombre_publico}</span>}
-                </span>
-              </span>
-              <span className="line-clamp-2 w-full text-[10px] font-semibold uppercase leading-[1.25] tracking-[.055em] text-[#292724]">Inicio</span>
-            </Link>
             {colecciones.map(([collectionSlug, collectionName, collectionImage]) => {
               const esNavidena = /navidad|navideñ|nochebuena|christmas/i.test(collectionName);
               const colorAro = esNavidena ? "border-[#c62828] group-hover:border-[#a71919]" : "border-[#0b8063] group-hover:border-[#075d49]";
