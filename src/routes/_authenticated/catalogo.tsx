@@ -14,6 +14,7 @@ import { AurumStoresMisSolicitudes } from "@/components/AurumStoresMisSolicitude
 import { useSesion } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { guardarCatalogoOffline } from "@/lib/catalogo-offline";
+import { CATALOGO_PLANTILLAS, CATALOGO_PLANTILLA_PREDETERMINADA, type CatalogoPlantillaId } from "@/lib/catalogo-plantillas";
 
 export const Route = createFileRoute("/_authenticated/catalogo")({
   head: () => ({
@@ -705,6 +706,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [duracionCampanaGlobal, setDuracionCampanaGlobal] = useState(12);
   const [pausaIngresoTextoGlobal, setPausaIngresoTextoGlobal] = useState(2);
   const [nieveNavidad, setNieveNavidad] = useState(false);
+  const [plantillaId, setPlantillaId] = useState<CatalogoPlantillaId>(CATALOGO_PLANTILLA_PREDETERMINADA);
   const [colorFondo, setColorFondo] = useState("#F3F5F7");
   const [colorFondoProductos, setColorFondoProductos] = useState("#FFFFFF");
   const [colorTitulos, setColorTitulos] = useState("#19364D");
@@ -804,7 +806,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones").eq("participante_id", participanteId).maybeSingle(),
+      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, plantilla_id, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       if (configResult.error) {
@@ -823,6 +825,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setFrasePortada(configResult.data?.frase_portada ?? "");
       setTextoSuperiorPortada(configResult.data?.texto_superior_portada ?? "");
       setNieveNavidad(configResult.data?.nieve_navidad === true);
+      setPlantillaId((configResult.data as { plantilla_id?: CatalogoPlantillaId | null } | null)?.plantilla_id ?? CATALOGO_PLANTILLA_PREDETERMINADA);
       setColorFondo(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_fondo ?? "") ? configResult.data!.color_fondo! : "#F3F5F7");
       setColorFondoProductos(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_fondo_productos ?? "") ? configResult.data!.color_fondo_productos! : "#FFFFFF");
       setColorTitulos(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_titulos ?? "") ? configResult.data!.color_titulos! : "#19364D");
@@ -1048,7 +1051,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     try {
       const slugNormalizado = normalizarSlugCatalogo(slug || nombre);
       if (!slugNormalizado) throw new Error("El slug público no puede quedar vacío.");
-      const { error } = await supabase.from("catalogo_configuracion").upsert({
+      const { error } = await (supabase.from("catalogo_configuracion") as any).upsert({
         participante_id: participanteId,
         nombre_publico: nombre.trim(),
         slug: slugNormalizado,
@@ -1057,6 +1060,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         texto_superior_portada: "SHOWROOM " + nombre.trim(),
         campana_barra: campanasBarra.map(item => ({ ...item, duracionCampana: duracionCampanaGlobal, pausaIngresoTexto: pausaIngresoTextoGlobal })),
          nieve_navidad: nieveNavidad,
+        plantilla_id: plantillaId,
         color_fondo: colorFondo,
         color_fondo_productos: colorFondoProductos,
         color_titulos: colorTitulos,
@@ -1142,6 +1146,37 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Nombre público<input required value={nombre} onChange={e => { const nuevoNombre = e.target.value; setNombre(nuevoNombre); if (!slug.trim() || slug === normalizarSlugCatalogo(nombre)) setSlug(normalizarSlugCatalogo(nuevoNombre)); }} className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">URL pública<input value={slug} onChange={e => setSlug(normalizarSlugCatalogo(e.target.value))} placeholder="siberiana" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">WhatsApp<input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="51987654321" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
+          <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
+            <div>
+              <p className="text-sm font-semibold">Plantilla del catálogo</p>
+              <p className="mt-1 text-xs font-normal text-muted-foreground">Elige la estructura visual del showroom. Tus productos, colecciones y datos se conservan al cambiar de plantilla.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {CATALOGO_PLANTILLAS.map((plantilla) => {
+                const activa = plantillaId === plantilla.id;
+                const disponible = plantilla.estado === "disponible";
+                return (
+                  <button key={plantilla.id} type="button" disabled={!disponible} onClick={() => setPlantillaId(plantilla.id)} aria-pressed={activa} className={"overflow-hidden rounded-xl border text-left transition " + (activa ? "border-gold ring-2 ring-gold/20 shadow-sm" : "border-border") + (disponible ? " bg-card hover:border-gold" : " cursor-not-allowed bg-muted/40 opacity-70")}>
+                    <span className="grid h-20 grid-cols-3 gap-1 p-2" style={{ backgroundColor: plantilla.fondo }}>
+                      <span className="col-span-2 rounded-lg border border-black/5 p-2" style={{ backgroundColor: plantilla.superficie }}>
+                        <span className="block h-2 w-3/4 rounded-full" style={{ backgroundColor: plantilla.texto }} />
+                        <span className="mt-2 block h-1.5 w-1/2 rounded-full" style={{ backgroundColor: plantilla.acento }} />
+                        <span className="mt-2 block h-6 rounded-md border border-black/5" style={{ backgroundColor: plantilla.fondo }} />
+                      </span>
+                      <span className="rounded-lg" style={{ backgroundColor: plantilla.acento }} />
+                    </span>
+                    <span className="block p-3">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold">{plantilla.nombre}</span>
+                        <span className={"rounded-full px-2 py-0.5 text-[9px] font-semibold " + (activa ? "bg-gold/15 text-gold" : disponible ? "bg-emerald-50 text-emerald-700" : "bg-muted text-muted-foreground")}>{activa ? "Seleccionada" : disponible ? "Disponible" : "Próximamente"}</span>
+                      </span>
+                      <span className="mt-1 block text-[10px] text-muted-foreground">{plantilla.descripcion}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
           <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
             <div>
               <p className="text-sm font-semibold">AURUM Color Studio</p>
