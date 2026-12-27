@@ -1242,7 +1242,6 @@ function CatalogoPublicoPage() {
         onBusquedaChange={setBusqueda}
         cantidadCarrito={cantidadCarrito}
         onAbrirCarrito={() => setCarritoAbierto(true)}
-        onAbrirCompartir={() => setCompartirAbierto(true)}
         whatsappHref={whatsappHref}
         urlCatalogo={urlCatalogo}
       />
@@ -2040,7 +2039,6 @@ function CatalogoSignature({
   onBusquedaChange,
   cantidadCarrito,
   onAbrirCarrito,
-  onAbrirCompartir,
   whatsappHref,
   urlCatalogo,
 }: {
@@ -2053,11 +2051,12 @@ function CatalogoSignature({
   onBusquedaChange: (value: string) => void;
   cantidadCarrito: number;
   onAbrirCarrito: () => void;
-  onAbrirCompartir: () => void;
   whatsappHref: string | null;
   urlCatalogo: string;
 }) {
   const coleccionPrincipal = colecciones.slice(0, 5);
+  const [carritoAbierto, setCarritoAbierto] = useState(false);
+  const [mensajeEstado, setMensajeEstado] = useState("");
   const destacados = productosDestacados.length ? productosDestacados : productos.slice(0, 4);
   return (
     <main data-catalogo-plantilla="signature" className="aurum-signature min-h-screen overflow-hidden bg-[#faf7f2] text-[#29251f]">
@@ -2089,8 +2088,8 @@ function CatalogoSignature({
             <a className="signature-link" href="#signature-historia">Nuestra esencia</a>
           </nav>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <button type="button" onClick={onAbrirCompartir} aria-label="Compartir catálogo" className="grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><Share2 className="size-4" /></button>
-            <button type="button" onClick={onAbrirCarrito} aria-label={"Abrir carrito, " + cantidadCarrito + " artículos"} className="relative grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><ShoppingBag className="size-4" />{cantidadCarrito > 0 ? <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#a8874e] px-1 text-[10px] font-semibold text-white">{cantidadCarrito}</span> : null}</button>
+            <button type="button" onClick={() => { void navigator.clipboard.writeText(urlCatalogo).then(() => setMensajeEstado("Enlace copiado")).catch(() => setMensajeEstado(urlCatalogo)); }} aria-label="Copiar enlace del catálogo" className="grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><Share2 className="size-4" /></button>
+            <button type="button" onClick={() => setCarritoAbierto(true)} aria-label={"Abrir carrito, " + cantidadCarrito + " artículos"} className="relative grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><ShoppingBag className="size-4" />{cantidadCarrito > 0 ? <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#a8874e] px-1 text-[10px] font-semibold text-white">{cantidadCarrito}</span> : null}</button>
           </div>
         </div>
       </header>
@@ -2176,6 +2175,14 @@ function CatalogoSignature({
         </div>
         <div className="mx-auto mt-10 max-w-[1500px] border-t border-white/15 pt-5 text-[9px] uppercase tracking-[.14em] text-white/45">© {new Date().getFullYear()} {config.nombre_publico}. Todos los derechos reservados.</div>
       </footer>
+      {mensajeEstado ? <div role="status" className="fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 rounded-full bg-[#29251f] px-5 py-3 text-xs text-white shadow-xl">{mensajeEstado}<button type="button" onClick={() => setMensajeEstado("")} className="ml-3 underline">Cerrar</button></div> : null}
+      {carritoAbierto ? <div className="fixed inset-0 z-[80] flex justify-end bg-[#29251f]/45 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCarritoAbierto(false); }}>
+        <section role="dialog" aria-modal="true" aria-label="Carrito de compras" className="flex h-full w-full max-w-md flex-col bg-[#faf7f2] p-5 text-[#29251f] shadow-2xl">
+          <div className="flex items-center justify-between border-b border-[#e4dacb] pb-4"><div><p className="text-[9px] uppercase tracking-[.2em] text-[#9a7840]">Tu selección</p><h2 className="signature-display text-3xl">Carrito ({cantidadCarrito})</h2></div><button type="button" onClick={() => setCarritoAbierto(false)} aria-label="Cerrar carrito" className="grid size-10 place-items-center rounded-full border border-[#ded4c5]"><X className="size-4" /></button></div>
+          <div className="grid flex-1 place-items-center text-center"><div><ShoppingBag className="mx-auto size-9 text-[#a8874e]" /><p className="mt-3 text-sm">Tu selección contiene {cantidadCarrito} {cantidadCarrito === 1 ? "pieza" : "piezas"}.</p><p className="mt-1 text-xs text-[#776e62]">Continúa la consulta directamente con la joyería.</p></div></div>
+          {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="block rounded-full bg-[#29251f] px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[.16em] text-white">Consultar por WhatsApp</a> : null}
+        </section>
+      </div> : null}
       {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp" className="fixed bottom-5 right-5 z-50 grid size-14 place-items-center rounded-full bg-[#a8874e] text-white shadow-[0_8px_28px_rgba(53,40,20,.28)] transition hover:scale-105 hover:bg-[#8f713f]"><MessageCircle className="size-6" /></a> : null}
     </main>
   );
