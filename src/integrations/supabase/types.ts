@@ -1890,6 +1890,7 @@ export type Database = {
           color_categorias: string
           color_colecciones: string
           color_fondo: string
+          color_fondo_productos: string
           color_titulos: string
           created_at: string
           descripcion: string | null
@@ -1923,6 +1924,7 @@ export type Database = {
           color_categorias?: string
           color_colecciones?: string
           color_fondo?: string
+          color_fondo_productos?: string
           color_titulos?: string
           created_at?: string
           descripcion?: string | null
@@ -1955,6 +1957,7 @@ export type Database = {
           color_categorias?: string
           color_colecciones?: string
           color_fondo?: string
+          color_fondo_productos?: string
           color_titulos?: string
           created_at?: string
           descripcion?: string | null
@@ -7493,6 +7496,7 @@ export type Database = {
         Returns: {
           color_acento: string
           color_fondo: string
+          color_fondo_productos: string
           color_titulos: string
         }[]
       }
