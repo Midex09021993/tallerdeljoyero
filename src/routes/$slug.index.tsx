@@ -2063,7 +2063,7 @@ function CatalogoSignature({
   const destacados = productosDestacados.length ? productosDestacados : productos.slice(0, 4);
   return (
     <main data-catalogo-plantilla="signature" className="aurum-signature min-h-screen overflow-hidden bg-[#faf7f2] text-[#29251f]">
-      <style>{\`
+      <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
         .aurum-signature{font-family:'DM Sans',Arial,sans-serif}
         .aurum-signature .signature-display{font-family:'Cormorant Garamond',Georgia,serif}
@@ -2075,7 +2075,7 @@ function CatalogoSignature({
         .aurum-signature .signature-product:hover img{transform:scale(1.045)}
         .aurum-signature a:focus-visible,.aurum-signature button:focus-visible,.aurum-signature input:focus-visible{outline:2px solid #a8874e;outline-offset:4px}
         @media(prefers-reduced-motion:reduce){.aurum-signature *{scroll-behavior:auto!important;transition:none!important}}
-      \`}</style>
+      `}</style>
       <div className="border-b border-[#e8dfd3] bg-[#29251f] px-4 py-2 text-center text-[9px] font-medium uppercase tracking-[.2em] text-[#f5ead8] sm:text-[10px]">
         Una selección especial · Descubre el universo de {config.nombre_publico}
       </div>
