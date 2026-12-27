@@ -257,8 +257,8 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
             </div>
           </section>
           <section className="grid gap-3 rounded-xl border border-border p-3">
-            <div className="flex items-center justify-between"><label htmlFor="catalogo-editor-zoom" className="text-xs font-semibold">Ampliación</label><span className="text-xs tabular-nums text-muted-foreground">{Math.round(zoom * 100)}%</span></div>
-            <input id="catalogo-editor-zoom" type="range" min="1" max="3" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full accent-amber-600" />
+            <div className="flex items-center justify-between"><label htmlFor="catalogo-editor-zoom" className="text-xs font-semibold">Ampliar / reducir</label><span className="text-xs tabular-nums text-muted-foreground">{Math.round(zoom * 100)}%</span></div>
+            <input id="catalogo-editor-zoom" type="range" min="0.5" max="3" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full accent-amber-600" aria-label="Reducir o ampliar la fotografía del 50 al 300 por ciento" />
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => setRotacion((value) => (value + 270) % 360)} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-surface-muted"><RotateCcw className="size-4" /> Girar izquierda</button>
               <button type="button" onClick={() => setRotacion((value) => (value + 90) % 360)} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-surface-muted"><RotateCw className="size-4" /> Girar derecha</button>
