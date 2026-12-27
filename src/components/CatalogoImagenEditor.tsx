@@ -163,39 +163,63 @@ export function CatalogoImagenEditor({ file, perfil: perfilInicial = "producto",
       ctx.restore();
       // Priorizar detalle fotográfico: empezar con calidad alta y reducir solo
       // cuando el archivo resultante supera el umbral de peso del catálogo.
-      const exportar = (mime: "image/webp" | "image/png", quality?: number) =>
+      const exportar = (source: HTMLCanvasElement, mime: "image/webp" | "image/png", quality?: number) =>
         new Promise<Blob>((resolve, reject) => {
-          output.toBlob(
+          source.toBlob(
             (value) => {
-              if (!value) {
-                reject(new Error("No se pudo preparar la fotografía. Prueba con otra imagen."));
-              } else if (value.type !== mime) {
-                reject(new Error("Este navegador no admite la codificación de este formato."));
-              } else {
-                resolve(value);
-              }
+              if (!value) reject(new Error("No se pudo preparar la fotografía. Prueba con otra imagen."));
+              else if (value.type !== mime) reject(new Error("Este navegador no admite la codificación de este formato."));
+              else resolve(value);
             },
             mime,
             quality,
           );
         });
 
-      // WebP supports alpha transparency. If this browser cannot encode WebP,
-      // fall back to PNG (lossless and alpha-capable), never JPEG.
+      // Optimize automatically at upload time: reduce quality first, then
+      // dimensions only when needed. Alpha is preserved in WebP and PNG.
+      const maxBytes = 1.5 * 1024 * 1024;
+      const qualities = [0.86, 0.82, 0.78, 0.74, 0.70, 0.66];
+      const scales = [1, 0.9, 0.8, 0.7, 0.6];
       let mime: "image/webp" | "image/png" = "image/webp";
       let extension = "webp";
-      const calidades = [0.86, 0.82, 0.78, 0.74, 0.70];
-      let blob: Blob;
-      try {
-        blob = await exportar("image/webp", calidades[0] ?? 0.86);
-        for (const calidad of calidades.slice(1)) {
-          if (blob.size <= 1.5 * 1024 * 1024) break;
-          blob = await exportar("image/webp", calidad);
+      let blob: Blob | null = null;
+      let usedFallback = false;
+
+      for (const scaleFactor of scales) {
+        const candidate = document.createElement("canvas");
+        candidate.width = Math.max(1, Math.round(formato.width * scaleFactor));
+        candidate.height = Math.max(1, Math.round(formato.height * scaleFactor));
+        const candidateContext = candidate.getContext("2d");
+        if (!candidateContext) throw new Error("No se pudo optimizar la fotografía.");
+        candidateContext.clearRect(0, 0, candidate.width, candidate.height);
+        candidateContext.imageSmoothingEnabled = true;
+        candidateContext.imageSmoothingQuality = "high";
+        candidateContext.drawImage(output, 0, 0, candidate.width, candidate.height);
+
+        for (const quality of qualities) {
+          try {
+            blob = await exportar(candidate, "image/webp", quality);
+            if (blob.size <= maxBytes) break;
+          } catch {
+            usedFallback = true;
+            break;
+          }
         }
-      } catch {
+        if (usedFallback || (blob && blob.size <= maxBytes)) break;
+      }
+
+      if (usedFallback || !blob) {
         mime = "image/png";
         extension = "png";
-        blob = await exportar("image/png");
+        const fallbackCanvas = document.createElement("canvas");
+        fallbackCanvas.width = formato.width;
+        fallbackCanvas.height = formato.height;
+        const fallbackContext = fallbackCanvas.getContext("2d");
+        if (!fallbackContext) throw new Error("No se pudo preparar la fotografía PNG.");
+        fallbackContext.clearRect(0, 0, fallbackCanvas.width, fallbackCanvas.height);
+        fallbackContext.drawImage(output, 0, 0);
+        blob = await exportar(fallbackCanvas, "image/png");
       }
 
       const base = file.name.replace(/\\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 80) || "joya";
