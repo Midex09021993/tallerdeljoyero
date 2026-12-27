@@ -29,7 +29,11 @@ function transformedCatalogUrl(source: string, width: number, height: number, qu
     original.searchParams.set("height", String(Math.max(1, Math.round(height))));
     original.searchParams.set("resize", fit);
     original.searchParams.set("quality", String(Math.min(90, Math.max(40, Math.round(quality)))));
-    original.searchParams.set("format", "webp");
+    // Preserve the source format for PNG assets: Supabase's automatic WebP
+    // optimization can change the rendering of transparent product cutouts.
+    // format=origin keeps PNG alpha while retaining resize/quality transformations.
+    const isPngSource = original.pathname.toLowerCase().endsWith(".png");
+    original.searchParams.set("format", isPngSource ? "origin" : "webp");
     return original.toString();
   } catch {
     return source;
