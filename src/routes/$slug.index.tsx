@@ -1,7 +1,7 @@
 import { catalogUrl } from "@/lib/catalogo-dominios";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, Heart, HeartHandshake, MessageCircle, Star, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin } from "lucide-react";
+import { ArrowRight, Box, Filter, ChevronLeft, ChevronRight, Gem, Heart, HeartHandshake, MessageCircle, Star, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Minus, Plus, Trash2, X, Menu, Instagram, Youtube, Facebook, Music2, Pin, CalendarDays, Store, Video } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { CatalogoNieve } from "@/components/CatalogoNieve";
@@ -346,6 +346,14 @@ function CatalogoPublicoPage() {
   const [carrito, setCarrito] = useState<LineaCarrito[]>([]);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
+  const [reservaCitaAbierta, setReservaCitaAbierta] = useState(false);
+  const [pasoCita, setPasoCita] = useState(1);
+  const [tipoCita, setTipoCita] = useState<"presencial" | "virtual">("presencial");
+  const [motivoCita, setMotivoCita] = useState("Conocer anillos y alianzas");
+  const [fechaCita, setFechaCita] = useState("");
+  const [horaCita, setHoraCita] = useState("10:00");
+  const [nombreCita, setNombreCita] = useState("");
+  const [telefonoCita, setTelefonoCita] = useState("");
   const [compartirAbierto, setCompartirAbierto] = useState(false);
   const [enlaceCopiado, setEnlaceCopiado] = useState(false);
   const [carritoCargadoPara, setCarritoCargadoPara] = useState("");
@@ -1323,6 +1331,7 @@ function CatalogoPublicoPage() {
             <a onClick={() => setMenuMovilAbierto(false)} href="#coleccion" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Colección</a>
             {enlacesCarruselPublicos.length ? <a onClick={() => setMenuMovilAbierto(false)} href="#enlaces-carrusel" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inspiración</a> : null}
             <a onClick={() => setMenuMovilAbierto(false)} href="#preguntas-frecuentes" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Preguntas frecuentes</a>
+            <a onClick={() => { setMenuMovilAbierto(false); setPasoCita(1); setReservaCitaAbierta(true); }} href="#reservar-cita" className="flex items-center gap-2 border-b border-[#1f1b1810] px-2 py-3 text-sm font-semibold text-[#92713d]"><CalendarDays className="size-4" /> Reserva tu cita</a>
             <a onClick={() => setMenuMovilAbierto(false)} href="#contacto" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Contacto</a>
             <a href="/auth" className="mt-2 block rounded-xl border border-[#8a6b36]/30 px-3 py-3 text-sm font-semibold text-[#5c201f] transition-colors hover:bg-[#8a6b36]/10">Salir</a>
           </nav> : null}
@@ -1330,6 +1339,117 @@ function CatalogoPublicoPage() {
       </header>
       ) : null}
 
+
+      {reservaCitaAbierta && !embed ? (() => {
+        const hoy = new Date();
+        const fechaMinima = [hoy.getFullYear(), String(hoy.getMonth() + 1).padStart(2, "0"), String(hoy.getDate()).padStart(2, "0")].join("-");
+        const mensajeCita = [
+          "💎 SOLICITUD DE CITA · " + nombreCatalogo,
+          "",
+          "Tipo de atención: " + (tipoCita === "presencial" ? "Visita en tienda" : "Asesoría virtual"),
+          "Motivo: " + motivoCita,
+          "Fecha solicitada: " + fechaCita,
+          "Hora preferida: " + horaCita,
+          "Nombre: " + nombreCita.trim(),
+          "Teléfono: " + telefonoCita.trim(),
+          "",
+          "Esta es una solicitud de cita. Por favor, confirmen disponibilidad.",
+          "Catálogo: " + urlCatalogo,
+        ].join("\n");
+        const telefonoWhatsApp = (config.whatsapp ?? "").replace(/\D/g, "");
+        const enlaceSolicitud = telefonoWhatsApp
+          ? "https://wa.me/" + telefonoWhatsApp + "?text=" + encodeURIComponent(mensajeCita)
+          : null;
+        const puedeContinuar = pasoCita === 1
+          ? Boolean(tipoCita && motivoCita)
+          : pasoCita === 2
+            ? Boolean(fechaCita && fechaCita >= fechaMinima && horaCita)
+            : pasoCita === 3
+              ? Boolean(nombreCita.trim() && telefonoCita.trim())
+              : Boolean(enlaceSolicitud);
+        return (
+          <div className="fixed inset-0 z-[220] flex items-center justify-center overflow-y-auto bg-[#171b18]/65 px-3 py-5 backdrop-blur-sm sm:px-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setReservaCitaAbierta(false); }}>
+            <section id="reservar-cita" role="dialog" aria-modal="true" aria-labelledby="reserva-cita-titulo" className="my-auto w-full max-w-2xl overflow-hidden rounded-[28px] border border-[#c6a66b]/40 bg-[#fbfaf6] text-[#28251f] shadow-[0_28px_100px_rgba(0,0,0,.32)]">
+              <div className="relative overflow-hidden bg-[#202b25] px-5 py-7 text-[#fffdf8] sm:px-9 sm:py-9">
+                <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full border border-[#c8aa70]/20" />
+                <div className="pointer-events-none absolute -right-4 -top-12 size-44 rounded-full border border-[#c8aa70]/20" />
+                <div className="relative flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-[9px] font-semibold uppercase tracking-[.28em] text-[#d4b77d]">Atención personalizada · {nombreCatalogo}</p>
+                    <h2 id="reserva-cita-titulo" className="mt-2 font-display text-3xl leading-tight sm:text-4xl">Una cita. Un momento especial.</h2>
+                    <p className="mt-2 max-w-md text-sm leading-6 text-white/70">Cuéntanos qué buscas y coordinaremos contigo una experiencia a tu medida.</p>
+                  </div>
+                  <button type="button" onClick={() => setReservaCitaAbierta(false)} aria-label="Cerrar reserva de cita" className="grid size-9 shrink-0 place-items-center rounded-full border border-white/20 text-white/80 transition hover:bg-white/10"><X className="size-4" /></button>
+                </div>
+              </div>
+              <div className="px-5 pb-6 pt-5 sm:px-9 sm:pb-8 sm:pt-7">
+                <div className="mb-7 flex items-center gap-2" aria-label={"Paso " + pasoCita + " de 4"}>
+                  <span className="shrink-0 text-xs font-semibold tabular-nums text-[#5f513b]">0{pasoCita} / 04</span>
+                  <div className="grid flex-1 grid-cols-4 gap-1.5">
+                    {[1, 2, 3, 4].map((paso) => <span key={paso} className={"h-1.5 rounded-full " + (paso <= pasoCita ? "bg-[#a8874e]" : "bg-[#e5e0d7]")} />)}
+                  </div>
+                </div>
+                {pasoCita === 1 ? (
+                  <div>
+                    <h3 className="font-display text-2xl sm:text-3xl">Elige tu experiencia</h3>
+                    <p className="mt-1 text-sm text-[#777168]">¿Cómo prefieres conversar con nuestro equipo?</p>
+                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                      {([{ value: "presencial", title: "Visita en tienda", detail: "Descubre las piezas en persona.", icon: Store }, { value: "virtual", title: "Asesoría virtual", detail: "Conecta con un especialista.", icon: Video }] as const).map((opcion) => {
+                        const Icono = opcion.icon;
+                        const activo = tipoCita === opcion.value;
+                        return <button key={opcion.value} type="button" onClick={() => setTipoCita(opcion.value)} aria-pressed={activo} className={"flex min-h-28 items-start gap-3 rounded-2xl border p-4 text-left transition " + (activo ? "border-[#a8874e] bg-[#f5f0e5] shadow-[0_0_0_1px_rgba(168,135,78,.18)]" : "border-[#e5dfd5] bg-white hover:border-[#c9b58f]")}>
+                          <Icono className="mt-0.5 size-6 shrink-0 text-[#9a7840]" />
+                          <span className="min-w-0 flex-1"><span className="block font-display text-xl">{opcion.title}</span><span className="mt-1 block text-xs leading-5 text-[#777168]">{opcion.detail}</span></span>
+                          <span className={"grid size-5 shrink-0 place-items-center rounded-full border " + (activo ? "border-[#a8874e] bg-[#a8874e] text-white" : "border-[#cfc8bc]")} aria-hidden="true">{activo ? "✓" : ""}</span>
+                        </button>;
+                      })}
+                    </div>
+                    <label className="mt-6 block text-xs font-semibold text-[#514a40]">¿Qué te gustaría descubrir?</label>
+                    <select value={motivoCita} onChange={(event) => setMotivoCita(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-[#e0d9ce] bg-white px-3 text-sm outline-none transition focus:border-[#a8874e] focus:ring-2 focus:ring-[#a8874e]/15">
+                      <option>Conocer anillos y alianzas</option><option>Explorar joyas especiales</option><option>Elegir un regalo</option><option>Diseñar una joya personalizada</option><option>Consultar cuidado o reparación</option><option>Otro motivo</option>
+                    </select>
+                  </div>
+                ) : null}
+                {pasoCita === 2 ? (
+                  <div>
+                    <h3 className="font-display text-2xl sm:text-3xl">¿Cuándo te viene bien?</h3>
+                    <p className="mt-1 text-sm text-[#777168]">Indica tu fecha y hora preferidas. La joyería confirmará la disponibilidad.</p>
+                    <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                      <label className="block text-xs font-semibold text-[#514a40]">Fecha preferida<input type="date" min={fechaMinima} value={fechaCita} onChange={(event) => setFechaCita(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-[#e0d9ce] bg-white px-3 text-sm outline-none focus:border-[#a8874e] focus:ring-2 focus:ring-[#a8874e]/15" /></label>
+                      <label className="block text-xs font-semibold text-[#514a40]">Hora preferida<select value={horaCita} onChange={(event) => setHoraCita(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-[#e0d9ce] bg-white px-3 text-sm outline-none focus:border-[#a8874e] focus:ring-2 focus:ring-[#a8874e]/15">{["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"].map((hora) => <option key={hora} value={hora}>{hora}</option>)}</select></label>
+                    </div>
+                    <div className="mt-5 rounded-xl border border-[#e8e0d2] bg-white p-4 text-xs leading-5 text-[#766e62]"><CalendarDays className="mr-2 inline size-4 text-[#a8874e]" /> Tu horario es una preferencia, no una reserva confirmada. El equipo te responderá para coordinar.</div>
+                  </div>
+                ) : null}
+                {pasoCita === 3 ? (
+                  <div>
+                    <h3 className="font-display text-2xl sm:text-3xl">¿Cómo te contactamos?</h3>
+                    <p className="mt-1 text-sm text-[#777168]">Déjanos tus datos para preparar tu atención.</p>
+                    <div className="mt-6 grid gap-4">
+                      <label className="block text-xs font-semibold text-[#514a40]">Nombre completo<input autoComplete="name" value={nombreCita} onChange={(event) => setNombreCita(event.target.value)} placeholder="Tu nombre" className="mt-2 min-h-12 w-full rounded-xl border border-[#e0d9ce] bg-white px-3 text-sm outline-none focus:border-[#a8874e] focus:ring-2 focus:ring-[#a8874e]/15" /></label>
+                      <label className="block text-xs font-semibold text-[#514a40]">Tu teléfono / WhatsApp<input autoComplete="tel" type="tel" value={telefonoCita} onChange={(event) => setTelefonoCita(event.target.value)} placeholder="Ej. +51 999 999 999" className="mt-2 min-h-12 w-full rounded-xl border border-[#e0d9ce] bg-white px-3 text-sm outline-none focus:border-[#a8874e] focus:ring-2 focus:ring-[#a8874e]/15" /></label>
+                    </div>
+                  </div>
+                ) : null}
+                {pasoCita === 4 ? (
+                  <div>
+                    <h3 className="font-display text-2xl sm:text-3xl">Revisa tu solicitud</h3>
+                    <p className="mt-1 text-sm text-[#777168]">Comprueba los detalles antes de enviarlos a la joyería.</p>
+                    <dl className="mt-5 divide-y divide-[#e9e2d7] rounded-2xl border border-[#e5dfd5] bg-white px-4">
+                      {[["Atención", tipoCita === "presencial" ? "Visita en tienda" : "Asesoría virtual"], ["Motivo", motivoCita], ["Fecha", fechaCita], ["Hora preferida", horaCita], ["Nombre", nombreCita.trim()], ["Teléfono", telefonoCita.trim()]].map(([etiqueta, valor]) => <div key={etiqueta} className="flex items-start justify-between gap-4 py-3 text-sm"><dt className="text-[#81796d]">{etiqueta}</dt><dd className="text-right font-medium text-[#302b24]">{valor}</dd></div>)}
+                    </dl>
+                    {!enlaceSolicitud ? <p className="mt-4 rounded-xl bg-[#f8eee8] p-3 text-xs leading-5 text-[#8a4b35]">Esta joyería todavía no tiene un WhatsApp configurado en su catálogo. Puedes volver al catálogo y utilizar sus datos de contacto.</p> : null}
+                  </div>
+                ) : null}
+                <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#e8e1d6] pt-5">
+                  {pasoCita > 1 ? <button type="button" onClick={() => setPasoCita((paso) => Math.max(1, paso - 1))} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#6b6255] hover:bg-[#f1eee8]"><ChevronLeft className="size-4" /> Atrás</button> : <span className="text-[10px] text-[#948b7d]">Experiencia privada · Atención personalizada</span>}
+                  {pasoCita < 4 ? <button type="button" disabled={!puedeContinuar} onClick={() => setPasoCita((paso) => Math.min(4, paso + 1))} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#a8874e] px-6 text-xs font-bold tracking-[.12em] text-white shadow-[0_8px_20px_rgba(168,135,78,.2)] transition hover:bg-[#8e703d] disabled:cursor-not-allowed disabled:opacity-40">CONTINUAR <ArrowRight className="size-4" /></button> : enlaceSolicitud ? <a href={enlaceSolicitud} target="_blank" rel="noopener noreferrer" onClick={() => setReservaCitaAbierta(false)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#a8874e] px-5 text-xs font-bold tracking-[.08em] text-white shadow-[0_8px_20px_rgba(168,135,78,.2)] transition hover:bg-[#8e703d]"><MessageCircle className="size-4" /> ENVIAR SOLICITUD</a> : <button type="button" onClick={() => setReservaCitaAbierta(false)} className="min-h-12 rounded-full bg-[#a8874e] px-6 text-xs font-bold text-white">CERRAR</button>}
+                </div>
+              </div>
+            </section>
+          </div>
+        );
+      })() : null}
 
       {compartirAbierto && !embed ? (
         <div className="fixed inset-0 z-[180] flex items-center justify-center bg-[#17251f]/45 px-4 py-6 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCompartirAbierto(false); }}>
@@ -1812,6 +1932,7 @@ function CatalogoPublicoPage() {
             <nav aria-label="Atención al cliente">
               <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Atención</h2>
               <ul className="space-y-2.5">
+                <li><button type="button" onClick={() => { setPasoCita(1); setReservaCitaAbierta(true); }} className="text-left text-xs font-semibold text-[#92713d] transition-colors hover:text-[#6e542c]">Reservar una cita</button></li>
                 <li><a href="#preguntas-frecuentes" className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Preguntas frecuentes</a></li>
                 {config.telefono_contacto ? <li><a href={"tel:" + config.telefono_contacto.replace(/[^+\d]/g, "")} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Contacto telefónico</a></li> : null}
                 {config.email_contacto ? <li><a href={"mailto:" + config.email_contacto} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Correo electrónico</a></li> : null}
