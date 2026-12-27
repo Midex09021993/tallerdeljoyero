@@ -706,6 +706,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [pausaIngresoTextoGlobal, setPausaIngresoTextoGlobal] = useState(2);
   const [nieveNavidad, setNieveNavidad] = useState(false);
   const [colorFondo, setColorFondo] = useState("#F3F5F7");
+  const [colorFondoProductos, setColorFondoProductos] = useState("#FFFFFF");
   const [colorTitulos, setColorTitulos] = useState("#19364D");
   const [colorCategorias, setColorCategorias] = useState("#668A9C");
   const [colorColecciones, setColorColecciones] = useState("#668A9C");
@@ -803,7 +804,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, color_fondo, color_titulos, color_categorias, color_colecciones").eq("participante_id", participanteId).maybeSingle(),
+      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       if (configResult.error) {
@@ -823,6 +824,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setTextoSuperiorPortada(configResult.data?.texto_superior_portada ?? "");
       setNieveNavidad(configResult.data?.nieve_navidad === true);
       setColorFondo(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_fondo ?? "") ? configResult.data!.color_fondo! : "#F3F5F7");
+      setColorFondoProductos(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_fondo_productos ?? "") ? configResult.data!.color_fondo_productos! : "#FFFFFF");
       setColorTitulos(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_titulos ?? "") ? configResult.data!.color_titulos! : "#19364D");
       const acentoGuardado = /^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_categorias ?? "") ? configResult.data!.color_categorias! : "#668A9C";
       setColorCategorias(acentoGuardado);
@@ -1056,6 +1058,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         campana_barra: campanasBarra.map(item => ({ ...item, duracionCampana: duracionCampanaGlobal, pausaIngresoTexto: pausaIngresoTextoGlobal })),
          nieve_navidad: nieveNavidad,
         color_fondo: colorFondo,
+        color_fondo_productos: colorFondoProductos,
         color_titulos: colorTitulos,
         color_categorias: colorCategorias,
         color_colecciones: colorCategorias,
@@ -1178,6 +1181,15 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                   <input type="color" aria-label="Color Fondo del showroom" value={colorFondo} onChange={event => setColorFondo(event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1" />
                   <input aria-label="Hexadecimal Fondo del showroom" value={colorFondo} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorFondo(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorFondo)) setColorFondo("#F3F5F7"); }} maxLength={7} className="h-10 min-w-0 w-full rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
                 </span>
+              </label>
+              <label className="grid min-w-0 gap-2 rounded-xl border border-border bg-card p-3">
+                <span className="text-xs font-semibold">Fondo de fotografías de productos</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <input type="color" aria-label="Color de fondo de fotografías de productos" value={colorFondoProductos} onChange={event => setColorFondoProductos(event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1" />
+                  <input aria-label="Hexadecimal del fondo de fotografías" value={colorFondoProductos} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorFondoProductos(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorFondoProductos)) setColorFondoProductos("#FFFFFF"); }} maxLength={7} className="h-10 min-w-0 w-full rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
+                </span>
+                <span className="h-12 rounded-lg border border-border" style={{ backgroundColor: colorFondoProductos }} />
+                <span className="text-[11px] text-muted-foreground">Se aplica a fotos principales y galerías.</span>
               </label>
               <label className="grid min-w-0 gap-2 rounded-xl border border-border bg-card p-3">
                 <span className="text-xs font-semibold">Títulos principales</span>
