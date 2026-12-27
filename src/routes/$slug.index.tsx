@@ -2079,14 +2079,14 @@ function CatalogoSignature({
       <div className="border-b border-[#e8dfd3] bg-[#29251f] px-4 py-2 text-center text-[9px] font-semibold uppercase tracking-[.16em] text-[#f5ead8] sm:text-[10px]">
         Atención personalizada · Piezas para momentos extraordinarios
       </div>
-      <section id="signature-inicio" className="relative grid min-h-[560px] bg-[#8b1720] pt-[76px] lg:min-h-[min(720px,68vw)] lg:grid-cols-2 lg:pt-0">
+      <section id="signature-inicio" className="relative grid min-h-[560px] grid-cols-1 items-stretch bg-[#8b1720] pt-[76px] lg:min-h-[min(720px,68vw)] lg:grid-cols-2 lg:pt-0">
               <header className="absolute inset-x-0 top-0 z-40 border-b border-white/15 bg-[#17130f]/25 text-white backdrop-blur-[2px]">
         <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-7 lg:min-h-[88px] lg:px-10">
           <a href="#signature-inicio" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label={"Inicio " + config.nombre_publico}>
             {config.logo_url ? <CatalogoStorageImage src={config.logo_url} alt={config.nombre_publico} width={150} height={110} fit="contain" className="h-10 w-11 shrink-0 object-contain sm:h-12 sm:w-14" /> : null}
             <span className="signature-display max-w-[170px] truncate text-xl tracking-[.06em] text-white sm:max-w-[240px] sm:text-2xl">{config.nombre_publico}</span>
           </a>
-          <nav className="hidden items-center gap-5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#51483b] xl:flex" aria-label="Navegación principal">
+          <nav className="hidden items-center gap-5 text-[10px] font-semibold uppercase tracking-[.13em] text-white/95 xl:flex" aria-label="Navegación principal">
             <a className="signature-link" href="#signature-inicio">Inicio</a>
             <a className="signature-link" href="#signature-colecciones">Colecciones</a>
             <a className="signature-link" href="#signature-destacados">Joyas</a>
@@ -2107,8 +2107,8 @@ function CatalogoSignature({
           <a className="shrink-0" href="#signature-destacados">Joyas</a>
           <a className="shrink-0" href="#signature-historia">Nuestra esencia</a>
         </nav>
-      </header>\n        <div className="relative min-h-[360px] overflow-hidden bg-[#e6ded2] sm:min-h-[470px] lg:min-h-full">
-          {imagenPortada ? <CatalogoStorageImage src={imagenPortada} alt={"Colección de " + config.nombre_publico} width={2200} height={1600} responsive sizes="(max-width: 1023px) 100vw, 50vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1800} height={1400} responsive sizes="(max-width: 1023px) 100vw, 50vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_72%_42%,#fffdf8_0%,#e9e0d3_58%,#d9cbb8_100%)]"><Gem className="size-16 text-[#a8874e]" /></div>}
+      </header>\n        <div className="relative min-h-[520px] overflow-hidden bg-[#e6ded2] sm:min-h-[600px] lg:min-h-[min(720px,68vw)]">
+          {imagenPortada || destacados[0]?.imagen || coleccionPrincipal.find(([, , image]) => image)?.[2] ? <CatalogoStorageImage src={(imagenPortada || destacados[0]?.imagen || coleccionPrincipal.find(([, , image]) => image)?.[2]) as string} alt={"Colección de " + config.nombre_publico} width={2200} height={1600} responsive sizes="(max-width: 1023px) 100vw, 50vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_72%_42%,#fffdf8_0%,#e9e0d3_58%,#d9cbb8_100%)]"><Gem className="size-16 text-[#a8874e]" /><span className="absolute bottom-8 left-8 text-[10px] uppercase tracking-[.2em] text-[#806438]">Descubre nuestra colección</span></div>}
           <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/25 via-transparent to-transparent" />
           <span className="absolute bottom-5 left-5 text-[9px] font-semibold uppercase tracking-[.2em] text-white drop-shadow sm:bottom-8 sm:left-8">Una pieza, una historia · {config.nombre_publico}</span>
         </div>
