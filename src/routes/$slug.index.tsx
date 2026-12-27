@@ -11,6 +11,7 @@ import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColec
 import { CatalogoPoweredBy } from "@/components/catalogo/CatalogoPoweredBy";
 import { usePressAndHold } from "@/hooks/usePressAndHold";
 import { nombreCategoriaPublica, normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
+import { resolverCatalogoPlantilla } from "@/lib/catalogo-plantillas";
 
 function obtenerCoordenadasMapa(url?: string | null): { latitude: number; longitude: number } | null {
   if (!url) return null;
@@ -591,6 +592,7 @@ function CatalogoPublicoPage() {
   const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#19364D" : "#19364D";
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_acento ?? "") ? colorTitulosRow?.color_acento ?? "#668A9C" : "#668A9C";
   const colorColecciones = colorCategorias;
+  const plantillaActiva = resolverCatalogoPlantilla((colorTitulosRow as unknown as Record<string, unknown> | undefined)?.["plantilla_id"]);
   const config = rows[0] ?? null;
   const coordenadasMapa = config?.mapa_google_url?.match(/!2m2!1d(-?\d+(?:\.\d+)?)!2d(-?\d+(?:\.\d+)?)/);
   const destinoGoogleMaps = coordenadasMapa
@@ -1229,7 +1231,7 @@ function CatalogoPublicoPage() {
   }
 
   return (
-    <main className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
+    <main data-catalogo-plantilla={plantillaActiva.id} className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
       {!embed && campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
       {!embed && (campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
         <div
