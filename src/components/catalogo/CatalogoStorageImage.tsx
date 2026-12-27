@@ -29,12 +29,12 @@ function transformedCatalogUrl(source: string, width: number, height: number, qu
     original.searchParams.set("height", String(Math.max(1, Math.round(height))));
     original.searchParams.set("resize", fit);
     original.searchParams.set("quality", String(Math.min(90, Math.max(40, Math.round(quality)))));
-    // Preserve PNG and WebP source formats: both can carry alpha transparency.
-    // format=origin avoids an additional format conversion for transparent assets
-    // while keeping resize/quality transformations.
+    // Do not send alpha-capable assets through Supabase image transformations.
+    // Serving the original PNG/WebP avoids any server-side re-encoding that could
+    // flatten transparent pixels. Opaque JPEG assets remain eligible for WebP.
     const sourcePath = original.pathname.toLowerCase();
-    const preservesAlphaFormat = /\.(png|webp)$/.test(sourcePath);
-    original.searchParams.set("format", preservesAlphaFormat ? "origin" : "webp");
+    if (/\.(png|webp)$/.test(sourcePath)) return source;
+    original.searchParams.set("format", "webp");
     return original.toString();
   } catch {
     return source;
