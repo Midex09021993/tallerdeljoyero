@@ -594,7 +594,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
               <input value={form.codigo} readOnly className={`${input} bg-surface-muted font-mono font-semibold text-muted-foreground`} placeholder="Se genera automáticamente" />
               {producto ? <span className="text-[10px] font-normal text-muted-foreground">Código permanente.</span> : null}
             </label>
-            <label className="grid gap-1.5 text-xs font-semibold">Nombre<input required value={form.nombre} onChange={(e) => setForm(v => ({ ...v, nombre: e.target.value, slug: slugify(e.target.value) }))} className={input} placeholder="Anillo Aura" /></label>
+            <label className="grid gap-1.5 text-xs font-semibold">Nombre de la joya<input required value={form.nombre} onChange={(e) => setForm(v => ({ ...v, nombre: e.target.value, slug: slugify(e.target.value) }))} className={input} placeholder="Anillo Aura" /></label>
             <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:col-span-2">
               <label className="grid min-w-0 gap-1.5 text-xs font-semibold">Categoría
                 <select value={form.categoria} onChange={(e) => { setForm(v => ({ ...v, categoria: e.target.value })); setSubcategoria(""); }} className={input}>
