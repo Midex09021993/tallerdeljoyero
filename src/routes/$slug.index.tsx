@@ -2079,11 +2079,12 @@ function CatalogoSignature({
       <div className="border-b border-[#e8dfd3] bg-[#29251f] px-4 py-2 text-center text-[9px] font-semibold uppercase tracking-[.16em] text-[#f5ead8] sm:text-[10px]">
         Atención personalizada · Piezas para momentos extraordinarios
       </div>
-      <header className="relative z-30 border-b border-[#e8dfd3] bg-[#faf7f2]">
+      <section id="signature-inicio" className="relative grid min-h-[560px] bg-[#8b1720] pt-[76px] lg:min-h-[min(720px,68vw)] lg:grid-cols-2 lg:pt-0">
+              <header className="absolute inset-x-0 top-0 z-40 border-b border-white/15 bg-[#17130f]/25 text-white backdrop-blur-[2px]">
         <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-7 lg:min-h-[88px] lg:px-10">
           <a href="#signature-inicio" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label={"Inicio " + config.nombre_publico}>
             {config.logo_url ? <CatalogoStorageImage src={config.logo_url} alt={config.nombre_publico} width={150} height={110} fit="contain" className="h-10 w-11 shrink-0 object-contain sm:h-12 sm:w-14" /> : null}
-            <span className="signature-display max-w-[170px] truncate text-xl tracking-[.06em] text-[#29251f] sm:max-w-[240px] sm:text-2xl">{config.nombre_publico}</span>
+            <span className="signature-display max-w-[170px] truncate text-xl tracking-[.06em] text-white sm:max-w-[240px] sm:text-2xl">{config.nombre_publico}</span>
           </a>
           <nav className="hidden items-center gap-5 text-[10px] font-semibold uppercase tracking-[.13em] text-[#51483b] xl:flex" aria-label="Navegación principal">
             <a className="signature-link" href="#signature-inicio">Inicio</a>
@@ -2092,29 +2093,26 @@ function CatalogoSignature({
             <a className="signature-link" href="#signature-historia">Nuestra esencia</a>
           </nav>
           <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
-            <form role="search" aria-label="Buscar joyas" onSubmit={(event) => { event.preventDefault(); document.getElementById("signature-destacados")?.scrollIntoView({ behavior: "smooth" }); }} className="hidden h-10 w-[190px] items-center gap-2 rounded-full border border-[#d8cbb8] bg-white/70 px-3 md:flex lg:w-[230px]">
-              <Search className="size-4 shrink-0 text-[#927849]" />
-              <input type="search" value={busqueda} onChange={(event) => onBusquedaChange(event.target.value)} placeholder="Buscar una joya..." className="min-w-0 w-full bg-transparent text-xs text-[#29251f] outline-none placeholder:text-[#91877a]" />
+            <form role="search" aria-label="Buscar joyas" onSubmit={(event) => { event.preventDefault(); document.getElementById("signature-destacados")?.scrollIntoView({ behavior: "smooth" }); }} className="hidden h-10 w-[190px] items-center gap-2 rounded-full border border-white/45 bg-white/10 px-3 md:flex lg:w-[230px]">
+              <Search className="size-4 shrink-0 text-[#f0d9a9]" />
+              <input type="search" value={busqueda} onChange={(event) => onBusquedaChange(event.target.value)} placeholder="Buscar una joya..." className="min-w-0 w-full bg-transparent text-xs text-white outline-none placeholder:text-white/65" />
             </form>
-            <button type="button" onClick={() => { void navigator.clipboard.writeText(urlCatalogo).then(() => setMensajeEstado("Enlace copiado")).catch(() => setMensajeEstado(urlCatalogo)); }} aria-label="Copiar enlace del catálogo" className="grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><Share2 className="size-4" /></button>
-            <button type="button" onClick={() => setCarritoAbierto(true)} aria-label={"Abrir carrito, " + cantidadCarrito + " artículos"} className="relative grid size-10 place-items-center rounded-full border border-[#ded4c5] text-[#51483b] transition hover:bg-white"><ShoppingBag className="size-4" />{cantidadCarrito > 0 ? <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#a8874e] px-1 text-[10px] font-semibold text-white">{cantidadCarrito}</span> : null}</button>
+            <button type="button" onClick={() => { void navigator.clipboard.writeText(urlCatalogo).then(() => setMensajeEstado("Enlace copiado")).catch(() => setMensajeEstado(urlCatalogo)); }} aria-label="Copiar enlace del catálogo" className="grid size-10 place-items-center rounded-full border border-[#ded4c5] text-white transition hover:bg-white/15"><Share2 className="size-4" /></button>
+            <button type="button" onClick={() => setCarritoAbierto(true)} aria-label={"Abrir carrito, " + cantidadCarrito + " artículos"} className="relative grid size-10 place-items-center rounded-full border border-white/35 text-white transition hover:bg-white"><ShoppingBag className="size-4" />{cantidadCarrito > 0 ? <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#a8874e] px-1 text-[10px] font-semibold text-white">{cantidadCarrito}</span> : null}</button>
           </div>
         </div>
-        <nav className="flex gap-6 overflow-x-auto border-t border-[#eee6db] px-4 py-3 text-[9px] font-semibold uppercase tracking-[.14em] text-[#756c60] xl:hidden" aria-label="Navegación móvil">
+        <nav className="flex gap-6 overflow-x-auto border-t border-white/10 px-4 py-3 text-[9px] font-semibold uppercase tracking-[.14em] text-white/90 xl:hidden" aria-label="Navegación móvil">
           <a className="shrink-0" href="#signature-inicio">Inicio</a>
           <a className="shrink-0" href="#signature-colecciones">Colecciones</a>
           <a className="shrink-0" href="#signature-destacados">Joyas</a>
           <a className="shrink-0" href="#signature-historia">Nuestra esencia</a>
         </nav>
-      </header>
-
-      <section id="signature-inicio" className="grid min-h-[560px] bg-[#8b1720] lg:min-h-[min(720px,68vw)] lg:grid-cols-2">
-        <div className="relative min-h-[360px] overflow-hidden bg-[#e6ded2] sm:min-h-[470px] lg:min-h-full">
+      </header>\n        <div className="relative min-h-[360px] overflow-hidden bg-[#e6ded2] sm:min-h-[470px] lg:min-h-full">
           {imagenPortada ? <CatalogoStorageImage src={imagenPortada} alt={"Colección de " + config.nombre_publico} width={2200} height={1600} responsive sizes="(max-width: 1023px) 100vw, 50vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1800} height={1400} responsive sizes="(max-width: 1023px) 100vw, 50vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_72%_42%,#fffdf8_0%,#e9e0d3_58%,#d9cbb8_100%)]"><Gem className="size-16 text-[#a8874e]" /></div>}
           <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/25 via-transparent to-transparent" />
           <span className="absolute bottom-5 left-5 text-[9px] font-semibold uppercase tracking-[.2em] text-white drop-shadow sm:bottom-8 sm:left-8">Una pieza, una historia · {config.nombre_publico}</span>
         </div>
-        <div className="flex items-center bg-[#8b1720] px-6 py-14 text-[#fffaf3] sm:px-10 sm:py-16 lg:px-[clamp(2.5rem,6vw,6.5rem)]">
+        <div className="flex items-center bg-[#8b1720] px-6 py-14 pt-10 text-[#fffaf3] sm:px-10 sm:py-16 lg:px-[clamp(2.5rem,6vw,6.5rem)]">
           <div className="mx-auto w-full max-w-[610px]">
             <p className="signature-kicker text-[9px] font-semibold uppercase text-[#e8cda4] sm:text-[11px]">{config.texto_superior_portada?.trim() || "AURUM SIGNATURE · FINE JEWELRY"}</p>
             <h1 className="signature-display mt-5 text-5xl font-medium leading-[.98] sm:text-6xl xl:text-[clamp(4rem,5.4vw,6.3rem)]">{config.frase_portada?.trim() || "El brillo de lo extraordinario."}</h1>
