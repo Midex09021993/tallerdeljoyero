@@ -2171,6 +2171,27 @@ function CatalogoSignature({
         </div>
       </section>
 
+      <section aria-label="Ventajas de la experiencia de compra" className="bg-[#8b1720] px-5 py-9 text-[#fff8ef] sm:px-9 sm:py-11">
+        <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-9 sm:grid-cols-3 sm:gap-5">
+          <div className="flex flex-col items-center text-center">
+            <Sparkles className="size-9 stroke-[1.25] text-[#f0d9a9]" aria-hidden="true" />
+            <h2 className="mt-5 text-sm font-semibold uppercase tracking-[.08em]">Detalles que enamoran</h2>
+            <p className="mt-2 max-w-xs text-xs leading-5 text-white/75">Diseños seleccionados para acompañar tus momentos especiales.</p>
+          </div>
+          <div className="flex flex-col items-center text-center">
+            <HeartHandshake className="size-9 stroke-[1.25] text-[#f0d9a9]" aria-hidden="true" />
+            <h2 className="mt-5 text-sm font-semibold uppercase tracking-[.08em]">Atención personalizada</h2>
+            <p className="mt-2 max-w-xs text-xs leading-5 text-white/75">Estamos para ayudarte a encontrar esa pieza que buscas.</p>
+            {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-3 text-[9px] font-semibold uppercase tracking-[.14em] text-[#f0d9a9] underline underline-offset-4">Conversemos</a> : null}
+          </div>
+          <div className="flex flex-col items-center text-center">
+            <Gift className="size-9 stroke-[1.25] text-[#f0d9a9]" aria-hidden="true" />
+            <h2 className="mt-5 text-sm font-semibold uppercase tracking-[.08em]">Un regalo inolvidable</h2>
+            <p className="mt-2 max-w-xs text-xs leading-5 text-white/75">Encuentra joyas para celebrar y crear recuerdos.</p>
+          </div>
+        </div>
+      </section>
+
       <section id="signature-historia" className="mx-auto grid max-w-[1500px] gap-8 px-5 py-16 sm:px-9 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-20">
         <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e0d5]">
           {destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1200} height={960} responsive sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-cover" /> : <div className="grid size-full place-items-center"><Gem className="size-12 text-[#a8874e]" /></div>}
