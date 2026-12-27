@@ -864,7 +864,13 @@ function CatalogoPublicoPage() {
         map.set(row.coleccion_slug, { ...existente, imagen: imagenFallback });
       }
     }
-    return Array.from(map.entries()).map(([slug, item]) => [slug, item.nombre, item.imagen] as const);
+    return Array.from(map.entries()).map(([slug, item]) => {
+      const slugNormalizadoColeccion = normalizarSlugCategoria(slug);
+      const nombreVisible = slugNormalizadoColeccion.startsWith("co-raices-colombian")
+        ? "Raíces Colombianas"
+        : item.nombre;
+      return [slug, nombreVisible, item.imagen] as const;
+    });
   }, [portadasColeccionesPublicas, rows]);
 
   const productosFiltrados = useMemo(() => {
