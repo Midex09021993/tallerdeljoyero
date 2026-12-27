@@ -69,6 +69,7 @@ function ColeccionPublicaPage() {
     staleTime: 60_000,
   });
   const identidadVisual = colorTitulosRows[0];
+  const colorFondoProductos = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo_productos ?? "") ? identidadVisual?.color_fondo_productos ?? "#FFFFFF" : "#FFFFFF";
   const colorFondo = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo ?? "") ? identidadVisual?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
   const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_acento ?? "") ? identidadVisual?.color_acento ?? "#668A9C" : "#668A9C";
 
@@ -100,7 +101,7 @@ function ColeccionPublicaPage() {
           {productos.map((producto) => (
             <article key={producto.producto_id} className="group">
               <Link to="/$slug/$producto" params={{ slug: catalogoSlug, producto: producto.producto_slug ?? producto.producto_id! }} search={{ returnTo: `/${catalogoSlug}/coleccion/${coleccionSlug}`, ...(embed ? { embed: true } : {}) }} className="block">
-                <div className="relative aspect-square overflow-hidden rounded-[22px] bg-white">
+                <div className="relative aspect-square overflow-hidden rounded-[22px]" style={{ backgroundColor: colorFondoProductos }}>
                   {producto.imagen_principal_url ? <CatalogoStorageImage src={producto.imagen_principal_url} alt={producto.nombre ?? ""} width={480} height={480} loading="lazy" decoding="async" quality={74} className="size-full object-contain p-4 transition duration-700 group-hover:scale-[1.025]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center"><Box className="size-10 text-[#8a6b36]" /></div>}
                 </div>
                 <p className="mt-4 text-[9px] font-bold uppercase tracking-[.18em] text-[#8a6b36]">{producto.codigo} · {producto.categoria}</p>
