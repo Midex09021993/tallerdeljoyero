@@ -2,7 +2,7 @@
 // @ts-nocheck
 import { catalogUrl } from "@/lib/catalogo-dominios";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Box, ExternalLink, FileText, Image, MessageCircle, Play, Share2, Sparkles, ShoppingBag, X, Ruler, Truck, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Box, ExternalLink, FileText, Image, MessageCircle, Play, Share2, Sparkles, ShoppingBag, X, Ruler, Truck, CheckCircle2, ZoomIn } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
@@ -109,6 +109,8 @@ export function CatalogoProductoPublicoPage() {
   const [errorCarrito, setErrorCarrito] = useState("");
   const [vistaVisual, setVistaVisual] = useState<"fotos" | "3d">("fotos");
   const [imagenSeleccionada, setImagenSeleccionada] = useState<string | null>(null);
+  const [zoomActivo, setZoomActivo] = useState(false);
+  const [zoomOrigen, setZoomOrigen] = useState("50% 50%");
   const [modelo3dPublico, setModelo3dPublico] = useState<{ url: string; nombre: string } | null>(null);
   const [comprobandoModelo3d, setComprobandoModelo3d] = useState(true);
   useEffect(() => {
@@ -232,8 +234,23 @@ export function CatalogoProductoPublicoPage() {
           <div role="tabpanel" aria-label={vistaVisual === "fotos" ? "Fotografías del producto" : "Configurador 3D"} className="min-w-0">
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start">
               {imagenesGaleria.length ? <div className="order-2 flex max-w-full gap-2 overflow-x-auto pb-1 sm:order-1 sm:w-[88px] sm:shrink-0 sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:max-h-[68vh] sm:pr-1">{imagenesGaleria.slice(0, 8).map((url, index) => <button type="button" key={url + index} onClick={() => { setImagenSeleccionada(url); if (vistaVisual === "3d") setVistaVisual("fotos"); }} aria-label={index === 0 ? "Ver fotografía principal" : `Ver fotografía ${index + 1}`} aria-pressed={(imagenSeleccionada || item.imagen_principal_url) === url && vistaVisual === "fotos"} className={"w-[80px] shrink-0 overflow-hidden rounded-xl border bg-white transition sm:w-full " + ((imagenSeleccionada || item.imagen_principal_url) === url && vistaVisual === "fotos" ? "border-[#8a6b36] ring-2 ring-[#8a6b36]/20" : "border-transparent hover:border-[#d6c6a1]")}><CatalogoStorageImage draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={url} alt={item.nombre + (index === 0 ? " fotografía principal" : " " + (index + 1))} width={160} height={160} quality={70} loading="lazy" decoding="async" fetchPriority="low" className="aspect-square w-full object-contain" style={{ backgroundColor: colorFondoProductos }} onError={(event) => { event.currentTarget.style.display = "none"; }} /></button>)}</div> : null}
-              {vistaVisual === "fotos" ? <div className="group relative order-1 aspect-square w-full min-w-0 flex-1 overflow-hidden rounded-[24px] shadow-[0_20px_55px_-42px_rgba(31,27,24,.45)] ring-1 ring-[#1f1b1815] sm:order-2 sm:w-auto [@media(min-width:1024px)]:max-w-[82vh]" style={{ backgroundColor: colorFondoProductos }}>
-                {(imagenSeleccionada || item.imagen_principal_url) ? <CatalogoStorageImage draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={imagenSeleccionada || item.imagen_principal_url || ""} alt={item.nombre} width={1200} height={1200} quality={82} loading="eager" fetchPriority="high" decoding="async" className="size-full object-contain p-0 transition duration-300" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center"><Box className="size-14 text-[#8a6b36]" /></div>}
+              {vistaVisual === "fotos" ? <div
+                className={"group relative order-1 aspect-square w-full min-w-0 flex-1 overflow-hidden rounded-[24px] shadow-[0_20px_55px_-42px_rgba(31,27,24,.45)] ring-1 ring-[#1f1b1815] sm:order-2 sm:w-auto [@media(min-width:1024px)]:max-w-[82vh] " + (zoomActivo ? "cursor-zoom-in" : "cursor-default")}
+                style={{ backgroundColor: colorFondoProductos }}
+                onMouseEnter={() => setZoomActivo(true)}
+                onMouseMove={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+                  const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+                  setZoomOrigen(x + "% " + y + "%");
+                }}
+                onMouseLeave={() => { setZoomActivo(false); setZoomOrigen("50% 50%"); }}
+              >
+                {(imagenSeleccionada || item.imagen_principal_url) ? <CatalogoStorageImage draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={imagenSeleccionada || item.imagen_principal_url || ""} alt={item.nombre} width={1200} height={1200} quality={82} loading="eager" fetchPriority="high" decoding="async" className={"size-full object-contain p-0 transition-transform duration-150 ease-out " + (zoomActivo ? "scale-[1.8]" : "scale-100")} style={{ transformOrigin: zoomOrigen, backgroundColor: colorFondoProductos }} onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center"><Box className="size-14 text-[#8a6b36]" /></div>}
+                <div className={"pointer-events-none absolute right-4 top-4 flex items-center gap-2 rounded-full border border-white/70 bg-[#201b16]/75 px-3 py-2 text-white shadow-lg backdrop-blur-md transition-all duration-200 " + (zoomActivo ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")}>
+                  <ZoomIn className="size-4" />
+                  <span className="text-[10px] font-semibold tracking-wide">Ampliar detalle</span>
+                </div>
               </div> : modelo3dPublico ? <div className="relative order-1 aspect-square w-full min-w-0 flex-1 overflow-hidden rounded-[24px] bg-white shadow-[0_20px_55px_-42px_rgba(31,27,24,.45)] ring-1 ring-[#1f1b1815] sm:order-2 sm:w-auto [@media(min-width:1024px)]:max-w-[82vh]"><ClientOnly fallback={<div className="grid size-full place-items-center text-sm text-[#746b62]">Preparando visor 3D…</div>}><Suspense fallback={<div className="grid size-full place-items-center text-sm text-[#746b62]">Preparando visor 3D…</div>}><PublicJewelConfigurator slug={slug} producto={productoSlug} sharedModelUrl={modelo3dPublico.url} sharedModelName={modelo3dPublico.nombre} embedded /></Suspense></ClientOnly></div> : null}
             </div>
           </div>
