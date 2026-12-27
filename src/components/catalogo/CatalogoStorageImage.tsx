@@ -29,19 +29,17 @@ function transformedCatalogUrl(source: string, width: number, height: number, qu
     original.searchParams.set("height", String(Math.max(1, Math.round(height))));
     original.searchParams.set("resize", fit);
     original.searchParams.set("quality", String(Math.min(90, Math.max(40, Math.round(quality)))));
-    // Do not send alpha-capable assets through Supabase image transformations.
-    // Serving the original PNG/WebP avoids any server-side re-encoding that could
-    // flatten transparent pixels. Opaque JPEG assets remain eligible for WebP.
+    // Keep alpha-capable formats while allowing Supabase to resize them.
+    // format=origin preserves PNG/WebP transparency; opaque formats use WebP.
     const sourcePath = original.pathname.toLowerCase();
-    if (/\.(png|webp)$/.test(sourcePath)) return source;
-    original.searchParams.set("format", "webp");
+    original.searchParams.set("format", /\.(png|webp)$/.test(sourcePath) ? "origin" : "webp");
     return original.toString();
   } catch {
     return source;
   }
 }
 
-export function CatalogoStorageImage({ src, width, height, quality = 76, responsive = false, fit = "cover", onError, ...props }: Props) {
+export function CatalogoStorageImage({ src, width, height, quality = 76, responsive = true, fit = "cover", loading = "lazy", decoding = "async", fetchPriority = "low", onError, ...props }: Props) {
   const [fallback, setFallback] = useState(false);
   const hasDimensions = typeof width === "number" && typeof height === "number";
   const optimized = !fallback && hasDimensions
@@ -66,6 +64,9 @@ export function CatalogoStorageImage({ src, width, height, quality = 76, respons
       {...(srcSet ? { srcSet } : {})}
       width={width}
       height={height}
+      loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
       data-aurum-image-optimized={!fallback && optimized !== src ? "true" : "false"}
       data-aurum-image-format={!fallback && optimized !== src ? "webp" : "original"}
       data-aurum-target-width={hasDimensions ? width : undefined}
