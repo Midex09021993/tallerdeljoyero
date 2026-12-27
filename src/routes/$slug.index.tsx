@@ -1370,16 +1370,16 @@ function CatalogoPublicoPage() {
         return (
           <div className="fixed inset-0 z-[220] flex items-center justify-center overflow-y-auto bg-[#171b18]/65 px-3 py-5 backdrop-blur-sm sm:px-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setReservaCitaAbierta(false); }}>
             <section id="reservar-cita" role="dialog" aria-modal="true" aria-labelledby="reserva-cita-titulo" className="my-auto w-full max-w-2xl overflow-hidden rounded-[28px] border border-[#c6a66b]/40 bg-[#fbfaf6] text-[#28251f] shadow-[0_28px_100px_rgba(0,0,0,.32)]">
-              <div className="relative overflow-hidden bg-[#202b25] px-5 py-7 text-[#fffdf8] sm:px-9 sm:py-9">
-                <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full border border-[#c8aa70]/20" />
-                <div className="pointer-events-none absolute -right-4 -top-12 size-44 rounded-full border border-[#c8aa70]/20" />
+              <div className="relative overflow-hidden border-b border-[#e8dfcf] bg-[#f5f0e6] px-5 py-7 text-[#29251f] sm:px-9 sm:py-9">
+                <div className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full border border-[#b89a62]/20" />
+                <div className="pointer-events-none absolute -right-4 -top-12 size-44 rounded-full border border-[#b89a62]/20" />
                 <div className="relative flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-[9px] font-semibold uppercase tracking-[.28em] text-[#d4b77d]">Atención personalizada · {nombreCatalogo}</p>
-                    <h2 id="reserva-cita-titulo" className="mt-2 font-display text-3xl leading-tight sm:text-4xl">Una cita. Un momento especial.</h2>
-                    <p className="mt-2 max-w-md text-sm leading-6 text-white/70">Cuéntanos qué buscas y coordinaremos contigo una experiencia a tu medida.</p>
+                    <p className="text-[9px] font-semibold uppercase tracking-[.28em] text-[#9b8150]">Atención personalizada · {nombreCatalogo}</p>
+                    <h2 id="reserva-cita-titulo" className="mt-2 font-display text-3xl leading-tight text-[#29251f] sm:text-4xl">Una cita. Un momento especial.</h2>
+                    <p className="mt-2 max-w-md text-sm leading-6 text-[#777168]">Cuéntanos qué buscas y coordinaremos contigo una experiencia a tu medida.</p>
                   </div>
-                  <button type="button" onClick={() => setReservaCitaAbierta(false)} aria-label="Cerrar reserva de cita" className="grid size-9 shrink-0 place-items-center rounded-full border border-white/20 text-white/80 transition hover:bg-white/10"><X className="size-4" /></button>
+                  <button type="button" onClick={() => setReservaCitaAbierta(false)} aria-label="Cerrar reserva de cita" className="grid size-9 shrink-0 place-items-center rounded-full border border-[#cfc5b4] text-[#766b59] transition hover:bg-white/70"><X className="size-4" /></button>
                 </div>
               </div>
               <div className="px-5 pb-6 pt-5 sm:px-9 sm:pb-8 sm:pt-7">
