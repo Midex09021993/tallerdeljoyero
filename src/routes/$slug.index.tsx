@@ -1241,7 +1241,8 @@ function CatalogoPublicoPage() {
         busqueda={busqueda}
         onBusquedaChange={setBusqueda}
         cantidadCarrito={cantidadCarrito}
-        onAbrirCarrito={() => setCarritoAbierto(true)}
+        carrito={carrito}
+        mensajePedido={mensajePedido}
         whatsappHref={whatsappHref}
         urlCatalogo={urlCatalogo}
       />
@@ -2038,7 +2039,8 @@ function CatalogoSignature({
   busqueda,
   onBusquedaChange,
   cantidadCarrito,
-  onAbrirCarrito,
+  carrito,
+  mensajePedido,
   whatsappHref,
   urlCatalogo,
 }: {
@@ -2050,7 +2052,8 @@ function CatalogoSignature({
   busqueda: string;
   onBusquedaChange: (value: string) => void;
   cantidadCarrito: number;
-  onAbrirCarrito: () => void;
+  carrito: LineaCarrito[];
+  mensajePedido: string;
   whatsappHref: string | null;
   urlCatalogo: string;
 }) {
@@ -2179,8 +2182,13 @@ function CatalogoSignature({
       {carritoAbierto ? <div className="fixed inset-0 z-[80] flex justify-end bg-[#29251f]/45 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCarritoAbierto(false); }}>
         <section role="dialog" aria-modal="true" aria-label="Carrito de compras" className="flex h-full w-full max-w-md flex-col bg-[#faf7f2] p-5 text-[#29251f] shadow-2xl">
           <div className="flex items-center justify-between border-b border-[#e4dacb] pb-4"><div><p className="text-[9px] uppercase tracking-[.2em] text-[#9a7840]">Tu selección</p><h2 className="signature-display text-3xl">Carrito ({cantidadCarrito})</h2></div><button type="button" onClick={() => setCarritoAbierto(false)} aria-label="Cerrar carrito" className="grid size-10 place-items-center rounded-full border border-[#ded4c5]"><X className="size-4" /></button></div>
-          <div className="grid flex-1 place-items-center text-center"><div><ShoppingBag className="mx-auto size-9 text-[#a8874e]" /><p className="mt-3 text-sm">Tu selección contiene {cantidadCarrito} {cantidadCarrito === 1 ? "pieza" : "piezas"}.</p><p className="mt-1 text-xs text-[#776e62]">Continúa la consulta directamente con la joyería.</p></div></div>
-          {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="block rounded-full bg-[#29251f] px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[.16em] text-white">Consultar por WhatsApp</a> : null}
+                    <div className="flex-1 space-y-3 overflow-y-auto py-5">
+            {carrito.length ? carrito.map((item) => <article key={item.id + "-" + (item.talla ?? "")} className="flex gap-3 border-b border-[#e4dacb] pb-3">
+              {item.imagen ? <CatalogoStorageImage src={item.imagen} alt={item.nombre || "Joya seleccionada"} width={88} height={108} className="h-24 w-20 shrink-0 object-cover" /> : <div className="grid h-24 w-20 shrink-0 place-items-center bg-[#eee7dc]"><Gem className="size-6 text-[#a8874e]" /></div>}
+              <div className="min-w-0 flex-1"><p className="signature-display text-xl">{item.nombre || "Pieza seleccionada"}</p><p className="mt-1 text-[10px] text-[#776e62]">Cantidad: {item.cantidad}</p><p className="mt-1 text-xs text-[#806438]">{item.precio != null ? formatPrice(item.precio * item.cantidad, item.moneda || "PEN") : "Precio por confirmar"}</p></div>
+            </article>) : <div className="grid flex-1 place-items-center text-center"><div><ShoppingBag className="mx-auto size-9 text-[#a8874e]" /><p className="mt-3 text-sm">Tu carrito está vacío.</p></div></div>}
+          </div>
+          {whatsappHref && carrito.length ? <a href={whatsappHref + "?text=" + encodeURIComponent(mensajePedido)} target="_blank" rel="noopener noreferrer" className="block rounded-full bg-[#29251f] px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[.16em] text-white">Enviar consulta por WhatsApp</a> : null}
         </section>
       </div> : null}
       {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp" className="fixed bottom-5 right-5 z-50 grid size-14 place-items-center rounded-full bg-[#a8874e] text-white shadow-[0_8px_28px_rgba(53,40,20,.28)] transition hover:scale-105 hover:bg-[#8f713f]"><MessageCircle className="size-6" /></a> : null}
