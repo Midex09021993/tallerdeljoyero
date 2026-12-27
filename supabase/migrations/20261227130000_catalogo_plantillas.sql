@@ -8,7 +8,7 @@ ALTER TABLE public.catalogo_configuracion
 
 ALTER TABLE public.catalogo_configuracion
   ADD CONSTRAINT catalogo_configuracion_plantilla_id_check
-  CHECK (plantilla_id IN ('elegance', 'prestige', 'minimal', 'artisan'));
+  CHECK (plantilla_id IN ('elegance', 'prestige', 'minimal', 'artisan', 'signature'));
 
 DROP FUNCTION IF EXISTS public.obtener_identidad_visual_catalogo_publico(text);
 
