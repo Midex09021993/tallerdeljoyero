@@ -377,10 +377,9 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
   }
 
   async function subirImagen(file: File, tipo: "principal" | "galeria") {
-    // AURUM Image Studio exports WebP when supported and JPEG as a mobile-browser fallback.
-    // Both are valid optimized outputs; rejecting JPEG here blocked uploads on some phones.
-    if (!participanteId || !["image/webp", "image/jpeg"].includes(file.type)) {
-      setError("Prepara la fotografía con AURUM Image Studio en formato WebP o JPG.");
+    // AURUM Image Studio exports transparent WebP, with PNG as its alpha-safe fallback.
+    if (!participanteId || !["image/webp", "image/png"].includes(file.type)) {
+      setError("Prepara la fotografía con AURUM Image Studio en formato WebP o PNG.");
       return;
     }
     const carpeta = carpetaSubida || crypto.randomUUID();
