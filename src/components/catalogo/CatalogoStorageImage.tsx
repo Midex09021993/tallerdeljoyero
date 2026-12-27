@@ -62,7 +62,7 @@ export function CatalogoStorageImage({ src, width, height, quality = 76, respons
       {...props}
       src={optimized}
       {...(srcSet ? { srcSet } : {})}
-      sizes={sizes}
+      sizes={props.sizes}
       width={width}
       height={height}
       loading={loading}
