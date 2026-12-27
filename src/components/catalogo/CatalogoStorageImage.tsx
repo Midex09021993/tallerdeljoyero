@@ -46,7 +46,7 @@ export function CatalogoStorageImage({ src, width, height, quality = 76, respons
     ? transformedCatalogUrl(src, width, height, quality, fit)
     : src;
   const srcSet = !fallback && responsive && hasDimensions
-    ? [320, 480, 640, 960, 1280, 1600, 1920]
+    ? [64, 96, 128, 192, 256, 320, 480, 640, 960, 1280, 1600, 1920]
         .filter((candidate) => candidate < width || candidate === width)
         .map((candidate) => {
           const candidateHeight = Math.max(1, Math.round(candidate * height / width));
@@ -62,6 +62,7 @@ export function CatalogoStorageImage({ src, width, height, quality = 76, respons
       {...props}
       src={optimized}
       {...(srcSet ? { srcSet } : {})}
+      sizes={sizes}
       width={width}
       height={height}
       loading={loading}
