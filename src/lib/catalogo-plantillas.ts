@@ -1,4 +1,4 @@
-export type CatalogoPlantillaId = "elegance" | "prestige" | "minimal" | "artisan";
+export type CatalogoPlantillaId = "elegance" | "prestige" | "minimal" | "artisan" | "signature";
 
 export type CatalogoPlantilla = {
   id: CatalogoPlantillaId;
@@ -56,6 +56,17 @@ export const CATALOGO_PLANTILLAS: readonly CatalogoPlantilla[] = [
     texto: "#382C22",
     acento: "#98714D",
     concepto: "Hecho a mano",
+  },
+  {
+    id: "signature",
+    nombre: "AURUM Signature",
+    descripcion: "Estética editorial, crema y dorado refinado, inspirada en Missoma.",
+    estado: "disponible",
+    fondo: "#FAF5EF",
+    superficie: "#FFFFFF",
+    texto: "#29251F",
+    acento: "#A8874E",
+    concepto: "Lujo editorial",
   },
 ] as const;
 
