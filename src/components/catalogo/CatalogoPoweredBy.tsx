@@ -6,7 +6,7 @@ export function CatalogoPoweredBy() {
           href="https://www.tallerdeljoyero.com/aurum-catalogo#modalidades"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-[#8a6b36] underline decoration-[#b89a62]/50 underline-offset-4 transition-colors hover:text-[#5f4724]"
+          className="font-semibold text-[#8a6b36] no-underline transition-colors hover:text-[#5f4724]"
         >
           Conoce las ventajas de AURUM CATÁLOGO
         </a>
