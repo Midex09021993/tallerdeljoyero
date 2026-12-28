@@ -4,14 +4,18 @@
 begin;
 
 alter table public.catalogo_productos
-  add column if not exists condicion_envio text not null default 'Por coordinar';
+  add column if not exists condicion_envio text not null default 'No incluido';
+
+update public.catalogo_productos
+set condicion_envio = 'No incluido'
+where condicion_envio = 'Por coordinar';
 
 alter table public.catalogo_productos
   drop constraint if exists catalogo_productos_condicion_envio_check;
 
 alter table public.catalogo_productos
   add constraint catalogo_productos_condicion_envio_check
-  check (condicion_envio in ('Incluido', 'No incluido', 'Por coordinar'));
+  check (condicion_envio in ('Incluido', 'No incluido'));
 
 drop function if exists public.obtener_catalogo_publico(text);
 
