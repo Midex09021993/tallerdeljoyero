@@ -7495,9 +7495,12 @@ export type Database = {
         Args: { _slug: string }
         Returns: {
           color_acento: string
+          color_categorias: string
+          color_colecciones: string
           color_fondo: string
           color_fondo_productos: string
           color_titulos: string
+          plantilla_id: string
         }[]
       }
       obtener_mapa_catalogo_publico: {
