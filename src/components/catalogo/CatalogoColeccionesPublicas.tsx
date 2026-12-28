@@ -18,7 +18,7 @@ export function CatalogoColeccionesPublicas({
   slug,
   colorColecciones,
 }: CatalogoColeccionesPublicasProps) {
-  const [carruselRef, carruselApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 1, startIndex: colecciones.length });
+  const [carruselRef, carruselApi] = useEmblaCarousel({ loop: colecciones.length > 1, align: "start", slidesToScroll: 1, startIndex: colecciones.length > 1 ? colecciones.length : 0 });
   const [controlesVisibles, setControlesVisibles] = useState(false);
 
   const desplazar = (direccion: -1 | 1) => {
@@ -45,7 +45,7 @@ export function CatalogoColeccionesPublicas({
       >
         <div ref={carruselRef} className="overflow-hidden">
           <div className="-ml-4 flex touch-pan-y pb-1">
-            {Array.from({ length: 3 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage], index) => {
+            {Array.from({ length: colecciones.length > 1 ? 3 : 1 }, (_, copia) => colecciones.map(([collectionSlug, collectionName, collectionImage], index) => {
               return (
                 <div key={copia + "-" + collectionSlug} className="min-w-0 flex-[0_0_84%] pl-4 sm:flex-[0_0_50%] lg:flex-[0_0_25%]">
                   <Link
