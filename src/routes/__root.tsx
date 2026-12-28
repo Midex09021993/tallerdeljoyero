@@ -247,7 +247,6 @@ function RootComponent() {
 function ContactoFlotante() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const esLandingCurso = pathname === "/cursos-diseno-3d";
-  const { data: sesion, isLoading: sesionCargando } = useSesion(!esPaginaPublica);
   const segmentos = pathname.split("/").filter(Boolean);
   const slugCatalogo = segmentos.length === 1 ? (segmentos[0] ?? "").toLowerCase() : "";
   const rutasInternas = new Set([
@@ -260,6 +259,7 @@ function ContactoFlotante() {
   const esHerramientasPublicas = pathname === "/herramientas-publicas" ||
     pathname.startsWith("/herramientas-publicas/");
   const esPaginaPublica = pathname === "/" || pathname === "/cursos-diseno-3d" ||
+  const { data: sesion, isLoading: sesionCargando } = useSesion(!esPaginaPublica);
     /^\/formacion\/[^/]+\/?$/.test(pathname) || esCatalogoPublico;
   // AURI es el acceso flotante en herramientas públicas y en la landing del curso.
   // En esas rutas no mostrar el CTA comercial antiguo «Hablemos».
