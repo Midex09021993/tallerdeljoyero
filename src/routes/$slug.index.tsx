@@ -1245,6 +1245,10 @@ function CatalogoPublicoPage() {
         mensajePedido={mensajePedido}
         whatsappHref={whatsappHref}
         urlCatalogo={urlCatalogo}
+        colorFondo={colorFondo}
+        colorTitulos={colorTitulos}
+        colorCategorias={colorCategorias}
+        colorColecciones={colorColecciones}
       />
     );
   }
@@ -2056,30 +2060,34 @@ function CatalogoSignature({
   mensajePedido: string;
   whatsappHref: string | null;
   urlCatalogo: string;
+  colorFondo: string;
+  colorTitulos: string;
+  colorCategorias: string;
+  colorColecciones: string;
 }) {
   const coleccionPrincipal = colecciones.slice(0, 5);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const [mensajeEstado, setMensajeEstado] = useState("");
   const destacados = productosDestacados.length ? productosDestacados : productos.slice(0, 4);
   return (
-    <main data-catalogo-plantilla="signature" className="aurum-signature min-h-screen overflow-hidden bg-[#faf7f2] text-[#29251f]">
+    <main data-catalogo-plantilla="signature" className="aurum-signature min-h-screen overflow-hidden" style={{ backgroundColor: colorFondo, color: colorTitulos, ["--signature-bg" as string]: colorFondo, ["--signature-title" as string]: colorTitulos, ["--signature-category" as string]: colorCategorias, ["--signature-collection" as string]: colorColecciones }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
         .aurum-signature{font-family:'DM Sans',Arial,sans-serif}
         .aurum-signature .signature-display{font-family:'Cormorant Garamond',Georgia,serif}
         .aurum-signature .signature-kicker{letter-spacing:.24em}
         .aurum-signature .signature-link{position:relative}
-        .aurum-signature .signature-link:after{content:'';position:absolute;left:0;right:100%;bottom:-5px;height:1px;background:#a8874e;transition:right .25s ease}
+        .aurum-signature .signature-link:after{content:'';position:absolute;left:0;right:100%;bottom:-5px;height:1px;background:var(--signature-collection);transition:right .25s ease}
         .aurum-signature .signature-link:hover:after{right:0}
         .aurum-signature .signature-product img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
         .aurum-signature .signature-product:hover img{transform:scale(1.045)}
-        .aurum-signature a:focus-visible,.aurum-signature button:focus-visible,.aurum-signature input:focus-visible{outline:2px solid #a8874e;outline-offset:4px}
+        .aurum-signature a:focus-visible,.aurum-signature button:focus-visible,.aurum-signature input:focus-visible{outline:2px solid var(--signature-collection);outline-offset:4px}
         @media(prefers-reduced-motion:reduce){.aurum-signature *{scroll-behavior:auto!important;transition:none!important}}
       `}</style>
       <div className="border-b border-[#e8dfd3] bg-[#29251f] px-4 py-2 text-center text-[9px] font-semibold uppercase tracking-[.16em] text-[#f5ead8] sm:text-[10px]">
         Atención personalizada · Piezas para momentos extraordinarios
       </div>
-      <section id="signature-inicio" className="relative grid min-h-[560px] grid-cols-1 items-stretch bg-[#8b1720] pt-[76px] lg:min-h-[min(720px,68vw)] lg:grid-cols-2 lg:pt-0">
+      <section id="signature-inicio" className="relative grid min-h-[560px] grid-cols-1 items-stretch pt-[76px] lg:min-h-[min(720px,68vw)] lg:grid-cols-2 lg:pt-0" style={{ backgroundColor: colorTitulos }}>
               <header className="absolute inset-x-0 top-0 z-40 border-b border-white/15 bg-[#17130f]/25 text-white backdrop-blur-[2px]">
         <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-7 lg:min-h-[88px] lg:px-10">
           <a href="#signature-inicio" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label={"Inicio " + config.nombre_publico}>
@@ -2112,11 +2120,11 @@ function CatalogoSignature({
           <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/25 via-transparent to-transparent" />
           <span className="absolute bottom-5 left-5 text-[9px] font-semibold uppercase tracking-[.2em] text-white drop-shadow sm:bottom-8 sm:left-8">Una pieza, una historia · {config.nombre_publico}</span>
         </div>
-        <div className="flex min-h-[520px] items-center bg-[#8b1720] px-6 py-14 pt-16 text-[#fffaf3] sm:px-10 sm:py-16 lg:col-start-2 lg:row-start-1 lg:min-h-[min(720px,68vw)] lg:py-20 lg:px-[clamp(2.5rem,6vw,6.5rem)]">
+        <div className="flex min-h-[520px] items-center px-6 py-14 pt-16 sm:px-10 sm:py-16 lg:col-start-2 lg:row-start-1 lg:min-h-[min(720px,68vw)] lg:py-20 lg:px-[clamp(2.5rem,6vw,6.5rem)]" style={{ backgroundColor: colorTitulos, color: colorFondo }}>
           <div className="relative top-0 mx-auto w-full max-w-[610px] lg:translate-y-8">
-            <p className="signature-kicker text-[9px] font-semibold uppercase text-[#e8cda4] sm:text-[11px]">{config.texto_superior_portada?.trim() || "AURUM SIGNATURE · FINE JEWELRY"}</p>
+            <p className="signature-kicker text-[9px] font-semibold uppercase sm:text-[11px]" style={{ color: colorColecciones }}>{config.texto_superior_portada?.trim() || "AURUM SIGNATURE · FINE JEWELRY"}</p>
             <h1 className="signature-display mt-5 text-5xl font-medium leading-[.98] sm:text-6xl xl:text-[clamp(4rem,5.4vw,6.3rem)]">{config.frase_portada?.trim() || "El brillo de lo extraordinario."}</h1>
-            <p className="mt-5 max-w-lg text-sm leading-7 text-white/85 sm:text-base">{config.descripcion_publica?.trim() || "Piezas que celebran tu esencia. Descubre una selección creada para acompañar los momentos que merecen permanecer."}</p>
+            <p className="mt-5 max-w-lg text-sm leading-7 opacity-85 sm:text-base">{config.descripcion_publica?.trim() || "Piezas que celebran tu esencia. Descubre una selección creada para acompañar los momentos que merecen permanecer."}</p>
             <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {coleccionPrincipal.slice(0, 4).map(([collectionSlug, collectionName]) => <Link key={collectionSlug} to="/$slug/coleccion/$coleccion" params={{ slug: config.slug, coleccion: collectionSlug }} className="flex min-h-12 items-center justify-between gap-3 rounded-md bg-[#f8f3ea] px-4 py-3 text-[9px] font-bold uppercase tracking-[.13em] text-[#74151d] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8cda4]"><span className="truncate">{collectionName}</span><ArrowRight className="size-4 shrink-0" /></Link>)}
               <a href="#signature-destacados" className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-[#e8cda4]/70 px-4 py-3 text-[9px] font-bold uppercase tracking-[.13em] text-white transition hover:bg-white/10"><span>Ver todas las piezas</span><ArrowRight className="size-4 shrink-0" /></a>
@@ -2171,18 +2179,18 @@ function CatalogoSignature({
         </div>
       </section>
 
-      <section aria-label="Ventajas de la experiencia de compra" className="bg-[#8b1720] px-5 py-9 text-[#fff8ef] sm:px-9 sm:py-11">
+      <section aria-label="Ventajas de la experiencia de compra" className="px-5 py-9 sm:px-9 sm:py-11" style={{ backgroundColor: colorTitulos, color: colorFondo }}>
         <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-9 sm:grid-cols-3 sm:gap-5">
           <div className="flex flex-col items-center text-center">
             <Sparkles className="size-9 stroke-[1.25] text-[#f0d9a9]" aria-hidden="true" />
             <h2 className="mt-5 text-sm font-semibold uppercase tracking-[.08em]">Detalles que enamoran</h2>
-            <p className="mt-2 max-w-xs text-xs leading-5 text-white/75">Diseños seleccionados para acompañar tus momentos especiales.</p>
+            <p className="mt-2 max-w-xs text-xs leading-5 opacity-75">Diseños seleccionados para acompañar tus momentos especiales.</p>
           </div>
           <div className="flex flex-col items-center text-center">
             <HeartHandshake className="size-9 stroke-[1.25] text-[#f0d9a9]" aria-hidden="true" />
             <h2 className="mt-5 text-sm font-semibold uppercase tracking-[.08em]">Atención personalizada</h2>
             <p className="mt-2 max-w-xs text-xs leading-5 text-white/75">Estamos para ayudarte a encontrar esa pieza que buscas.</p>
-            {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-3 text-[9px] font-semibold uppercase tracking-[.14em] text-[#f0d9a9] underline underline-offset-4">Conversemos</a> : null}
+            {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-3 text-[9px] font-semibold uppercase tracking-[.14em] underline underline-offset-4" style={{ color: colorColecciones }}>Conversemos</a> : null}
           </div>
           <div className="flex flex-col items-center text-center">
             <Gift className="size-9 stroke-[1.25] text-[#f0d9a9]" aria-hidden="true" />
@@ -2192,7 +2200,7 @@ function CatalogoSignature({
         </div>
       </section>
 
-      {coleccionPrincipal.length > 0 ? <section aria-label="Descubre nuestras colecciones" className="mt-4 grid w-full grid-cols-1 gap-1 bg-[#faf7f2] sm:grid-cols-3">
+      {coleccionPrincipal.length > 0 ? <section aria-label="Descubre nuestras colecciones" className="mt-4 grid w-full grid-cols-1 gap-1 sm:grid-cols-3" style={{ backgroundColor: colorFondo }}>
         {coleccionPrincipal.slice(0, 3).map(([collectionSlug, collectionName, collectionImage], index) => <Link key={collectionSlug} to="/$slug/coleccion/$coleccion" params={{ slug: config.slug, coleccion: collectionSlug }} className="group relative block aspect-[5/4] min-h-[280px] overflow-hidden bg-[#d8cabb] sm:aspect-[4/5] sm:min-h-[360px] lg:aspect-[5/4] lg:min-h-[460px]">
           {collectionImage ? <CatalogoStorageImage src={collectionImage} alt={collectionName} width={1100} height={900} responsive sizes="(max-width: 639px) 100vw, 33vw" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /> : destacados[index]?.imagen ? <CatalogoStorageImage src={destacados[index].imagen} alt={destacados[index].nombre} width={1100} height={900} responsive sizes="(max-width: 639px) 100vw, 33vw" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /> : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#f5eee4,#b8a58b)]" />}
           <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/65 via-[#17130f]/5 to-transparent transition-opacity group-hover:from-[#17130f]/75" />
@@ -2216,7 +2224,7 @@ function CatalogoSignature({
         </div>
       </section>
 
-      <footer className="bg-[#29251f] px-5 py-12 text-[#f5efe6] sm:px-9 sm:py-16">
+      <footer className="px-5 py-12 sm:px-9 sm:py-16" style={{ backgroundColor: colorTitulos, color: colorFondo }}>
         <div className="mx-auto grid max-w-[1500px] gap-8 sm:grid-cols-2 sm:items-end">
           <div><p className="signature-display text-3xl tracking-[.08em]">{config.nombre_publico}</p><p className="mt-3 max-w-md text-xs leading-6 text-white/60">El arte de elegir algo único. Descubre nuestras piezas y contáctanos para recibir atención personalizada.</p></div>
           <div className="sm:text-right"><p className="signature-kicker text-[9px] uppercase text-[#d2b77d]">Visita nuestro showroom digital</p><a href={urlCatalogo} className="mt-3 inline-block text-xs text-white/75 underline underline-offset-4">Compartir catálogo</a>{config.email_contacto ? <p className="mt-2 text-xs text-white/60">{config.email_contacto}</p> : null}</div>
