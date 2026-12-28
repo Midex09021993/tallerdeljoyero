@@ -1,7 +1,12 @@
 -- AURUM Color Studio: exponer la paleta completa a todas las vistas públicas.
 -- Ejecutar manualmente en Supabase por el propietario del proyecto.
--- No altera configuraciones existentes ni modifica productos.
-CREATE OR REPLACE FUNCTION public.obtener_identidad_visual_catalogo_publico(_slug text)
+-- La función anterior tiene una firma de retorno incompatible; se elimina y recrea
+-- dentro de una transacción. No se utiliza CASCADE para proteger dependencias.
+BEGIN;
+
+DROP FUNCTION IF EXISTS public.obtener_identidad_visual_catalogo_publico(text);
+
+CREATE FUNCTION public.obtener_identidad_visual_catalogo_publico(_slug text)
 RETURNS TABLE (
   color_fondo text,
   color_titulos text,
@@ -32,3 +37,5 @@ $$;
 
 REVOKE ALL ON FUNCTION public.obtener_identidad_visual_catalogo_publico(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.obtener_identidad_visual_catalogo_publico(text) TO anon, authenticated;
+
+COMMIT;
