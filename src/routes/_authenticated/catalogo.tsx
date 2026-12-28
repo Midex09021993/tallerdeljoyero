@@ -1230,6 +1230,11 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 <span className="mt-0.5 block text-[10px] text-muted-foreground">Verde joyero con matices de acero</span>
                 <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#F0F3F0" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#183B35" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#356B5C" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#668A9C" }} /></span>
               </button>
+              <button type="button" onClick={() => { setColorFondo("#F3EBDD"); setColorFondoProductos("#FFFDF8"); setColorTitulos("#4B382A"); setColorCategorias("#76563C"); setColorColecciones("#98734F"); }} className="rounded-xl border border-border bg-card p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-sm">
+                <span className="block text-xs font-semibold">Tierra natural</span>
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">Terracota, arena, café y oliva</span>
+                <span className="mt-2 flex gap-1"><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#F3EBDD" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#4B382A" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#76563C" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#98734F" }} /><span className="h-6 flex-1 rounded-md border border-black/5" style={{ backgroundColor: "#727653" }} /></span>
+              </button>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="grid min-w-0 gap-2 rounded-xl border border-border bg-card p-3">
