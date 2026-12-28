@@ -2112,7 +2112,7 @@ function CatalogoSignature({
           <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/25 via-transparent to-transparent" />
           <span className="absolute bottom-5 left-5 text-[9px] font-semibold uppercase tracking-[.2em] text-white drop-shadow sm:bottom-8 sm:left-8">Una pieza, una historia · {config.nombre_publico}</span>
         </div>
-        <div className="flex min-h-[520px] items-center bg-[#8b1720] px-6 py-14 pt-16 text-[#fffaf3] sm:px-10 sm:py-16 lg:col-start-2 lg:row-start-1 lg:min-h-[min(720px,68vw)] lg:py-20 lg:px-[clamp(2.5rem,6vw,6.5rem)]">
+        <div className="flex min-h-[520px] items-center bg-[#8b1720] px-6 py-14 pt-16 text-[#fffaf3] sm:px-10 sm:py-16 lg:col-start-2 lg:row-start-1 lg:min-h-[min(720px,68vw)] lg:translate-y-8 lg:py-20 lg:px-[clamp(2.5rem,6vw,6.5rem)]">
           <div className="mx-auto w-full max-w-[610px]">
             <p className="signature-kicker text-[9px] font-semibold uppercase text-[#e8cda4] sm:text-[11px]">{config.texto_superior_portada?.trim() || "AURUM SIGNATURE · FINE JEWELRY"}</p>
             <h1 className="signature-display mt-5 text-5xl font-medium leading-[.98] sm:text-6xl xl:text-[clamp(4rem,5.4vw,6.3rem)]">{config.frase_portada?.trim() || "El brillo de lo extraordinario."}</h1>
