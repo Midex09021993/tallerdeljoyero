@@ -78,12 +78,9 @@ function AurumStoresPage() {
             <ArrowRight className="size-4 rotate-180" aria-hidden="true" /> Volver a AURUM LAB
           </Link>
           <div className="mt-14 max-w-3xl sm:mt-20">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#C5A36B]/50 bg-[#C5A36B]/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[.2em] text-[#D9BD8B]">
-              <Gem className="size-4" aria-hidden="true" /> AURUM CATÁLOGO
-            </span>
-            <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-[-.04em] sm:text-5xl lg:text-6xl">Catálogo digital para joyerías, creado para tu taller.</h1>
+            <h1 className="text-4xl font-black leading-[1.05] tracking-[-.04em] sm:text-5xl lg:text-6xl">Tu joyería merece un catálogo a su altura.</h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">
-              Presenta tus joyas en un catálogo digital, comparte tus colecciones y recibe consultas de tus clientes. Administra tus productos desde AURUM LAB.
+              Exhibe tus joyas y colecciones con una presentación profesional, conecta con tus clientes y gestiona cada pieza fácilmente desde AURUM LAB.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/auth" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#00C2B5] px-6 py-3 text-sm font-extrabold text-[#182838] shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-[#20D4C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#182838]">
