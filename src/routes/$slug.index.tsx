@@ -1618,7 +1618,7 @@ function CatalogoPublicoPage() {
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(90deg, " + colorTitulos + "D9 0%, " + colorTitulos + "70 52%, " + colorTitulos + "1A 100%)" }} />
             <div className="relative z-10 flex h-full w-full items-center px-[clamp(14px,4.5vw,86px)] pb-[clamp(72px,10vh,116px)] pt-[clamp(12px,2vw,32px)]">
-              <div className="w-[clamp(300px,42vw,680px)] max-w-[min(88vw,680px)] rounded-[clamp(16px,1.4vw,26px)] border px-[clamp(15px,1.8vw,30px)] py-[clamp(13px,1.5vw,26px)] shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]" style={{ backgroundColor: colorTitulos, borderColor: colorColecciones, color: colorFondo }}">
+              <div className="w-[clamp(300px,42vw,680px)] max-w-[min(88vw,680px)] rounded-[clamp(16px,1.4vw,26px)] border px-[clamp(15px,1.8vw,30px)] py-[clamp(13px,1.5vw,26px)] shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]" style={{ backgroundColor: colorTitulos, borderColor: colorColecciones, color: colorFondo }}>
                 {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] opacity-85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
                 <h1 className="mx-auto mt-[clamp(8px,1vw,16px)] max-w-2xl break-words text-center font-display text-[clamp(1.65rem,3.35vw,4rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
                 {config.descripcion_publica?.trim() ? (
