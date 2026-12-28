@@ -2192,6 +2192,18 @@ function CatalogoSignature({
         </div>
       </section>
 
+      {coleccionPrincipal.length > 0 ? <section aria-label="Descubre nuestras colecciones" className="grid w-full grid-cols-1 gap-1 bg-[#faf7f2] sm:grid-cols-3">
+        {coleccionPrincipal.slice(0, 3).map(([collectionSlug, collectionName, collectionImage], index) => <Link key={collectionSlug} to="/$slug/coleccion/$coleccion" params={{ slug: config.slug, coleccion: collectionSlug }} className="group relative block aspect-[5/4] min-h-[280px] overflow-hidden bg-[#d8cabb] sm:aspect-[4/5] sm:min-h-[360px] lg:aspect-[5/4] lg:min-h-[460px]">
+          {collectionImage ? <CatalogoStorageImage src={collectionImage} alt={collectionName} width={1100} height={900} responsive sizes="(max-width: 639px) 100vw, 33vw" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /> : destacados[index]?.imagen ? <CatalogoStorageImage src={destacados[index].imagen} alt={destacados[index].nombre} width={1100} height={900} responsive sizes="(max-width: 639px) 100vw, 33vw" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /> : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#f5eee4,#b8a58b)]" />}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/65 via-[#17130f]/5 to-transparent transition-opacity group-hover:from-[#17130f]/75" />
+          <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6 lg:p-8">
+            <span className="text-[9px] font-semibold uppercase tracking-[.18em] text-white/75">Colección {String(index + 1).padStart(2, "0")}</span>
+            <h2 className="signature-display mt-2 text-3xl leading-tight sm:text-2xl lg:text-4xl">{collectionName}</h2>
+            <span className="mt-3 inline-flex items-center gap-2 border-b border-white/70 pb-1 text-[9px] font-semibold uppercase tracking-[.15em]">Explorar colección <ArrowRight className="size-3" /></span>
+          </div>
+        </Link>)}
+      </section> : null}
+
       <section id="signature-historia" className="mx-auto grid max-w-[1500px] gap-8 px-5 py-16 sm:px-9 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-20">
         <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e0d5]">
           {destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1200} height={960} responsive sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-cover" /> : <div className="grid size-full place-items-center"><Gem className="size-12 text-[#a8874e]" /></div>}
