@@ -225,6 +225,15 @@ const RESERVED_SLUGS = new Set([
   "joya", "aurum-render", "aurum-render-public", "transfer", "lovable",
 ]);
 
+function colorTextoContraste(hex: string): string {
+  const limpio = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.slice(1) : "19364D";
+  const canales = [0, 2, 4].map((indice) => parseInt(limpio.slice(indice, indice + 2), 16) / 255);
+  const luminancia = canales
+    .map((canal) => canal <= 0.04045 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4)
+    .reduce((total, canal, indice) => total + canal * [0.2126, 0.7152, 0.0722][indice], 0);
+  return luminancia > 0.179 ? "#17232D" : "#FFFFFF";
+}
+
 function CatalogoPublicoPage() {
   const { slug } = Route.useParams();
   const { embed } = Route.useSearch();
@@ -592,6 +601,7 @@ function CatalogoPublicoPage() {
   const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#19364D" : "#19364D";
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_categorias ?? colorTitulosRow?.color_acento ?? "") ? colorTitulosRow?.color_categorias ?? colorTitulosRow?.color_acento ?? "#668A9C" : "#668A9C";
   const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_colecciones ?? "") ? colorTitulosRow?.color_colecciones ?? "#98713D" : colorCategorias;
+  const colorTextoPortada = colorTextoContraste(colorTitulos);
   const plantillaActiva = resolverCatalogoPlantilla((colorTitulosRow as unknown as Record<string, unknown> | undefined)?.["plantilla_id"]);
   const config = rows[0] ?? null;
   const coordenadasMapa = config?.mapa_google_url?.match(/!2m2!1d(-?\d+(?:\.\d+)?)!2d(-?\d+(?:\.\d+)?)/);
@@ -1618,7 +1628,7 @@ function CatalogoPublicoPage() {
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(90deg, " + colorTitulos + "D9 0%, " + colorTitulos + "70 52%, " + colorTitulos + "1A 100%)" }} />
             <div className="relative z-10 flex h-full w-full items-center px-[clamp(14px,4.5vw,86px)] pb-[clamp(72px,10vh,116px)] pt-[clamp(12px,2vw,32px)]">
-              <div className="w-[clamp(300px,42vw,680px)] max-w-[min(88vw,680px)] rounded-[clamp(16px,1.4vw,26px)] border px-[clamp(15px,1.8vw,30px)] py-[clamp(13px,1.5vw,26px)] shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]" style={{ backgroundColor: colorTitulos, borderColor: colorColecciones, color: colorFondo }}>
+              <div className="w-[clamp(300px,42vw,680px)] max-w-[min(88vw,680px)] rounded-[clamp(16px,1.4vw,26px)] border px-[clamp(15px,1.8vw,30px)] py-[clamp(13px,1.5vw,26px)] shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]" style={{ backgroundColor: colorTitulos, borderColor: colorColecciones, color: colorTextoPortada }}>
                 {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] opacity-85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
                 <h1 className="mx-auto mt-[clamp(8px,1vw,16px)] max-w-2xl break-words text-center font-display text-[clamp(1.65rem,3.35vw,4rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
                 {config.descripcion_publica?.trim() ? (
