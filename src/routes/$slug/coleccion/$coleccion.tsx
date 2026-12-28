@@ -71,7 +71,7 @@ function ColeccionPublicaPage() {
   const identidadVisual = colorTitulosRows[0];
   const colorFondoProductos = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo_productos ?? "") ? identidadVisual?.color_fondo_productos ?? "#FFFFFF" : "#FFFFFF";
   const colorFondo = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo ?? "") ? identidadVisual?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
-  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_acento ?? "") ? identidadVisual?.color_acento ?? "#668A9C" : "#668A9C";
+  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_colecciones ?? identidadVisual?.color_acento ?? "") ? identidadVisual?.color_colecciones ?? identidadVisual?.color_acento ?? "#98713D" : "#98713D";
 
   if (isLoading) return <Estado titulo="Cargando colección…" texto="Estamos preparando el escaparate." />;
   if (error || !rows.length) return <Estado titulo="Colección no disponible" texto="La colección no existe, está oculta o todavía no tiene modelos publicados." />;
