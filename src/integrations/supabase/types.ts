@@ -7372,6 +7372,7 @@ export type Database = {
           descripcion_publica: string
           destacado: boolean
           disponibilidad: string
+          condicion_envio: string
           ficha_tecnica_url: string
           galeria: Json
           imagen_principal_url: string
