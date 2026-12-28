@@ -420,7 +420,7 @@ export function ComunidadHispanoamerica() {
 
           <div className="hm-acciones">
             <Link to="/directorio" className="hm-btn">
-              Ver la Red de Joyería
+              Ver la Red de Joyerías
             </Link>
           </div>
 
