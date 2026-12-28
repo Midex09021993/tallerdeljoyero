@@ -274,7 +274,7 @@ export function CatalogoProductoPublicoPage() {
                 ["Técnica", item.tecnica],
                 ["Acabado", item.acabado],
                 ["Disponibilidad", item.disponibilidad],
-                ["Envío", item.disponibilidad?.trim().toLocaleLowerCase("es") === "disponible" ? item.condicion_envio : null],
+                ["Envío", item.condicion_envio === "Incluido" ? "Envío incluido" : item.condicion_envio === "No incluido" ? "Envío no incluido" : null],
                 ["Fabricación", item.tiempo_fabricacion_dias ? item.tiempo_fabricacion_dias + " días" : null],
               ].filter((entry): entry is [string, string] => Boolean(entry[1])).map(([label, value]) => (
                 <div key={label}><p className="text-[9px] font-bold uppercase tracking-wider text-[#8a6b36]">{label}</p><p className="mt-1">{value}</p></div>
