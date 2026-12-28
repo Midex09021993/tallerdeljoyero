@@ -522,7 +522,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
         tecnica: form.tecnica.trim() || null,
         acabado: form.acabado.trim() || null,
         disponibilidad: form.disponibilidad.trim() || "Consultar",
-        condicion_envio: form.disponibilidad === "Disponible" ? form.condicion_envio : "Por coordinar",
+        condicion_envio: form.disponibilidad === "Disponible" && form.condicion_envio === "Incluido" ? "Incluido" : "No incluido",
         tiempo_fabricacion_dias: tiempo,
         ficha_tecnica_url: form.ficha_tecnica_url.trim() || null,
         notas_internas: form.notas_internas.trim() || null,
