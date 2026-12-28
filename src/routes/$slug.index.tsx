@@ -590,8 +590,8 @@ function CatalogoPublicoPage() {
   const colorFondo = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_fondo ?? "") ? colorTitulosRow?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
   const colorFondoProductos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_fondo_productos ?? "") ? colorTitulosRow?.color_fondo_productos ?? "#FFFFFF" : "#FFFFFF";
   const colorTitulos = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_titulos ?? "") ? colorTitulosRow?.color_titulos ?? "#19364D" : "#19364D";
-  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_acento ?? "") ? colorTitulosRow?.color_acento ?? "#668A9C" : "#668A9C";
-  const colorColecciones = colorCategorias;
+  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_categorias ?? colorTitulosRow?.color_acento ?? "") ? colorTitulosRow?.color_categorias ?? colorTitulosRow?.color_acento ?? "#668A9C" : "#668A9C";
+  const colorColecciones = /^#[0-9a-fA-F]{6}$/.test(colorTitulosRow?.color_colecciones ?? "") ? colorTitulosRow?.color_colecciones ?? "#98713D" : colorCategorias;
   const plantillaActiva = resolverCatalogoPlantilla((colorTitulosRow as unknown as Record<string, unknown> | undefined)?.["plantilla_id"]);
   const config = rows[0] ?? null;
   const coordenadasMapa = config?.mapa_google_url?.match(/!2m2!1d(-?\d+(?:\.\d+)?)!2d(-?\d+(?:\.\d+)?)/);
