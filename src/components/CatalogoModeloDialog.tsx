@@ -45,6 +45,7 @@ export type CatalogoProductoEditor = {
   tecnica: string | null;
   acabado: string | null;
   disponibilidad: string;
+  condicion_envio: string;
   tiempo_fabricacion_dias: number | null;
   ficha_tecnica_url: string | null;
   mostrar_precio: boolean;
@@ -127,7 +128,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
     imagen_principal_url: "", galeria: "", video_url: "", aurum_render_url: "",
     precio_desde: "", moneda: "PEN",
     metal_principal: "", peso_gramos: "", piedras: "", medidas: "", talla: "", modalidad_talla: "a_medida", sistema_tallas: "Peruana", tallas_disponibles: "",
-    tecnica: "", acabado: "", disponibilidad: "Consultar", tiempo_fabricacion_dias: "",
+    tecnica: "", acabado: "", disponibilidad: "Consultar", condicion_envio: "Por coordinar", tiempo_fabricacion_dias: "",
     ficha_tecnica_url: "", notas_internas: "", mostrar_precio: true, mostrar_ficha_tecnica: true,
   });
   const [opcionesCompra, setOpcionesCompra] = useState<OpcionCompra[]>([]);
@@ -191,6 +192,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
       tecnica: producto?.tecnica ?? "",
       acabado: producto?.acabado ?? "",
       disponibilidad: producto?.disponibilidad ?? "Consultar",
+      condicion_envio: producto?.condicion_envio ?? "Por coordinar",
       tiempo_fabricacion_dias: producto?.tiempo_fabricacion_dias == null ? "" : String(producto.tiempo_fabricacion_dias),
       ficha_tecnica_url: producto?.ficha_tecnica_url ?? "",
       notas_internas: producto?.notas_internas ?? "",
@@ -520,6 +522,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
         tecnica: form.tecnica.trim() || null,
         acabado: form.acabado.trim() || null,
         disponibilidad: form.disponibilidad.trim() || "Consultar",
+        condicion_envio: form.disponibilidad === "Disponible" ? form.condicion_envio : "Por coordinar",
         tiempo_fabricacion_dias: tiempo,
         ficha_tecnica_url: form.ficha_tecnica_url.trim() || null,
         notas_internas: form.notas_internas.trim() || null,
@@ -660,6 +663,7 @@ export function CatalogoModeloDialog({ open, producto, participanteId, categoria
             <label className="grid gap-1.5 text-xs font-semibold">Talla<input value={form.talla} onChange={e => setForm(v => ({ ...v, talla: e.target.value }))} className={input} placeholder="16 · ajustable" /></label>
             <label className="grid gap-1.5 text-xs font-semibold">Acabado<input value={form.acabado} onChange={e => setForm(v => ({ ...v, acabado: e.target.value }))} className={input} placeholder="Pulido espejo" /></label>
             <label className="grid gap-1.5 text-xs font-semibold">Disponibilidad<select value={form.disponibilidad} onChange={e => setForm(v => ({ ...v, disponibilidad: e.target.value }))} className={input}><option>Consultar</option><option>Disponible</option><option>A pedido</option><option>No disponible</option></select></label>
+            {form.disponibilidad === "Disponible" ? <label className="grid gap-1.5 text-xs font-semibold">Condición de envío<select value={form.condicion_envio} onChange={e => setForm(v => ({ ...v, condicion_envio: e.target.value }))} className={input}><option value="Por coordinar">Por coordinar</option><option value="Incluido">Envío incluido</option><option value="No incluido">Envío no incluido</option></select><span className="text-[11px] font-normal text-muted-foreground">Indica si el costo de envío está contemplado en el precio publicado.</span></label> : null}
             <label className="grid gap-1.5 text-xs font-semibold">Fabricación (días)<input type="number" min="1" step="1" value={form.tiempo_fabricacion_dias} onChange={e => setForm(v => ({ ...v, tiempo_fabricacion_dias: e.target.value }))} className={input} placeholder="7" /></label>
             <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Ficha técnica externa (URL)<input type="url" value={form.ficha_tecnica_url} onChange={e => setForm(v => ({ ...v, ficha_tecnica_url: e.target.value }))} className={input} placeholder="https://..." /></label>
             <label className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 text-xs sm:col-span-2"><input type="checkbox" checked={form.mostrar_ficha_tecnica} onChange={e => setForm(v => ({ ...v, mostrar_ficha_tecnica: e.target.checked }))} /> Mostrar ficha técnica pública</label>
