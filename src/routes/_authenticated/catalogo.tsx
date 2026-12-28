@@ -831,7 +831,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setColorTitulos(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_titulos ?? "") ? configResult.data!.color_titulos! : "#19364D");
       const acentoGuardado = /^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_categorias ?? "") ? configResult.data!.color_categorias! : "#668A9C";
       setColorCategorias(acentoGuardado);
-      setColorColecciones(acentoGuardado);
+      setColorColecciones(/^#[0-9a-fA-F]{6}$/.test(configResult.data?.color_colecciones ?? "") ? configResult.data!.color_colecciones! : acentoGuardado);
       const campanasGuardadas = normalizarCampanaBarra(configResult.data?.campana_barra);
       const duracionCompartida = campanasGuardadas[0]?.duracionCampana ?? 12;
       const pausaCompartida = Math.min(duracionCompartida - 1, campanasGuardadas[0]?.pausaIngresoTexto ?? 2);
@@ -1065,7 +1065,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         color_fondo_productos: colorFondoProductos,
         color_titulos: colorTitulos,
         color_categorias: colorCategorias,
-        color_colecciones: colorCategorias,
+        color_colecciones: colorColecciones,
         whatsapp: whatsapp.trim() || null,
         telefono_contacto: telefonoContacto.trim() || null,
         email_contacto: emailContacto.trim() || null,
@@ -1180,7 +1180,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
             <div>
               <p className="text-sm font-semibold">AURUM Color Studio</p>
-              <p className="mt-1 text-xs font-normal text-muted-foreground">Una identidad visual equilibrada: fondo, títulos y un acento compartido para categorías y colecciones.</p>
+              <p className="mt-1 text-xs font-normal text-muted-foreground">Define una identidad completa y consistente. Cada rol tiene un uso específico para mantener jerarquía, armonía y legibilidad.</p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               <button type="button" onClick={() => { setColorFondo("#F3F5F7"); setColorTitulos("#19364D"); setColorCategorias("#668A9C"); setColorColecciones("#668A9C"); }} className="rounded-xl border border-border bg-card p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-sm">
@@ -1234,10 +1234,17 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 </span>
               </label>
               <label className="grid min-w-0 gap-2 rounded-xl border border-border bg-card p-3">
-                <span className="text-xs font-semibold">Acento · categorías y colecciones</span>
+                <span className="text-xs font-semibold">Acento · categorías</span>
                 <span className="flex min-w-0 items-center gap-2">
                   <input type="color" aria-label="Color Acento · categorías y colecciones" value={colorCategorias} onChange={event => setColorCategorias(event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1" />
-                  <input aria-label="Hexadecimal Acento · categorías y colecciones" value={colorCategorias} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorCategorias(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorCategorias)) setColorCategorias("#668A9C"); }} maxLength={7} className="h-10 min-w-0 w-full rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
+                  <input aria-label="Hexadecimal Acento de categorías" value={colorCategorias} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorCategorias(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorCategorias)) setColorCategorias("#668A9C"); }} maxLength={7} className="h-10 min-w-0 w-full rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
+                </span>
+              </label>
+              <label className="grid min-w-0 gap-2 rounded-xl border border-border bg-card p-3">
+                <span className="text-xs font-semibold">Acento · colecciones</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <input type="color" aria-label="Color de colecciones" value={colorColecciones} onChange={event => setColorColecciones(event.target.value.toUpperCase())} className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1" />
+                  <input aria-label="Hexadecimal de colecciones" value={colorColecciones} onChange={event => { const value = event.target.value.trim(); if (/^#[0-9a-fA-F]{0,6}$/.test(value)) setColorColecciones(value.toUpperCase()); }} onBlur={() => { if (!/^#[0-9A-F]{6}$/.test(colorColecciones)) setColorColecciones("#98713D"); }} maxLength={7} className="h-10 min-w-0 w-full rounded-lg border border-input bg-background px-2 font-mono text-xs uppercase outline-none focus:border-gold focus:ring-4 focus:ring-gold/15" />
                 </span>
               </label>
             </div>
@@ -1251,10 +1258,10 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                   <div className="rounded-xl bg-white/85 p-2 text-center shadow-sm"><div className="mx-auto mb-2 aspect-square w-full rounded-lg bg-[#e6e9eb]"/><span className="text-[10px] font-semibold" style={{ color: colorCategorias }}>PULSERAS</span></div>
                 </div>
                 <p className="mt-4 font-display text-xl" style={{ color: colorTitulos }}>Nuestras colecciones</p>
-                <p className="mt-1 text-xs" style={{ color: colorCategorias }}>Ediciones especiales · Piezas únicas</p>
+                <p className="mt-1 text-xs" style={{ color: colorColecciones }}>Ediciones especiales · Piezas únicas</p>
               </div>
             </div>
-            <p className="text-[10px] text-muted-foreground">Las categorías y colecciones comparten el color de acento para mantener una identidad coherente. Puedes cambiar los tres colores por separado.</p>
+            <p className="text-[10px] text-muted-foreground">Los acentos de categorías y colecciones son independientes. Comprueba la vista previa y conserva suficiente contraste entre texto y superficie.</p>
           </section>
           <details className="group rounded-2xl border border-border bg-card shadow-card transition-colors hover:border-gold/50 sm:col-span-2">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
