@@ -8,10 +8,10 @@ export const Route = createFileRoute("/catalogo-publico")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/catalogo-publico" }],
     meta: [
-      { title: "Talleres y joyerías en Perú y Latinoamérica | AURUM LAB" },
-      { name: "description", content: "Encuentra joyerías, talleres de joyería y profesionales del sector en Perú y Latinoamérica. Explora sus marcas, especialidades y catálogos en AURUM LAB." },
+      { title: "Talleres y joyerías en Perú e Hispanoamérica | AURUM LAB" },
+      { name: "description", content: "Encuentra joyerías, talleres de joyería y profesionales del sector en Perú e Hispanoamérica. Explora sus marcas, especialidades y catálogos en AURUM LAB." },
       { name: "robots", content: "index, follow" },
-      { property: "og:title", content: "Talleres y joyerías en Perú y Latinoamérica | AURUM LAB" },
+      { property: "og:title", content: "Talleres y joyerías en Perú e Hispanoamérica | AURUM LAB" },
       { property: "og:description", content: "Conecta con joyerías y talleres de joyería. Descubre marcas, especialidades y catálogos de profesionales del sector en AURUM LAB." },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/catalogo-publico" },
       { property: "og:type", content: "website" },
