@@ -8,11 +8,11 @@ export const Route = createFileRoute("/catalogo-publico")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/catalogo-publico" }],
     meta: [
-      { title: "Directorio público de talleres y formación | AURUM LAB" },
-      { name: "description", content: "Explora talleres, joyerías y propuestas de formación publicadas en el directorio público de AURUM LAB, la plataforma digital especializada en joyería." },
+      { title: "Talleres y joyerías en Perú y Latinoamérica | AURUM LAB" },
+      { name: "description", content: "Encuentra joyerías, talleres de joyería y profesionales del sector en Perú y Latinoamérica. Explora sus marcas, especialidades y catálogos en AURUM LAB." },
       { name: "robots", content: "index, follow" },
-      { property: "og:title", content: "Directorio público de talleres y formación | AURUM LAB" },
-      { property: "og:description", content: "Descubre talleres, joyerías y cursos de la comunidad profesional joyera en AURUM LAB." },
+      { property: "og:title", content: "Talleres y joyerías en Perú y Latinoamérica | AURUM LAB" },
+      { property: "og:description", content: "Conecta con joyerías y talleres de joyería. Descubre marcas, especialidades y catálogos de profesionales del sector en AURUM LAB." },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/catalogo-publico" },
       { property: "og:type", content: "website" },
     ],
@@ -179,7 +179,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
     </header>
     <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div><p className="text-[10px] font-bold uppercase tracking-[.24em] text-[#987400]">El universo AURUM</p><h1 className="mt-2 font-display text-3xl tracking-tight sm:text-4xl">Directorio de talleres y joyerías de la comunidad joyera</h1><p className="mt-2 text-sm text-slate-600">Identidad, oficio y visión en cada taller.</p></div>
+        <div><p className="text-[10px] font-bold uppercase tracking-[.24em] text-[#987400]">El universo AURUM</p><h1 className="mt-2 font-display text-3xl tracking-tight sm:text-4xl">Encuentra joyerías y talleres de joyería</h1><p className="mt-2 text-sm text-slate-600">Explora marcas, conoce su trabajo y descubre catálogos de profesionales del sector.</p></div>
         <label className="flex min-h-12 w-full items-center gap-3 rounded-full border border-slate-200 bg-white px-4 lg:max-w-md"><Search className="size-4 shrink-0 text-[#987400]" /><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar talleres, joyerías o cursos…" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9a9187]" /></label>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
