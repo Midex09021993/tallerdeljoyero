@@ -459,6 +459,17 @@ function CatalogoPublicoPage() {
     retry: 1,
   });
 
+  const { data: modalidadesAtencion = { presencial: true, virtual: true } } = useQuery({
+    queryKey: ["catalogo-modalidades-atencion-publicas", slugNormalizado], enabled: !slugReservado,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("obtener_modalidades_atencion_catalogo_publico", { _slug: slugNormalizado });
+      if (error) return { presencial: true, virtual: true };
+      const raw = Array.isArray(data) ? data[0] : data;
+      const value = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
+      return { presencial: value.presencial !== false, virtual: value.virtual !== false };
+    }, staleTime: 60_000,
+  });
+
   const { data: enlacesCarruselData } = useQuery({
     queryKey: ["catalogo-enlaces-carrusel-publicos", slugNormalizado],
     enabled: !slugReservado,
@@ -1383,7 +1394,7 @@ function CatalogoPublicoPage() {
             <a onClick={() => setMenuMovilAbierto(false)} href="#coleccion" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Colección</a>
             {enlacesCarruselPublicos.length ? <a onClick={() => setMenuMovilAbierto(false)} href="#enlaces-carrusel" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inspiración</a> : null}
             <a onClick={() => setMenuMovilAbierto(false)} href="#preguntas-frecuentes" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Preguntas frecuentes</a>
-            <a onClick={() => { setMenuMovilAbierto(false); setPasoCita(1); setReservaCitaAbierta(true); }} href="#reservar-cita" className="flex items-center gap-2 border-b border-[#1f1b1810] px-2 py-3 text-sm font-semibold text-[#92713d]"><CalendarDays className="size-4" /> Reserva tu cita</a>
+            {(modalidadesAtencion.presencial || modalidadesAtencion.virtual) ? <a onClick={() => { setMenuMovilAbierto(false); setPasoCita(1); setReservaCitaAbierta(true); }} href="#reservar-cita" className="flex items-center gap-2 border-b border-[#1f1b1810] px-2 py-3 text-sm font-semibold text-[#92713d]"><CalendarDays className="size-4" /> Reserva tu cita</a> : null}
             <a onClick={() => setMenuMovilAbierto(false)} href="#contacto" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Contacto</a>
             <a href="/auth" className="mt-2 block rounded-xl border border-[#8a6b36]/30 px-3 py-3 text-sm font-semibold text-[#5c201f] transition-colors hover:bg-[#8a6b36]/10">Salir</a>
           </nav> : null}
@@ -1444,7 +1455,7 @@ function CatalogoPublicoPage() {
                   <div>
                     <h3 className="font-display text-2xl sm:text-3xl">Elige el tipo de cita</h3>
                     <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
-                      {([{ value: "presencial", title: "Visita en tienda", detail: "Vive la experiencia en nuestra joyería.", icon: Store }, { value: "virtual", title: "Asesoría virtual", detail: "Conéctate con un especialista desde donde estés.", icon: Video }] as const).map((opcion) => {
+                      {([{ value: "presencial", title: "Visita en tienda", detail: "Vive la experiencia en nuestra joyería.", icon: Store, enabled: modalidadesAtencion.presencial }, { value: "virtual", title: "Asesoría virtual", detail: "Conéctate con un especialista desde donde estés.", icon: Video, enabled: modalidadesAtencion.virtual }] as const).filter((opcion) => opcion.enabled).map((opcion) => {
                         const Icono = opcion.icon;
                         const activo = tipoCita === opcion.value;
                         return <button key={opcion.value} type="button" onClick={() => setTipoCita(opcion.value)} aria-pressed={activo} className={"relative flex min-h-[126px] flex-col items-start rounded-2xl border p-3 text-left transition-all duration-200 sm:min-h-[142px] sm:p-4 " + (activo ? "border-[#ad9058] bg-[#f7f0e2] shadow-[0_5px_18px_rgba(133,105,57,.10)]" : "border-[#e6e0d6] bg-white/75 hover:border-[#c9b58f] hover:bg-white")}>
@@ -1460,7 +1471,7 @@ function CatalogoPublicoPage() {
                     <div className="mt-5">
                       <h4 className="font-display text-xl sm:text-2xl">¿Qué te gustaría descubrir?</h4>
                       <div className="mt-3 grid grid-cols-2 gap-2.5">
-                        {([{ value: "Conocer anillos y alianzas", title: "Anillos y alianzas", icon: Gem }, { value: "Explorar joyas especiales", title: "Joyas especiales", icon: Sparkles }, { value: "Elegir un regalo", title: "Regalos", icon: Gift }, { value: "Consultar cuidado o reparación", title: "Cuidado y reparación", icon: Wrench }] as const).map((opcion) => {
+                        {([{ value: "Conocer anillos y alianzas", title: "Anillos y alianzas", icon: Gem }, { value: "Explorar joyas personalizadas", title: "Joyas personalizadas", icon: Sparkles }, { value: "Elegir un regalo", title: "Regalos", icon: Gift }, { value: "Consultar cuidado o reparación", title: "Cuidado y reparación", icon: Wrench }] as const).map((opcion) => {
                           const Icono = opcion.icon;
                           const activo = motivoCita === opcion.value;
                           return <button key={opcion.value} type="button" onClick={() => setMotivoCita(opcion.value)} aria-pressed={activo} className={"flex min-h-[48px] items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all sm:min-h-[54px] sm:gap-3 sm:px-3 " + (activo ? "border-[#ad9058] bg-[#f7f0e2] shadow-[0_3px_12px_rgba(133,105,57,.08)]" : "border-[#e6e0d6] bg-white/75 hover:border-[#c9b58f] hover:bg-white")}>
@@ -1987,7 +1998,7 @@ function CatalogoPublicoPage() {
             <nav aria-label="Atención al cliente">
               <h2 className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#9b8150]">Atención</h2>
               <ul className="space-y-2.5">
-                <li><button type="button" onClick={() => { setPasoCita(1); setReservaCitaAbierta(true); }} className="text-left text-xs font-semibold text-[#92713d] transition-colors hover:text-[#6e542c]">Reservar una cita</button></li>
+                {(modalidadesAtencion.presencial || modalidadesAtencion.virtual) ? <li><button type="button" onClick={() => { setPasoCita(1); setReservaCitaAbierta(true); }} className="text-left text-xs font-semibold text-[#92713d] transition-colors hover:text-[#6e542c]">Reservar una cita</button></li> : null}
                 <li><a href="#preguntas-frecuentes" className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Preguntas frecuentes</a></li>
                 {config.telefono_contacto ? <li><a href={"tel:" + config.telefono_contacto.replace(/[^+\d]/g, "")} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Contacto telefónico</a></li> : null}
                 {config.email_contacto ? <li><a href={"mailto:" + config.email_contacto} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Correo electrónico</a></li> : null}
