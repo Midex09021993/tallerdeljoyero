@@ -47,7 +47,7 @@ const planes: readonly PlanTarjeta[] = [
     id: "empresarial",
     nombre: "Empresarial",
     descripcion: "Recursos ampliados para empresas, equipos y operaciones con varias sedes.",
-    beneficios: ["Capacidades empresariales ampliadas", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio propio para AURUM CATÁLOGO gratis para los primeros 10 clientes mientras mantengan activa su suscripción, sujeto a condiciones de configuración"],
+    beneficios: ["Capacidades empresariales ampliadas", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio propio para el catálogo, gratis para los primeros 10 clientes mientras mantengan activa su suscripción"],
     capacidades: ["Funciones del plan Profesional", "Gestión de usuarios, roles y permisos", "Organización por áreas y sedes", "Seguimiento de producción y control de calidad", "Analítica e informes de operación", "Administración centralizada multi-sede", "Dominio propio de AURUM CATÁLOGO incluido para los primeros 10 clientes, sujeto a condiciones"],
     etiqueta: "Para empresas",
     estilo: "empresarial",
