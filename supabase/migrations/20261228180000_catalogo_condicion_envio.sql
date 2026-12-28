@@ -13,7 +13,6 @@ alter table public.catalogo_productos
   add constraint catalogo_productos_condicion_envio_check
   check (condicion_envio in ('Incluido', 'No incluido', 'Por coordinar'));
 
--- La función devuelve una tabla con columnas OUT; se elimina antes de cambiar su firma.
 drop function if exists public.obtener_catalogo_publico(text);
 
 create function public.obtener_catalogo_publico(_slug text)
@@ -50,6 +49,7 @@ returns table(
   mostrar_ficha_tecnica boolean,
   coleccion_slug text,
   coleccion_nombre text,
+  opciones_compra jsonb,
   condicion_envio text
 )
 language sql
@@ -61,7 +61,7 @@ as $$
     c.slug,
     c.nombre_publico,
     c.descripcion,
-    c.logo_url,
+    nullif(btrim(ic.logo_url), ''),
     c.whatsapp,
     p.id,
     p.slug,
@@ -90,8 +90,20 @@ as $$
     p.mostrar_ficha_tecnica,
     col.slug,
     col.nombre,
+    coalesce(p.opciones_compra, '[]'::jsonb),
     p.condicion_envio
   from public.catalogo_configuracion c
+  left join public.ecosistema_participantes ep on ep.id = c.participante_id
+  left join lateral (
+    select identidad.logo_url
+    from public.identidades_comerciales identidad
+    where (identidad.participante_id = c.participante_id
+       or (identidad.participante_id is null and identidad.sede_id = ep.sede_id))
+      and nullif(btrim(identidad.logo_url), '') is not null
+    order by (identidad.participante_id = c.participante_id) desc,
+             identidad.activa desc, identidad.updated_at desc, identidad.created_at desc
+    limit 1
+  ) ic on true
   left join public.catalogo_productos p
     on p.participante_id = c.participante_id
    and p.publicado = true
@@ -105,6 +117,10 @@ as $$
     and c.visible = true
   order by p.id, col.id, p.destacado desc, p.orden asc, p.nombre asc;
 $$;
+
+revoke all on function public.obtener_catalogo_publico(text) from public;
+grant execute on function public.obtener_catalogo_publico(text) to anon, authenticated;
+notify pgrst, 'reload schema';
 
 revoke all on function public.obtener_catalogo_publico(text) from public;
 grant execute on function public.obtener_catalogo_publico(text) to anon, authenticated;
