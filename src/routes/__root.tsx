@@ -247,7 +247,7 @@ function RootComponent() {
 function ContactoFlotante() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const esLandingCurso = pathname === "/cursos-diseno-3d";
-  const { data: sesion, isLoading: sesionCargando } = useSesion(!esLandingCurso && pathname !== "/");
+  const { data: sesion, isLoading: sesionCargando } = useSesion(!esPaginaPublica);
   const segmentos = pathname.split("/").filter(Boolean);
   const slugCatalogo = segmentos.length === 1 ? (segmentos[0] ?? "").toLowerCase() : "";
   const rutasInternas = new Set([
