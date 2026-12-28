@@ -77,7 +77,7 @@ function CategoriaPublicaPage() {
   const identidadVisual = colorTitulosRows[0];
   const colorFondoProductos = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo_productos ?? "") ? identidadVisual?.color_fondo_productos ?? "#FFFFFF" : "#FFFFFF";
   const colorFondo = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo ?? "") ? identidadVisual?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
-  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_acento ?? "") ? identidadVisual?.color_acento ?? "#668A9C" : "#668A9C";
+  const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_categorias ?? identidadVisual?.color_acento ?? "") ? identidadVisual?.color_categorias ?? identidadVisual?.color_acento ?? "#668A9C" : "#668A9C";
   const config = rows[0];
   const categorias = Array.from(new Map(rows.flatMap((row) => {
     const principal = separarCategoriaProducto(row.categoria).principal;
