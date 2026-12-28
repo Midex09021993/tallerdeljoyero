@@ -752,6 +752,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [urlNuevaImagenCarrusel, setUrlNuevaImagenCarrusel] = useState("");
   const [subiendoImagenes, setSubiendoImagenes] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [permiteCitaPresencial, setPermiteCitaPresencial] = useState(true);
+  const [permiteCitaVirtual, setPermiteCitaVirtual] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const formularioRef = useRef<HTMLFormElement | null>(null);
@@ -832,7 +834,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, plantilla_id, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones").eq("participante_id", participanteId).maybeSingle(),
+      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, plantilla_id, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones, permite_cita_presencial, permite_cita_virtual").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       if (configResult.error) {
@@ -844,6 +846,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setEmailContacto(configResult.data?.email_contacto ?? "");
       setDireccionContacto(configResult.data?.direccion_contacto ?? "");
       setMapaGoogleUrl(configResult.data?.mapa_google_url ?? "");
+      setPermiteCitaPresencial(configResult.data?.permite_cita_presencial !== false);
+      setPermiteCitaVirtual(configResult.data?.permite_cita_virtual !== false);
       const redesValue = configResult.data?.redes_sociales;
       const redes = redesValue && typeof redesValue === "object" && !Array.isArray(redesValue) ? redesValue as Record<string, string | null | undefined> : {};
       setRedesSociales({ instagram: redes["instagram"] ?? "", tiktok: redes["tiktok"] ?? "", youtube: redes["youtube"] ?? "", facebook: redes["facebook"] ?? "", pinterest: redes["pinterest"] ?? "" });
@@ -1102,7 +1106,9 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         imagenes_portada: imagenesPortada,
         intervalo_portada_segundos: intervaloPortada,
         enlaces_carrusel: enlacesCarrusel.map(slide => ({ ...slide, enlace_url: slide.enlace_url.trim(), url_imagen_externa: slide.url_imagen_externa.trim(), texto: slide.texto.trim() })),
-        visible
+        visible,
+        permite_cita_presencial: permiteCitaPresencial,
+        permite_cita_virtual: permiteCitaVirtual
       }, { onConflict: "participante_id" });
       if (error) throw error;
       onSaved();
@@ -1172,6 +1178,12 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Nombre público<input required value={nombre} onChange={e => { const nuevoNombre = e.target.value; setNombre(nuevoNombre); if (!slug.trim() || slug === normalizarSlugCatalogo(nombre)) setSlug(normalizarSlugCatalogo(nuevoNombre)); }} className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">URL pública<input value={slug} onChange={e => setSlug(normalizarSlugCatalogo(e.target.value))} placeholder="siberiana" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">WhatsApp<input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="51987654321" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
+          <section className="grid gap-3 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
+            <div><p className="text-sm font-semibold">Modalidades de atención</p><p className="mt-1 text-xs font-normal text-muted-foreground">Elige qué tipos de cita podrá solicitar el cliente desde tu catálogo.</p></div>
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm"><span><span className="block font-semibold">Atención presencial</span><span className="text-xs text-muted-foreground">Visitas en tu joyería o taller.</span></span><input type="checkbox" checked={permiteCitaPresencial} onChange={e => setPermiteCitaPresencial(e.target.checked)} className="size-5 accent-gold" /></label>
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm"><span><span className="block font-semibold">Asesoría virtual</span><span className="text-xs text-muted-foreground">Atención por videollamada.</span></span><input type="checkbox" checked={permiteCitaVirtual} onChange={e => setPermiteCitaVirtual(e.target.checked)} className="size-5 accent-gold" /></label>
+            {!permiteCitaPresencial && !permiteCitaVirtual ? <p className="text-xs text-muted-foreground">Las reservas de citas quedarán desactivadas en el catálogo público.</p> : null}
+          </section>
           <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
             <div>
               <p className="text-sm font-semibold">Plantilla del catálogo</p>
