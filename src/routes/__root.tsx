@@ -259,8 +259,8 @@ function ContactoFlotante() {
   const esHerramientasPublicas = pathname === "/herramientas-publicas" ||
     pathname.startsWith("/herramientas-publicas/");
   const esPaginaPublica = pathname === "/" || pathname === "/cursos-diseno-3d" ||
-  const { data: sesion, isLoading: sesionCargando } = useSesion(!esPaginaPublica);
     /^\/formacion\/[^/]+\/?$/.test(pathname) || esCatalogoPublico;
+  const { data: sesion, isLoading: sesionCargando } = useSesion(!esPaginaPublica);
   // AURI es el acceso flotante en herramientas públicas y en la landing del curso.
   // En esas rutas no mostrar el CTA comercial antiguo «Hablemos».
   // La landing del curso es pública: evita consultar sesión para mostrar AURI.
