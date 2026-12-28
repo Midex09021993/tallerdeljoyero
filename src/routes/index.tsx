@@ -120,8 +120,8 @@ function PlanesPublicos() {
     {
       id: "profesional", nombre: "Profesional", precioMensual: precios.profesional, gratis: false,
       descripcion: "Más capacidad y recursos para talleres que están creciendo.",
-      funciones: ["Todo lo incluido en Taller", "Mayor capacidad de catálogo", "Más espacio para guardar archivos", "Más carpetas en Mi Nube", "Mayor capacidad de operaciones comerciales", "Tu catálogo con dominio propio"],
-      capacidades: ["Funciones del plan Taller", "Visualizador y peso 3D", "AURUM Render para materiales, gemas y escenas", "Órdenes de producción, trabajos y piezas", "Inventario, materiales y compras", "Procesos especializados: casting y corte láser", "Tu catálogo con dominio propio"],
+      funciones: ["Todo lo incluido en Taller", "Mayor capacidad de catálogo", "Más espacio para guardar archivos", "Más carpetas en Mi Nube", "Mayor capacidad de operaciones comerciales", "Tu catálogo con dominio propio", "Plantillas personalizadas para tu catálogo"],
+      capacidades: ["Funciones del plan Taller", "Visualizador y peso 3D", "AURUM Render para materiales, gemas y escenas", "Órdenes de producción, trabajos y piezas", "Inventario, materiales y compras", "Procesos especializados: casting y corte láser", "Tu catálogo con dominio propio", "Plantillas personalizadas para tu catálogo"],
       etiqueta: "MÁS POPULAR", estilo: "featured",
       accion: "Elegir Profesional", href: "/auth" as const,
     },
