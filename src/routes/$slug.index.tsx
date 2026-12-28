@@ -2192,7 +2192,7 @@ function CatalogoSignature({
         </div>
       </section>
 
-      {coleccionPrincipal.length > 0 ? <section aria-label="Descubre nuestras colecciones" className="grid w-full grid-cols-1 gap-1 bg-[#faf7f2] sm:grid-cols-3">
+      {coleccionPrincipal.length > 0 ? <section aria-label="Descubre nuestras colecciones" className="mt-4 grid w-full grid-cols-1 gap-1 bg-[#faf7f2] sm:grid-cols-3">
         {coleccionPrincipal.slice(0, 3).map(([collectionSlug, collectionName, collectionImage], index) => <Link key={collectionSlug} to="/$slug/coleccion/$coleccion" params={{ slug: config.slug, coleccion: collectionSlug }} className="group relative block aspect-[5/4] min-h-[280px] overflow-hidden bg-[#d8cabb] sm:aspect-[4/5] sm:min-h-[360px] lg:aspect-[5/4] lg:min-h-[460px]">
           {collectionImage ? <CatalogoStorageImage src={collectionImage} alt={collectionName} width={1100} height={900} responsive sizes="(max-width: 639px) 100vw, 33vw" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /> : destacados[index]?.imagen ? <CatalogoStorageImage src={destacados[index].imagen} alt={destacados[index].nombre} width={1100} height={900} responsive sizes="(max-width: 639px) 100vw, 33vw" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /> : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#f5eee4,#b8a58b)]" />}
           <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/65 via-[#17130f]/5 to-transparent transition-opacity group-hover:from-[#17130f]/75" />
