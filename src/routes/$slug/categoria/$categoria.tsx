@@ -8,6 +8,14 @@ import { useQuery } from "@tanstack/react-query";
 import { supabasePublic as supabase } from "@/integrations/supabase/client";
 import { normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 
+function colorTextoContraste(hex: string): string {
+  const limpio = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.slice(1) : "F3F5F7";
+  const canales = [0, 2, 4].map((indice) => parseInt(limpio.slice(indice, indice + 2), 16) / 255);
+  const luminancia = canales.map((canal) => canal <= 0.04045 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4)
+    .reduce((total, canal, indice) => total + canal * [0.2126, 0.7152, 0.0722][indice], 0);
+  return luminancia > 0.179 ? "#29231d" : "#F7F4EE";
+}
+
 type Row = {
   slug: string;
   nombre_publico: string;
@@ -78,6 +86,10 @@ function CategoriaPublicaPage() {
   const colorFondoProductos = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo_productos ?? "") ? identidadVisual?.color_fondo_productos ?? "#FFFFFF" : "#FFFFFF";
   const colorFondo = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_fondo ?? "") ? identidadVisual?.color_fondo ?? "#F3F5F7" : "#F3F5F7";
   const colorCategorias = /^#[0-9a-fA-F]{6}$/.test(identidadVisual?.color_categorias ?? identidadVisual?.color_acento ?? "") ? identidadVisual?.color_categorias ?? identidadVisual?.color_acento ?? "#668A9C" : "#668A9C";
+  const colorTexto = colorTextoContraste(colorFondo);
+  const colorTextoSecundario = colorTexto === "#F7F4EE" ? "#C2C7C9" : "#746b62";
+  const colorControlActivo = colorTexto === "#F7F4EE" ? "#E5EFE9" : "#234a38";
+  const colorTextoControlActivo = colorTexto === "#F7F4EE" ? "#173c2d" : "#FFFFFF";
   const config = rows[0];
   const categorias = Array.from(new Map(rows.flatMap((row) => {
     const principal = separarCategoriaProducto(row.categoria).principal;
@@ -120,7 +132,7 @@ function CategoriaPublicaPage() {
     : "Precio a consultar";
 
   return (
-    <main className="min-h-screen text-[#29231d]" style={{ backgroundColor: colorFondo }}>
+    <main className="min-h-screen" style={{ backgroundColor: colorFondo, color: colorTexto }}>
       {!embed ? <header className="sticky top-0 z-[100] border-b border-[#1f1b1815] bg-white/95 px-3 py-2.5 shadow-[0_3px_14px_rgba(30,25,18,.04)] backdrop-blur sm:px-8 sm:py-3">
         <div className="relative mx-auto grid max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -145,8 +157,8 @@ function CategoriaPublicaPage() {
         </nav> : null}
       </header> : null}
       <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
-        <nav className="mb-5 text-xs text-[#81786e]" aria-label="Ruta de navegación">
-          <Link to="/$slug" params={{ slug: catalogoSlug }} search={embed ? { embed: true } : {}} className="hover:text-[#174633]">Inicio</Link><span className="mx-2">/</span><span className="text-[#29231d]">{categoriaActual}</span>
+        <nav className="mb-5 text-xs" style={{ color: colorTextoSecundario }} aria-label="Ruta de navegación">
+          <Link to="/$slug" params={{ slug: catalogoSlug }} search={embed ? { embed: true } : {}} className="hover:text-[#174633]">Inicio</Link><span className="mx-2">/</span><span style={{ color: colorTexto }}>{categoriaActual}</span>
         </nav>
         <div className="flex min-h-[54px] flex-wrap items-end justify-between gap-4">
           <h1 className="font-display text-3xl sm:text-4xl" style={{ color: colorCategorias }}>{categoriaActual}</h1>
@@ -160,23 +172,23 @@ function CategoriaPublicaPage() {
               ))}
             </nav>
           ) : null}
-          <button type="button" onClick={() => setFiltrosAbiertos((value) => !value)} aria-expanded={filtrosAbiertos} className="inline-flex items-center gap-2 rounded-full border border-[#ded8ce] px-4 py-2 text-xs font-semibold lg:hidden"><Filter className="size-4" /> Filtros</button>
+          <button type="button" onClick={() => setFiltrosAbiertos((value) => !value)} aria-expanded={filtrosAbiertos} className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold lg:hidden" style={{ borderColor: colorTextoSecundario, color: colorTexto }}><Filter className="size-4" /> Filtros</button>
         </div>
         <div className="mt-7 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
           <aside className={(filtrosAbiertos ? "block " : "hidden ") + "space-y-7 lg:block"}>
             <div>
-              <label htmlFor="categoria-busqueda" className="mb-2 block text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Buscar</label>
+              <label htmlFor="categoria-busqueda" className="mb-2 block text-[10px] font-semibold uppercase tracking-[.16em]" style={{ color: colorTextoSecundario }}>Buscar</label>
               <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8b8178]" /><input id="categoria-busqueda" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar productos…" className="h-10 w-full rounded-lg border border-[#ded8ce] bg-white pl-9 pr-3 text-xs outline-none focus:border-[#9b8050]" /></div>
             </div>
             <div>
-              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Categorías</p>
+              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.16em]" style={{ color: colorTextoSecundario }}>Categorías</p>
               <div className="space-y-1">
-                <Link to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: "todas-las-joyas" }} search={embed ? { embed: true } : {}} resetScroll={true} className={"block rounded-lg px-3 py-2 text-xs font-semibold transition " + (mostrarTodasLasJoyas ? "bg-[#edf3ed] text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef] hover:text-[#174633]")}>TODAS LAS JOYAS</Link>
-                {categorias.map((item) => <div key={item}><Link to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-3 py-2 text-xs transition " + (normalizarSlugCategoria(item) === categoriaSlug ? "bg-[#edf3ed] font-semibold text-[#174633]" : "text-[#746b62] hover:bg-[#f7f4ef]")}>{item.toLocaleUpperCase("es")}</Link>{normalizarSlugCategoria(item) === categoriaSlug && subcategorias.length ? <div className="mb-2 ml-3 mt-1 space-y-1 border-l border-[#d9d1c4] pl-3" aria-label={"Subcategorías de " + item}><button type="button" onClick={() => setSubcategoriaActiva("Todas")} aria-pressed={subcategoriaActiva === "Todas"} className={"block w-full rounded-md px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[.08em] " + (subcategoriaActiva === "Todas" ? "bg-[#f1eee8] text-[#234a38]" : "text-[#81786e] hover:bg-[#f7f4ef]")}>Todas</button>{subcategorias.map((sub) => <button key={sub} type="button" onClick={() => setSubcategoriaActiva(sub)} aria-pressed={normalizarSlugCategoria(subcategoriaActiva) === normalizarSlugCategoria(sub)} className={"block w-full rounded-md px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[.08em] " + (normalizarSlugCategoria(subcategoriaActiva) === normalizarSlugCategoria(sub) ? "bg-[#edf3ed] text-[#174633]" : "text-[#81786e] hover:bg-[#f7f4ef]")}>{sub.toLocaleUpperCase("es")}</button>)}</div> : null}</div>)}
+                <Link to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: "todas-las-joyas" }} search={embed ? { embed: true } : {}} resetScroll={true} className={"block rounded-lg px-3 py-2 text-xs font-semibold transition " + (mostrarTodasLasJoyas ? "font-semibold" : "hover:bg-white/10")}>TODAS LAS JOYAS</Link>
+                {categorias.map((item) => <div key={item}><Link to="/$slug/categoria/$categoria" params={{ slug: catalogoSlug, categoria: normalizarSlugCategoria(item) }} className={"block rounded-lg px-3 py-2 text-xs transition " + (normalizarSlugCategoria(item) === categoriaSlug ? "font-semibold" : "hover:bg-white/10")}>{item.toLocaleUpperCase("es")}</Link>{normalizarSlugCategoria(item) === categoriaSlug && subcategorias.length ? <div className="mb-2 ml-3 mt-1 space-y-1 border-l border-[#d9d1c4] pl-3" aria-label={"Subcategorías de " + item}><button type="button" onClick={() => setSubcategoriaActiva("Todas")} aria-pressed={subcategoriaActiva === "Todas"} className={"block w-full rounded-md px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[.08em] " + (subcategoriaActiva === "Todas" ? "bg-[#f1eee8] text-[#234a38]" : "text-[#81786e] hover:bg-[#f7f4ef]")}>Todas</button>{subcategorias.map((sub) => <button key={sub} type="button" onClick={() => setSubcategoriaActiva(sub)} aria-pressed={normalizarSlugCategoria(subcategoriaActiva) === normalizarSlugCategoria(sub)} className={"block w-full rounded-md px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[.08em] " + (normalizarSlugCategoria(subcategoriaActiva) === normalizarSlugCategoria(sub) ? "bg-[#edf3ed] text-[#174633]" : "text-[#81786e] hover:bg-[#f7f4ef]")}>{sub.toLocaleUpperCase("es")}</button>)}</div> : null}</div>)}
               </div>
             </div>
             <div>
-              <label htmlFor="categoria-orden-mobile" className="mb-2 block text-[10px] font-semibold uppercase tracking-[.16em] text-[#766e64]">Ordenar por</label>
+              <label htmlFor="categoria-orden-mobile" className="mb-2 block text-[10px] font-semibold uppercase tracking-[.16em]" style={{ color: colorTextoSecundario }}>Ordenar por</label>
               <select id="categoria-orden-mobile" value={orden} onChange={(event) => setOrden(event.target.value)} className="h-10 w-full rounded-lg border border-[#ded8ce] bg-white px-3 text-xs">
                 <option value="recientes">Más recientes</option><option value="precio-menor">Precio: menor a mayor</option><option value="precio-mayor">Precio: mayor a menor</option><option value="nombre">Nombre</option>
               </select>
@@ -184,8 +196,8 @@ function CategoriaPublicaPage() {
           </aside>
           <section aria-label={"Productos de " + categoriaActual}>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-[#81786e]">{productos.length} {productos.length === 1 ? "producto" : "productos"}</p>
-              <label className="hidden items-center gap-2 text-xs text-[#746b62] sm:flex"><ArrowUpDown className="size-3.5" /><select value={orden} onChange={(event) => setOrden(event.target.value)} className="h-9 rounded-lg border border-[#ded8ce] bg-white px-3 text-xs text-[#29231d]"><option value="recientes">Más recientes</option><option value="precio-menor">Precio: menor a mayor</option><option value="precio-mayor">Precio: mayor a menor</option><option value="nombre">Nombre</option></select></label>
+              <p className="text-xs" style={{ color: colorTextoSecundario }}>{productos.length} {productos.length === 1 ? "producto" : "productos"}</p>
+              <label className="hidden items-center gap-2 text-xs sm:flex" style={{ color: colorTextoSecundario }}><ArrowUpDown className="size-3.5" /><select value={orden} onChange={(event) => setOrden(event.target.value)} className="h-9 rounded-lg border border-[#ded8ce] bg-white px-3 text-xs text-[#29231d]"><option value="recientes">Más recientes</option><option value="precio-menor">Precio: menor a mayor</option><option value="precio-mayor">Precio: mayor a menor</option><option value="nombre">Nombre</option></select></label>
             </div>
             {productos.length ? <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
               {productos.map((producto) => <article key={producto.producto_id} className="group min-w-0">
@@ -193,12 +205,12 @@ function CategoriaPublicaPage() {
                   <div className="relative aspect-square overflow-hidden rounded-md" style={{ backgroundColor: colorFondoProductos }}>
                     {producto.imagen_principal_url ? <CatalogoStorageImage src={producto.imagen_principal_url} alt={producto.nombre ?? ""} width={480} height={480} responsive sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" loading="lazy" decoding="async" fetchPriority="low" fit="contain" className="size-full object-contain p-3 transition-transform duration-500 group-hover:scale-[1.035]" quality={74} /> : <div className="grid size-full place-items-center"><Box className="size-9 text-[#b89a5b]" /></div>}
                   </div>
-                  <h2 className="mt-3 line-clamp-2 text-sm font-medium text-[#29231d]">{producto.nombre}</h2>
-                  <p className="mt-1 text-[11px] text-[#81786e]">{[separarCategoriaProducto(producto.categoria).principal, separarCategoriaProducto(producto.categoria).subcategoria].filter(Boolean).join(" / ")}</p>
+                  <h2 className="mt-3 line-clamp-2 text-sm font-medium" style={{ color: colorTexto }}>{producto.nombre}</h2>
+                  <p className="mt-1 text-[11px]" style={{ color: colorTextoSecundario }}>{[separarCategoriaProducto(producto.categoria).principal, separarCategoriaProducto(producto.categoria).subcategoria].filter(Boolean).join(" / ")}</p>
                 </Link>
-                <p className="mt-2 text-sm font-semibold text-[#174633]">{formatPrice(producto)}</p>
+                <p className="mt-2 text-sm font-semibold" style={{ color: colorCategorias === colorFondo ? "#C5A76B" : colorCategorias }}>{formatPrice(producto)}</p>
               </article>)}
-            </div> : <div className="rounded-2xl border border-[#e9e4dc] p-10 text-center text-sm text-[#746b62]">No encontramos productos con esos criterios.</div>}
+            </div> : <div className="rounded-2xl border p-10 text-center text-sm" style={{ borderColor: colorTextoSecundario, color: colorTextoSecundario }}>No encontramos productos con esos criterios.</div>}
           </section>
         </div>
       </div>
