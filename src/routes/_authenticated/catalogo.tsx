@@ -690,6 +690,28 @@ function CatalogoPage() {
   );
 }
 
+function luminanciaRelativaHex(hex: string): number {
+  const limpio = hex.replace("#", "");
+  if (!/^[0-9a-fA-F]{6}$/.test(limpio)) return 0;
+  const canales = [0, 2, 4].map((indice) => {
+    const valor = parseInt(limpio.slice(indice, indice + 2), 16) / 255;
+    return valor <= 0.04045 ? valor / 12.92 : ((valor + 0.055) / 1.055) ** 2.4;
+  });
+  return canales[0] * 0.2126 + canales[1] * 0.7152 + canales[2] * 0.0722;
+}
+
+function contrasteHex(fondo: string, texto: string): number {
+  const a = luminanciaRelativaHex(fondo);
+  const b = luminanciaRelativaHex(texto);
+  const mayor = Math.max(a, b);
+  const menor = Math.min(a, b);
+  return (mayor + 0.05) / (menor + 0.05);
+}
+
+function formatoContraste(ratio: number): string {
+  return ratio.toFixed(2) + ":1";
+}
+
 function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, onSaved }: CatalogoConfiguracionDialogProps) {
   const [nombre, setNombre] = useState("");
   const [slug, setSlug] = useState("");
@@ -1248,20 +1270,51 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 </span>
               </label>
             </div>
-            <div className="overflow-hidden rounded-xl border border-border" style={{ backgroundColor: colorFondo }}>
-              <div className="p-4 sm:p-5">
-                <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: colorCategorias }}>VISTA PREVIA EN VIVO</p>
-                <p className="mt-3 font-display text-2xl" style={{ color: colorTitulos }}>Nuestras categorías</p>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  <div className="rounded-xl bg-white/85 p-2 text-center shadow-sm"><div className="mx-auto mb-2 aspect-square w-full rounded-lg bg-[#e6e9eb]"/><span className="text-[10px] font-semibold" style={{ color: colorCategorias }}>ANILLOS</span></div>
-                  <div className="rounded-xl bg-white/85 p-2 text-center shadow-sm"><div className="mx-auto mb-2 aspect-square w-full rounded-lg bg-[#e6e9eb]"/><span className="text-[10px] font-semibold" style={{ color: colorCategorias }}>COLLARES</span></div>
-                  <div className="rounded-xl bg-white/85 p-2 text-center shadow-sm"><div className="mx-auto mb-2 aspect-square w-full rounded-lg bg-[#e6e9eb]"/><span className="text-[10px] font-semibold" style={{ color: colorCategorias }}>PULSERAS</span></div>
+            <div className="overflow-hidden rounded-xl border border-border shadow-sm" style={{ backgroundColor: colorFondo, color: colorTitulos }}>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5" style={{ borderColor: colorTitulos + "24", backgroundColor: colorFondo }}>
+                <span className="font-display text-lg font-semibold">TU JOYERÍA</span>
+                <div className="flex flex-wrap gap-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: colorCategorias }}><span>Inicio</span><span>Colecciones</span><span>Joyas</span><span>Contacto</span></div>
+              </div>
+              <div className="grid gap-4 p-4 sm:grid-cols-[1.1fr_.9fr] sm:items-center sm:p-5">
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold uppercase tracking-[.2em]" style={{ color: colorCategorias }}>DISEÑO · DETALLE · DISTINCIÓN</p>
+                  <p className="mt-2 font-display text-3xl leading-tight sm:text-4xl" style={{ color: colorTitulos }}>Piezas que cuentan tu historia.</p>
+                  <p className="mt-2 max-w-md text-xs leading-5" style={{ color: colorTitulos }}>Una selección creada para acompañar tus momentos especiales.</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <span className="rounded-full px-4 py-2 text-[10px] font-bold uppercase tracking-wider" style={{ backgroundColor: colorTitulos, color: colorFondo }}>Explorar joyas</span>
+                    <span className="rounded-full border px-4 py-2 text-[10px] font-bold uppercase tracking-wider" style={{ borderColor: colorCategorias, color: colorCategorias }}>Ver colecciones</span>
+                  </div>
                 </div>
-                <p className="mt-4 font-display text-xl" style={{ color: colorTitulos }}>Nuestras colecciones</p>
-                <p className="mt-1 text-xs" style={{ color: colorColecciones }}>Ediciones especiales · Piezas únicas</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-xl border p-2" style={{ borderColor: colorTitulos + "20", backgroundColor: colorFondoProductos }}>
+                    <div className="aspect-square rounded-lg" style={{ background: "linear-gradient(135deg, #e9e4da, #ffffff 55%, #d8c7a3)" }} />
+                    <p className="mt-2 text-[10px] font-semibold" style={{ color: colorTitulos }}>Anillo Aurora</p>
+                    <p className="mt-1 text-[9px]" style={{ color: colorCategorias }}>Colección esencial</p>
+                  </div>
+                  <div className="rounded-xl border p-2" style={{ borderColor: colorTitulos + "20", backgroundColor: colorFondoProductos }}>
+                    <div className="aspect-square rounded-lg" style={{ background: "linear-gradient(135deg, #ddd8cf, #fff 55%, #c5b8a2)" }} />
+                    <p className="mt-2 text-[10px] font-semibold" style={{ color: colorTitulos }}>Collar Lumière</p>
+                    <p className="mt-1 text-[9px]" style={{ color: colorColecciones }}>Edición especial</p>
+                  </div>
+                </div>
+              </div>
+              <div className="border-t px-4 py-3 sm:px-5" style={{ borderColor: colorTitulos + "20" }}>
+                <p className="font-display text-xl" style={{ color: colorTitulos }}>Explora por inspiración</p>
+                <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-semibold">
+                  <span className="rounded-md px-3 py-2" style={{ backgroundColor: colorFondoProductos, color: colorCategorias }}>ANILLOS</span>
+                  <span className="rounded-md px-3 py-2" style={{ backgroundColor: colorFondoProductos, color: colorCategorias }}>COLLARES</span>
+                  <span className="rounded-md px-3 py-2" style={{ backgroundColor: colorFondoProductos, color: colorCategorias }}>PULSERAS</span>
+                  <span className="rounded-md px-3 py-2" style={{ backgroundColor: colorFondoProductos, color: colorColecciones }}>COLECCIONES</span>
+                </div>
               </div>
             </div>
-            <p className="text-[10px] text-muted-foreground">Los acentos de categorías y colecciones son independientes. Comprueba la vista previa y conserva suficiente contraste entre texto y superficie.</p>
+            <div className="grid gap-2 rounded-xl border border-border bg-card p-3 sm:grid-cols-2">
+              <div className="flex items-center justify-between gap-3 text-xs"><span>Texto / fondo showroom</span><strong className={contrasteHex(colorFondo, colorTitulos) >= 4.5 ? "text-emerald-700" : "text-amber-700"}>{formatoContraste(contrasteHex(colorFondo, colorTitulos))} · {contrasteHex(colorFondo, colorTitulos) >= 4.5 ? "AA" : "Revisar"}</strong></div>
+              <div className="flex items-center justify-between gap-3 text-xs"><span>Categorías / fondo tarjetas</span><strong className={contrasteHex(colorFondoProductos, colorCategorias) >= 4.5 ? "text-emerald-700" : "text-amber-700"}>{formatoContraste(contrasteHex(colorFondoProductos, colorCategorias))} · {contrasteHex(colorFondoProductos, colorCategorias) >= 4.5 ? "AA" : "Revisar"}</strong></div>
+              <div className="flex items-center justify-between gap-3 text-xs"><span>Colecciones / fondo tarjetas</span><strong className={contrasteHex(colorFondoProductos, colorColecciones) >= 4.5 ? "text-emerald-700" : "text-amber-700"}>{formatoContraste(contrasteHex(colorFondoProductos, colorColecciones))} · {contrasteHex(colorFondoProductos, colorColecciones) >= 4.5 ? "AA" : "Revisar"}</strong></div>
+              <p className="text-[10px] text-muted-foreground sm:col-span-2">Referencia WCAG 2.1 AA: 4.5:1 para texto normal. Los indicadores son orientativos y se calculan sobre las superficies seleccionadas.</p>
+            </div>
+            <p className="text-[10px] text-muted-foreground">La vista previa muestra cómo se relacionan navegación, portada, botones, fotografías, categorías y colecciones. Los colores de cada rol se guardan de forma independiente.</p>
           </section>
           <details className="group rounded-2xl border border-border bg-card shadow-card transition-colors hover:border-gold/50 sm:col-span-2">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
