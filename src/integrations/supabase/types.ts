@@ -2130,6 +2130,7 @@ export type Database = {
           descripcion: string | null
           destacado: boolean
           disponibilidad: string
+          condicion_envio: string
           ficha_tecnica_url: string | null
           galeria: NonNullable<Json>
           id: string
@@ -2165,6 +2166,8 @@ export type Database = {
           descripcion?: string | null
           destacado?: boolean
           disponibilidad?: string
+          condicion_envio?: string
+          condicion_envio: string
           ficha_tecnica_url?: string | null
           galeria?: NonNullable<Json>
           id?: string
@@ -2199,6 +2202,7 @@ export type Database = {
           descripcion?: string | null
           destacado?: boolean
           disponibilidad?: string
+          condicion_envio?: string
           ficha_tecnica_url?: string | null
           galeria?: NonNullable<Json>
           id?: string
