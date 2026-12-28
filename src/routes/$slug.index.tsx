@@ -1584,9 +1584,9 @@ function CatalogoPublicoPage() {
 
       ) : null}
 
-      <section id="inicio" className="relative z-30 h-[clamp(360px,calc(100svh-230px),620px)] w-full overflow-visible border-b border-[#1f1b1815] bg-[#17251f]">
+      <section id="inicio" className="relative z-30 h-[clamp(360px,calc(100svh-230px),620px)] w-full overflow-visible border-b border-[#1f1b1815]" style={{ backgroundColor: imagenPortadaActiva ? colorTitulos : colorFondo, color: colorTitulos }}>
         {imagenPortadaActiva ? (
-          <div className="group relative h-full min-h-0 w-full overflow-hidden bg-[#17251f]">
+          <div className="group relative h-full min-h-0 w-full overflow-hidden" style={{ backgroundColor: colorTitulos }}>
             <CatalogoStorageImage
               src={imagenPortadaActiva}
               alt=""
@@ -1616,15 +1616,15 @@ function CatalogoPublicoPage() {
               className={"absolute inset-0 size-full object-cover object-center will-change-transform transition-[opacity,transform] duration-1000 ease-in-out " + (portadaVisible ? "opacity-100" : "opacity-0")}
               onError={() => registrarErrorImagenPortada(imagenPortadaActiva)}
             />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#101b18]/65 via-[#101b18]/32 to-[#101b18]/10" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(90deg, " + colorTitulos + "D9 0%, " + colorTitulos + "70 52%, " + colorTitulos + "1A 100%)" }} />
             <div className="relative z-10 flex h-full w-full items-center px-[clamp(14px,4.5vw,86px)] pb-[clamp(72px,10vh,116px)] pt-[clamp(12px,2vw,32px)]">
-              <div className="w-[clamp(300px,42vw,680px)] max-w-[min(88vw,680px)] rounded-[clamp(16px,1.4vw,26px)] border border-white/20 bg-[#101b18]/25 px-[clamp(15px,1.8vw,30px)] py-[clamp(13px,1.5vw,26px)] text-white shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]">
-                {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] text-white/85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
+              <div className="w-[clamp(300px,42vw,680px)] max-w-[min(88vw,680px)] rounded-[clamp(16px,1.4vw,26px)] border px-[clamp(15px,1.8vw,30px)] py-[clamp(13px,1.5vw,26px)] shadow-[0_18px_55px_rgba(0,0,0,.14)] backdrop-blur-[7px] drop-shadow-[0_2px_16px_rgba(0,0,0,.28)]" style={{ backgroundColor: colorTitulos + "D9", borderColor: colorColecciones + "80", color: colorFondo }}">
+                {config.texto_superior_portada?.trim() ? <p className="text-[10px] font-bold uppercase tracking-[.25em] opacity-85 sm:text-xs sm:tracking-[.32em]">{config.texto_superior_portada}</p> : null}
                 <h1 className="mx-auto mt-[clamp(8px,1vw,16px)] max-w-2xl break-words text-center font-display text-[clamp(1.65rem,3.35vw,4rem)] leading-[1.04] tracking-tight">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
                 {config.descripcion_publica?.trim() ? (
                   <p className="mt-[clamp(10px,1.25vw,20px)] max-w-xl font-sans text-[clamp(.72rem,.82vw,1rem)] italic leading-[1.65] text-white/90">{config.descripcion_publica}</p>
                 ) : (
-                  <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-white/90 sm:text-base">
+                  <p className="mt-5 max-w-xl font-sans text-sm leading-7 opacity-90 sm:text-base">
                     Explora los modelos publicados por {config.nombre_publico} y solicita una propuesta personalizada directamente con el taller.
                   </p>
                 )}
@@ -1642,13 +1642,13 @@ function CatalogoPublicoPage() {
             ) : null}
           </div>
         ) : (
-          <div className="relative mx-auto grid h-full max-w-7xl content-center gap-7 overflow-y-auto px-5 py-6 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-8">
+          <div className="relative mx-auto grid h-full max-w-7xl content-center gap-7 overflow-y-auto px-5 py-6 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-8" style={{ color: colorTitulos }}>
             <div>
-              {config.texto_superior_portada?.trim() ? <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#8a6b36] sm:text-[10px] sm:tracking-[.3em]">{config.texto_superior_portada}</p> : null}
+              {config.texto_superior_portada?.trim() ? <p className="text-[9px] font-bold uppercase tracking-[.22em] sm:text-[10px] sm:tracking-[.3em]" style={{ color: colorCategorias }}>{config.texto_superior_portada}</p> : null}
               <h1 className="mt-3 max-w-xl break-words font-display text-4xl leading-[1.08] tracking-tight sm:mt-4 sm:text-5xl">{config.frase_portada?.trim() || portadaPublica?.frase_portada?.trim() || "Joyas hechas para quedarse."}</h1>
-              <p className="mt-5 max-w-xl font-sans text-sm leading-7 text-[#625b54] sm:text-base">{config.descripcion_publica?.trim() || "Explora los modelos publicados por " + config.nombre_publico + " y solicita una propuesta personalizada directamente con el taller."}</p>
+              <p className="mt-5 max-w-xl font-sans text-sm leading-7 opacity-80 sm:text-base">{config.descripcion_publica?.trim() || "Explora los modelos publicados por " + config.nombre_publico + " y solicita una propuesta personalizada directamente con el taller."}</p>
             </div>
-            <div className="group relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-[26px] border border-white/70 bg-[radial-gradient(ellipse_at_50%_42%,#ffffff_0%,#fffdfa_54%,#eee7dc_100%)] shadow-[0_24px_70px_-30px_rgba(39,30,19,0.35)] sm:rounded-[32px]">
+            <div className="group relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-[26px] border shadow-[0_24px_70px_-30px_rgba(39,30,19,0.35)] sm:rounded-[32px]" style={{ borderColor: colorCategorias + "55", backgroundColor: colorFondoProductos }}>
               {destacado?.imagen ? <CatalogoStorageImage draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={destacado.imagen} alt={destacado.nombre} width={1200} height={900} quality={76} responsive sizes="(max-width: 768px) 100vw, 50vw" loading="eager" fetchPriority="high" decoding="async" className="size-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.02]" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_35%,rgba(180,145,75,.28),transparent_55%)]"><Sparkles className="size-12 text-[#8a6b36]" /></div>}
             </div>
           </div>
