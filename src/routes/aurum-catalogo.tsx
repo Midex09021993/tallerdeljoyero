@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Cloud, Globe2, Gem, ShieldCheck, Sparkles } from "lucide-react";
 import { PlanesPreciosAurum } from "@/components/PlanesPreciosAurum";
 import { useQuery } from "@tanstack/react-query";
@@ -222,8 +223,35 @@ type JoyeríaComunidad = {
 };
 
 function ComunidadDestacada() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px" },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   const { data = [], isLoading, isError } = useQuery({
     queryKey: ["aurum-catalogo-comunidad-destacada"],
+    enabled: visible,
     queryFn: async () => {
       const { data, error } = await (supabasePublic as any).rpc("obtener_directorio_comunidad_publica_ranking");
       if (error) throw error;
@@ -236,7 +264,7 @@ function ComunidadDestacada() {
   });
 
   return (
-    <section aria-labelledby="comunidad-destacada-title" className="border-y border-[#293B4A]/[0.11] bg-white px-5 py-14 sm:px-8 sm:py-18 lg:px-12">
+    <section ref={sectionRef} aria-labelledby="comunidad-destacada-title" className="border-y border-[#293B4A]/[0.11] bg-white px-5 py-14 sm:px-8 sm:py-18 lg:px-12">
       <div className="mx-auto max-w-[1240px]">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
@@ -246,7 +274,7 @@ function ComunidadDestacada() {
           </div>
           <Link to="/directorio" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-5 py-3 text-sm font-bold text-[#755a20] transition hover:bg-[#f8f1e2]">Explorar la comunidad <ArrowRight className="size-4" aria-hidden="true" /></Link>
         </div>
-        {isLoading ? (
+        {!visible || isLoading ? (
           <div className="mt-8 grid gap-4 sm:grid-cols-3">{[0, 1, 2].map((item) => <div key={item} className="h-44 animate-pulse rounded-2xl border border-slate-200 bg-[#F8F7F4]" />)}</div>
         ) : isError ? (
           <p className="mt-8 rounded-xl border border-slate-200 bg-[#F8F7F4] p-5 text-sm text-[#687887]">La comunidad está disponible en el directorio público.</p>
