@@ -189,7 +189,7 @@ function CategoriaPublicaPage() {
             </div>
             <div>
               <label htmlFor="categoria-orden-mobile" className="mb-2 block text-[10px] font-semibold uppercase tracking-[.16em]" style={{ color: colorTextoSecundario }}>Ordenar por</label>
-              <select id="categoria-orden-mobile" value={orden} onChange={(event) => setOrden(event.target.value)} className="h-10 w-full rounded-lg border border-[#ded8ce] bg-white px-3 text-xs">
+              <select id="categoria-orden-mobile" value={orden} onChange={(event) => setOrden(event.target.value)} className="h-10 w-full rounded-lg border border-[#ded8ce] bg-white px-3 text-xs text-[#29231d] [color-scheme:light]">
                 <option value="recientes">Más recientes</option><option value="precio-menor">Precio: menor a mayor</option><option value="precio-mayor">Precio: mayor a menor</option><option value="nombre">Nombre</option>
               </select>
             </div>
