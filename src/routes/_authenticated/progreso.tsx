@@ -111,8 +111,8 @@ function AurumProgresoPage() {
             </section>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Panel titulo="Reconocimientos registrados"><div className="flex items-center gap-3"><div className="rounded-xl bg-gold/10 p-3 text-gold"><Trophy className="size-5" /></div><div><p className="text-xs text-muted-foreground">Reconocimientos registrados</p><p className="text-2xl font-bold tabular-nums">{data?.eventos.length ?? 0}</p></div></div></Panel>
-              <Panel titulo="Siguiente meta"><div className="flex items-center gap-3"><div className="rounded-xl bg-gold/10 p-3 text-gold"><Award className="size-5" /></div><div><p className="text-xs text-muted-foreground">Siguiente meta</p><p className="text-lg font-bold">{siguiente?.nombre ?? "Leyenda AURUM"}</p><p className="text-xs text-muted-foreground">{siguiente ? `${faltan.toLocaleString("es-PE")} XP restantes` : "Nivel máximo alcanzado"}</p></div></div></Panel>
+              <Panel titulo="Acciones registradas"><div className="flex items-center gap-3"><div className="rounded-xl bg-gold/10 p-3 text-gold"><Trophy className="size-5" /></div><p className="text-2xl font-bold tabular-nums">{data?.eventos.length ?? 0}</p></div></Panel>
+              <Panel titulo="Siguiente meta"><div className="flex items-center gap-3"><div className="rounded-xl bg-gold/10 p-3 text-gold"><Award className="size-5" /></div><div><p className="text-lg font-bold">{siguiente?.nombre ?? "Leyenda AURUM"}</p><p className="text-xs text-muted-foreground">{siguiente ? `${faltan.toLocaleString("es-PE")} XP restantes` : "Nivel máximo alcanzado"}</p></div></div></Panel>
             </div>
 
             <section className="space-y-3">
@@ -131,15 +131,15 @@ function AurumProgresoPage() {
               </div>
             </section>
 
-            <section className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
+            <section className="grid items-start gap-5 lg:grid-cols-[1.2fr_.8fr]">
               <Panel titulo="Historial de experiencia">
-                <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold">Historial de experiencia</h2><p className="text-xs text-muted-foreground">Acciones verificadas que sumaron XP a la joyería.</p></div><History className="size-5 text-gold" /></div>
+                <div className="flex items-center justify-between gap-3"><p className="text-xs text-muted-foreground">Acciones verificadas que sumaron XP a la joyería.</p><History className="size-5 text-gold" /></div>
                 <div className="mt-4 divide-y divide-border">
                   {(data?.eventos ?? []).length ? data!.eventos.map((evento: any) => <div key={evento.id} className="flex items-start justify-between gap-3 py-3"><div className="min-w-0"><p className="text-sm font-semibold">{nombresEventos[evento.codigo] ?? evento.codigo}</p><p className="mt-1 text-[11px] text-muted-foreground">{new Date(evento.creado_en).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" })}</p></div><span className="shrink-0 rounded-full bg-gold/10 px-2.5 py-1 text-xs font-bold text-gold-deep">+{evento.xp} XP</span></div>) : <div className="py-10 text-center"><Sparkles className="mx-auto size-7 text-muted-foreground" /><p className="mt-2 text-sm font-semibold">Tu recorrido empieza aquí</p><p className="mt-1 text-xs text-muted-foreground">Los primeros XP aparecerán al completar acciones válidas después de activar el sistema.</p></div>}
                 </div>
               </Panel>
               <Panel titulo="Reconocimientos">
-                <div className="flex items-center justify-between"><div><h2 className="font-bold">Reconocimientos</h2><p className="text-xs text-muted-foreground">Metas de prestigio disponibles.</p></div><Award className="size-5 text-gold" /></div>
+                <div className="flex items-center justify-between"><p className="text-xs text-muted-foreground">Metas de prestigio disponibles.</p><Award className="size-5 text-gold" /></div>
                 <div className="mt-4 space-y-3">
                   {(data?.logros ?? []).map((logro: any) => {
                     const obtenido = xp >= Number(logro.xp_referencia);
