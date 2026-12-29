@@ -1,6 +1,6 @@
 -- AURUM PROGRESO: insignias automáticas para joyerías con catálogo público.
 -- Ejecutar manualmente en Supabase después de aurum_progreso_base.sql.
--- Incluye también joyerías con 0 XP (nivel Aprendiz).
+-- Incluye también joyerías con 0 XP (nivel Fundador).
 -- Solo expone participante_id, nivel y nombre; nunca XP ni historial.
 
 begin;
@@ -36,7 +36,7 @@ revoke all on function public.aurum_progreso_insignias_publicas() from public;
 grant execute on function public.aurum_progreso_insignias_publicas() to anon, authenticated;
 
 comment on function public.aurum_progreso_insignias_publicas()
-  is 'Devuelve automáticamente el nivel de cada joyería activa con catálogo público visible; incluye Aprendiz con 0 XP y no expone XP ni historial.';
+  is 'Devuelve automáticamente el nivel de cada joyería activa con catálogo público visible; incluye Fundador con 0 XP y no expone XP ni historial.';
 
 notify pgrst, 'reload schema';
 
