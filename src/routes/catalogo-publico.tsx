@@ -323,9 +323,22 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                   aria-label={`Nivel ${insignia.nivel}: ${insignia.nombre}, AURUM PROGRESO`}
                   className={`group/badge inline-flex items-center gap-2 rounded-full border px-2 py-1 pr-3 ${estilo.marco} ${estilo.brillo}`}
                 >
-                  <span className={`flex size-7 shrink-0 items-center justify-center rounded-full border shadow-inner ${estilo.medalla}`}>
-                    {insignia.nivel === 5 ? <Crown className="size-3.5" aria-hidden="true" /> : <Medal className="size-3.5" aria-hidden="true" />}
-                  </span>
+                  {insignia.nivel === 1 ? (
+                    <img
+                      src="/brand/insignia-fundador.webp"
+                      alt=""
+                      aria-hidden="true"
+                      width={28}
+                      height={28}
+                      className="size-7 shrink-0 rounded-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span className={`flex size-7 shrink-0 items-center justify-center rounded-full border shadow-inner ${estilo.medalla}`}>
+                      {insignia.nivel === 5 ? <Crown className="size-3.5" aria-hidden="true" /> : <Medal className="size-3.5" aria-hidden="true" />}
+                    </span>
+                  )}
                   <span className="flex flex-col items-start leading-none">
                     <span className={`text-[8px] font-bold uppercase tracking-[.18em] opacity-70 ${estilo.texto}`}>AURUM PROGRESO</span>
                     <span className={`mt-1 text-[10px] font-extrabold uppercase tracking-[.12em] ${estilo.texto}`}>{insignia.nombre}</span>
