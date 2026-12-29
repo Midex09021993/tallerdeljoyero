@@ -118,13 +118,18 @@ export function unirEnSolidoContinuo(
   const crearPuente = (a: THREE.Vector3, b: THREE.Vector3) => {
     const delta = new THREE.Vector3().subVectors(b, a);
     const longitud = delta.length();
-    if (longitud <= 1e-5) throw new Error("Dos componentes ya se tocan; no se necesita un puente.");
-    // Radio automático proporcional a la separación y a la escala global del modelo.
-    // Se limita para evitar puentes excesivos en piezas pequeñas o separaciones amplias.
-    const radio = Math.max(0.05, Math.min(0.35, escala * 0.01, longitud * 0.25));
+    // Radio automático: también se aplica en contactos existentes para convertir
+    // un contacto puntual o de arista en una unión con volumen imprimible.
+    const radio = Math.max(0.05, Math.min(0.35, escala * 0.01, Math.max(longitud * 0.25, 0.05)));
+    if (longitud <= 1e-5) {
+      const geo = new THREE.SphereGeometry(radio, 16, 12);
+      const mesh = new Brush(geo, new THREE.MeshStandardMaterial());
+      mesh.position.copy(a);
+      mesh.updateMatrixWorld(true);
+      return mesh;
+    }
     const geo = new THREE.CylinderGeometry(radio, radio, longitud + radio * 2, 16, 1, false);
     const centro = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
-    geo.translate(0, 0, 0);
     const mesh = new Brush(geo, new THREE.MeshStandardMaterial());
     mesh.position.copy(centro);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
