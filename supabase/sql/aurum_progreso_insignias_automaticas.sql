@@ -1,6 +1,7 @@
--- AURUM PROGRESO: publicación automática de insignias en el Directorio.
--- Ejecutar manualmente en Supabase. No requiere habilitación por joyería.
--- Expone únicamente participante_id, nivel y nombre de insignia; nunca XP ni historial.
+-- AURUM PROGRESO: insignias automáticas para joyerías con catálogo público.
+-- Ejecutar manualmente en Supabase después de aurum_progreso_base.sql.
+-- Incluye también joyerías con 0 XP (nivel Aprendiz).
+-- Solo expone participante_id, nivel y nombre; nunca XP ni historial.
 
 begin;
 
@@ -15,23 +16,31 @@ stable
 security definer
 set search_path = ''
 as $function$
-  select
-    p.participante_id,
+  select distinct on (ep.id)
+    ep.id as participante_id,
     n.nivel,
     n.nombre
-  from public.aurum_progreso_perfiles p
-  cross join lateral public.aurum_progreso_nivel(p.xp_total) n;
+  from public.ecosistema_participantes ep
+  join public.catalogo_configuracion cc
+    on cc.participante_id = ep.id
+   and cc.visible = true
+   and nullif(btrim(cc.slug), '') is not null
+  left join public.aurum_progreso_perfiles p
+    on p.participante_id = ep.id
+  cross join lateral public.aurum_progreso_nivel(coalesce(p.xp_total, 0)::bigint) n
+  where ep.estado = 'activo'
+  order by ep.id, cc.created_at desc nulls last;
 $function$;
 
 revoke all on function public.aurum_progreso_insignias_publicas() from public;
 grant execute on function public.aurum_progreso_insignias_publicas() to anon, authenticated;
 
 comment on function public.aurum_progreso_insignias_publicas()
-  is 'Publica automáticamente el nivel AURUM PROGRESO de cada joyería con perfil de progreso; solo devuelve participante, nivel y nombre, nunca XP ni historial.';
+  is 'Devuelve automáticamente el nivel de cada joyería activa con catálogo público visible; incluye Aprendiz con 0 XP y no expone XP ni historial.';
 
 notify pgrst, 'reload schema';
 
 commit;
 
--- Verificación: debe devolver una fila por cada perfil AURUM PROGRESO existente.
+-- Verificación: devuelve una fila por cada joyería activa con catálogo público visible.
 select * from public.aurum_progreso_insignias_publicas();
