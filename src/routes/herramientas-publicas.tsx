@@ -246,21 +246,28 @@ function HerramientasPublicasPage() {
             <div key={categoria}>
               <h2 className="mb-4 text-lg font-semibold text-[#17232d] sm:text-xl">{categoria === "Calcular y preparar" ? "Calculadoras de joyería y herramientas para fundición" : "Herramientas de diseño y visualización 3D"}</h2>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {resultados.map(({ id, ruta, titulo, descripcion, Icono }) => (
-                  <Link
-                    key={id}
-                    to="/herramientas-publicas/$herramienta"
-                    params={{ herramienta: ruta }}
-                    data-analytics-tool-id={id}
-                    data-analytics-tool-name={titulo}
-                    className="group flex min-h-48 flex-col rounded-2xl border border-slate-200 bg-white p-5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#e5c04a] hover:bg-[#fffbee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]"
-                  >
-                    <span className="grid size-11 place-items-center rounded-xl border border-[#e5c04a]/60 bg-[#fff4c4] text-[#987400]"><Icono className="size-5" /></span>
-                    <h3 className="mt-4 text-base font-semibold">{titulo}</h3>
-                    <span className="mt-2 flex-1 text-sm leading-6 text-slate-600">{descripcion}</span>
-                    <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#987400]">Resolver esta tarea <ArrowRight className="size-3.5 transition group-hover:translate-x-1" /></span>
-                  </Link>
-                ))}
+                {resultados.map(({ id, ruta, titulo, descripcion, Icono }) => {
+                  const enDesarrollo = id === "aurum-ai-3d";
+                  const contenido = (
+                    <>
+                      <span className="flex items-center gap-2">
+                        <span className="grid size-11 place-items-center rounded-xl border border-[#e5c04a]/60 bg-[#fff4c4] text-[#987400]"><Icono className="size-5" /></span>
+                        {enDesarrollo && <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-amber-800">En desarrollo</span>}
+                      </span>
+                      <h3 className="mt-4 text-base font-semibold">{titulo}</h3>
+                      <span className="mt-2 flex-1 text-sm leading-6 text-slate-600">{descripcion}</span>
+                      {enDesarrollo
+                        ? <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-slate-500">Próximamente <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500" /></span>
+                        : <span className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#987400]">Resolver esta tarea <ArrowRight className="size-3.5 transition group-hover:translate-x-1" /></span>}
+                    </>
+                  );
+                  const className = "group flex min-h-48 flex-col rounded-2xl border p-5 text-left " + (enDesarrollo
+                    ? "cursor-default border-amber-200/80 bg-[#fffdfa]"
+                    : "border-slate-200 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#e5c04a] hover:bg-[#fffbee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4aa19]");
+                  return enDesarrollo
+                    ? <article key={id} aria-label={`${titulo}. En desarrollo.`} className={className}>{contenido}</article>
+                    : <Link key={id} to="/herramientas-publicas/$herramienta" params={{ herramienta: ruta }} data-analytics-tool-id={id} data-analytics-tool-name={titulo} className={className}>{contenido}</Link>;
+                })}
               </div>
             </div>
             );
