@@ -87,24 +87,6 @@ export function unirEnSolidoContinuo(
     throw new Error("No se pudo clasificar de forma consistente los componentes del STL. No se modificó el modelo.");
   }
 
-  const geometriaComponente = (vertices: Set<number>) => {
-    const lista = [...vertices];
-    const mapa = new Map(lista.map((v, i) => [v, i]));
-    const puntos: number[] = [];
-    lista.forEach((v) => puntos.push(coords[v]!.x, coords[v]!.y, coords[v]!.z));
-    const indices: number[] = [];
-    caras.forEach((face, i) => {
-      if (find(i) === find([...grupos.keys()].find((root) => grupos.get(root) === vertices) ?? -1)) {
-        face.forEach((v) => indices.push(mapa.get(v)!));
-      }
-    });
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(puntos, 3));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
-    return geo;
-  };
-
   // Construye cada componente desde sus caras, preservando coordenadas y triangulación.
   const brushes: Brush[] = [];
   for (const [root, vertices] of grupos) {
