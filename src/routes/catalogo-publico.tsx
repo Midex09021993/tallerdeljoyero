@@ -44,16 +44,45 @@ export type EntradaPublica = {
 };
 
 type MetricaDirectorio = { participante_id: string; vistas: number; me_gusta: number; compartidos: number; valoraciones: number };
+type DesgloseRanking = { perfil: number; productos: number; actividad: number; verificacion: number; total: number };
 
 export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPublica[] }) {
   const queryClient = useQueryClient();
   const [meGustaEnviando, setMeGustaEnviando] = useState<Set<string>>(() => new Set());
   const [compartirItem, setCompartirItem] = useState<EntradaPublica | null>(null);
+  const [rankingDetalleItem, setRankingDetalleItem] = useState<EntradaPublica | null>(null);
+  const [rankingDetalle, setRankingDetalle] = useState<DesgloseRanking | null>(null);
+  const [rankingDetalleCargando, setRankingDetalleCargando] = useState(false);
+  const [rankingDetalleError, setRankingDetalleError] = useState(false);
   const [enlaceCopiado, setEnlaceCopiado] = useState(false);
   const [meGustaMarcados, setMeGustaMarcados] = useState<Set<string>>(() => new Set());
   useEffect(() => {
     try { setMeGustaMarcados(new Set(JSON.parse(window.localStorage.getItem("aurum-directorio-me-gusta") || "[]") as string[])); } catch { setMeGustaMarcados(new Set()); }
   }, []);
+  const abrirDetalleRanking = async (item: EntradaPublica) => {
+    setRankingDetalleItem(item);
+    setRankingDetalle(null);
+    setRankingDetalleError(false);
+    setRankingDetalleCargando(true);
+    try {
+      const { data, error } = await (supabasePublic as any).rpc("obtener_directorio_ranking_desglose", { _participante_id: item.participante_id });
+      if (error) throw error;
+      const fila = Array.isArray(data) ? data[0] : data;
+      if (!fila) throw new Error("No hay desglose disponible.");
+      setRankingDetalle({
+        perfil: Number(fila.perfil ?? 0),
+        productos: Number(fila.productos ?? 0),
+        actividad: Number(fila.actividad ?? 0),
+        verificacion: Number(fila.verificacion ?? 0),
+        total: Number(fila.total ?? 0),
+      });
+    } catch (error) {
+      console.error("[Directorio] No se pudo cargar el desglose del ranking:", error);
+      setRankingDetalleError(true);
+    } finally {
+      setRankingDetalleCargando(false);
+    }
+  };
   const [busqueda, setBusqueda] = useState("");
   const [filtro, setFiltro] = useState<"talleres" | "cursos">("talleres");
   const { data = [], isLoading, isError, refetch } = useQuery({
@@ -234,7 +263,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                   <p className={`text-[10px] font-bold uppercase tracking-[.14em] ${isFirst ? "text-[#6d4b00]" : ""}`}>{esCurso ? "Formación AURUM" : isFirst ? "Ranking AURUM · CAMPEÓN" : "Ranking AURUM"}</p>
                   <p className={`mt-0.5 text-xs font-bold ${isFirst ? "text-[#765300]" : ""}`}>{esCurso ? "Comunidad formativa" : medalLabel}</p>
                 </div>
-                {!esCurso && <span className={`shrink-0 rounded-full border border-current/25 bg-white/85 px-2.5 py-1 text-[10px] font-bold tabular-nums ${isFirst ? "px-3 py-1.5 text-[11px]" : ""}`}>{Number(item.ranking_score ?? 0).toFixed(0)}/100</span>}
+                {!esCurso && <div className="flex shrink-0 flex-col items-end gap-1"><span className={`rounded-full border border-current/25 bg-white/85 px-2.5 py-1 text-[10px] font-bold tabular-nums ${isFirst ? "px-3 py-1.5 text-[11px]" : ""}`}>{Number(item.ranking_score ?? 0).toFixed(0)}/100</span><button type="button" onClick={() => void abrirDetalleRanking(item)} className="text-[10px] font-semibold text-current/75 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current" aria-label={`Ver desglose del ranking de ${titulo}`}>Ver detalle</button></div>}
               </div>;
             })()}
             <div className="mt-4 flex min-h-7 items-center justify-between gap-3 text-xs text-slate-500">
@@ -290,6 +319,18 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         </section>
       </div>;
     })() : null}
+    {rankingDetalleItem && <div className="fixed inset-0 z-[190] flex items-center justify-center bg-[#17251f]/45 px-4 py-6 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setRankingDetalleItem(null); }}>
+      <section role="dialog" aria-modal="true" aria-labelledby="ranking-detalle-titulo" className="w-full max-w-md rounded-[24px] border border-[#b89a62]/30 bg-[#fffefa] p-5 text-[#292724] shadow-[0_24px_80px_rgba(0,0,0,.22)] sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div><p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#9b8150]">Desglose de puntuación</p><h2 id="ranking-detalle-titulo" className="mt-1 font-display text-2xl text-[#203447]">{rankingDetalleItem.identidad_nombre?.trim() || rankingDetalleItem.nombre}</h2><p className="mt-1 text-xs text-slate-500">Ranking AURUM · {Number(rankingDetalleItem.ranking_score ?? 0).toFixed(0)}/100 puntos</p></div>
+          <button type="button" onClick={() => setRankingDetalleItem(null)} aria-label="Cerrar detalle del ranking" className="grid size-9 shrink-0 place-items-center rounded-full border border-[#b89a62]/25 hover:bg-[#f6f4ef]"><X className="size-4"/></button>
+        </div>
+        {rankingDetalleCargando ? <p className="py-8 text-center text-sm text-slate-500">Consultando puntuación…</p> : rankingDetalleError || !rankingDetalle ? <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">No se pudo consultar el desglose. Vuelve a intentarlo más tarde.</p> : <div className="mt-5 space-y-4">
+          {([{label:"Perfil de la joyería",value:rankingDetalle.perfil,max:30},{label:"Productos publicados",value:rankingDetalle.productos,max:25},{label:"Actividad últimos 30 días",value:rankingDetalle.actividad,max:25},{label:"Verificación",value:rankingDetalle.verificacion,max:20}] as const).map((row) => <div key={row.label}><div className="flex items-center justify-between gap-3 text-sm"><span className="font-medium text-[#344454]">{row.label}</span><span className="font-semibold tabular-nums text-[#263746]">{row.value.toFixed(1)} <span className="font-normal text-slate-400">/ {row.max}</span></span></div><div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#b9954b]" style={{width:`${Math.min(100,Math.max(0,row.value/row.max*100))}%`}}/></div></div>)}
+          <div className="flex items-center justify-between border-t border-[#e7dfd1] pt-4"><span className="text-sm font-bold text-[#263746]">Puntuación total</span><span className="font-display text-2xl font-semibold tabular-nums text-[#80621e]">{rankingDetalle.total.toFixed(0)}<span className="text-sm text-slate-400">/100</span></span></div>
+        </div>}
+      </section>
+    </div>}
     <section className="border-y border-slate-200 bg-[#17232d] text-white"><div className="mx-auto flex max-w-7xl flex-col gap-7 px-5 py-10 sm:px-8 sm:py-14 lg:flex-row lg:items-center lg:justify-between"><div className="max-w-3xl"><p className="text-[10px] font-bold uppercase tracking-[.28em] text-[#f8c928]">Tu marca, tu dirección digital</p><h2 className="mt-3 font-display text-3xl leading-tight tracking-tight sm:text-4xl">Haz que tu joyería tenga su propio dominio.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300">Algunas joyerías de nuestra comunidad ya muestran sus catálogos con un dominio propio. Si tu negocio tiene una cuenta en Taller del Joyero, también puedes dar ese paso: desde el plan Profesional puedes conectar el dominio de tu marca. Revisa las modalidades y solicita la activación.</p></div><div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col"><a href="https://tallerdeljoyero.com/aurum-catalogo" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f8c928] px-6 py-3 text-xs font-bold text-[#17232d] transition hover:bg-[#ffe36b]">Conocer planes y pasos <ArrowRight className="size-4"/></a><Link to="/auth" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/30 px-6 py-3 text-xs font-semibold text-white transition hover:bg-white/10">Ya tengo cuenta · Ingresar</Link></div></div></section>
     <footer className="border-t border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-7 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8"><span className="font-semibold uppercase tracking-[.18em]">AURUM LAB <span className="mx-2 text-[#b99a62]">·</span> Comunidad joyera</span><Link to="/auth" className="inline-flex items-center gap-2 font-semibold text-slate-600 hover:text-[#987400]">Acceso al ecosistema <ArrowRight className="size-3.5" /></Link></div></footer>
   </main>;
