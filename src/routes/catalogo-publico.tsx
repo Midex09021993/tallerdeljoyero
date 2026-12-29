@@ -45,6 +45,7 @@ export type EntradaPublica = {
 
 type MetricaDirectorio = { participante_id: string; vistas: number; me_gusta: number; compartidos: number; valoraciones: number };
 type DesgloseRanking = { perfil: number; productos: number; actividad: number; verificacion: number; total: number };
+type InsigniaProgresoPublica = { participante_id: string; nivel: number; nombre: string };
 
 export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPublica[] }) {
   const queryClient = useQueryClient();
@@ -107,6 +108,20 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
     retry: 1,
   });
   const metricasPorParticipante = useMemo(() => new Map(metricas.map((item) => [item.participante_id, item])), [metricas]);
+  const { data: insigniasProgreso = [] } = useQuery({
+    queryKey: ["aurum-progreso-insignias-publicas"],
+    queryFn: async () => {
+      const { data, error } = await (supabasePublic as any).rpc("aurum_progreso_insignias_publicas");
+      if (error) throw error;
+      return (data ?? []) as InsigniaProgresoPublica[];
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
+  const insigniasPorParticipante = useMemo(
+    () => new Map(insigniasProgreso.map((item) => [item.participante_id, item])),
+    [insigniasProgreso],
+  );
   const registrarMeGusta = async (participanteId: string, slug: string) => {
     if (meGustaMarcados.has(participanteId) || meGustaEnviando.has(participanteId)) return;
     setMeGustaEnviando((actual) => new Set(actual).add(participanteId));
@@ -264,6 +279,23 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                   <p className={`mt-0.5 text-xs font-bold ${isFirst ? "text-[#765300]" : ""}`}>{esCurso ? "Comunidad formativa" : medalLabel}</p>
                 </div>
                 {!esCurso && <div className="flex shrink-0 flex-col items-end gap-1"><span className={`rounded-full border border-current/25 bg-white/85 px-2.5 py-1 text-[10px] font-bold tabular-nums ${isFirst ? "px-3 py-1.5 text-[11px]" : ""}`}>{Number(item.ranking_score ?? 0).toFixed(0)}/100</span><button type="button" onClick={() => void abrirDetalleRanking(item)} className="text-[10px] font-semibold text-current/75 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current" aria-label={`Ver desglose del ranking de ${titulo}`}>Ver detalle</button></div>}
+              </div>;
+            })()}
+            {!esCurso && (() => {
+              const insignia = insigniasPorParticipante.get(item.participante_id);
+              if (!insignia) return null;
+              const tonos: Record<number, string> = {
+                1: "border-slate-200 bg-slate-50 text-slate-600",
+                2: "border-emerald-200 bg-emerald-50 text-emerald-800",
+                3: "border-sky-200 bg-sky-50 text-sky-800",
+                4: "border-violet-200 bg-violet-50 text-violet-800",
+                5: "border-amber-300 bg-amber-50 text-amber-900",
+              };
+              return <div className="mt-2 flex items-center">
+                <span title={`Reconocimiento público AURUM PROGRESO: ${insignia.nombre}`} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${tonos[insignia.nivel] ?? tonos[1]}`}>
+                  <Sparkles className="size-3" aria-hidden="true" />
+                  {insignia.nombre}
+                </span>
               </div>;
             })()}
             <div className="mt-4 flex min-h-7 items-center justify-between gap-3 text-xs text-slate-500">
