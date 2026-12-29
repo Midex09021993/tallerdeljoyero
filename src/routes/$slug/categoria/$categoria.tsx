@@ -12,7 +12,7 @@ function colorTextoContraste(hex: string): string {
   const limpio = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.slice(1) : "F3F5F7";
   const canales = [0, 2, 4].map((indice) => parseInt(limpio.slice(indice, indice + 2), 16) / 255);
   const luminancia = canales.map((canal) => canal <= 0.04045 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4)
-    .reduce((total, canal, indice) => total + canal * [0.2126, 0.7152, 0.0722][indice], 0);
+    .reduce((total, canal, indice) => total + canal * ([0.2126, 0.7152, 0.0722][indice] ?? 0), 0);
   return luminancia > 0.179 ? "#29231d" : "#F7F4EE";
 }
 
