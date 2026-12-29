@@ -364,16 +364,24 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
               </div>;
             })()}
             {!esCurso && dominioPropioVerificado && (
-              <div className="mt-2 flex items-center" title="Identidad web: dominio propio verificado y activo">
+              <div
+                className="mt-2 inline-flex w-fit items-center gap-2 rounded-full border border-[#b99a52]/70 bg-gradient-to-r from-[#fffdf7] via-[#fbf5e6] to-white px-3 py-1.5 shadow-[0_3px_12px_rgba(120,78,20,.10)]"
+                title={`Identidad web verificada: ${dominioPropioVerificado}`}
+                aria-label={`Identidad web verificada. Dominio propio: ${dominioPropioVerificado}`}
+              >
                 <img
                   src="/brand/insignia-identidad-web.webp"
-                  alt="Insignia Identidad Web: dominio propio verificado y activo"
-                  width={56}
-                  height={56}
-                  loading="lazy"
+                  alt=""
+                  aria-hidden="true"
+                  width={36}
+                  height={36}
                   decoding="async"
-                  className="size-14 shrink-0 object-contain drop-shadow-[0_2px_5px_rgba(120,78,20,.22)]"
+                  className="size-9 shrink-0 object-contain drop-shadow-[0_2px_4px_rgba(120,78,20,.22)]"
                 />
+                <span className="flex flex-col items-start leading-tight">
+                  <span className="text-[9px] font-extrabold uppercase tracking-[.14em] text-[#80621e]">Identidad web</span>
+                  <span className="text-[10px] font-medium text-[#75664a]">Dominio propio verificado</span>
+                </span>
               </div>
             )}
             <div className="mt-4 flex min-h-7 items-center justify-between gap-3 text-xs text-slate-500">
