@@ -108,7 +108,6 @@ const secciones: Seccion[] = [
   { to: "/gestion", label: "Gestión", roles: ["dueno", "gerente"], icono: LayoutDashboard, grupo: "administracion" },
   { to: "/migracion", label: "Migración", roles: ["dueno", "gerente"], icono: FileSpreadsheet, grupo: "administracion" },
   { to: "/catalogo", label: "Catálogo", icono: BookOpen, grupo: "comercial" },
-  { to: "/progreso", label: "AURUM PROGRESO", roles: ["dueno", "gerente", "operario"], icono: Sparkles, grupo: "aurum" },
   { to: "/cursos-formacion", label: "Cursos y formación", area: "Cursos y formación", icono: BookOpen, grupo: "aprendizaje" },
   { to: "/aula-formacion", label: "Aula de formación", roles: ["dueno", "gerente", "operario"], icono: GraduationCap, grupo: "aprendizaje" },
   { to: "/tienda-admin", label: "Tienda FADILAB", roles: ["dueno", "gerente"], icono: ShoppingBag, grupo: "administracion" },
