@@ -161,7 +161,7 @@ begin
       v_ref := 'unico';
       if exists (select 1 from public.catalogo_productos cp
                  where cp.participante_id = v_participante and cp.publicado = true
-                   and cp.updated_at >= v_activado_en) then
+                   and cp.created_at >= v_activado_en) then
         v_xp := 100;
       end if;
     when 'catalogo_configurado' then
@@ -169,7 +169,7 @@ begin
       if exists (select 1 from public.catalogo_configuracion cc
                  where cc.participante_id = v_participante
                    and cc.visible = true and nullif(btrim(cc.slug), '') is not null
-                   and cc.updated_at >= v_activado_en) then
+                   and cc.created_at >= v_activado_en) then
         v_xp := 100;
       end if;
     when 'pedido_primero_completado' then
@@ -177,7 +177,7 @@ begin
       if exists (select 1 from public.pedidos p
                  where p.participante_id = v_participante
                    and (p.estado = 'Entregado' or p.entregado_at is not null)
-                   and coalesce(p.entregado_at, p.updated_at) >= v_activado_en) then
+                   and p.entregado_at >= v_activado_en) then
         v_xp := 150;
       end if;
     when 'pedidos_10_completados' then
@@ -214,7 +214,7 @@ begin
         where p.participante_id = v_participante
           and (p.estado = 'Entregado' or p.entregado_at is not null)
           and coalesce(p.entregado_at, p.updated_at) >= v_activado_en
-          and to_char(coalesce(p.entregado_at, p.updated_at), 'YYYY-MM') = substring(v_ref from 11)
+          and to_char(p.entregado_at, 'YYYY-MM') = substring(v_ref from 11)
       ) then v_xp := 100; end if;
     else
       raise exception 'Accion XP no reconocida';
