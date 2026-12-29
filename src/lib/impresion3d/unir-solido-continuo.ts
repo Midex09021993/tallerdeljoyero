@@ -153,7 +153,7 @@ export function unirEnSolidoContinuo(
       }
       void mejorIndice;
       const puente = crearPuente(mejorPar.a, mejorPar.b);
-      const conPuente = evaluator.evaluate(acumulado, puente, ADD);
+      const conPuente = evaluator.evaluate(acumulado, puente, ADDITION);
       const unido = evaluator.evaluate(conPuente, brushes[i]!, ADDITION);
       if (conPuente !== acumulado) conPuente.geometry.dispose();
       if (acumulado !== brushes[0]!) acumulado.geometry.dispose();
