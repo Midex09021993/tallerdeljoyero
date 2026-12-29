@@ -319,8 +319,8 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
               const estilo = estilos[insignia.nivel] ?? estilos[1];
               return <div className="mt-2 flex items-center">
                 <span
-                  title={`Insignia ${insignia.nombre} · AURUM PROGRESO`}
-                  aria-label={`Nivel ${insignia.nivel}: ${insignia.nombre}, AURUM PROGRESO`}
+                  title={insignia.nivel === 1 ? "Insignia de Fundador" : `Insignia ${insignia.nombre} · AURUM PROGRESO`}
+                  aria-label={insignia.nivel === 1 ? "Insignia de Fundador" : `Nivel ${insignia.nivel}: ${insignia.nombre}, AURUM PROGRESO`}
                   className={`group/badge inline-flex items-center gap-2 rounded-full border px-2 py-1 pr-3 ${estilo.marco} ${estilo.brillo}`}
                 >
                   {insignia.nivel === 1 ? (
@@ -339,10 +339,12 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                       {insignia.nivel === 5 ? <Crown className="size-3.5" aria-hidden="true" /> : <Medal className="size-3.5" aria-hidden="true" />}
                     </span>
                   )}
-                  <span className="flex flex-col items-start leading-none">
-                    <span className={`text-[8px] font-bold uppercase tracking-[.18em] opacity-70 ${estilo.texto}`}>AURUM PROGRESO</span>
-                    <span className={`mt-1 text-[10px] font-extrabold uppercase tracking-[.12em] ${estilo.texto}`}>{insignia.nombre}</span>
-                  </span>
+                  {insignia.nivel !== 1 && (
+                    <span className="flex flex-col items-start leading-none">
+                      <span className={`text-[8px] font-bold uppercase tracking-[.18em] opacity-70 ${estilo.texto}`}>AURUM PROGRESO</span>
+                      <span className={`mt-1 text-[10px] font-extrabold uppercase tracking-[.12em] ${estilo.texto}`}>{insignia.nombre}</span>
+                    </span>
+                  )}
                   <Sparkles className={`ml-0.5 size-3 ${estilo.texto} opacity-70`} aria-hidden="true" />
                 </span>
               </div>;
