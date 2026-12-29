@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ADD, Brush, Evaluator } from "three-bvh-csg";
+import { ADDITION, Brush, Evaluator } from "three-bvh-csg";
 import { inspeccionarSTL } from "@/lib/impresion3d/inspeccion-stl";
 
 export type OpcionesUnionSolida = {
@@ -154,7 +154,7 @@ export function unirEnSolidoContinuo(
       void mejorIndice;
       const puente = crearPuente(mejorPar.a, mejorPar.b);
       const conPuente = evaluator.evaluate(acumulado, puente, ADD);
-      const unido = evaluator.evaluate(conPuente, brushes[i]!, ADD);
+      const unido = evaluator.evaluate(conPuente, brushes[i]!, ADDITION);
       if (conPuente !== acumulado) conPuente.geometry.dispose();
       if (acumulado !== brushes[0]!) acumulado.geometry.dispose();
       puente.geometry.dispose();
