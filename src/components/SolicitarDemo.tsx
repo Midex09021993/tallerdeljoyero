@@ -90,7 +90,6 @@ export function SolicitarDemo({ className = "", origen = "homepage", id = "solic
             ) : (
               <>
                 <div className="pr-8">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#eadca8] bg-[#fff9df] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-[#876500]"><Gem className="size-3.5" /> AURUM LAB · CONÓCENOS</span>
                   <h2 id="solicitud-demo-title" className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl">Solicita una demostración personalizada.</h2>
                   <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Cuéntanos sobre tu taller y qué te gustaría conocer. Nuestro equipo se pondrá en contacto contigo para coordinarla.</p>
                 </div>
