@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, BookOpen, Search, ArrowRight, Award, Medal, Trophy, Sparkles, Crown, Eye, Heart, Share2, Star, X, Copy, MessageCircle } from "lucide-react";
+import { Building2, BookOpen, Search, ArrowRight, Award, Medal, Trophy, Sparkles, Crown, Eye, Heart, Share2, Star, X, Copy, MessageCircle, Globe } from "lucide-react";
 import { supabasePublic } from "@/integrations/supabase/client";
 import { getCatalogDomainsBySlugs } from "@/lib/catalogo-dominios.functions";
 
@@ -265,7 +265,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         const initials = titulo.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase("es") || "").join("") || "AL";
         const category = esCurso ? "Curso y formación" : "Taller / joyería";
         const count = esCurso ? null : item.productos_publicados;
-        return <article key={`${item.tipo}-${item.participante_id}`} className={`group flex h-full flex-col overflow-hidden rounded-[1.35rem] border bg-white shadow-[0_8px_28px_rgba(40,30,20,.045)] transition duration-300 motion-reduce:transition-none hover:-translate-y-1 hover:border-[#d4aa19] hover:shadow-[0_20px_45px_rgba(40,30,20,.10)] ${dominioPropioVerificado ? "border-[#b99a52] shadow-[0_8px_28px_rgba(185,154,82,.12)]" : item.ranking_diamond_position === 1 ? "border-[#d4aa19] shadow-[0_8px_30px_rgba(212,170,25,.13)]" : "border-slate-200"}`}>
+        return <article key={`${item.tipo}-${item.participante_id}`} className={`group flex h-full flex-col overflow-hidden rounded-[1.35rem] border bg-white shadow-[0_8px_28px_rgba(40,30,20,.045)] transition duration-300 motion-reduce:transition-none hover:-translate-y-1 hover:border-[#d4aa19] hover:shadow-[0_20px_45px_rgba(40,30,20,.10)] ${dominioPropioVerificado ? "border-[#4b8f83] bg-[linear-gradient(155deg,#f2faf8_0%,#ffffff_42%,#f7fbfa_100%)] shadow-[0_10px_32px_rgba(39,111,99,.13)] hover:border-[#28796d] hover:shadow-[0_20px_45px_rgba(39,111,99,.18)]" : item.ranking_diamond_position === 1 ? "border-[#d4aa19] shadow-[0_8px_30px_rgba(212,170,25,.13)]" : "border-slate-200"}`}>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-[#fbfaf7] px-5 py-3">
             <div className="flex min-w-0 flex-wrap items-center gap-2"><span className="inline-flex items-center rounded-full border border-[#d4aa19]/35 bg-[#fff8e7] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-[#8c6800]">{esCurso ? "Formación" : "Comunidad"}</span>{!esCurso && dominioPropioVerificado && <span title={`Dominio propio verificado: ${dominioPropioVerificado}`} className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[.08em] text-slate-600"><span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(16,185,129,.13)]" />Dominio propio</span>}</div>
             <span className="shrink-0 text-[10px] font-medium text-slate-500">{category}</span>
@@ -375,9 +375,16 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                 )}
               </div>;
             })()}
+            {!esCurso && dominioPropioVerificado && href && (
+              <a href={href} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-fit max-w-full items-center gap-2 rounded-xl border border-[#6b9f95]/45 bg-[#eaf5f2] px-3 py-2 text-[#245f56] shadow-[0_2px_8px_rgba(39,111,99,.07)] transition hover:border-[#28796d] hover:bg-[#e0f0ec]" title={`Abrir catálogo oficial en ${dominioPropioVerificado}`}>
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white text-[#28796d] shadow-sm"><Globe className="size-4" /></span>
+                <span className="flex min-w-0 flex-col leading-tight"><span className="text-[8px] font-bold uppercase tracking-[.16em] text-[#54877d]">Web oficial</span><span className="truncate text-xs font-semibold">{dominioPropioVerificado}</span></span>
+                <ArrowRight className="size-3.5 shrink-0" />
+              </a>
+            )}
             <div className="mt-4 flex min-h-7 items-center justify-between gap-3 text-xs text-slate-500">
               {count !== null ? <span>{count} {count === 1 ? "producto" : "productos"}</span> : <span>Propuesta formativa</span>}
-              {website && /^https?:\/\//i.test(website) ? <a href={website} target="_blank" rel="noopener noreferrer" className="truncate text-[#987400] hover:underline">Sitio web</a> : <span>{esCurso ? "Curso" : "Perfil público"}</span>}
+              {!dominioPropioVerificado && website && /^https?:\/\//i.test(website) ? <a href={website} target="_blank" rel="noopener noreferrer" className="truncate text-[#987400] hover:underline">Sitio web</a> : !dominioPropioVerificado ? <span>{esCurso ? "Curso" : "Perfil público"}</span> : <span className="text-[#39796f]">Catálogo verificado</span>}
             </div>
             {!esCurso && (() => {
               const stats = metricasPorParticipante.get(item.participante_id);
@@ -393,7 +400,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
               </div>;
             })()}
             <div className="mt-auto border-t border-slate-200 pt-5">
-              {href ? (hrefExterno ? <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#b99a52] bg-gradient-to-r from-[#fffdf7] to-[#f8f1df] px-4 text-xs font-semibold text-[#70551d] transition hover:border-[#98742c] hover:shadow-sm">{esCurso ? "Ver formación" : "Ver catálogo"} {!esCurso && dominioPropioVerificado && <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b99a52]/50 bg-white/80 px-2 py-1 text-[9px] font-bold uppercase tracking-[.1em] text-[#80621e]"><span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(16,185,129,.12)]" />Dominio propio</span>} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></a> : <Link to={href as never} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></Link>) : <span className="inline-flex items-center gap-2 text-xs text-slate-500"><Building2 className="size-3.5 shrink-0"/> Perfil público · catálogo no publicado</span>}
+              {href ? (hrefExterno ? <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#b99a52] bg-gradient-to-r from-[#fffdf7] to-[#f8f1df] px-4 text-xs font-semibold text-[#70551d] transition hover:border-[#98742c] hover:shadow-sm">{esCurso ? "Ver formación" : "Ver catálogo"}  <ArrowRight className="size-4 transition group-hover:translate-x-1"/></a> : <Link to={href as never} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></Link>) : <span className="inline-flex items-center gap-2 text-xs text-slate-500"><Building2 className="size-3.5 shrink-0"/> Perfil público · catálogo no publicado</span>}
             </div>
           </div>
         </article>;      })}</div>}
