@@ -5,6 +5,7 @@ import { VisorPesoJoyeria } from "@/components/VisorPesoJoyeria";
 import { repararMalla, revisarMalla } from "@/lib/aurum-ai-3d/calidad";
 
 import { inspeccionarSTL, type InformeInspeccionSTL } from "@/lib/impresion3d/inspeccion-stl";
+import { unirEnSolidoContinuo } from "@/lib/impresion3d/unir-solido-continuo";
 
 const formato = (valor: number, decimales = 2) =>
   new Intl.NumberFormat("es-PE", { maximumFractionDigits: decimales }).format(valor);
@@ -15,6 +16,8 @@ export function AsistenteImpresion3D() {
   const [procesando, setProcesando] = useState(false);
   const [reparando, setReparando] = useState(false);
   const [archivoReparado, setArchivoReparado] = useState(false);
+  const [uniendoSolido, setUniendoSolido] = useState(false);
+  const [radioPuenteMm, setRadioPuenteMm] = useState("0.35");
   const [precioMl, setPrecioMl] = useState("1.80");
   const [desperdicio, setDesperdicio] = useState("15");
   const [cantidad, setCantidad] = useState("1");
@@ -139,6 +142,43 @@ export function AsistenteImpresion3D() {
       setReparando(false);
     }
   };
+  const unirComponentes = async () => {
+    if (!archivo || uniendoSolido) return;
+    setUniendoSolido(true);
+    try {
+      const [{ STLLoader }, { STLExporter }, THREE] = await Promise.all([
+        import("three/examples/jsm/loaders/STLLoader.js"),
+        import("three/examples/jsm/exporters/STLExporter.js"),
+        import("three"),
+      ]);
+      const original = new STLLoader().parse(await archivo.arrayBuffer());
+      let resultado: import("three").BufferGeometry | null = null;
+      try {
+        resultado = unirEnSolidoContinuo(original, { radioPuenteMm: Number(radioPuenteMm) });
+        const mesh = new THREE.Mesh(resultado, new THREE.MeshBasicMaterial());
+        let datos: DataView<ArrayBuffer>;
+        try {
+          datos = new STLExporter().parse(mesh, { binary: true }) as DataView<ArrayBuffer>;
+        } finally {
+          mesh.material.dispose();
+        }
+        const buffer = new ArrayBuffer(datos.byteLength);
+        new Uint8Array(buffer).set(new Uint8Array(datos.buffer, datos.byteOffset, datos.byteLength));
+        const blob = new Blob([buffer], { type: "model/stl" });
+        const nombre = archivo.name.replace(/\\.stl$/i, "") + "-solido-continuo.stl";
+        setArchivo(new File([blob], nombre, { type: "model/stl" }));
+        setArchivoReparado(true);
+        toast.success("Sólido continuo generado y validado. El STL original se conserva.");
+      } finally {
+        original.dispose();
+        resultado?.dispose();
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo generar el sólido continuo.");
+    } finally {
+      setUniendoSolido(false);
+    }
+  };
   const descargarArchivo = () => {
     if (!archivo || !archivoReparado) return;
     const url = URL.createObjectURL(archivo);
@@ -190,6 +230,14 @@ export function AsistenteImpresion3D() {
             </div>
             {(inspeccion.aristasNoManifold > 0 || inspeccion.triangulosDegenerados > 0 || inspeccion.carasConOrientacionInconsistente > 0 || inspeccion.piezasDesconectadas > 1) && <div className="flex flex-wrap gap-2 text-xs">{inspeccion.aristasNoManifold > 0 && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800 dark:bg-red-950 dark:text-red-200">{formato(inspeccion.aristasNoManifold, 0)} aristas no-manifold</span>}{inspeccion.triangulosDegenerados > 0 && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800 dark:bg-red-950 dark:text-red-200">{formato(inspeccion.triangulosDegenerados, 0)} caras degeneradas</span>}{inspeccion.carasConOrientacionInconsistente > 0 && <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800 dark:bg-amber-950 dark:text-amber-200">{formato(inspeccion.carasConOrientacionInconsistente, 0)} conflictos de orientación</span>}{inspeccion.piezasDesconectadas > 1 && <span className="rounded-full bg-muted px-3 py-1 text-foreground">{formato(inspeccion.piezasDesconectadas, 0)} piezas desconectadas</span>}</div>}
             {(inspeccion.bordesAbiertos > 0 || inspeccion.aristasNoManifold > 0 || inspeccion.triangulosDegenerados > 0 || inspeccion.carasConOrientacionInconsistente > 0) && <div className="flex flex-wrap items-center gap-3"><button type="button" onClick={repararArchivo} disabled={reparando || procesando} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"><Waves className="size-4" />{reparando ? "Reparando modelo…" : "Reparar modelo"}</button><span className="text-xs text-muted-foreground">Se generará un STL reparado sin sobrescribir el original.</span></div>}
+            {inspeccion.piezasDesconectadas > 1 && (
+              <div className="space-y-3 rounded-xl border border-gold/30 bg-gold/[0.04] p-4">
+                <div><p className="font-semibold">Unir componentes en un sólido continuo</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Añade puentes de material entre componentes y realiza una unión booleana. Solo se genera el STL si supera la validación topológica.</p></div>
+                <label className="block max-w-xs space-y-1.5 text-sm"><span className="font-medium">Radio de los puentes (mm)</span><input type="number" min="0.05" max="5" step="0.05" value={radioPuenteMm} onChange={(event) => setRadioPuenteMm(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3" /></label>
+                <button type="button" onClick={unirComponentes} disabled={uniendoSolido || procesando || !Number.isFinite(Number(radioPuenteMm)) || Number(radioPuenteMm) <= 0 || Number(radioPuenteMm) > 5} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"><Waves className="size-4" />{uniendoSolido ? "Generando sólido…" : "Convertir en sólido continuo"}</button>
+                <p className="text-xs text-muted-foreground">El proceso puede modificar ligeramente la geometría en las zonas de unión. Si no se obtiene una malla cerrada de un solo componente, se cancela y se conserva el archivo original.</p>
+              </div>
+            )}
             <p className="rounded-lg border border-border bg-muted/30 p-3 text-xs leading-5 text-muted-foreground">Diagnóstico geométrico preliminar. No sustituye la comprobación de espesores, autointersecciones ni parámetros del laminador.</p>
           </div>
         )}
