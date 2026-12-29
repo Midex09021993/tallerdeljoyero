@@ -421,10 +421,7 @@ function GuiasPage() {
           <Link to="/auth" className="rounded-full border border-[#C9A227]/60 px-4 py-2.5 text-xs font-semibold text-[#C9A227] transition hover:bg-[#C9A227] hover:text-[#17232d]">Acceder</Link>
         </div>
       </header>
-      <OroAJoyaScroll
-        cta={
-          <SolicitarDemo
-       <section ref={sectionRef} bg-[#f7f7f5]">
+      <section ref={sectionRef} className="relative overflow-hidden border-b border-slate-200 bg-[#f7f7f5]">
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#C9A227]/12 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-5 py-9 sm:px-8 sm:py-12">
           <p className={`guide-motion ${visible ? "is-visible" : ""} text-[10px] font-bold uppercase tracking-[.24em] text-[#C9A227]`}>AURUM LAB · Conocimiento técnico aplicado</p>
