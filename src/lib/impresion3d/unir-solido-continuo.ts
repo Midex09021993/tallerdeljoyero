@@ -2,23 +2,13 @@ import * as THREE from "three";
 import { ADDITION, Brush, Evaluator } from "three-bvh-csg";
 import { inspeccionarSTL } from "@/lib/impresion3d/inspeccion-stl";
 
-export type OpcionesUnionSolida = {
-  /** Radio de los puentes en milímetros. */
-  radioPuenteMm: number;
-};
-
 /**
  * Une componentes STL independientes mediante puentes cilíndricos y operaciones
  * booleanas. Requiere componentes cerrados; no descarta ni altera el original.
  */
 export function unirEnSolidoContinuo(
   geometria: THREE.BufferGeometry,
-  opciones: OpcionesUnionSolida,
 ): THREE.BufferGeometry {
-  const radio = opciones.radioPuenteMm;
-  if (!Number.isFinite(radio) || radio <= 0 || radio > 5) {
-    throw new Error("El grosor del puente debe estar entre 0 y 5 mm.");
-  }
 
   const posicion = geometria.getAttribute("position");
   if (!posicion || posicion.count < 3 || posicion.count % 3 !== 0) {
@@ -129,6 +119,9 @@ export function unirEnSolidoContinuo(
     const delta = new THREE.Vector3().subVectors(b, a);
     const longitud = delta.length();
     if (longitud <= 1e-5) throw new Error("Dos componentes ya se tocan; no se necesita un puente.");
+    // Radio automático proporcional a la separación y a la escala global del modelo.
+    // Se limita para evitar puentes excesivos en piezas pequeñas o separaciones amplias.
+    const radio = Math.max(0.05, Math.min(0.35, escala * 0.01, longitud * 0.25));
     const geo = new THREE.CylinderGeometry(radio, radio, longitud + radio * 2, 16, 1, false);
     const centro = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
     geo.translate(0, 0, 0);
