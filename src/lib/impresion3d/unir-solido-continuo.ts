@@ -15,6 +15,16 @@ export function unirEnSolidoContinuo(
     throw new Error("El STL no contiene triángulos válidos.");
   }
 
+  // Protección temporal: el algoritmo CSG actual no está optimizado para mallas
+  // grandes y puede bloquear el hilo principal del navegador.
+  const cantidadTriangulos = posicion.count / 3;
+  const MAX_TRIANGULOS_UNION = 100_000;
+  if (cantidadTriangulos > MAX_TRIANGULOS_UNION) {
+    throw new Error(
+      `Este STL tiene ${cantidadTriangulos.toLocaleString("es-PE")} triángulos. La unión automática está limitada temporalmente a ${MAX_TRIANGULOS_UNION.toLocaleString("es-PE")} para evitar que el navegador se bloquee. El archivo original no se ha modificado.`,
+    );
+  }
+
   const diagnostico = inspeccionarSTL(geometria);
   if (diagnostico.bordesAbiertos || diagnostico.aristasNoManifold || diagnostico.triangulosDegenerados || diagnostico.carasConOrientacionInconsistente) {
     throw new Error("Primero corrige los bordes abiertos, las caras degeneradas y la orientación de la malla. La unión booleana requiere componentes cerrados.");
