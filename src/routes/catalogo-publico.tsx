@@ -370,7 +370,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                 aria-label={`Identidad web verificada. Dominio propio: ${dominioPropioVerificado}`}
               >
                 <img
-                  src="/brand/insignia-identidad-web.webp?v=20261229-2"
+                  src="/brand/insignia-identidad-web.webp?v=20261229-3"
                   alt="Medallón dorado de Identidad Web"
                   width={44}
                   height={44}
