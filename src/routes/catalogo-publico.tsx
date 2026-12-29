@@ -267,7 +267,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         const count = esCurso ? null : item.productos_publicados;
         return <article key={`${item.tipo}-${item.participante_id}`} className={`group flex h-full flex-col overflow-hidden rounded-[1.35rem] border bg-white shadow-[0_8px_28px_rgba(40,30,20,.045)] transition duration-300 motion-reduce:transition-none hover:-translate-y-1 hover:border-[#d4aa19] hover:shadow-[0_20px_45px_rgba(40,30,20,.10)] ${dominioPropioVerificado ? "border-[#b99a52] shadow-[0_8px_28px_rgba(185,154,82,.12)]" : item.ranking_diamond_position === 1 ? "border-[#d4aa19] shadow-[0_8px_30px_rgba(212,170,25,.13)]" : "border-slate-200"}`}>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-[#fbfaf7] px-5 py-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-2"><span className="inline-flex items-center rounded-full border border-[#d4aa19]/35 bg-[#fff8e7] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-[#8c6800]">{esCurso ? "Formación" : "Comunidad"}</span></div>
+            <div className="flex min-w-0 flex-wrap items-center gap-2"><span className="inline-flex items-center rounded-full border border-[#d4aa19]/35 bg-[#fff8e7] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-[#8c6800]">{esCurso ? "Formación" : "Comunidad"}</span>{!esCurso && dominioPropioVerificado && <span title={`Dominio propio verificado: ${dominioPropioVerificado}`} className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[.08em] text-slate-600"><span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(16,185,129,.13)]" />Dominio propio</span>}</div>
             <span className="shrink-0 text-[10px] font-medium text-slate-500">{category}</span>
           </div>
           <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -375,27 +375,6 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                 )}
               </div>;
             })()}
-            {!esCurso && dominioPropioVerificado && (
-              <div
-                className="mt-2 inline-flex w-fit items-center gap-2 rounded-full border border-[#b99a52]/70 bg-gradient-to-r from-[#fffdf7] via-[#fbf5e6] to-white px-3 py-1.5 shadow-[0_3px_12px_rgba(120,78,20,.10)]"
-                title={`Identidad web verificada: ${dominioPropioVerificado}`}
-                aria-label={`Identidad web verificada. Dominio propio: ${dominioPropioVerificado}`}
-              >
-                <img
-                  src="/brand/insignia-identidad-web.webp?v=20261229-3"
-                  alt="Medallón dorado de Identidad Web"
-                  width={44}
-                  height={44}
-                  loading="eager"
-                  decoding="async"
-                  className="!block !visible !opacity-100 size-11 min-w-11 shrink-0 object-contain drop-shadow-[0_2px_4px_rgba(120,78,20,.22)]"
-                />
-                <span className="flex flex-col items-start leading-tight">
-                  <span className="text-[9px] font-extrabold uppercase tracking-[.14em] text-[#80621e]">Identidad web</span>
-                  <span className="text-[10px] font-medium text-[#75664a]">Dominio propio verificado</span>
-                </span>
-              </div>
-            )}
             <div className="mt-4 flex min-h-7 items-center justify-between gap-3 text-xs text-slate-500">
               {count !== null ? <span>{count} {count === 1 ? "producto" : "productos"}</span> : <span>Propuesta formativa</span>}
               {website && /^https?:\/\//i.test(website) ? <a href={website} target="_blank" rel="noopener noreferrer" className="truncate text-[#987400] hover:underline">Sitio web</a> : <span>{esCurso ? "Curso" : "Perfil público"}</span>}
