@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/progreso")({
 });
 
 const niveles = [
-  { nivel: 1, nombre: "Aprendiz", minimo: 0, maximo: 499, siguiente: 500, color: "from-stone-400 to-stone-500" },
+  { nivel: 1, nombre: "Fundador", minimo: 0, maximo: 499, siguiente: 500, color: "from-stone-400 to-stone-500" },
   { nivel: 2, nombre: "Artesano", minimo: 500, maximo: 1499, siguiente: 1500, color: "from-amber-500 to-yellow-600" },
   { nivel: 3, nombre: "Maestro Joyero", minimo: 1500, maximo: 3499, siguiente: 3500, color: "from-slate-400 to-slate-600" },
   { nivel: 4, nombre: "Diamante", minimo: 3500, maximo: 6999, siguiente: 7000, color: "from-cyan-400 to-blue-500" },
