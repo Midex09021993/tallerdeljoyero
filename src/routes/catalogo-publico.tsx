@@ -321,16 +321,16 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                 <span
                   title={insignia.nivel === 1 ? "Insignia de Fundador" : `Insignia ${insignia.nombre} · AURUM PROGRESO`}
                   aria-label={insignia.nivel === 1 ? "Insignia de Fundador" : `Nivel ${insignia.nivel}: ${insignia.nombre}, AURUM PROGRESO`}
-                  className={`group/badge inline-flex items-center gap-2 rounded-full border px-2 py-1 pr-3 ${estilo.marco} ${estilo.brillo}`}
+                  className={insignia.nivel === 1 ? "group/badge inline-flex items-center justify-center" : `group/badge inline-flex items-center gap-2 rounded-full border px-2 py-1 pr-3 ${estilo.marco} ${estilo.brillo}`}
                 >
                   {insignia.nivel === 1 ? (
                     <img
                       src="/brand/insignia-fundador.webp"
                       alt=""
                       aria-hidden="true"
-                      width={28}
-                      height={28}
-                      className="size-7 shrink-0 rounded-full object-cover"
+                      width={56}
+                      height={56}
+                      className="size-14 shrink-0 object-contain drop-shadow-[0_2px_5px_rgba(120,78,20,.28)]"
                       loading="lazy"
                       decoding="async"
                     />
@@ -345,7 +345,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                       <span className={`mt-1 text-[10px] font-extrabold uppercase tracking-[.12em] ${estilo.texto}`}>{insignia.nombre}</span>
                     </span>
                   )}
-                  <Sparkles className={`ml-0.5 size-3 ${estilo.texto} opacity-70`} aria-hidden="true" />
+                  {insignia.nivel !== 1 && <Sparkles className={`ml-0.5 size-3 ${estilo.texto} opacity-70`} aria-hidden="true" />}
                 </span>
               </div>;
             })()}
