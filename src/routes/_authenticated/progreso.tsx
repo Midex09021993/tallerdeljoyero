@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Award, Gem, History, LockKeyhole, Sparkles, Trophy } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { useSesion } from "@/lib/auth";
@@ -40,9 +39,6 @@ const nombresEventos: Record<string, string> = {
 function AurumProgresoPage() {
   const { data: sesion, isLoading: cargandoSesion } = useSesion();
   const participanteId = sesion?.participante?.id ?? null;
-  const queryClient = useQueryClient();
-  const [guardandoInsignia, setGuardandoInsignia] = useState(false);
-  const [errorInsignia, setErrorInsignia] = useState("");
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["aurum-progreso", participanteId],
     enabled: Boolean(participanteId),
@@ -50,7 +46,7 @@ function AurumProgresoPage() {
     queryFn: async () => {
       const db = supabase as any;
       const [perfilRes, eventosRes, logrosRes] = await Promise.all([
-        db.from("aurum_progreso_perfiles").select("xp_total,actualizado_en,mostrar_insignia_publica").eq("participante_id", participanteId).maybeSingle(),
+        db.from("aurum_progreso_perfiles").select("xp_total,actualizado_en").eq("participante_id", participanteId).maybeSingle(),
         db.from("aurum_progreso_eventos").select("id,codigo,xp,referencia,actor_user_id,creado_en,metadata").eq("participante_id", participanteId).order("creado_en", { ascending: false }).limit(30),
         db.from("aurum_progreso_logros").select("codigo,nombre,descripcion,xp_referencia,activo").eq("activo", true).order("xp_referencia"),
       ]);
@@ -60,7 +56,6 @@ function AurumProgresoPage() {
       return {
         xp: Number(perfilRes.data?.xp_total ?? 0),
         actualizadoEn: perfilRes.data?.actualizado_en ?? null,
-        mostrarInsigniaPublica: Boolean(perfilRes.data?.mostrar_insignia_publica),
         eventos: eventosRes.data ?? [],
         logros: logrosRes.data ?? [],
       };
@@ -78,12 +73,8 @@ function AurumProgresoPage() {
   return (
     <AppShell titulo="AURUM PROGRESO" subtitulo="Prestigio y experiencia de tu joyería">
       <div className="mx-auto max-w-6xl space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.22em] text-gold">Prestigio de tu joyería</p>
-            <h1 className="mt-1 font-display text-3xl tracking-tight sm:text-4xl">AURUM PROGRESO</h1>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Cada logro real fortalece el prestigio de tu joyería. El XP es compartido por todo el equipo y permanece con el negocio.</p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-2xl text-sm text-muted-foreground">Cada logro real fortalece el prestigio de tu joyería. La experiencia es compartida por todo el equipo y permanece con el negocio.</p>
           <button type="button" onClick={() => void refetch()} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold hover:border-gold/50">
             <History className="size-4" /> Actualizar
           </button>
@@ -97,44 +88,6 @@ function AurumProgresoPage() {
           <Panel titulo="Error de carga"><div className="py-10 text-center"><p className="font-semibold">No se pudo cargar AURUM PROGRESO</p><p className="mt-1 text-sm text-muted-foreground">Comprueba que las tablas SQL estén instaladas y que tu cuenta tenga acceso.</p><button type="button" onClick={() => void refetch()} className="mt-4 rounded-xl bg-gold px-4 py-2 text-sm font-bold text-black">Reintentar</button></div></Panel>
         ) : (
           <>
-            {(sesion?.roles.includes("dueno") || sesion?.roles.includes("gerente")) ? <Panel titulo="Insignia pública">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-3">
-                  <div className="rounded-xl bg-gold/10 p-3 text-gold"><Sparkles className="size-5" /></div>
-                  <div>
-                    <p className="text-sm font-semibold">Mostrar mi insignia en el Directorio</p>
-                    <p className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">Si lo activas, el perfil público de tu joyería mostrará únicamente el nivel alcanzado: {nivelActual.nombre}. No se publicarán tus XP ni el historial de actividad.</p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">{data?.mostrarInsigniaPublica ? "Tu insignia está visible públicamente." : "Tu insignia está oculta."}</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  disabled={guardandoInsignia}
-                  aria-pressed={Boolean(data?.mostrarInsigniaPublica)}
-                  onClick={async () => {
-                    if (!participanteId) return;
-                    setGuardandoInsignia(true);
-                    setErrorInsignia("");
-                    try {
-                      const { error } = await (supabase as any).rpc("aurum_progreso_configurar_insignia_publica", {
-                        _mostrar: !data?.mostrarInsigniaPublica,
-                      });
-                      if (error) throw error;
-                      await queryClient.invalidateQueries({ queryKey: ["aurum-progreso", participanteId] });
-                    } catch (error) {
-                      setErrorInsignia(error instanceof Error ? error.message : "No se pudo actualizar la visibilidad.");
-                    } finally {
-                      setGuardandoInsignia(false);
-                    }
-                  }}
-                  className={`inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl px-4 py-2 text-xs font-bold transition disabled:cursor-wait disabled:opacity-60 ${data?.mostrarInsigniaPublica ? "border border-border bg-card text-foreground hover:bg-muted" : "bg-gold text-black hover:brightness-105"}`}
-                >
-                  {guardandoInsignia ? "Guardando…" : data?.mostrarInsigniaPublica ? "Ocultar insignia" : "Mostrar insignia"}
-                </button>
-              </div>
-              {errorInsignia ? <p role="alert" className="mt-3 rounded-lg bg-destructive/10 p-2 text-xs text-destructive">{errorInsignia}</p> : null}
-            </Panel> : null}
-
             <section className="relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-[#172838] via-[#20394b] to-[#111b27] p-6 text-white shadow-raised sm:p-8">
               <div className="pointer-events-none absolute -right-12 -top-16 size-64 rounded-full border border-white/10" />
               <div className="pointer-events-none absolute -right-2 -top-6 size-44 rounded-full border border-white/10" />
