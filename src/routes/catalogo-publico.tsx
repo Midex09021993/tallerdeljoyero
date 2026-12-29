@@ -9,11 +9,11 @@ export const Route = createFileRoute("/catalogo-publico")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/catalogo-publico" }],
     meta: [
-      { title: "Talleres y joyerías en Perú e Hispanoamérica | AURUM LAB" },
-      { name: "description", content: "Encuentra joyerías, talleres de joyería y profesionales del sector en Perú e Hispanoamérica. Explora sus marcas, especialidades y catálogos en AURUM LAB." },
+      { title: "Comunidad joyera | Joyerías y talleres en AURUM LAB" },
+      { name: "description", content: "Conoce joyerías y talleres de joyería de la comunidad. Explora sus marcas y catálogos en AURUM LAB." },
       { name: "robots", content: "index, follow" },
-      { property: "og:title", content: "Talleres y joyerías en Perú e Hispanoamérica | AURUM LAB" },
-      { property: "og:description", content: "Conecta con joyerías y talleres de joyería. Descubre marcas, especialidades y catálogos de profesionales del sector en AURUM LAB." },
+      { property: "og:title", content: "Comunidad joyera | Joyerías y talleres en AURUM LAB" },
+      { property: "og:description", content: "Descubre joyerías, talleres y catálogos de profesionales del sector en AURUM LAB." },
       { property: "og:url", content: "https://www.tallerdeljoyero.com/catalogo-publico" },
       { property: "og:type", content: "website" },
     ],
@@ -236,8 +236,8 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
     </header>
     <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div><h1 className="mt-2 font-display text-3xl tracking-tight sm:text-4xl">Encuentra joyerías y talleres de joyería</h1><p className="mt-2 text-sm text-slate-600">Explora marcas, conoce su trabajo y descubre catálogos de profesionales del sector.</p></div>
-        <label className="flex min-h-12 w-full items-center gap-3 rounded-full border border-slate-200 bg-white px-4 lg:max-w-md"><Search className="size-4 shrink-0 text-[#987400]" /><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar talleres, joyerías o cursos…" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9a9187]" /></label>
+        <div><h1 className="mt-2 font-display text-3xl tracking-tight sm:text-4xl">Conoce el talento de la comunidad joyera</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Descubre joyerías, talleres y sus catálogos. Explora el trabajo de marcas y profesionales del sector.</p></div>
+        <label className="flex min-h-12 w-full items-center gap-3 rounded-full border border-slate-200 bg-white px-4 lg:max-w-md"><Search className="size-4 shrink-0 text-[#987400]" /><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar joyerías o talleres…" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9a9187]" /></label>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {filtro === "talleres" ? <label className="flex items-center gap-2 text-xs text-slate-600">País<select value={paisFiltro} onChange={e=>setPaisFiltro(e.target.value)} className="min-h-10 rounded-full border border-slate-200 bg-white px-3 text-xs text-[#17232d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9a227]"><option value="todos">Todos los países</option>{paises.map(p=><option key={p} value={p}>{p}</option>)}</select></label> : null}
@@ -245,9 +245,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         <label className="flex items-center gap-2 text-xs text-slate-600">Ordenar<select value={orden} onChange={e=>setOrden(e.target.value as typeof orden)} className="min-h-10 rounded-full border border-slate-200 bg-white px-3 text-xs text-[#17232d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9a227]"><option value="ranking">Mejor ranking</option><option value="alfabetico">Nombre A–Z</option><option value="productos">Más productos</option></select></label>
         <span className="ml-auto text-xs font-medium text-slate-500" aria-live="polite">{entradasOrdenadas.length} {entradasOrdenadas.length===1?"resultado":"resultados"}</span>
       </div>
-      <div className="mt-7 flex flex-wrap gap-2 border-b border-slate-200 pb-5" role="group" aria-label="Filtrar comunidad">
-        {([{id:"talleres",label:"Talleres y joyerías"},{id:"cursos",label:"Cursos y formación"}] as const).map((item)=><button key={item.id} type="button" onClick={()=>setFiltro(item.id)} aria-pressed={filtro===item.id} className={"rounded-full border px-5 py-3 text-xs font-semibold transition duration-200 " + (filtro===item.id ? "border-[#17232d] bg-[#17232d] text-white shadow-[0_4px_14px_rgba(23,35,45,.12)]" : "border-slate-200 bg-white/70 text-slate-600 hover:border-[#d4aa19] hover:bg-white")}>{item.label}</button>)}
-      </div>
+      
       {isLoading ? <div className="grid gap-5 py-8 sm:grid-cols-2 lg:grid-cols-3">{[0,1,2].map(n=><div key={n} className="h-64 animate-pulse rounded-2xl border border-[#211d1910] bg-white/70" />)}</div>
       : isError ? <div className="mt-8 rounded-2xl border border-[#b453091f] bg-white p-6"><h3 className="font-semibold">No pudimos cargar la comunidad</h3><p className="mt-2 text-sm text-slate-600">La interfaz está preparada; falta habilitar la consulta pública segura en la base de datos. No se muestran datos inventados.</p><button type="button" onClick={() => void refetch()} className="mt-3 rounded-lg border border-[#b453091f] px-3 py-2 text-xs font-semibold">Reintentar</button></div>
       : entradasRegulares.length===0 && (soloDominioPropio || dominiosDestacados.length===0) ? <div className="mt-8 rounded-2xl border border-slate-200 bg-white/75 px-6 py-12 text-center"><BookOpen className="mx-auto size-8 text-[#987400]" /><h3 className="mt-4 text-lg font-semibold">Aún no hay resultados para mostrar</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">{busqueda?"Prueba con otro término de búsqueda.":"Los talleres y profesores aparecerán aquí cuando haya información pública disponible."}</p></div>
