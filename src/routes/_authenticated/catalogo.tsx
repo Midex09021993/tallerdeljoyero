@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowDown, ArrowUp, BookOpen, Crop, ExternalLink, Eye, GripVertical, Grid2X2, Heart, Image as ImageIcon, LayoutList, MoreHorizontal, ChevronDown, Pencil, Plus, Search, Share2, Sparkles, Star, Settings, Tags, X, QrCode } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
@@ -491,6 +491,10 @@ function CatalogoPage() {
                   <button type="button" onClick={() => setCategoriasAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Tags className="size-4" /> Categorías</button>
                   <button type="button" onClick={() => setColeccionesAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><Sparkles className="size-4" /> Colecciones</button>
                   {catalogoConfig?.slug ? <button type="button" onClick={() => setQrCardAbierta(true)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"><QrCode className="size-4" /> Tarjeta QR</button> : null}
+                  <div className="my-1 border-t border-border" />
+                  <Link to="/progreso" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-gold-foreground hover:bg-gold/10">
+                    <Sparkles className="size-4 text-gold" /> AURUM PROGRESO
+                  </Link>
                 </div>
               </details>
             </>
