@@ -97,7 +97,7 @@ function AurumProgresoPage() {
           <Panel titulo="Error de carga"><div className="py-10 text-center"><p className="font-semibold">No se pudo cargar AURUM PROGRESO</p><p className="mt-1 text-sm text-muted-foreground">Comprueba que las tablas SQL estén instaladas y que tu cuenta tenga acceso.</p><button type="button" onClick={() => void refetch()} className="mt-4 rounded-xl bg-gold px-4 py-2 text-sm font-bold text-black">Reintentar</button></div></Panel>
         ) : (
           <>
-            <Panel titulo="Insignia pública">
+            {(sesion?.roles.includes("dueno") || sesion?.roles.includes("gerente")) ? <Panel titulo="Insignia pública">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
                   <div className="rounded-xl bg-gold/10 p-3 text-gold"><Sparkles className="size-5" /></div>
@@ -133,7 +133,7 @@ function AurumProgresoPage() {
                 </button>
               </div>
               {errorInsignia ? <p role="alert" className="mt-3 rounded-lg bg-destructive/10 p-2 text-xs text-destructive">{errorInsignia}</p> : null}
-            </Panel>
+            </Panel> : null}
 
             <section className="relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-[#172838] via-[#20394b] to-[#111b27] p-6 text-white shadow-raised sm:p-8">
               <div className="pointer-events-none absolute -right-12 -top-16 size-64 rounded-full border border-white/10" />
