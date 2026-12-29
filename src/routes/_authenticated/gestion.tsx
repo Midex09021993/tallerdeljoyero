@@ -63,6 +63,7 @@ import { AnaliticaAurumLab } from "@/components/AnaliticaAurumLab";
 import { ConfiguracionMensajesCumpleanos } from "@/components/ConfiguracionMensajesCumpleanos";
 import { GestionComunicadosGlobales } from "@/components/CentroComunicacionesGlobales";
 import { AurumStoresIntegracionesOwner } from "@/components/AurumStoresIntegracionesOwner";
+import { VerificacionesRankingOwner } from "@/components/VerificacionesRankingOwner";
 
 export const Route = createFileRoute("/_authenticated/gestion")({
   head: () => ({
@@ -110,7 +111,8 @@ type Modulo =
   | "analitica"
   | "mensajes"
   | "comunicados"
-  | "integraciones";
+  | "integraciones"
+  | "verificaciones";
 
 function esEntregado(p: Pedido) {
   return p.estado === "Entregado";
@@ -171,7 +173,8 @@ function GestionPage() {
     { id: "calculadoras", label: "Calculadoras", descripcion: "Herramientas y configuraciones públicas" },
     { id: "aurumRender", label: "AURUM Render", descripcion: "Configuración del servicio de render" },
     { id: "especialidades", label: "Especialidades", descripcion: "Catálogo global de especialidades" },
-    { id: "integraciones", label: "AURUM STORES", descripcion: "Solicitudes, pagos e instalación en webs externas" },
+    { id: "integraciones", label: "AURUM CATÁLOGO", descripcion: "Solicitudes, pagos e instalación en webs externas" },
+    { id: "verificaciones", label: "Verificaciones", descripcion: "Validación de joyerías y talleres del Ranking AURUM" },
   ];
 
   const moduloActivo = [...modulosSede, ...(esDueno ? modulosPlataforma : [])].find(
@@ -331,6 +334,7 @@ function GestionPage() {
         {modulo === "comunicados" && esDueno ? <GestionComunicadosGlobales /> : null}
         {modulo === "analitica" && esDueno ? <AnaliticaAurumLab /> : null}
         {modulo === "integraciones" && esDueno ? <AurumStoresIntegracionesOwner /> : null}
+        {modulo === "verificaciones" && esDueno ? <VerificacionesRankingOwner /> : null}
         {modulo === "mensajes" && puedeGestionSede ? (
           <ConfiguracionMensajesCumpleanos
             participanteId={esDueno ? null : (sesion?.participante?.id ?? null)}
