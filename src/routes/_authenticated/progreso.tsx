@@ -71,7 +71,7 @@ function AurumProgresoPage() {
   const faltan = siguiente ? Math.max(0, siguiente.minimo - xp) : 0;
 
   return (
-    <AppShell>
+    <AppShell titulo="AURUM PROGRESO" subtitulo="Prestigio y experiencia de tu joyería">
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -85,11 +85,11 @@ function AurumProgresoPage() {
         </div>
 
         {cargandoSesion || isLoading ? (
-          <Panel><div className="py-12 text-center text-sm text-muted-foreground">Cargando el progreso de tu joyería…</div></Panel>
+          <Panel titulo="Cargando"><div className="py-12 text-center text-sm text-muted-foreground">Cargando el progreso de tu joyería…</div></Panel>
         ) : !participanteId ? (
-          <Panel><div className="py-12 text-center"><LockKeyhole className="mx-auto size-8 text-muted-foreground" /><p className="mt-3 font-semibold">No hay una joyería vinculada</p><p className="mt-1 text-sm text-muted-foreground">Vincula esta cuenta a una joyería para consultar su progreso.</p></div></Panel>
+          <Panel titulo="Vinculación requerida"><div className="py-12 text-center"><LockKeyhole className="mx-auto size-8 text-muted-foreground" /><p className="mt-3 font-semibold">No hay una joyería vinculada</p><p className="mt-1 text-sm text-muted-foreground">Vincula esta cuenta a una joyería para consultar su progreso.</p></div></Panel>
         ) : isError ? (
-          <Panel><div className="py-10 text-center"><p className="font-semibold">No se pudo cargar AURUM PROGRESO</p><p className="mt-1 text-sm text-muted-foreground">Comprueba que las tablas SQL estén instaladas y que tu cuenta tenga acceso.</p><button type="button" onClick={() => void refetch()} className="mt-4 rounded-xl bg-gold px-4 py-2 text-sm font-bold text-black">Reintentar</button></div></Panel>
+          <Panel titulo="Error de carga"><div className="py-10 text-center"><p className="font-semibold">No se pudo cargar AURUM PROGRESO</p><p className="mt-1 text-sm text-muted-foreground">Comprueba que las tablas SQL estén instaladas y que tu cuenta tenga acceso.</p><button type="button" onClick={() => void refetch()} className="mt-4 rounded-xl bg-gold px-4 py-2 text-sm font-bold text-black">Reintentar</button></div></Panel>
         ) : (
           <>
             <section className="relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-[#172838] via-[#20394b] to-[#111b27] p-6 text-white shadow-raised sm:p-8">
@@ -115,8 +115,8 @@ function AurumProgresoPage() {
             </section>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Panel><div className="flex items-center gap-3"><div className="rounded-xl bg-gold/10 p-3 text-gold"><Trophy className="size-5" /></div><div><p className="text-xs text-muted-foreground">Reconocimientos registrados</p><p className="text-2xl font-bold tabular-nums">{data?.eventos.length ?? 0}</p></div></div></Panel>
-              <Panel><div className="flex items-center gap-3"><div className="rounded-xl bg-gold/10 p-3 text-gold"><Award className="size-5" /></div><div><p className="text-xs text-muted-foreground">Siguiente meta</p><p className="text-lg font-bold">{siguiente?.nombre ?? "Leyenda AURUM"}</p><p className="text-xs text-muted-foreground">{siguiente ? `${faltan.toLocaleString("es-PE")} XP restantes` : "Nivel máximo alcanzado"}</p></div></div></Panel>
+              <Panel titulo="Reconocimientos registrados"><div className="flex items-center gap-3"><div className="rounded-xl bg-gold/10 p-3 text-gold"><Trophy className="size-5" /></div><div><p className="text-xs text-muted-foreground">Reconocimientos registrados</p><p className="text-2xl font-bold tabular-nums">{data?.eventos.length ?? 0}</p></div></div></Panel>
+              <Panel titulo="Siguiente meta"><div className="flex items-center gap-3"><div className="rounded-xl bg-gold/10 p-3 text-gold"><Award className="size-5" /></div><div><p className="text-xs text-muted-foreground">Siguiente meta</p><p className="text-lg font-bold">{siguiente?.nombre ?? "Leyenda AURUM"}</p><p className="text-xs text-muted-foreground">{siguiente ? `${faltan.toLocaleString("es-PE")} XP restantes` : "Nivel máximo alcanzado"}</p></div></div></Panel>
             </div>
 
             <section className="space-y-3">
@@ -136,13 +136,13 @@ function AurumProgresoPage() {
             </section>
 
             <section className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
-              <Panel>
+              <Panel titulo="Historial de experiencia">
                 <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold">Historial de experiencia</h2><p className="text-xs text-muted-foreground">Acciones verificadas que sumaron XP a la joyería.</p></div><History className="size-5 text-gold" /></div>
                 <div className="mt-4 divide-y divide-border">
                   {(data?.eventos ?? []).length ? data!.eventos.map((evento: any) => <div key={evento.id} className="flex items-start justify-between gap-3 py-3"><div className="min-w-0"><p className="text-sm font-semibold">{nombresEventos[evento.codigo] ?? evento.codigo}</p><p className="mt-1 text-[11px] text-muted-foreground">{new Date(evento.creado_en).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" })}</p></div><span className="shrink-0 rounded-full bg-gold/10 px-2.5 py-1 text-xs font-bold text-gold-deep">+{evento.xp} XP</span></div>) : <div className="py-10 text-center"><Sparkles className="mx-auto size-7 text-muted-foreground" /><p className="mt-2 text-sm font-semibold">Tu recorrido empieza aquí</p><p className="mt-1 text-xs text-muted-foreground">Los primeros XP aparecerán al completar acciones válidas después de activar el sistema.</p></div>}
                 </div>
               </Panel>
-              <Panel>
+              <Panel titulo="Reconocimientos">
                 <div className="flex items-center justify-between"><div><h2 className="font-bold">Reconocimientos</h2><p className="text-xs text-muted-foreground">Metas de prestigio disponibles.</p></div><Award className="size-5 text-gold" /></div>
                 <div className="mt-4 space-y-3">
                   {(data?.logros ?? []).map((logro: any) => {
