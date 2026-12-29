@@ -136,7 +136,7 @@ function GestionPage() {
   const { sedeFiltro, setSedeFiltro, sedes, filtrarPedidos, etiquetaSede } = useSedeFiltroDueno();
   const [modulo, setModulo] = useState<Modulo | null>(null);
   const [sedeAbierta, setSedeAbierta] = useState(true);
-  const [plataformaAbierta, setPlataformaAbierta] = useState(false);
+  const [plataformaAbierta, setPlataformaAbierta] = useState(true);
 
   useEffect(() => {
     const moduloInicial = new URLSearchParams(window.location.search).get("modulo");
