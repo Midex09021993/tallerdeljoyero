@@ -354,7 +354,7 @@ function CatalogoPage() {
         .select("id, codigo, nombre, slug, categoria, descripcion, imagen_principal_url, galeria, video_url, aurum_render_url, precio_desde, moneda, publicado, destacado, orden, metal_principal, peso_gramos, piedras, medidas, talla, tecnica, acabado, disponibilidad, condicion_envio, tiempo_fabricacion_dias, ficha_tecnica_url, mostrar_precio, mostrar_ficha_tecnica, notas_internas, opciones_compra")
         .eq("participante_id", sesion!.participante!.id).order("orden", { ascending: true }).order("nombre", { ascending: true });
       if (error) throw error;
-      const rows = (data ?? []) as ProductoRow[];
+      const rows = (data ?? []) as unknown as ProductoRow[];
       // El snapshot se guarda sólo después de una respuesta online satisfactoria
       // para la sesión y el participante que ya resolvió el guard autenticado.
       if (sesion?.user.id && sesion.participante?.id) {
@@ -705,7 +705,7 @@ function luminanciaRelativaHex(hex: string): number {
     const valor = parseInt(limpio.slice(indice, indice + 2), 16) / 255;
     return valor <= 0.04045 ? valor / 12.92 : ((valor + 0.055) / 1.055) ** 2.4;
   });
-  return canales[0] * 0.2126 + canales[1] * 0.7152 + canales[2] * 0.0722;
+  return (canales[0] ?? 0) * 0.2126 + (canales[1] ?? 0) * 0.7152 + (canales[2] ?? 0) * 0.0722;
 }
 
 function contrasteHex(fondo: string, texto: string): number {
@@ -838,7 +838,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      supabase.from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, plantilla_id, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones, permite_cita_presencial, permite_cita_virtual").eq("participante_id", participanteId).maybeSingle(),
+      (supabase as any).from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, plantilla_id, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones, permite_cita_presencial, permite_cita_virtual").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       if (configResult.error) {
@@ -876,7 +876,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setLogoUrl(configResult.data?.logo_url ?? identidadResult.data?.logo_url ?? null);
       setImagenesPortada(Array.isArray(configResult.data?.imagenes_portada) ? configResult.data.imagenes_portada.filter((url: unknown) => typeof url === "string").slice(0, 10) : []);
       setIntervaloPortada(Math.min(30, Math.max(2, Number(configResult.data?.intervalo_portada_segundos ?? 5))));
-      setEnlacesCarrusel(Array.isArray(configResult.data?.enlaces_carrusel) ? configResult.data.enlaces_carrusel.map(normalizarEnlaceCarrusel).filter((slide): slide is EnlaceCarrusel => slide !== null).slice(0, 10) : []);
+      setEnlacesCarrusel(Array.isArray(configResult.data?.enlaces_carrusel) ? configResult.data.enlaces_carrusel.map((slide: unknown) => normalizarEnlaceCarrusel(slide)).filter((slide: EnlaceCarrusel | null): slide is EnlaceCarrusel => slide !== null).slice(0, 10) : []);
     });
   }, [open, initial, participanteId]);
 
