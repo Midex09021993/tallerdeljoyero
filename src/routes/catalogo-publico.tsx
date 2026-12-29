@@ -284,17 +284,53 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
             {!esCurso && (() => {
               const insignia = insigniasPorParticipante.get(item.participante_id);
               if (!insignia) return null;
-              const tonos: Record<number, string> = {
-                1: "border-slate-200 bg-slate-50 text-slate-600",
-                2: "border-emerald-200 bg-emerald-50 text-emerald-800",
-                3: "border-sky-200 bg-sky-50 text-sky-800",
-                4: "border-violet-200 bg-violet-50 text-violet-800",
-                5: "border-amber-300 bg-amber-50 text-amber-900",
+              const estilos: Record<number, { marco: string; medalla: string; texto: string; brillo: string }> = {
+                1: {
+                  marco: "border-[#c5a45d]/55 bg-gradient-to-r from-[#fff9e9] via-[#f8edcf] to-[#fffdf6]",
+                  medalla: "border-[#d6b96f] bg-gradient-to-br from-[#fffdf4] to-[#e9d49a] text-[#8b6825]",
+                  texto: "text-[#76551d]",
+                  brillo: "shadow-[0_3px_12px_rgba(176,139,54,.14)]",
+                },
+                2: {
+                  marco: "border-[#b98b65]/45 bg-gradient-to-r from-[#fff8f1] to-[#f1dfd0]",
+                  medalla: "border-[#c69a75] bg-gradient-to-br from-white to-[#e8c7ad] text-[#875333]",
+                  texto: "text-[#784a2c]",
+                  brillo: "shadow-[0_3px_12px_rgba(151,99,61,.12)]",
+                },
+                3: {
+                  marco: "border-[#9ba9b7]/55 bg-gradient-to-r from-[#f8fbff] to-[#e5edf4]",
+                  medalla: "border-[#aebdca] bg-gradient-to-br from-white to-[#d7e1eb] text-[#526779]",
+                  texto: "text-[#40576b]",
+                  brillo: "shadow-[0_3px_12px_rgba(82,103,121,.12)]",
+                },
+                4: {
+                  marco: "border-[#9b8bc7]/50 bg-gradient-to-r from-[#fbf9ff] to-[#ece7f8]",
+                  medalla: "border-[#b2a4d5] bg-gradient-to-br from-white to-[#ded5f1] text-[#68558f]",
+                  texto: "text-[#5e4b85]",
+                  brillo: "shadow-[0_3px_12px_rgba(104,85,143,.12)]",
+                },
+                5: {
+                  marco: "border-[#c5a34e]/65 bg-gradient-to-r from-[#fffbea] via-[#f5e7a9] to-[#fff8df]",
+                  medalla: "border-[#d9bd63] bg-gradient-to-br from-[#fffef5] to-[#e8c85e] text-[#8b681b]",
+                  texto: "text-[#725314]",
+                  brillo: "shadow-[0_3px_14px_rgba(185,145,36,.2)]",
+                },
               };
+              const estilo = estilos[insignia.nivel] ?? estilos[1];
               return <div className="mt-2 flex items-center">
-                <span title={`Reconocimiento público AURUM PROGRESO: ${insignia.nombre}`} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${tonos[insignia.nivel] ?? tonos[1]}`}>
-                  <Sparkles className="size-3" aria-hidden="true" />
-                  {insignia.nombre}
+                <span
+                  title={`Insignia ${insignia.nombre} · AURUM PROGRESO`}
+                  aria-label={`Nivel ${insignia.nivel}: ${insignia.nombre}, AURUM PROGRESO`}
+                  className={`group/badge inline-flex items-center gap-2 rounded-full border px-2 py-1 pr-3 ${estilo.marco} ${estilo.brillo}`}
+                >
+                  <span className={`flex size-7 shrink-0 items-center justify-center rounded-full border shadow-inner ${estilo.medalla}`}>
+                    {insignia.nivel === 5 ? <Crown className="size-3.5" aria-hidden="true" /> : <Medal className="size-3.5" aria-hidden="true" />}
+                  </span>
+                  <span className="flex flex-col items-start leading-none">
+                    <span className={`text-[8px] font-bold uppercase tracking-[.18em] opacity-70 ${estilo.texto}`}>AURUM PROGRESO</span>
+                    <span className={`mt-1 text-[10px] font-extrabold uppercase tracking-[.12em] ${estilo.texto}`}>{insignia.nombre}</span>
+                  </span>
+                  <Sparkles className={`ml-0.5 size-3 ${estilo.texto} opacity-70`} aria-hidden="true" />
                 </span>
               </div>;
             })()}
