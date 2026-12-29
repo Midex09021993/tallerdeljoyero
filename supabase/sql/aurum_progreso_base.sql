@@ -205,10 +205,17 @@ begin
         v_xp := 600;
       end if;
     when 'actividad_mensual' then
-      if substring(v_ref from 1 for 10) <> 'actividad:' then
+      if length(v_ref) <> 17 or substring(v_ref from 1 for 10) <> 'actividad:'
+         or substring(v_ref from 15 for 1) <> '-' then
         raise exception 'Referencia mensual invalida';
       end if;
-      if substring(v_ref from 11 for 7) !~ '^[0-9]{4}-(0[1-9]|1[0-2])
+      if substring(v_ref from 11 for 4)::integer < 2000
+         or substring(v_ref from 16 for 2)::integer not between 1 and 12 then
+        raise exception 'Referencia mensual invalida';
+      end if;
+      if substring(v_ref from 11 for 7) <> to_char(now(), 'YYYY-MM') then
+        raise exception 'Solo se puede reclamar la actividad del mes en curso';
+      end if;
       if exists (
         select 1 from public.pedidos p
         where p.participante_id = v_participante
