@@ -331,7 +331,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                 },
               };
               const estilo = estilos[insignia.nivel as keyof typeof estilos] ?? estilos[1]!;
-              return <div className="mt-2 flex items-center">
+              return <div className="mt-2 flex items-center gap-2">
                 <span
                   title={insignia.nivel === 1 ? "Insignia de Fundador" : `Insignia ${insignia.nombre} · AURUM PROGRESO`}
                   aria-label={insignia.nivel === 1 ? "Insignia de Fundador" : `Nivel ${insignia.nivel}: ${insignia.nombre}, AURUM PROGRESO`}
@@ -361,6 +361,18 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                   )}
                   {insignia.nivel !== 1 && <Sparkles className={`ml-0.5 size-3 ${estilo.texto} opacity-70`} aria-hidden="true" />}
                 </span>
+                {!esCurso && dominioPropioVerificado && (
+                  <img
+                    src="/brand/insignia-identidad-web.webp?v=20261229-4"
+                    alt="Insignia Identidad Web"
+                    title={`Identidad Web: dominio propio verificado · ${dominioPropioVerificado}`}
+                    width={56}
+                    height={56}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-14 shrink-0 object-contain drop-shadow-[0_2px_5px_rgba(120,78,20,.22)]"
+                  />
+                )}
               </div>;
             })()}
             {!esCurso && dominioPropioVerificado && (
@@ -402,7 +414,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
               </div>;
             })()}
             <div className="mt-auto border-t border-slate-200 pt-5">
-              {href ? (hrefExterno ? <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#b99a52] bg-gradient-to-r from-[#fffdf7] to-[#f8f1df] px-4 text-xs font-semibold text-[#70551d] transition hover:border-[#98742c] hover:shadow-sm">{esCurso ? "Ver formación" : "Ver catálogo"} {!esCurso && dominioPropioVerificado && <span className="rounded-full border border-[#b99a52]/50 bg-white/80 px-2 py-1 text-[9px] font-bold uppercase tracking-[.1em] text-[#80621e]">Dominio propio</span>} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></a> : <Link to={href as never} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></Link>) : <span className="inline-flex items-center gap-2 text-xs text-slate-500"><Building2 className="size-3.5 shrink-0"/> Perfil público · catálogo no publicado</span>}
+              {href ? (hrefExterno ? <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#b99a52] bg-gradient-to-r from-[#fffdf7] to-[#f8f1df] px-4 text-xs font-semibold text-[#70551d] transition hover:border-[#98742c] hover:shadow-sm">{esCurso ? "Ver formación" : "Ver catálogo"} {!esCurso && dominioPropioVerificado && <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b99a52]/50 bg-white/80 px-2 py-1 text-[9px] font-bold uppercase tracking-[.1em] text-[#80621e]"><span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(16,185,129,.12)]" />Dominio propio</span>} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></a> : <Link to={href as never} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></Link>) : <span className="inline-flex items-center gap-2 text-xs text-slate-500"><Building2 className="size-3.5 shrink-0"/> Perfil público · catálogo no publicado</span>}
             </div>
           </div>
         </article>;      })}</div>}
