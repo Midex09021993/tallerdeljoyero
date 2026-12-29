@@ -12,6 +12,7 @@ create table if not exists public.aurum_progreso_config (
 );
 
 insert into public.aurum_progreso_config(id) values (true) on conflict (id) do nothing;
+revoke all on public.aurum_progreso_config from anon, authenticated;
 
 create table if not exists public.aurum_progreso_perfiles (
   participante_id uuid primary key references public.ecosistema_participantes(id) on delete cascade,
@@ -157,12 +158,14 @@ begin
 
   case _codigo
     when 'catalogo_primer_producto' then
+      v_ref := 'unico';
       if exists (select 1 from public.catalogo_productos cp
                  where cp.participante_id = v_participante and cp.publicado = true
                    and cp.updated_at >= v_activado_en) then
         v_xp := 100;
       end if;
     when 'catalogo_configurado' then
+      v_ref := 'unico';
       if exists (select 1 from public.catalogo_configuracion cc
                  where cc.participante_id = v_participante
                    and cc.visible = true and nullif(btrim(cc.slug), '') is not null
@@ -170,6 +173,7 @@ begin
         v_xp := 100;
       end if;
     when 'pedido_primero_completado' then
+      v_ref := 'unico';
       if exists (select 1 from public.pedidos p
                  where p.participante_id = v_participante
                    and (p.estado = 'Entregado' or p.entregado_at is not null)
@@ -177,6 +181,7 @@ begin
         v_xp := 150;
       end if;
     when 'pedidos_10_completados' then
+      v_ref := 'unico';
       if (select count(*) from public.pedidos p
           where p.participante_id = v_participante
             and (p.estado = 'Entregado' or p.entregado_at is not null)
@@ -184,6 +189,7 @@ begin
         v_xp := 250;
       end if;
     when 'pedidos_50_completados' then
+      v_ref := 'unico';
       if (select count(*) from public.pedidos p
           where p.participante_id = v_participante
             and (p.estado = 'Entregado' or p.entregado_at is not null)
@@ -191,6 +197,7 @@ begin
         v_xp := 400;
       end if;
     when 'pedidos_100_completados' then
+      v_ref := 'unico';
       if (select count(*) from public.pedidos p
           where p.participante_id = v_participante
             and (p.estado = 'Entregado' or p.entregado_at is not null)
@@ -299,6 +306,7 @@ grant select on public.aurum_progreso_perfiles, public.aurum_progreso_eventos,
   public.aurum_progreso_retos, public.aurum_progreso_retos_participantes,
   public.aurum_progreso_validaciones to authenticated;
 
+drop policy if exists aurum_progreso_perfiles_select on public.aurum_progreso_perfiles;
 create policy aurum_progreso_perfiles_select on public.aurum_progreso_perfiles
 for select to authenticated using (
   public.has_role(auth.uid(), 'dueno'::public.app_role) or exists (
@@ -308,6 +316,7 @@ for select to authenticated using (
   )
 );
 
+drop policy if exists aurum_progreso_eventos_select on public.aurum_progreso_eventos;
 create policy aurum_progreso_eventos_select on public.aurum_progreso_eventos
 for select to authenticated using (
   public.has_role(auth.uid(), 'dueno'::public.app_role) or exists (
@@ -317,9 +326,11 @@ for select to authenticated using (
   )
 );
 
+drop policy if exists aurum_progreso_logros_select on public.aurum_progreso_logros;
 create policy aurum_progreso_logros_select on public.aurum_progreso_logros
 for select to authenticated using (true);
 
+drop policy if exists aurum_progreso_logros_obtenidos_select on public.aurum_progreso_logros_obtenidos;
 create policy aurum_progreso_logros_obtenidos_select on public.aurum_progreso_logros_obtenidos
 for select to authenticated using (
   public.has_role(auth.uid(), 'dueno'::public.app_role) or exists (
@@ -329,9 +340,11 @@ for select to authenticated using (
   )
 );
 
+drop policy if exists aurum_progreso_retos_select on public.aurum_progreso_retos;
 create policy aurum_progreso_retos_select on public.aurum_progreso_retos
 for select to authenticated using (true);
 
+drop policy if exists aurum_progreso_retos_participantes_select on public.aurum_progreso_retos_participantes;
 create policy aurum_progreso_retos_participantes_select on public.aurum_progreso_retos_participantes
 for select to authenticated using (
   public.has_role(auth.uid(), 'dueno'::public.app_role) or exists (
@@ -341,6 +354,7 @@ for select to authenticated using (
   )
 );
 
+drop policy if exists aurum_progreso_validaciones_select on public.aurum_progreso_validaciones;
 create policy aurum_progreso_validaciones_select on public.aurum_progreso_validaciones
 for select to authenticated using (
   public.has_role(auth.uid(), 'dueno'::public.app_role) or exists (
