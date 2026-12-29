@@ -108,6 +108,8 @@ export function unirEnSolidoContinuo(
   }
 
   const evaluator = new Evaluator();
+  // Los STL no incluyen coordenadas UV; no deben solicitarse al evaluador CSG.
+  evaluator.attributes = ["position", "normal"];
   evaluator.useGroups = false;
   const distanciaMinima = (a: Set<number>, b: Set<number>) => {
     let mejor = Infinity;
