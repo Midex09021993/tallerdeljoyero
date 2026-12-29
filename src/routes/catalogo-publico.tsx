@@ -201,16 +201,16 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
     }
   };
   const [soloDominioPropio, setSoloDominioPropio] = useState(false);
-  const cantidadDominiosPropios = useMemo(() => data.filter((item) => item.tipo === "taller" && Boolean(dominioPropioVerificado)).length, [data]);
+  const cantidadDominiosPropios = useMemo(() => data.filter((item) => item.tipo === "taller" && Boolean(item.slug && dominiosPropiosVerificados[item.slug])).length, [data, dominiosPropiosVerificados]);
   const entradas = useMemo(() => {
     const q = busqueda.trim().toLocaleLowerCase("es");
     return data.filter((item) => {
       if (filtro === "talleres" && item.tipo !== "taller") return false;
       if (filtro === "cursos" && item.tipo !== "curso") return false;
-      if (soloDominioPropio && (item.tipo !== "taller" || !dominioPropioVerificado)) return false;
+      if (soloDominioPropio && (item.tipo !== "taller" || !item.slug || !dominiosPropiosVerificados[item.slug])) return false;
       return !q || [item.nombre, item.descripcion, item.formacion_titulo, item.formacion_descripcion, item.identidad_nombre, item.identidad_ciudad, item.identidad_pais, item.identidad_sitio_web].filter(Boolean).join(" ").toLocaleLowerCase("es").includes(q);
     });
-  }, [data, busqueda, filtro, soloDominioPropio]);
+  }, [data, busqueda, filtro, soloDominioPropio, dominiosPropiosVerificados]);
   const paises = useMemo(() => [...new Set(data.filter(x => x.tipo === "taller").map(x => x.identidad_pais?.trim()).filter((x): x is string => Boolean(x)))].sort((a,b)=>a.localeCompare(b,"es")), [data]);
   const [paisFiltro, setPaisFiltro] = useState("todos");
   const [orden, setOrden] = useState<"alfabetico"|"productos"|"ranking">("ranking");
@@ -224,7 +224,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       return nameA.localeCompare(nameB,"es");
     });
   }, [entradas, filtro, paisFiltro, orden]);
-  const dominiosDestacados = useMemo(() => entradasOrdenadas.filter((item) => item.tipo === "taller" && Boolean(dominioPropioVerificado)), [entradasOrdenadas]);
+  const dominiosDestacados = useMemo(() => entradasOrdenadas.filter((item) => item.tipo === "taller" && Boolean(item.slug && dominiosPropiosVerificados[item.slug])), [entradasOrdenadas, dominiosPropiosVerificados]);
   const entradasRegulares = entradasOrdenadas;
 
   return <main className="min-h-screen bg-[#f8f9fb] text-[#17232d]">
