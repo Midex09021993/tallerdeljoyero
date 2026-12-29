@@ -140,7 +140,6 @@ function ComparativaPage() {
       <section className="border-y border-slate-200 bg-[#eef2f6]">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-5 py-12 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.2em] text-[#92743b]"><Sparkles className="size-4" /> Diseñado para joyeros</div>
             <h2 className="mt-3 text-3xl font-black tracking-tight">Haz que tu software trabaje como tu taller.</h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">Centraliza la gestión y accede a herramientas especializadas desde AURUM LAB.</p>
           </div>
