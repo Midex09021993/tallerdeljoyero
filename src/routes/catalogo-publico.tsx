@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, BookOpen, Search, ArrowRight, Award, Medal, Trophy, Sparkles, Crown, Eye, Heart, Share2, Star, X, Copy, MessageCircle } from "lucide-react";
 import { supabasePublic } from "@/integrations/supabase/client";
+import { getCatalogDomainsBySlugs } from "@/lib/catalogo-dominios.functions";
 
 export const Route = createFileRoute("/catalogo-publico")({
   head: () => ({
@@ -97,6 +98,17 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
     staleTime: initialData ? Infinity : 60_000,
     retry: 1,
   });
+  const slugsCatalogoPublico = useMemo(
+    () => data.filter((item) => item.tipo === "taller" && item.catalogo_visible && item.slug).map((item) => item.slug as string),
+    [data],
+  );
+  const { data: dominiosPropiosVerificados = {} } = useQuery({
+    queryKey: ["directorio-dominios-propios-verificados", slugsCatalogoPublico],
+    queryFn: () => getCatalogDomainsBySlugs({ data: { slugs: slugsCatalogoPublico } }),
+    enabled: slugsCatalogoPublico.length > 0,
+    staleTime: 60_000,
+    retry: 1,
+  });
   const { data: metricas = [] } = useQuery({
     queryKey: ["aurum-directorio-metricas"],
     queryFn: async () => {
@@ -145,7 +157,8 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
   const urlCompartir = (item: EntradaPublica) => {
     if (!item.slug) return "";
     const ruta = item.tipo === "curso" ? "/formacion/" : "/";
-    if (item.tipo === "taller" && item.catalogo_dominio) return `https://${item.catalogo_dominio}/`;
+    const dominioVerificado = item.slug ? dominiosPropiosVerificados[item.slug] : undefined;
+    if (item.tipo === "taller" && dominioVerificado) return `https://${dominioVerificado}/`;
     return window.location.origin + ruta + encodeURIComponent(item.slug);
   };
   const mensajeCompartir = (item: EntradaPublica) => {
@@ -188,13 +201,13 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
     }
   };
   const [soloDominioPropio, setSoloDominioPropio] = useState(false);
-  const cantidadDominiosPropios = useMemo(() => data.filter((item) => item.tipo === "taller" && Boolean(item.catalogo_dominio)).length, [data]);
+  const cantidadDominiosPropios = useMemo(() => data.filter((item) => item.tipo === "taller" && Boolean(dominioPropioVerificado)).length, [data]);
   const entradas = useMemo(() => {
     const q = busqueda.trim().toLocaleLowerCase("es");
     return data.filter((item) => {
       if (filtro === "talleres" && item.tipo !== "taller") return false;
       if (filtro === "cursos" && item.tipo !== "curso") return false;
-      if (soloDominioPropio && (item.tipo !== "taller" || !item.catalogo_dominio)) return false;
+      if (soloDominioPropio && (item.tipo !== "taller" || !dominioPropioVerificado)) return false;
       return !q || [item.nombre, item.descripcion, item.formacion_titulo, item.formacion_descripcion, item.identidad_nombre, item.identidad_ciudad, item.identidad_pais, item.identidad_sitio_web].filter(Boolean).join(" ").toLocaleLowerCase("es").includes(q);
     });
   }, [data, busqueda, filtro, soloDominioPropio]);
@@ -211,7 +224,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       return nameA.localeCompare(nameB,"es");
     });
   }, [entradas, filtro, paisFiltro, orden]);
-  const dominiosDestacados = useMemo(() => entradasOrdenadas.filter((item) => item.tipo === "taller" && Boolean(item.catalogo_dominio)), [entradasOrdenadas]);
+  const dominiosDestacados = useMemo(() => entradasOrdenadas.filter((item) => item.tipo === "taller" && Boolean(dominioPropioVerificado)), [entradasOrdenadas]);
   const entradasRegulares = entradasOrdenadas;
 
   return <main className="min-h-screen bg-[#f8f9fb] text-[#17232d]">
@@ -239,11 +252,12 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       : isError ? <div className="mt-8 rounded-2xl border border-[#b453091f] bg-white p-6"><h3 className="font-semibold">No pudimos cargar la comunidad</h3><p className="mt-2 text-sm text-slate-600">La interfaz está preparada; falta habilitar la consulta pública segura en la base de datos. No se muestran datos inventados.</p><button type="button" onClick={() => void refetch()} className="mt-3 rounded-lg border border-[#b453091f] px-3 py-2 text-xs font-semibold">Reintentar</button></div>
       : entradasRegulares.length===0 && (soloDominioPropio || dominiosDestacados.length===0) ? <div className="mt-8 rounded-2xl border border-slate-200 bg-white/75 px-6 py-12 text-center"><BookOpen className="mx-auto size-8 text-[#987400]" /><h3 className="mt-4 text-lg font-semibold">Aún no hay resultados para mostrar</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">{busqueda?"Prueba con otro término de búsqueda.":"Los talleres y profesores aparecerán aquí cuando haya información pública disponible."}</p></div>
       : <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{entradasRegulares.map(item=>{
+        const dominioPropioVerificado = item.tipo === "taller" && item.slug ? dominiosPropiosVerificados[item.slug] : undefined;
         const esCurso = item.tipo === "curso";
         const titulo = esCurso ? (item.formacion_titulo || "Cursos y formación") : (item.identidad_nombre?.trim() || item.nombre);
         const descripcion = esCurso ? (item.formacion_descripcion || item.descripcion) : item.descripcion;
-        const href = esCurso && item.slug ? `/formacion/${encodeURIComponent(item.slug)}` : item.catalogo_visible && item.slug ? (item.catalogo_dominio ? `https://${item.catalogo_dominio}/` : `/${encodeURIComponent(item.slug)}`) : null;
-        const hrefExterno = !esCurso && Boolean(item.catalogo_dominio);
+        const href = esCurso && item.slug ? `/formacion/${encodeURIComponent(item.slug)}` : item.catalogo_visible && item.slug ? (dominioPropioVerificado ? `https://${dominioPropioVerificado}/` : `/${encodeURIComponent(item.slug)}`) : null;
+        const hrefExterno = !esCurso && Boolean(dominioPropioVerificado);
         const logo = esCurso ? item.imagen_url : (item.identidad_logo || item.imagen_url);
         const country = item.identidad_pais?.trim() || "";
         const city = item.identidad_ciudad?.trim() || "";
@@ -251,9 +265,9 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         const initials = titulo.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase("es") || "").join("") || "AL";
         const category = esCurso ? "Curso y formación" : "Taller / joyería";
         const count = esCurso ? null : item.productos_publicados;
-        return <article key={`${item.tipo}-${item.participante_id}`} className={`group flex h-full flex-col overflow-hidden rounded-[1.35rem] border bg-white shadow-[0_8px_28px_rgba(40,30,20,.045)] transition duration-300 motion-reduce:transition-none hover:-translate-y-1 hover:border-[#d4aa19] hover:shadow-[0_20px_45px_rgba(40,30,20,.10)] ${item.catalogo_dominio ? "border-[#b99a52] shadow-[0_8px_28px_rgba(185,154,82,.12)]" : item.ranking_diamond_position === 1 ? "border-[#d4aa19] shadow-[0_8px_30px_rgba(212,170,25,.13)]" : "border-slate-200"}`}>
+        return <article key={`${item.tipo}-${item.participante_id}`} className={`group flex h-full flex-col overflow-hidden rounded-[1.35rem] border bg-white shadow-[0_8px_28px_rgba(40,30,20,.045)] transition duration-300 motion-reduce:transition-none hover:-translate-y-1 hover:border-[#d4aa19] hover:shadow-[0_20px_45px_rgba(40,30,20,.10)] ${dominioPropioVerificado ? "border-[#b99a52] shadow-[0_8px_28px_rgba(185,154,82,.12)]" : item.ranking_diamond_position === 1 ? "border-[#d4aa19] shadow-[0_8px_30px_rgba(212,170,25,.13)]" : "border-slate-200"}`}>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-[#fbfaf7] px-5 py-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-2"><span className="inline-flex items-center rounded-full border border-[#d4aa19]/35 bg-[#fff8e7] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-[#8c6800]">{esCurso ? "Formación" : "Comunidad"}</span>{!esCurso && item.catalogo_dominio && <span className="inline-flex items-center gap-1 rounded-full border border-[#b9954b]/45 bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.1em] text-[#80621e]"><span className="size-1.5 rounded-full bg-emerald-600"/> Dominio propio</span>}</div>
+            <div className="flex min-w-0 flex-wrap items-center gap-2"><span className="inline-flex items-center rounded-full border border-[#d4aa19]/35 bg-[#fff8e7] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-[#8c6800]">{esCurso ? "Formación" : "Comunidad"}</span>{!esCurso && dominioPropioVerificado && <img src="/brand/insignia-identidad-web.webp" alt="" title="Identidad web: dominio propio verificado y activo" aria-label="Insignia Identidad Web: dominio propio verificado y activo" width={44} height={44} loading="lazy" decoding="async" className="size-11 shrink-0 object-contain drop-shadow-[0_2px_5px_rgba(120,78,20,.22)]"/>}</div>
             <span className="shrink-0 text-[10px] font-medium text-slate-500">{category}</span>
           </div>
           <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -367,7 +381,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
               </div>;
             })()}
             <div className="mt-auto border-t border-slate-200 pt-5">
-              {href ? (hrefExterno ? <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#b99a52] bg-gradient-to-r from-[#fffdf7] to-[#f8f1df] px-4 text-xs font-semibold text-[#70551d] transition hover:border-[#98742c] hover:shadow-sm">{esCurso ? "Ver formación" : "Ver catálogo"} {!esCurso && item.catalogo_dominio && <span className="rounded-full border border-[#b99a52]/50 bg-white/80 px-2 py-1 text-[9px] font-bold uppercase tracking-[.1em] text-[#80621e]">Dominio propio</span>} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></a> : <Link to={href as never} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></Link>) : <span className="inline-flex items-center gap-2 text-xs text-slate-500"><Building2 className="size-3.5 shrink-0"/> Perfil público · catálogo no publicado</span>}
+              {href ? (hrefExterno ? <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#b99a52] bg-gradient-to-r from-[#fffdf7] to-[#f8f1df] px-4 text-xs font-semibold text-[#70551d] transition hover:border-[#98742c] hover:shadow-sm">{esCurso ? "Ver formación" : "Ver catálogo"} {!esCurso && dominioPropioVerificado && <span className="rounded-full border border-[#b99a52]/50 bg-white/80 px-2 py-1 text-[9px] font-bold uppercase tracking-[.1em] text-[#80621e]">Dominio propio</span>} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></a> : <Link to={href as never} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d4aa19]/70 bg-white px-4 text-xs font-semibold text-[#7c5c00] transition hover:bg-[#fff8e7]">{esCurso ? "Ver formación" : "Ver catálogo"} <ArrowRight className="size-4 transition group-hover:translate-x-1"/></Link>) : <span className="inline-flex items-center gap-2 text-xs text-slate-500"><Building2 className="size-3.5 shrink-0"/> Perfil público · catálogo no publicado</span>}
             </div>
           </div>
         </article>;      })}</div>}
