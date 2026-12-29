@@ -330,7 +330,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                   brillo: "shadow-[0_3px_14px_rgba(185,145,36,.2)]",
                 },
               };
-              const estilo = estilos[insignia.nivel] ?? estilos[1];
+              const estilo = estilos[insignia.nivel as keyof typeof estilos] ?? estilos[1]!;
               return <div className="mt-2 flex items-center">
                 <span
                   title={insignia.nivel === 1 ? "Insignia de Fundador" : `Insignia ${insignia.nombre} · AURUM PROGRESO`}
