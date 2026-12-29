@@ -111,7 +111,7 @@ as $$
          case when _xp >= 7000 then 'Leyenda AURUM'
               when _xp >= 3500 then 'Diamante'
               when _xp >= 1500 then 'Maestro Joyero'
-              when _xp >= 500 then 'Artesano' else 'Aprendiz' end,
+              when _xp >= 500 then 'Artesano' else 'Fundador' end,
          case when _xp < 500 then 500 when _xp < 1500 then 1500
               when _xp < 3500 then 3500 when _xp < 7000 then 7000 else null end;
 $$;
@@ -380,7 +380,7 @@ grant execute on function public.aurum_progreso_nivel(bigint) to authenticated;
 
 insert into public.aurum_progreso_logros(codigo,nombre,descripcion,xp_referencia)
 values
- ('aprendiz','Aprendiz','Primeros pasos en AURUM LAB',0),
+ ('aprendiz','Fundador','Primeros pasos en AURUM LAB',0),
  ('artesano','Artesano','Alcanza 500 XP',500),
  ('maestro_joyero','Maestro Joyero','Alcanza 1,500 XP',1500),
  ('diamante','Diamante','Alcanza 3,500 XP',3500),
