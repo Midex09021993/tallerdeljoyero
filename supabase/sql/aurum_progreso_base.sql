@@ -198,7 +198,10 @@ begin
         v_xp := 600;
       end if;
     when 'actividad_mensual' then
-      if v_ref !~ '^actividad:[0-9]{4}-(0[1-9]|1[0-2])
+      if v_ref !~ '^actividad:[0-9]{4}-(0[1-9]|1[0-2])$'
+         or substring(v_ref from 11) <> to_char(now(), 'YYYY-MM') then
+        raise exception 'Solo se puede reclamar la actividad del mes en curso';
+      end if;
       if exists (
         select 1 from public.pedidos p
         where p.participante_id = v_participante
