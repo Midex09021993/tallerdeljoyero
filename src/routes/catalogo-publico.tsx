@@ -370,13 +370,13 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
                 aria-label={`Identidad web verificada. Dominio propio: ${dominioPropioVerificado}`}
               >
                 <img
-                  src="/brand/insignia-identidad-web.webp"
-                  alt=""
-                  aria-hidden="true"
-                  width={36}
-                  height={36}
+                  src="/brand/insignia-identidad-web.webp?v=20261229-2"
+                  alt="Medallón dorado de Identidad Web"
+                  width={44}
+                  height={44}
+                  loading="eager"
                   decoding="async"
-                  className="size-9 shrink-0 object-contain drop-shadow-[0_2px_4px_rgba(120,78,20,.22)]"
+                  className="!block !visible !opacity-100 size-11 min-w-11 shrink-0 object-contain drop-shadow-[0_2px_4px_rgba(120,78,20,.22)]"
                 />
                 <span className="flex flex-col items-start leading-tight">
                   <span className="text-[9px] font-extrabold uppercase tracking-[.14em] text-[#80621e]">Identidad web</span>
