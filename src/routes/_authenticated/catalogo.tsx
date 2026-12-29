@@ -37,7 +37,7 @@ type ProductoRow = {
   imagen_principal_url: string | null; galeria: unknown; video_url: string | null; aurum_render_url: string | null; precio_desde: number | null; moneda: string;
   publicado: boolean; destacado: boolean; orden: number;
   metal_principal: string | null; peso_gramos: number | null; piedras: string | null; medidas: string | null; talla: string | null; modalidad_talla: string | null; sistema_tallas: string | null; tallas_disponibles: string | null;
-  sistema_tallas: string | null; tallas_disponibles: string | null; tecnica: string | null; acabado: string | null; disponibilidad: string; condicion_envio: string; tiempo_fabricacion_dias: number | null; ficha_tecnica_url: string | null;
+  condicion_envio: string; tecnica: string | null; acabado: string | null; disponibilidad: string; tiempo_fabricacion_dias: number | null; ficha_tecnica_url: string | null;
   mostrar_precio: boolean; mostrar_ficha_tecnica: boolean; notas_internas: string | null; opciones_compra?: Array<{ id: string; nombre: string; tipo: "seleccion" | "texto" | "medida"; opciones: string[]; unidad: string; obligatoria: boolean }> | null;
 };
 type ColeccionRow = {
