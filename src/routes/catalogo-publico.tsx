@@ -378,7 +378,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
             {!esCurso && dominioPropioVerificado && href && (
               <a href={href} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-fit max-w-full items-center gap-2 rounded-xl border border-[#6b9f95]/45 bg-[#eaf5f2] px-3 py-2 text-[#245f56] shadow-[0_2px_8px_rgba(39,111,99,.07)] transition hover:border-[#28796d] hover:bg-[#e0f0ec]" title={`Abrir catálogo oficial en ${dominioPropioVerificado}`}>
                 <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white text-[#28796d] shadow-sm"><Globe className="size-4" /></span>
-                <span className="flex min-w-0 flex-col leading-tight"><span className="text-[8px] font-bold uppercase tracking-[.16em] text-[#54877d]">Web oficial</span><span className="truncate text-xs font-semibold">{dominioPropioVerificado}</span></span>
+                <span className="flex min-w-0 flex-col leading-tight"><span className="text-[8px] font-bold uppercase tracking-[.16em] text-[#54877d]">Catálogo oficial</span><span className="truncate text-xs font-semibold">{dominioPropioVerificado}</span></span>
                 <ArrowRight className="size-3.5 shrink-0" />
               </a>
             )}
