@@ -43,7 +43,7 @@ export const Route = createFileRoute("/$slug/")({
       console.error("[Catálogo público] No se pudo obtener el perfil para SEO:", catalogResult.error);
       return undefined;
     }
-    const rows = (catalogResult.data ?? []) as CatalogoRow[];
+    const rows = (catalogResult.data ?? []) as unknown as CatalogoRow[];
     const contactRaw = Array.isArray(contactResult.data) ? contactResult.data[0] : contactResult.data;
     const contact = contactRaw && typeof contactRaw === "object" ? contactRaw as Record<string, unknown> : {};
     const mapaGoogleUrl = !mapaResult.error && typeof mapaResult.data === 'string' ? mapaResult.data : null;
@@ -230,7 +230,7 @@ function colorTextoContraste(hex: string): string {
   const canales = [0, 2, 4].map((indice) => parseInt(limpio.slice(indice, indice + 2), 16) / 255);
   const luminancia = canales
     .map((canal) => canal <= 0.04045 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4)
-    .reduce((total, canal, indice) => total + canal * [0.2126, 0.7152, 0.0722][indice], 0);
+    .reduce((total, canal, indice) => total + canal * ([0.2126, 0.7152, 0.0722][indice] ?? 0), 0);
   return luminancia > 0.179 ? "#17232D" : "#FFFFFF";
 }
 
@@ -435,7 +435,7 @@ function CatalogoPublicoPage() {
         supabase.rpc("obtener_mapa_catalogo_publico", { _slug: slugNormalizado }),
       ]);
       if (catalogoResult.error) throw catalogoResult.error;
-      const productosCatalogo = (catalogoResult.data ?? []) as CatalogoRow[];
+      const productosCatalogo = (catalogoResult.data ?? []) as unknown as CatalogoRow[];
       const textoSuperiorCandidate = textoSuperiorResult.error ? null : textoSuperiorResult.data;
       const textoSuperiorRow = Array.isArray(textoSuperiorCandidate) ? textoSuperiorCandidate[0] : textoSuperiorCandidate;
       const textoSuperiorPortada = textoSuperiorRow && typeof textoSuperiorRow === "object" && typeof (textoSuperiorRow as Record<string, unknown>)['texto_superior_portada'] === "string"
@@ -462,11 +462,11 @@ function CatalogoPublicoPage() {
   const { data: modalidadesAtencion = { presencial: true, virtual: true } } = useQuery({
     queryKey: ["catalogo-modalidades-atencion-publicas", slugNormalizado], enabled: !slugReservado,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("obtener_modalidades_atencion_catalogo_publico", { _slug: slugNormalizado });
+      const { data, error } = await (supabase as any).rpc("obtener_modalidades_atencion_catalogo_publico", { _slug: slugNormalizado });
       if (error) return { presencial: true, virtual: true };
       const raw = Array.isArray(data) ? data[0] : data;
       const value = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
-      return { presencial: value.presencial !== false, virtual: value.virtual !== false };
+      return { presencial: value["presencial"] !== false, virtual: value["virtual"] !== false };
     }, staleTime: 60_000,
   });
 
@@ -1258,7 +1258,7 @@ function CatalogoPublicoPage() {
         productos={productosFiltrados}
         productosDestacados={productos.filter((producto) => producto.destacado).slice(0, 4)}
         colecciones={colecciones}
-        imagenPortada={imagenPortadaActiva}
+        imagenPortada={imagenPortadaActiva ?? null}
         busqueda={busqueda}
         onBusquedaChange={setBusqueda}
         cantidadCarrito={cantidadCarrito}
