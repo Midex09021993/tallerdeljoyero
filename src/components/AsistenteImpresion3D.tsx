@@ -17,7 +17,6 @@ export function AsistenteImpresion3D() {
   const [reparando, setReparando] = useState(false);
   const [archivoReparado, setArchivoReparado] = useState(false);
   const [uniendoSolido, setUniendoSolido] = useState(false);
-  const [radioPuenteMm, setRadioPuenteMm] = useState("0.35");
   const [precioMl, setPrecioMl] = useState("1.80");
   const [desperdicio, setDesperdicio] = useState("15");
   const [cantidad, setCantidad] = useState("1");
@@ -154,7 +153,7 @@ export function AsistenteImpresion3D() {
       const original = new STLLoader().parse(await archivo.arrayBuffer());
       let resultado: import("three").BufferGeometry | null = null;
       try {
-        resultado = unirEnSolidoContinuo(original, { radioPuenteMm: Number(radioPuenteMm) });
+        resultado = unirEnSolidoContinuo(original);
         const mesh = new THREE.Mesh(resultado, new THREE.MeshBasicMaterial());
         let datos: DataView<ArrayBuffer>;
         try {
@@ -233,8 +232,7 @@ export function AsistenteImpresion3D() {
             {inspeccion.piezasDesconectadas > 1 && (
               <div className="space-y-3 rounded-xl border border-gold/30 bg-gold/[0.04] p-4">
                 <div><p className="font-semibold">Unir componentes en un sólido continuo</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Añade puentes de material entre componentes y realiza una unión booleana. Solo se genera el STL si supera la validación topológica.</p></div>
-                <label className="block max-w-xs space-y-1.5 text-sm"><span className="font-medium">Radio de los puentes (mm)</span><input type="number" min="0.05" max="5" step="0.05" value={radioPuenteMm} onChange={(event) => setRadioPuenteMm(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3" /></label>
-                <button type="button" onClick={unirComponentes} disabled={uniendoSolido || procesando || !Number.isFinite(Number(radioPuenteMm)) || Number(radioPuenteMm) <= 0 || Number(radioPuenteMm) > 5} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"><Waves className="size-4" />{uniendoSolido ? "Generando sólido…" : "Convertir en sólido continuo"}</button>
+                <button type="button" onClick={unirComponentes} disabled={uniendoSolido || procesando} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"><Waves className="size-4" />{uniendoSolido ? "Generando sólido…" : "Convertir en sólido continuo"}</button>
                 <p className="text-xs text-muted-foreground">El proceso puede modificar ligeramente la geometría en las zonas de unión. Si no se obtiene una malla cerrada de un solo componente, se cancela y se conserva el archivo original.</p>
               </div>
             )}
