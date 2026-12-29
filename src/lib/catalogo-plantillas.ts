@@ -77,5 +77,5 @@ export function resolverCatalogoPlantilla(value: unknown): CatalogoPlantilla {
     const encontrada = CATALOGO_PLANTILLAS.find((plantilla) => plantilla.id === value);
     if (encontrada) return encontrada;
   }
-  return CATALOGO_PLANTILLAS[0];
+  return CATALOGO_PLANTILLAS[0]!;
 }
