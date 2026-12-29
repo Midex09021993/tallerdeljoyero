@@ -1276,22 +1276,6 @@ function CatalogoPublicoPage() {
 
   return (
     <main data-catalogo-plantilla={plantillaActiva.id} className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
-      {plantillaActiva.id === "signature" ? (
-        <style>{`
-          main[data-catalogo-plantilla="signature"] { background: #faf5ef !important; color: #29251f; }
-          main[data-catalogo-plantilla="signature"] > header { background: rgba(250,245,239,.94); border-color: #e9dfd2; box-shadow: 0 3px 18px rgba(55,43,29,.045); }
-          main[data-catalogo-plantilla="signature"] #coleccion { max-width: 1480px; padding-top: clamp(2rem,4vw,4.5rem); padding-bottom: clamp(2rem,4vw,4rem); }
-          main[data-catalogo-plantilla="signature"] #coleccion h1,
-          main[data-catalogo-plantilla="signature"] #coleccion h2 { font-family: "Cormorant Garamond", Georgia, serif; letter-spacing: -.025em; color: #29251f; }
-          main[data-catalogo-plantilla="signature"] #coleccion a[class*="rounded-full"] { box-shadow: 0 4px 18px rgba(55,43,29,.07); }
-          main[data-catalogo-plantilla="signature"] section { scroll-margin-top: 90px; }
-          main[data-catalogo-plantilla="signature"] button:focus-visible,
-          main[data-catalogo-plantilla="signature"] a:focus-visible { outline-color: #a8874e; }
-          @media (prefers-reduced-motion: reduce) {
-            main[data-catalogo-plantilla="signature"] *, main[data-catalogo-plantilla="signature"] *::before, main[data-catalogo-plantilla="signature"] *::after { scroll-behavior: auto !important; }
-          }
-        `}</style>
-      ) : null}
       {/* AURUM SIGNATURE · EDITORIAL */}
       {!embed && campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
       {!embed && (campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
