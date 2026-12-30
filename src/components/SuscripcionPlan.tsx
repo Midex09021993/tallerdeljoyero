@@ -180,7 +180,9 @@ export function SuscripcionPlan() {
           ))}
         </div>
         {!gestionable && (
-          <div className="flex w-fit flex-wrap gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Medio de pago">
+          <div className="flex w-full flex-col gap-2 sm:w-auto">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#77736b]">Forma de pago</p>
+            <div className="flex w-fit flex-wrap gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Forma de pago">
             <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); }}
               className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "paypal" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
               PayPal
@@ -193,6 +195,10 @@ export function SuscripcionPlan() {
               className="cursor-not-allowed rounded-lg px-3 py-2 text-xs font-bold text-[#99958c] opacity-60">
               Tarjeta / Paddle · Próximamente
             </button>
+            </div>
+            <p className="max-w-xl text-xs leading-relaxed text-[#77736b]">
+              PayPal: suscripción con cobro automático. Yape: pago manual disponible solo en Perú; debes enviar tu comprobante y esperar la validación de AURUM LAB.
+            </p>
           </div>
         )}
       </div>
@@ -215,7 +221,7 @@ export function SuscripcionPlan() {
                     } else {
                       cambiar.mutate(precio.priceId);
                     }
-                  } else if (metodo === "paypal" && paypalDisponible) {
+                  } else if (metodo === "yape" || (metodo === "paypal" && paypalDisponible)) {
                     setPrecioPayPal(precio.priceId);
                   }
                 }}
