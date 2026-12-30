@@ -241,6 +241,57 @@ function AfiliadosPage() {
     ? actividad.pagos.filter((p: any) => ["pagado", "paid"].includes(p.estado)).length
     : actividad.comisiones.filter((item: any) => item.estado !== "revertida").length;
   const afiliadoActivo = afiliados.find((item: any) => item.estado === "activo") ?? null;
+  const campanaQuery = useQuery({
+    queryKey: ["aurum-afiliados-campana-dominio", afiliadoActivo?.id, esAdmin],
+    enabled: Boolean(afiliadoActivo && !esAdmin),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("aurum_afiliado_campana_dominio_progreso");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const premiosAdminQuery = useQuery({
+    queryKey: ["aurum-admin-premios-dominio"],
+    enabled: Boolean(esAdmin),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("aurum_admin_listar_premios_dominio");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const [dominioPremio, setDominioPremio] = useState("");
+  const [premioEnRevision, setPremioEnRevision] = useState<string | null>(null);
+  const solicitarPremioMutation = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await (supabase as any).rpc("aurum_afiliado_solicitar_premio_dominio");
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => {
+      toast.success("Solicitud de dominio enviada para revisión.");
+      await queryClient.invalidateQueries({ queryKey: ["aurum-afiliados-campana-dominio"] });
+    },
+    onError: (error: any) => toast.error(error?.message ?? "No se pudo solicitar el premio."),
+  });
+  const resolverPremioMutation = useMutation({
+    mutationFn: async ({ premioId, decision }: { premioId: string; decision: "aprobada" | "rechazada" | "entregada" }) => {
+      if (decision === "entregada" && !dominioPremio.trim()) throw new Error("Indica el dominio entregado.");
+      const { error } = await (supabase as any).rpc("aurum_admin_resolver_premio_dominio", {
+        _premio_id: premioId,
+        _decision: decision,
+        _dominio: decision === "entregada" ? dominioPremio.trim() : null,
+        _observaciones: null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Estado del premio actualizado.");
+      setPremioEnRevision(null);
+      setDominioPremio("");
+      await queryClient.invalidateQueries({ queryKey: ["aurum-admin-premios-dominio"] });
+    },
+    onError: (error: any) => toast.error(error?.message ?? "No se pudo actualizar el premio."),
+  });
   const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://tallerdeljoyero.com";
   const referralUrl = afiliadoActivo?.codigo ? `${baseUrl}/r/${encodeURIComponent(afiliadoActivo.codigo)}` : "";
   const saldoDisponible = Math.max(0, saldo);
@@ -325,6 +376,11 @@ function AfiliadosPage() {
                 {actividad.retiros.length ? <div className="space-y-3">{actividad.retiros.slice(0, 8).map((r: any) => <div key={r.id} className="rounded-xl border border-border p-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">{money(r.importe_pen)}</p><p className="text-xs text-muted-foreground">{r.metodo_pago ?? "Método no indicado"} · {dateLabel(r.solicitado_en ?? r.created_at ?? r.creado_en)}</p><p className="mt-1 text-xs text-muted-foreground">Titular: {r.titular_pago ?? "—"}</p></div><StatusPill value={r.estado} /></div>{r.estado === "solicitado" ? <div className="mt-3 border-t border-border pt-3"><button type="button" onClick={() => { setRetiroEnRevision(retiroEnRevision === r.id ? null : r.id); setReferenciaPago(""); setObservaciones(""); }} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-muted">{retiroEnRevision === r.id ? "Cerrar revisión" : "Resolver solicitud"}</button>{retiroEnRevision === r.id ? <div className="mt-3 grid gap-2"><input value={referenciaPago} onChange={(event) => setReferenciaPago(event.target.value)} placeholder="Referencia del desembolso (obligatoria al pagar)" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /><textarea value={observaciones} onChange={(event) => setObservaciones(event.target.value)} placeholder="Observaciones administrativas (opcional)" rows={2} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /><div className="flex flex-wrap gap-2"><button type="button" disabled={resolverRetiroMutation.isPending} onClick={() => resolverRetiroMutation.mutate({ retiroId: r.id, decision: "pagado" })} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Registrar pago realizado</button><button type="button" disabled={resolverRetiroMutation.isPending} onClick={() => resolverRetiroMutation.mutate({ retiroId: r.id, decision: "rechazado" })} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 disabled:opacity-50">Rechazar y liberar saldo</button></div></div> : null}</div> : null}</div>)}</div> : <EmptyState title="Sin solicitudes" detail="Las solicitudes de retiro aparecerán aquí para su revisión." />}
               </div>
             </section>
+            <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">
+              <h2 className="font-semibold">Campaña de dominio propio · 3 referidos</h2>
+              <p className="mt-1 text-sm">Solicitudes de afiliados que completaron tres registros válidos antes del 30 de enero de 2027.</p>
+              {premiosAdminQuery.isLoading ? <p className="mt-3 text-sm">Cargando solicitudes…</p> : premiosAdminQuery.isError ? <p className="mt-3 text-sm text-rose-700">No se pudieron cargar los premios: {(premiosAdminQuery.error as any)?.message}</p> : (premiosAdminQuery.data ?? []).length ? <div className="mt-4 space-y-3">{premiosAdminQuery.data.map((p: any) => <div key={p.premio_id} className="rounded-xl border border-amber-200 bg-white p-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-semibold">{p.codigo} · {p.tipo === "taller" ? "Taller" : "Afiliado"}</p><p className="text-xs text-muted-foreground">{p.referidos_validos}/3 referidos válidos · {dateLabel(p.solicitado_en)}</p></div><StatusPill value={p.estado} /></div>{p.estado === "pendiente_revision" ? <div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={resolverPremioMutation.isPending} onClick={() => resolverPremioMutation.mutate({ premioId: p.premio_id, decision: "aprobada" })} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white">Aprobar</button><button type="button" disabled={resolverPremioMutation.isPending} onClick={() => resolverPremioMutation.mutate({ premioId: p.premio_id, decision: "rechazada" })} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-semibold text-rose-700">Rechazar</button></div> : null}{p.estado === "aprobada" ? <div className="mt-3 flex flex-col gap-2 sm:flex-row"><input value={premioEnRevision === p.premio_id ? dominioPremio : ""} onChange={(event) => { setPremioEnRevision(p.premio_id); setDominioPremio(event.target.value); }} placeholder="dominio.com" className="min-w-0 flex-1 rounded-lg border border-border px-3 py-2 text-sm" /><button type="button" disabled={resolverPremioMutation.isPending} onClick={() => resolverPremioMutation.mutate({ premioId: p.premio_id, decision: "entregada" })} className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground">Registrar dominio entregado</button></div> : null}{p.dominio ? <p className="mt-2 text-xs text-muted-foreground">Dominio: {p.dominio}</p> : null}</div>)}</div> : <p className="mt-3 text-sm">Todavía no hay solicitudes de dominio.</p>}
+            </section>
             <section className="rounded-2xl border border-border bg-card p-5">
               <div className="mb-4 flex items-center justify-between"><div><h2 className="font-semibold">Pagos atribuidos</h2><p className="text-xs text-muted-foreground">Registros de matrícula asociados a afiliados</p></div><Banknote className="size-5 text-primary" /></div>
               {actividad.pagos.length ? <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="text-xs text-muted-foreground"><tr><th className="pb-3">Referencia</th><th className="pb-3">Moneda</th><th className="pb-3">Importe</th><th className="pb-3">Estado</th><th className="pb-3">Fecha</th></tr></thead><tbody>{actividad.pagos.slice(0, 12).map((p: any) => <tr key={p.id} className="border-t border-border"><td className="py-3 font-mono text-xs">{p.referencia_externa ?? p.id?.slice(0, 8) ?? "—"}</td><td className="py-3">{p.moneda ?? "USD"}</td><td className="py-3">{paymentMoney(p.importe, p.moneda)}</td><td className="py-3"><StatusPill value={p.estado} /></td><td className="py-3 text-muted-foreground">{dateLabel(p.creado_en ?? p.created_at)}</td></tr>)}</tbody></table></div> : <EmptyState title="Todavía no hay pagos atribuidos" detail="Los pagos aparecerán después de integrar y validar el checkout del curso." />}
@@ -340,6 +396,10 @@ function AfiliadosPage() {
                   <Metric label="Comisiones generadas" value={money(totalComision)} detail="No incluye comisiones revertidas" icon={Banknote} />
                   <Metric label="Visitas referidas" value={totalReferidos} detail="Primer contacto registrado" icon={Users} />
                   <Metric label="Matrículas pagadas" value={conversiones} detail="Confirmadas por el servidor" icon={GraduationCap} />
+                </section>
+                <section className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-rose-950">
+                  <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-extrabold uppercase tracking-wider text-rose-700">Campaña especial</p><h2 className="mt-1 text-xl font-bold">Consigue 3 referidos y gana tu dominio propio</h2><p className="mt-1 text-sm">Tres talleres o joyerías diferentes registrados con tu enlace y plan Emprendedor gratuito.</p></div><div className="rounded-xl border border-rose-200 bg-white px-4 py-3 text-center"><p className="text-2xl font-extrabold">{Math.min(Number(campanaQuery.data?.referidos_validos ?? 0),3)}/3</p><p className="text-[10px] font-bold uppercase">Registros válidos</p></div></div>
+                  {campanaQuery.isLoading ? <p className="mt-3 text-sm">Verificando tu progreso…</p> : campanaQuery.isError ? <p role="alert" className="mt-3 text-sm text-rose-800">No se pudo consultar la campaña: {(campanaQuery.error as any)?.message}</p> : <><div className="mt-4 h-2 overflow-hidden rounded-full bg-rose-200"><div className="h-full rounded-full bg-rose-600 transition-all" style={{ width: `${Math.min(Number(campanaQuery.data?.referidos_validos ?? 0),3) / 3 * 100}%` }} /></div><p className="mt-2 text-xs">Válida para registros completados hasta el 30 de enero de 2027. AURUM LAB revisará los negocios antes de aprobar el premio.</p><p className="mt-2 text-sm font-semibold">{({ en_progreso: "Comparte tu enlace para completar los tres registros.", listo_para_solicitar: "¡Objetivo cumplido! Ya puedes solicitar tu dominio.", pendiente_revision: "Tu solicitud está pendiente de revisión.", aprobada: "Tu premio fue aprobado. Administración coordinará la entrega.", entregada: "¡Tu dominio propio ya fue entregado!", campana_cerrada: "La campaña ha finalizado.", requiere_plan_taller: "Necesitas mantener activo el plan Taller para participar.", sin_afiliacion: "No tienes una afiliación activa." } as Record<string,string>)[campanaQuery.data?.estado ?? ""] ?? "Consulta tu progreso."}</p>{campanaQuery.data?.estado === "listo_para_solicitar" ? <button type="button" disabled={solicitarPremioMutation.isPending} onClick={() => solicitarPremioMutation.mutate()} className="mt-4 rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{solicitarPremioMutation.isPending ? "Enviando…" : "Solicitar mi dominio gratis"}</button> : null}{campanaQuery.data?.premio?.dominio ? <p className="mt-2 text-sm font-semibold">Dominio: {campanaQuery.data.premio.dominio}</p> : null}</>}
                 </section>
                 <section className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
                   <div className="rounded-2xl border border-border bg-card p-5">
