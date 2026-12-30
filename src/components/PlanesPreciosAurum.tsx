@@ -30,7 +30,7 @@ const planes: readonly PlanTarjeta[] = [
     id: "taller",
     nombre: "Taller",
     descripcion: "Todo lo esencial para gestionar el trabajo diario de tu taller.",
-    beneficios: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Mi Nube", "Herramientas de gestión del taller"],
+    beneficios: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Dominio propio mediante promoción temporal de 30 días (dominio se paga por separado)", "Mi Nube", "Herramientas de gestión del taller"],
     capacidades: ["Todo lo esencial de Emprendedor", "Contratos y documentos comerciales", "Ventas y seguimiento de pedidos", "Catálogo digital con imágenes y vídeos", "Mi Nube para archivos del taller", "AURUM Transfer para compartir archivos"],
     estilo: "base",
   },
@@ -47,8 +47,8 @@ const planes: readonly PlanTarjeta[] = [
     id: "empresarial",
     nombre: "Empresarial",
     descripcion: "Recursos ampliados para empresas, equipos y operaciones con varias sedes.",
-    beneficios: ["Capacidades empresariales ampliadas", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio propio para el catálogo, gratis para los primeros 10 clientes mientras mantengan activa su suscripción"],
-    capacidades: ["Funciones del plan Profesional", "Gestión de usuarios, roles y permisos", "Organización por áreas y sedes", "Seguimiento de producción y control de calidad", "Analítica e informes de operación", "Administración centralizada multi-sede", "Dominio propio para el catálogo incluido para los primeros 10 clientes, sujeto a condiciones"],
+    beneficios: ["Capacidades empresariales ampliadas", "Gestión de equipos y varias sedes", "Recursos para cada taller y operación", "Dominio propio para el catálogo sujeto a contratación y condiciones del servicio"],
+    capacidades: ["Funciones del plan Profesional", "Gestión de usuarios, roles y permisos", "Organización por áreas y sedes", "Seguimiento de producción y control de calidad", "Analítica e informes de operación", "Administración centralizada multi-sede", "Dominio propio para el catálogo sujeto a contratación y condiciones del servicio"],
     etiqueta: "Para empresas",
     estilo: "empresarial",
   },
@@ -175,7 +175,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
         {mostrarDominio && <div className="mx-auto mt-7 max-w-5xl rounded-2xl border border-[#d8c58f] bg-[#fffdf7] p-5 shadow-[0_8px_24px_rgba(23,35,45,.05)] sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
             <p className="text-sm font-extrabold text-[#17232d]">Tu dominio propio para el catálogo.</p>
-            <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu catálogo a un dominio que puedes adquirir con AURUM LAB o con el proveedor de tu preferencia. Nuestro equipo se encarga de la puesta en marcha y configuración para que tu joyería comience a proyectar su propia identidad digital. El dominio se contrata y renueva de forma anual; el precio depende del proveedor que elijas.</p>
+            <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu catálogo a un dominio que puedes adquirir con AURUM LAB o con el proveedor de tu preferencia. Durante una promoción temporal de 30 días desde su activación, los clientes del plan Taller también pueden contratar un dominio propio. El cliente asume el registro y las renovaciones anuales; AURUM LAB acompaña la configuración. Fuera de la promoción, la contratación desde Taller no estará disponible. El plan Profesional mantiene la posibilidad de dominio propio según sus condiciones. La compra del dominio no incluye plantillas personalizadas: estas corresponden al plan Profesional.</p>
           </div>
           <a href={mostrarDominio ? "#modalidades" : "/aurum-catalogo#modalidades"} className="mt-4 inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-4 py-2 text-xs font-bold text-[#755a20] transition hover:bg-[#f8f1e2] sm:mt-0">Ver modalidades <ArrowRight className="size-4"/></a>
         </div>}
