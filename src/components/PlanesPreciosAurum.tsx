@@ -30,7 +30,7 @@ const planes: readonly PlanTarjeta[] = [
     id: "taller",
     nombre: "Taller",
     descripcion: "Todo lo esencial para gestionar el trabajo diario de tu taller.",
-    beneficios: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", , "Mi Nube", "Herramientas de gestión del taller"],
+    beneficios: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Mi Nube", "Herramientas de gestión del taller"],
     capacidades: ["Todo lo esencial de Emprendedor", "Contratos y documentos comerciales", "Ventas y seguimiento de pedidos", "Catálogo digital con imágenes y vídeos", "Mi Nube para archivos del taller", "AURUM Transfer para compartir archivos"],
     estilo: "base",
   },
