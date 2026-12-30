@@ -101,7 +101,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
             const destacado = plan.estilo === "destacado";
             const empresarial = plan.estilo === "empresarial";
             return (
-              <article key={plan.id} role="button" tabIndex={0} aria-label={`Ver capacidades del plan ${plan.nombre}`} onClick={() => setPlanDetalle(plan)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setPlanDetalle(plan); } }} className={`group relative flex min-w-0 cursor-pointer flex-col rounded-[24px] border p-6 shadow-[0_12px_36px_rgba(23,35,45,.06)] transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] ${destacado ? "border-[#c5a45b] bg-[#1d394a] text-white ring-2 ring-[#c5a45b]/70" : empresarial ? "border-[#d8c58f] bg-gradient-to-b from-white to-[#fffdf7] text-[#17232d]" : "border-[#e2e5e7] bg-white text-[#17232d]"}`}>
+              <article key={plan.id} className={`relative flex min-w-0 flex-col rounded-[24px] border p-6 shadow-[0_12px_36px_rgba(23,35,45,.06)] transition duration-300 hover:-translate-y-0.5 ${destacado ? "border-[#c5a45b] bg-[#1d394a] text-white ring-2 ring-[#c5a45b]/70" : empresarial ? "border-[#d8c58f] bg-gradient-to-b from-white to-[#fffdf7] text-[#17232d]" : "border-[#e2e5e7] bg-white text-[#17232d]"}`}>
                 {plan.etiqueta && <span className={`absolute -top-3 left-5 rounded-full px-3 py-1 text-[9px] font-extrabold uppercase tracking-[.13em] ${destacado ? "bg-[#d9ad24] text-[#30280f]" : empresarial ? "bg-[#17232d] text-[#e7cd82]" : "bg-[#079b78] text-white"}`}>{plan.etiqueta}</span>}
                 <div className="flex min-h-7 items-center justify-between gap-2">
                   <span className={`text-[10px] font-bold uppercase tracking-[.14em] ${destacado ? "text-[#d9c58a]" : empresarial ? "text-[#92733b]" : "text-[#75818a]"}`}>{plan.id === "emprendedor" ? "Para comenzar" : plan.id === "taller" ? "Para tu taller" : plan.id === "profesional" ? "Para crecer" : "Para organizaciones"}</span>
@@ -130,17 +130,22 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                     { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
                   ];
                   return (
-                    <div aria-hidden="true" className={`pointer-events-none absolute inset-2 z-20 grid grid-cols-2 content-center gap-3 rounded-[20px] border p-4 opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${destacado ? "border-[#e4ca7a]/60 bg-[#1d394a] text-white" : empresarial ? "border-[#d8c58f] bg-[#fffdf7] text-[#17232d]" : "border-[#d8c58f] bg-white text-[#17232d]"}`}>
-                      {cuadros.map((cuadro) => (
-                        <div key={cuadro.etiqueta} className={`flex min-h-[76px] flex-col justify-center rounded-xl border p-3 ${destacado ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]"}`}>
-                          <p className={`text-[10px] leading-tight ${destacado ? "text-white/60" : "text-[#778087]"}`}>{cuadro.etiqueta}</p>
-                          <p className="mt-2 text-xl font-extrabold leading-none tabular-nums">{cuadro.valor}</p>
-                        </div>
+
                       ))}
                     </div>
                   );
                 })()}
 
+                <div className="mt-6 grid gap-2">
+                  <a href="/auth" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "bg-[#d9ad24] text-[#17232d] hover:bg-[#ebc84d]" : "bg-[#17232d] text-white hover:bg-[#2b3c47]"}`}>
+                    {plan.id === "emprendedor" ? "Crear cuenta gratis" : plan.id === "empresarial" ? "Consultar plan Empresarial" : `Elegir ${plan.nombre}`}
+                    <ArrowRight className="size-4" />
+                  </a>
+                  <button type="button" onClick={() => setPlanDetalle(plan)} className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "border-white/25 text-white hover:bg-white/10" : "border-[#d9d2c2] text-[#59666c] hover:border-[#b9954b] hover:bg-[#f8f6f0]"}`}>
+                    <Info className="size-4" />
+                    Ver capacidades
+                  </button>
+                </div>
               </article>
             );
           })}
