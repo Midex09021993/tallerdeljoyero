@@ -272,8 +272,15 @@ export function SuscripcionPlan() {
                 </div>
                 <div className="min-w-[145px] rounded-xl border border-[#dfc98f] bg-white/90 p-3 text-left sm:text-right">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-[#77736b]">Tu inversión</p>
-                  <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#946b18]">US$ {siguientePlan[periodo].usd}</p>
-                  <p className="text-xs text-[#66645e]">{periodo === "mensual" ? "por mes" : "por año"}</p>
+                  {periodo === "anual" && (
+                    <p className="mt-1 text-sm font-semibold tabular-nums text-[#89847a] line-through decoration-2">
+                      US$ {siguientePlan.mensual.usd * 12}
+                    </p>
+                  )}
+                  <p className={periodo === "anual" ? "text-2xl font-extrabold tabular-nums text-[#946b18]" : "mt-1 text-2xl font-extrabold tabular-nums text-[#946b18]"}>
+                    US$ {siguientePlan[periodo].usd}
+                  </p>
+                  <p className="text-xs text-[#66645e]">{periodo === "mensual" ? "por mes" : "por año · 25 % menos"}</p>
                   {periodo === "anual" && ahorroAnual > 0 && <p className="mt-2 inline-flex rounded-full bg-[#edf5ed] px-2 py-1 text-[10px] font-bold text-[#397448]">Ahorras US$ {ahorroAnual} al año</p>}
                 </div>
               </div>
