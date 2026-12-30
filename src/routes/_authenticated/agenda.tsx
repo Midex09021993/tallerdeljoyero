@@ -357,9 +357,9 @@ function AgendaPage() {
                 ["sin_respuesta", "Sin respuesta", conteoSolicitudes.sinRespuesta, "text-slate-700"],
                 ["cerrado", "Archivadas", conteoSolicitudes.cerrados, "text-muted-foreground"],
               ] as const).map(([estado, etiqueta, total, color]) => (
-                <button key={estado} type="button" onClick={() => {setEstadoSolicitudes(estado);setPaginaSolicitudes(1);}} className={"rounded-xl border p-3 text-left transition "+(estadoSolicitudes===estado?"border-gold bg-gold/10":"bg-background hover:bg-accent")}>
+                <div key={estado} className="rounded-xl border bg-background p-3 text-left">
                   <p className={"text-2xl font-semibold tabular-nums "+color}>{total}</p><p className="text-xs text-muted-foreground">{etiqueta}</p>
-                </button>
+                </div>
               ))}
             </div>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
