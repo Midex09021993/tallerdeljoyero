@@ -30,7 +30,7 @@ const planes: readonly PlanTarjeta[] = [
     id: "taller",
     nombre: "Taller",
     descripcion: "Todo lo esencial para gestionar el trabajo diario de tu taller.",
-    beneficios: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Dominio propio mediante promoción temporal de 30 días (dominio se paga por separado)", "Mi Nube", "Herramientas de gestión del taller"],
+    beneficios: ["Registro de clientes y cotizaciones", "Seguimiento de pedidos, ventas y contratos", "Catálogo digital para tus joyas", "Integración del catálogo en tu propia web", "Dominio propio mediante promoción temporal (dominio se paga por separado)", "Mi Nube", "Herramientas de gestión del taller"],
     capacidades: ["Todo lo esencial de Emprendedor", "Contratos y documentos comerciales", "Ventas y seguimiento de pedidos", "Catálogo digital con imágenes y vídeos", "Mi Nube para archivos del taller", "AURUM Transfer para compartir archivos"],
     estilo: "base",
   },
@@ -119,6 +119,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                   {plan.beneficios.map((beneficio) => <li key={beneficio} className="flex items-start gap-2.5"><span className={`mt-0.5 font-bold ${destacado ? "text-[#e8d58e]" : "text-[#a88739]"}`}>✓</span><span>{beneficio}</span></li>)}
                   {plan.id === "profesional" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Tu catálogo con dominio propio</span></li>}
                 </ul>
+                {plan.id === "taller" && <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-center text-[10px] font-extrabold uppercase tracking-wide text-red-700">Promoción hasta el 30 de enero de 2027</p>}
 
                 {(() => {
                   const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
