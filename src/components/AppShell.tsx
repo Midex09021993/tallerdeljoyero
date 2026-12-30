@@ -491,7 +491,7 @@ export function AppShell({
                           key={`${s.to}-${s.hash ?? s.label}`}
                           to={s.to}
                           hash={s.hash}
-                          activeOptions={{ exact: true }}
+                          activeOptions={{ exact: true, includeHash: true }}
                           className={clases}
                           activeProps={{ className: "border-[#C5A36B]/45 bg-[#C5A36B]/15 text-[#F5E5C4] shadow-[inset_3px_0_0_0_#C5A36B]" }}
                         >
