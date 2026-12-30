@@ -30,8 +30,8 @@ function formatoBytes(bytes: number) {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
-export function ResumenPlanComercial() {
-  const [expandido, setExpandido] = useState(false);
+export function ResumenPlanComercial({ expandidoInicial = false }: { expandidoInicial?: boolean }) {
+  const [expandido, setExpandido] = useState(expandidoInicial);
   const { data: sesion } = useSesion();
   const participanteId = sesion?.participante?.id ?? null;
   const resumen = useQuery({

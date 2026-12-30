@@ -140,7 +140,7 @@ export function SuscripcionPlan() {
         priceId,
         customerEmail: sesion.user.email,
         customData: { userId, participanteId },
-        successUrl: `${window.location.origin}/inicio?pago=ok`,
+        successUrl: `${window.location.origin}/suscripcion?pago=ok`,
       });
     } catch {
       toast.error("No se pudo abrir el pago. Inténtalo nuevamente.");
