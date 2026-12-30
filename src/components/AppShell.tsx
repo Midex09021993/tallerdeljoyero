@@ -435,7 +435,7 @@ export function AppShell({
       <CentroComunicacionesGlobales />
       {!ocultarNavegacion ? (
         <aside aria-hidden={modoAulaExpandida} className={`sticky top-0 hidden h-screen max-h-screen shrink-0 flex-col overflow-hidden border-r border-white/10 bg-[#182838] text-[#F5F1E8] shadow-[10px_0_30px_-22px_rgba(18,32,46,.42)] transition-[width,opacity,transform] duration-300 ease-in-out lg:flex ${modoAulaExpandida ? "pointer-events-none w-0 -translate-x-4 border-r-0 opacity-0 xl:w-0" : "w-64 xl:w-72"}`}>
-          <div className="border-b border-white/10 bg-gradient-to-br from-[#293B4A] to-[#182838] px-6 py-7 xl:px-7">
+          <div className="border-b border-white/10 bg-gradient-to-br from-[#293B4A] to-[#182838] px-5 py-5 xl:px-6">
             <p className="truncate font-display text-[23px] font-semibold not-italic leading-tight tracking-[-0.025em] text-[#D2B77F]" title={tallerVisible || "AURUM LAB"}>
               {tallerVisible || "AURUM LAB"}
             </p>
@@ -446,7 +446,7 @@ export function AppShell({
 
           <div className="relative min-h-0 flex-1">
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-10 bg-gradient-to-t from-[#182838] via-[#182838]/90 to-transparent" aria-hidden="true" />
-            <nav className="scrollbar-hidden h-full space-y-1 overflow-y-auto px-4 pb-8">
+            <nav className="scrollbar-hidden h-full space-y-0.5 overflow-y-auto px-3 pb-4">
             {(["principal", "comercial", "produccion", "inventario", "aurum", "herramientas", "aprendizaje", "administracion"] as const).map((grupo) => {
               const items = visiblesOrdenadas.filter((s) => s.grupo === grupo);
               if (items.length === 0) return null;
@@ -461,13 +461,13 @@ export function AppShell({
                 administracion: "Administración",
               } as const;
               return (
-                <div key={grupo} className="pt-2 first:pt-0">
-                  <p className="px-4 pb-2 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#B8C2CC]">{nombres[grupo]}</p>
-                  <div className="space-y-1">
+                <div key={grupo} className="pt-1 first:pt-0">
+                  <p className="px-3 pb-1 pt-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#B8C2CC]">{nombres[grupo]}</p>
+                  <div className="space-y-0.5">
                     {items.map((s) => {
                       const Icon = s.icono;
                       const activo = pathname === s.to;
-                      const clases = `flex min-h-11 items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 xl:px-4 ${
+                      const clases = `flex min-h-9 items-center gap-2.5 rounded-lg border px-3 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 xl:px-3.5 ${
                         activo
                           ? "border-[#C5A36B]/45 bg-[#C5A36B]/15 text-[#F5E5C4] shadow-[inset_3px_0_0_0_#C5A36B]"
                           : "border-transparent text-[#E0E5E9] hover:border-white/10 hover:bg-white/[0.07] hover:text-white"
@@ -506,9 +506,9 @@ export function AppShell({
             </nav>
           </div>
 
-          <div className="shrink-0 border-t border-white/10 bg-[#142331] p-6">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="grid size-8 shrink-0 place-items-center rounded-full border border-[#C5A36B]/35 bg-[#C5A36B]/10 font-display italic text-[#E8CC9A]">
+          <div className="shrink-0 border-t border-white/10 bg-[#142331] px-4 py-3">
+            <div className="mb-3 flex items-center gap-2.5">
+              <div className="grid size-7 shrink-0 place-items-center rounded-full border border-[#C5A36B]/35 bg-[#C5A36B]/10 font-display italic text-sm text-[#E8CC9A]">
                 {inicial}
               </div>
               <div className="min-w-0">
@@ -522,7 +522,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => void cerrarSesion()}
-              className="w-full rounded-lg border border-white/15 bg-white/[0.03] py-2 text-[10px] uppercase tracking-wider text-[#E0E5E9] transition-colors hover:border-[#C5A36B]/45 hover:bg-white/[0.07] hover:text-white"
+              className="w-full rounded-lg border border-white/15 bg-white/[0.03] py-1.5 text-[9px] uppercase tracking-wider text-[#E0E5E9] transition-colors hover:border-[#C5A36B]/45 hover:bg-white/[0.07] hover:text-white"
             >
               Cerrar sesión
             </button>
