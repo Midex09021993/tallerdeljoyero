@@ -246,7 +246,7 @@ export function SuscripcionPlan() {
           { etiqueta: "Operaciones comerciales al mes", actual: formatoLimite(cuotaActual?.operaciones_comerciales_mes), nuevo: formatoLimite(cuotaSiguiente?.operaciones_comerciales_mes), actualNum: cuotaActual?.operaciones_comerciales_mes, nuevoNum: cuotaSiguiente?.operaciones_comerciales_mes },
           { etiqueta: "Carpetas en Mi Nube", actual: formatoLimite(cuotaActual?.carpetas_mi_nube_max), nuevo: formatoLimite(cuotaSiguiente?.carpetas_mi_nube_max), actualNum: cuotaActual?.carpetas_mi_nube_max, nuevoNum: cuotaSiguiente?.carpetas_mi_nube_max },
           { etiqueta: "Almacenamiento de Mi Nube", actual: formatoAlmacenamiento(cuotaActual?.almacenamiento_mib), nuevo: formatoAlmacenamiento(cuotaSiguiente?.almacenamiento_mib), actualNum: cuotaActual?.almacenamiento_mib, nuevoNum: cuotaSiguiente?.almacenamiento_mib },
-          { etiqueta: "Usos de AURUM RENDER al mes", actual: formatoLimite(cuotaActual?.usos_render_mes), nuevo: formatoLimite(cuotaSiguiente?.usos_render_mes), actualNum: cuotaActual?.usos_render_mes, nuevoNum: cuotaSiguiente?.usos_render_mes },
+          { etiqueta: "AURUM RENDER", actual: "Ilimitado", nuevo: "Ilimitado", actualNum: -1, nuevoNum: -1 },
         ];
         const ahorroAnual = siguientePlan ? siguientePlan.mensual.usd * 12 - siguientePlan.anual.usd : 0;
         const textoAumento = (actual: number | undefined, nuevo: number | undefined) => {
@@ -294,27 +294,29 @@ export function SuscripcionPlan() {
                 </div>
                 <span className="rounded-full border border-[#d8c58f] bg-[#fbf7ee] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#8a6a25]">Comparativa de beneficios</span>
               </div>
-              <div className="overflow-hidden rounded-xl border border-[#e6dfd2]">
-                <div className="grid grid-cols-[minmax(0,1fr)_minmax(88px,0.72fr)_minmax(108px,0.9fr)] items-center bg-[#f8f6f0] px-3 py-3 sm:px-5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#77736b]">Capacidad</span>
-                  <span className="text-right text-[10px] font-semibold text-[#77736b]">{obtenerPlanComercial(planActualId)?.nombre ?? "Actual"}</span>
-                  <span className="ml-2 rounded-lg bg-[#9a741f] px-2 py-2 text-right text-[10px] font-bold text-white">{siguientePlan.nombre}</span>
-                </div>
-                <div className="divide-y divide-[#eee9df]">
-                  {filasComparativa.map((item) => {
-                    const aumento = textoAumento(item.actualNum, item.nuevoNum);
-                    return (
-                      <div key={item.etiqueta} className="grid grid-cols-[minmax(0,1fr)_minmax(88px,0.72fr)_minmax(108px,0.9fr)] items-center px-3 py-3.5 transition-colors hover:bg-[#fdfbf7] sm:px-5">
-                        <span className="pr-2 text-xs font-semibold leading-snug text-[#514d45]">{item.etiqueta}</span>
-                        <span className="text-right text-sm font-medium tabular-nums text-[#89847a]">{item.actual}</span>
-                        <span className="ml-2 flex flex-wrap items-center justify-end gap-1.5">
-                          <strong className="text-base font-extrabold tabular-nums text-[#946b18]">{item.nuevo}</strong>
-                          {aumento && <span className="rounded-full bg-[#edf4eb] px-2 py-0.5 text-[9px] font-bold text-[#47734a]">{aumento}</span>}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+              <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4">
+                {[
+                  { nombre: obtenerPlanComercial(planActualId)?.nombre ?? "Plan actual", valor: "actual" as const, destacado: false },
+                  { nombre: siguientePlan.nombre, valor: "nuevo" as const, destacado: true },
+                ].map((planColumna) => (
+                  <section key={planColumna.valor} className={planColumna.destacado ? "overflow-hidden rounded-xl border-2 border-[#c5a45b] bg-gradient-to-b from-[#fffdf7] to-[#fbf7ee] shadow-[0_8px_24px_rgba(154,116,31,0.10)]" : "overflow-hidden rounded-xl border border-[#e6dfd2] bg-white"}>
+                    <div className={planColumna.destacado ? "border-b border-[#e6d8b5] bg-[#f5edda] px-4 py-3" : "border-b border-[#eee9df] bg-[#f8f6f0] px-4 py-3"}>
+                      <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8a6a25]">{planColumna.destacado ? "Tu próximo nivel" : "Tu nivel actual"}</p>
+                      <h5 className="mt-1 text-lg font-extrabold text-[#25231f]">{planColumna.nombre}</h5>
+                    </div>
+                    <div className="divide-y divide-[#eee9df] px-4">
+                      {filasComparativa.map((item) => (
+                        <div key={item.etiqueta} className="flex min-h-[57px] items-center justify-between gap-3 py-3">
+                          <span className="min-w-0 text-xs font-medium leading-snug text-[#66645e]">{item.etiqueta}</span>
+                          <span className={planColumna.destacado ? "shrink-0 text-right text-sm font-extrabold tabular-nums text-[#946b18]" : "shrink-0 text-right text-sm font-bold tabular-nums text-[#514d45]"}>
+                            {item[planColumna.valor]}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    {planColumna.destacado && <div className="border-t border-[#e6d8b5] bg-[#fbf7ee] px-4 py-2.5 text-[10px] font-semibold text-[#8a6a25]">Más capacidad para impulsar tu joyería.</div>}
+                  </section>
+                ))}
               </div>
               <div className="mt-3 flex items-start gap-3 rounded-xl border border-[#e8e2d7] bg-[#fbfaf7] px-3 py-3 sm:px-4">
                 <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#eee8da] text-[#8a6a25]">
