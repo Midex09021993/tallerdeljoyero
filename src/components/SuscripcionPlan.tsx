@@ -24,6 +24,7 @@ export function SuscripcionPlan() {
   const [periodo, setPeriodo] = useState<"mensual" | "anual">("mensual");
   const [metodo, setMetodo] = useState<"paddle" | "paypal" | "yape">("paypal");
   const [precioPayPal, setPrecioPayPal] = useState<string | null>(null);
+  const [planObjetivoId, setPlanObjetivoId] = useState<string | null>(null);
   const [pagoReciente, setPagoReciente] = useState(false);
   const envClientId = getPayPalClientId();
   const configPayPalFn = useServerFn(obtenerConfigPayPal);
@@ -197,7 +198,7 @@ export function SuscripcionPlan() {
           <p className="text-[11px] font-bold uppercase tracking-wide text-[#77736b]">Periodo de pago</p>
           <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
             {(["mensual", "anual"] as const).map((op) => (
-              <button key={op} type="button" onClick={() => { setPeriodo(op); setPrecioPayPal(null); }} aria-pressed={periodo === op}
+              <button key={op} type="button" onClick={() => { setPeriodo(op); setPrecioPayPal(null); setPlanObjetivoId(null); }} aria-pressed={periodo === op}
                 className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (periodo === op ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
                 {op === "mensual" ? "Mensual" : "Anual · 25 % menos"}
               </button>
@@ -208,11 +209,11 @@ export function SuscripcionPlan() {
           <div className="flex w-full flex-col gap-2 sm:w-auto">
             <p className="text-[11px] font-bold uppercase tracking-wide text-[#77736b]">Forma de pago</p>
             <div className="flex w-fit flex-wrap gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Forma de pago">
-            <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); }}
+            <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); setPlanObjetivoId(null); }}
               className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "paypal" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
               PayPal
             </button>
-            <button type="button" aria-pressed={metodo === "yape"} onClick={() => { setMetodo("yape"); setPrecioPayPal(null); }}
+            <button type="button" aria-pressed={metodo === "yape"} onClick={() => { setMetodo("yape"); setPrecioPayPal(null); setPlanObjetivoId(null); }}
               className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "yape" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
               Yape · Perú
             </button>
@@ -232,7 +233,9 @@ export function SuscripcionPlan() {
         const planActualId = (vigente ? planDesdeProducto(fila?.product_id) : null)
           ?? comparativa.data?.planMetadata
           ?? "emprendedor";
-        const siguientePlan = PLANES_DE_PAGO.find((plan) => rangoPlan(plan.planId) > rangoPlan(planActualId));
+        const siguientePlan = (planObjetivoId
+          ? PLANES_DE_PAGO.find((plan) => plan.planId === planObjetivoId && rangoPlan(plan.planId) > rangoPlan(planActualId))
+          : null) ?? PLANES_DE_PAGO.find((plan) => rangoPlan(plan.planId) > rangoPlan(planActualId));
         const planProfesional = PLANES_DE_PAGO.find((plan) => plan.planId === "profesional" && rangoPlan(plan.planId) > rangoPlan(planActualId));
         const cuotaActual = comparativa.data?.cuotas.find((cuota) => cuota.plan_id === planActualId);
         const cuotaSiguiente = siguientePlan
@@ -354,7 +357,8 @@ export function SuscripcionPlan() {
                           cambiar.mutate(planProfesional[periodo].priceId);
                         }
                       } else {
-                        setPrecioPayPal(planProfesional[periodo].priceId);
+                        setPlanObjetivoId(planProfesional.planId);
+                        setPrecioPayPal(null);
                       }
                     }}
                     className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[#b99a50] bg-white px-4 py-2 text-xs font-bold text-[#80601b] transition hover:bg-[#f6f0e2] disabled:cursor-not-allowed disabled:opacity-50"
