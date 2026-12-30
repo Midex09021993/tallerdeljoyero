@@ -112,10 +112,12 @@ begin
     v_estado := 'requiere_plan_taller';
   elsif v_premio is not null then
     v_estado := v_premio ->> 'estado';
+  elsif v_total >= 3 then
+    -- Se conserva el derecho si los tres registros se completaron en plazo,
+    -- aunque la revisión/solicitud administrativa ocurra después del cierre.
+    v_estado := 'listo_para_solicitar';
   elsif now() >= v_fin then
     v_estado := 'campana_cerrada';
-  elsif v_total >= 3 then
-    v_estado := 'listo_para_solicitar';
   else
     v_estado := 'en_progreso';
   end if;
