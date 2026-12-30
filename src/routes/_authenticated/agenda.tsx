@@ -300,7 +300,9 @@ function AgendaPage() {
   const solicitudesFiltradas = useMemo(() => {
     const termino = busquedaSolicitudes.trim().toLocaleLowerCase("es");
     return (solicitudesDemo.data ?? []).filter((d) => {
-      const coincideEstado = estadoSolicitudes === "todas" || d.estado === estadoSolicitudes;
+      const coincideEstado = estadoSolicitudes === "todas"
+        ? d.estado !== "atendida" && d.estado !== "no_atendida"
+        : d.estado === estadoSolicitudes;
       const coincideTexto = !termino || [d.nombre, d.telefono, d.interes]
         .some((valor) => valor.toLocaleLowerCase("es").includes(termino));
       return coincideEstado && coincideTexto;
@@ -362,7 +364,7 @@ function AgendaPage() {
             </div>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input value={busquedaSolicitudes} onChange={(e)=>{setBusquedaSolicitudes(e.target.value);setPaginaSolicitudes(1);}} placeholder="Buscar nombre, teléfono o interés…" className="w-full rounded-lg border bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-gold"/></div>
-              <select value={estadoSolicitudes} onChange={(e)=>{setEstadoSolicitudes(e.target.value as typeof estadoSolicitudes);setPaginaSolicitudes(1);}} className="rounded-lg border bg-background px-3 py-2.5 text-sm"><option value="todas">Todos los estados</option><option value="pendiente">Pendientes</option><option value="contactado">Contactados</option><option value="demo_agendada">Demo coordinada</option><option value="atendida">Atendidas</option><option value="no_atendida">No atendidas</option><option value="sin_respuesta">Sin respuesta</option><option value="cerrado">Archivadas</option></select>
+              <select value={estadoSolicitudes} onChange={(e)=>{setEstadoSolicitudes(e.target.value as typeof estadoSolicitudes);setPaginaSolicitudes(1);}} className="rounded-lg border bg-background px-3 py-2.5 text-sm"><option value="todas">En seguimiento</option><option value="pendiente">Pendientes</option><option value="contactado">Contactados</option><option value="demo_agendada">Demo coordinada</option><option value="atendida">Atendidas</option><option value="no_atendida">No atendidas</option><option value="sin_respuesta">Sin respuesta</option><option value="cerrado">Archivadas</option></select>
             </div>
             {solicitudesDemo.isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Cargando solicitudes…</p> : null}
             {solicitudesDemo.isError ? <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">No se pudieron cargar las solicitudes. Verifica la función SQL agenda_listar_solicitudes_demo.</p> : null}
