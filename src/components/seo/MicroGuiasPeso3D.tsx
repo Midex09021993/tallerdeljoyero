@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Calculator } from "lucide-react";
 
 export const microGuiasPeso3D = {
   "calcular-peso-anillo-oro-antes-fundir": {
-    title: "Cómo calcular el peso de un anillo de oro antes de fundirlo",
+    title: "Calcular el peso de un anillo de oro antes de fundir",
     description: "Estima el peso de un anillo CAD antes de fabricarlo: volumen del modelo, densidad de la aleación, unidades y margen de proceso.",
     intro: "Antes de fundir un anillo, el modelo CAD permite obtener una estimación de masa que ayuda a planificar material, costo y tamaño de la carga. El resultado depende del volumen real del modelo y de la densidad de la aleación seleccionada.",
     formula: "Masa teórica (g) = volumen (cm³) × densidad (g/cm³)",
@@ -13,7 +13,7 @@ export const microGuiasPeso3D = {
     faqs: [["¿El CAD me da el peso exacto?", "Puede estimarlo con precisión si la geometría, unidades y densidad son correctas; no incluye variaciones de fabricación ni acabados."],["¿Debo incluir el árbol de colada?", "No dentro del peso de la pieza. Calcula la pieza y el sistema de colada por separado para planificar la carga."],["¿Sirve para oro 18K?", "Sí, siempre que uses una densidad de referencia adecuada para la aleación 18K específica; los colores y composiciones pueden variar."]]
   },
   "calcular-peso-oro-archivo-stl": {
-    title: "Cómo calcular el peso de oro desde un archivo STL",
+    title: "Calcular el peso del oro desde un archivo STL 3D",
     description: "Aprende a estimar el peso de una joya STL usando volumen, escala, densidad de metal y revisión de la malla antes de fabricar.",
     intro: "Un archivo STL describe una superficie triangulada; no contiene por sí mismo el peso del oro. Para estimarlo hay que comprobar escala y cierre de malla, obtener un volumen válido y aplicar la densidad de la aleación.",
     formula: "Peso (g) = volumen STL (cm³) × densidad del metal (g/cm³)",
@@ -23,7 +23,7 @@ export const microGuiasPeso3D = {
     faqs: [["¿El STL incluye el peso?", "No normalmente. Incluye la geometría triangulada; el peso se estima con volumen y densidad."],["¿Un STL abierto permite calcular volumen?", "Algunas aplicaciones intentan reparar o aproximar la malla, pero una superficie abierta puede producir un volumen incorrecto. Repara y valida antes de confiar en el resultado."],["¿Puedo usar cualquier densidad de oro 18K?", "Usa una densidad representativa de la composición que fabricarás. Oro amarillo, rosa y blanco pueden tener distintas composiciones y densidades."]]
   },
   "calcular-peso-joya-volumen": {
-    title: "Cómo calcular el peso de una joya según su volumen",
+    title: "Calcular el peso de una joya según su volumen 3D",
     description: "Convierte el volumen de un modelo de joyería a gramos usando densidad. Fórmula, conversión de unidades y ejemplo práctico.",
     intro: "Si conoces el volumen de una pieza, puedes estimar su masa mediante la densidad del material. Es una relación física sencilla, pero exige mantener las unidades consistentes y utilizar una densidad apropiada.",
     formula: "Masa (g) = volumen (cm³) × densidad (g/cm³)",
@@ -33,7 +33,7 @@ export const microGuiasPeso3D = {
     faqs: [["¿Cómo convierto mm³ a cm³?", "Divide los milímetros cúbicos entre 1000. Por ejemplo, 1250 mm³ = 1,25 cm³."],["¿Puedo calcular gramos directamente desde mm³?", "Sí, si conviertes las unidades o usas una densidad expresada compatible con mm³. Evita mezclar unidades."],["¿La densidad es igual para todos los metales?", "No. Cada metal y aleación tiene su densidad característica; selecciona el valor correcto."]]
   },
   "cuanto-oro-necesito-fabricar-joya": {
-    title: "Cuánto oro necesitas para fabricar una joya",
+    title: "Cuánto oro necesitas para fabricar tu próxima joya",
     description: "Calcula el metal necesario para una joya CAD y separa el peso de la pieza, árbol de colada y margen de fabricación.",
     intro: "Para planificar una fabricación conviene distinguir tres cantidades: el peso estimado de la pieza terminada, el metal que forma el sistema de colada y el material adicional que el proceso requiere. La suma se planifica con datos del taller, no con un porcentaje universal.",
     formula: "Carga estimada = peso de pieza + sistema de colada + margen definido por el proceso",
@@ -43,7 +43,7 @@ export const microGuiasPeso3D = {
     faqs: [["¿El peso CAD es todo el oro que debo preparar?", "No. Es una estimación de la pieza. Debes planificar por separado el árbol y la carga del proceso."],["¿Puedo sumar un porcentaje fijo?", "Solo si ese porcentaje está validado para tu proceso. Evita usar una cifra genérica como regla universal."],["¿La liga cambia el cálculo?", "Sí, si calculas una carga de una ley diferente. Primero determina la masa total y después calcula la composición necesaria según la ley objetivo."]]
   },
   "estimar-peso-oro-impresion-resina": {
-    title: "Cómo estimar el peso del oro desde una impresión de resina",
+    title: "Estimar el peso del oro desde una impresión de resina",
     description: "Usa el peso de una impresión de resina como referencia para estimar el volumen y el peso de metal, con advertencias sobre densidad y diferencias de material.",
     intro: "El peso de una impresión de resina puede servir como referencia aproximada si conoces la densidad de la resina y la pieza impresa corresponde a la misma geometría que se fundirá. No es una conversión directa de gramos de resina a gramos de oro.",
     formula: "Volumen aproximado (cm³) = masa de resina (g) ÷ densidad de resina (g/cm³); metal (g) ≈ volumen × densidad del metal",
