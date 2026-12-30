@@ -18,7 +18,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { useSesion, useSincronizarSesion } from "@/lib/auth";
 import { registrarServiceWorker } from "@/lib/pwa-push";
-import type { CatalogDomain } from "@/lib/catalogo-dominios";
+import { catalogUrl, type CatalogDomain } from "@/lib/catalogo-dominios";
 
 const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton").then((module) => ({ default: module.AuriPublicoBoton })));
 
@@ -76,7 +76,10 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient; catalogDomain: CatalogDomain | null }>()({
-  head: ({ match }) => ({
+  head: ({ match, matches }) => ({
+    links: [
+      { rel: "canonical", href: catalogUrl(matches[matches.length - 1]?.pathname ?? "/", match.context.catalogDomain) },
+    ],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
