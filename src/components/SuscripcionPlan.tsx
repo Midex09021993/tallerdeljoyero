@@ -181,23 +181,14 @@ export function SuscripcionPlan() {
         </div>
         {!gestionable && (
           <div className="flex w-fit flex-wrap gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Medio de pago">
-            {periodo === "mensual" ? (
-              <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); }}
-                className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "paypal" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
-                PayPal
-              </button>
-            ) : (
-              <>
-                <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); }}
-                  className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "paypal" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
-                  PayPal
-                </button>
-                <button type="button" aria-pressed={metodo === "yape"} onClick={() => { setMetodo("yape"); setPrecioPayPal(null); }}
-                  className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "yape" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
-                  Yape · Perú
-                </button>
-              </>
-            )}
+            <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); }}
+              className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "paypal" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
+              PayPal
+            </button>
+            <button type="button" aria-pressed={metodo === "yape"} onClick={() => { setMetodo("yape"); setPrecioPayPal(null); }}
+              className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "yape" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
+              Yape · Perú
+            </button>
             <button type="button" disabled aria-disabled="true" title="Pago con tarjeta temporalmente no disponible"
               className="cursor-not-allowed rounded-lg px-3 py-2 text-xs font-bold text-[#99958c] opacity-60">
               Tarjeta / Paddle · Próximamente
@@ -254,20 +245,20 @@ export function SuscripcionPlan() {
           />
         </div>
       )}
-      {!gestionable && periodo === "anual" && metodo === "yape" && precioPayPal && planSeleccionadoPayPal && (
+      {!gestionable && metodo === "yape" && precioPayPal && planSeleccionadoPayPal && (
         <div className="mt-4 grid gap-4 rounded-xl border border-[#d6b56d] bg-white p-4 sm:grid-cols-[minmax(0,1fr)_220px] sm:items-center">
           <div>
-            <p className="text-sm font-bold text-[#25231f]">Pago anual con Yape · Solo Perú</p>
-            <p className="mt-1 text-sm text-[#514d45]">Plan {planSeleccionadoPayPal.nombre}: <strong>US$ {planSeleccionadoPayPal.anual.usd} al año</strong>.</p>
+            <p className="text-sm font-bold text-[#25231f]">Pago {periodo === "mensual" ? "mensual" : "anual"} con Yape · Solo Perú</p>
+            <p className="mt-1 text-sm text-[#514d45]">Plan {planSeleccionadoPayPal.nombre}: <strong>US$ {planSeleccionadoPayPal[periodo].usd} {periodo === "mensual" ? "al mes" : "al año"}</strong>.</p>
             <p className="mt-2 text-xs leading-relaxed text-[#66645e]">Escanea el QR y realiza el pago. Después, envía el comprobante por WhatsApp. El equipo de AURUM LAB verificará el pago y activará tu plan manualmente. No se realizará ningún cobro automático.</p>
-            <a href={`https://wa.me/51945579010?text=${encodeURIComponent(`Hola, realicé el pago anual de AURUM LAB mediante Yape para el plan ${planSeleccionadoPayPal.nombre} (US$ ${planSeleccionadoPayPal.anual.usd}). Adjunto mi comprobante para verificación.`)}`} target="_blank" rel="noreferrer"
+            <a href={`https://wa.me/51945579010?text=${encodeURIComponent(`Hola, realicé el pago ${periodo === "mensual" ? "mensual" : "anual"} de AURUM LAB mediante Yape para el plan ${planSeleccionadoPayPal.nombre} (US$ ${planSeleccionadoPayPal[periodo].usd}). Adjunto mi comprobante para verificación.`)}`} target="_blank" rel="noreferrer"
               className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg bg-[#168b59] px-4 py-2 text-xs font-bold text-white transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#168b59]">
               Enviar comprobante por WhatsApp
             </a>
             <p className="mt-2 text-[11px] text-[#77736b]">WhatsApp: +51 945 579 010 · Titular Yape: Miguel Ángel Delgado Vergara</p>
           </div>
           <div className="mx-auto w-full max-w-[220px] rounded-xl border border-[#e5dfd2] bg-white p-2">
-            <img src="/yape-aurum-lab.svg" alt="Código QR de Yape para pagar la suscripción anual de AURUM LAB" className="block h-auto w-full" />
+            <img src="/yape-aurum-lab.svg" alt="Código QR de Yape para pagar la suscripción de AURUM LAB" className="block h-auto w-full" />
             <p className="mt-1 text-center text-[11px] font-semibold text-[#514d45]">Escanea con Yape</p>
           </div>
         </div>
