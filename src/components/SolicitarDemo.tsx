@@ -27,7 +27,7 @@ export function SolicitarDemo({ className = "", origen = "homepage", id = "solic
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("interes") !== "curso") return;
-    setForm((actual) => ({ ...actual, interes: intereses[1] }));
+    setForm((actual) => ({ ...actual, interes: intereses[3] }));
     params.delete("interes");
     const query = params.toString();
     window.history.replaceState(window.history.state, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
