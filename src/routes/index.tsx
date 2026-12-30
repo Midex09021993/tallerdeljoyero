@@ -192,7 +192,7 @@ function PlanesPublicos() {
                   <p className="relative mt-1 text-[11px] font-semibold leading-4">Aprovecha la promoción para conectar tu catálogo con tu identidad web.</p>
                   <div className="relative mt-3 rounded-xl border border-[#9f7b1e]/30 bg-white/55 p-2.5">
                     <p className="text-[10px] font-extrabold uppercase leading-4">Hasta el 31 de enero de 2027 o hasta agotar los 10 dominios disponibles.</p>
-                    <p className="mt-1 text-[9px] leading-4">Lo que ocurra primero. El registro y la renovación anual se pagan por separado.</p>
+                    <p className="mt-1 text-[9px] leading-4">El dominio se paga por separado y el registro cubre 1 año. La renovación anual también se paga por separado.</p>
                   </div>
                 </div>
               )}
