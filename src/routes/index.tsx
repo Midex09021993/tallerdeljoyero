@@ -9,7 +9,7 @@ import { ComunidadHispanoamerica } from "@/components/comunidad/ComunidadHispano
 // Decoración navideña: estrellas sutiles en los márgenes, sin cubrir el contenido.
 const EstrellasNavidad = lazy(() => import("@/components/EstrellasNavidad").then((m) => ({ default: m.EstrellasNavidad })));
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
-import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles, FolderOpen } from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, Check, Cloud, Facebook, Youtube, Gem, Menu, MonitorSmartphone, Layers3, ChartNoAxesCombined, Camera, X, Info, ChevronDown, UsersRound, GraduationCap, Send, Globe, Code2, RefreshCw, Sparkles, FolderOpen } from "lucide-react";
 import heroColgante from "@/assets/diseno-colgante.jpg";
 import catalogoShowcase from "@/assets/Collage de joyería premium en tonos dorados-1.webp";
 import { LingotesKilataje } from "@/components/LingotesKilataje";
