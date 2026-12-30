@@ -16,7 +16,7 @@ function SuscripcionPage() {
   return (
     <AppShell titulo="Plan y consumo" ocultarEncabezado>
       <div className="mx-auto w-full max-w-6xl pb-8">
-        <ResumenPlanComercial expandidoInicial />
+        <ResumenPlanComercial />
       </div>
     </AppShell>
   );
