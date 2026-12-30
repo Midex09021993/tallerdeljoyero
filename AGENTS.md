@@ -32,4 +32,4 @@
 
 ## Pagos
 
-- Suscripciones con Lovable Payments: catálogo y reglas puras en `src/lib/suscripcion-planes.ts`, servidor en `src/lib/paddle.server.ts` y `src/lib/payments.functions.ts`, avisos del proveedor en `src/routes/api/public/payments/webhook.ts` (firma verificada). Solo el webhook cambia `plan_comercial` del taller, tras comprobar que el usuario pertenece a él. Why: el navegador nunca decide el plan.
+- Suscripciones con Paddle y PayPal: catálogo y reglas puras en `src/lib/suscripcion-planes.ts`, sincronización verificada del taller en `src/lib/suscripcion-sync.server.ts`, servidores en `src/lib/paddle.server.ts` / `src/lib/paypal.server.ts`, funciones en `src/lib/payments.functions.ts` / `src/lib/paypal.functions.ts` y webhooks firmados en `src/routes/api/public/payments/webhook.ts` y `src/routes/api/public/paypal/webhook.ts`. Solo el servidor (tras verificar firma o consultar al proveedor) cambia `plan_comercial` del taller y verifica pertenencia del usuario. Why: el navegador nunca decide el plan.

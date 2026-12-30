@@ -76,6 +76,7 @@ import { Route as AuthenticatedOperarioRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedPedidosRouteImport } from './routes/_authenticated/pedidos'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedPizarraRouteImport } from './routes/_authenticated/pizarra'
+import { Route as AuthenticatedProgresoRouteImport } from './routes/_authenticated/progreso'
 import { Route as AuthenticatedServiciosExternosRouteImport } from './routes/_authenticated/servicios-externos'
 import { Route as AuthenticatedTallerRouteImport } from './routes/_authenticated/taller'
 import { Route as AuthenticatedTiendaAdminRouteImport } from './routes/_authenticated/tienda-admin'
@@ -106,6 +107,7 @@ import { Route as AuthenticatedTrabajosIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedVentasIdRouteImport } from './routes/_authenticated/ventas.$id'
 import { Route as CCodigoPdfRouteImport } from './routes/c/$codigo/pdf'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicPaypalWebhookRouteImport } from './routes/api/public/paypal/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -460,6 +462,11 @@ const AuthenticatedPizarraRoute = AuthenticatedPizarraRouteImport.update({
   path: '/pizarra',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProgresoRoute = AuthenticatedProgresoRouteImport.update({
+  id: '/progreso',
+  path: '/progreso',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedServiciosExternosRoute =
   AuthenticatedServiciosExternosRouteImport.update({
     id: '/servicios-externos',
@@ -623,6 +630,11 @@ const ApiPublicPaymentsWebhookRoute =
     path: '/api/public/payments/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPaypalWebhookRoute = ApiPublicPaypalWebhookRouteImport.update({
+  id: '/api/public/paypal/webhook',
+  path: '/api/public/paypal/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -706,6 +718,7 @@ export interface FileRoutesByFullPath {
   '/pedidos': typeof AuthenticatedPedidosRouteWithChildren
   '/perfil': typeof AuthenticatedPerfilRoute
   '/pizarra': typeof AuthenticatedPizarraRoute
+  '/progreso': typeof AuthenticatedProgresoRoute
   '/servicios-externos': typeof AuthenticatedServiciosExternosRoute
   '/taller': typeof AuthenticatedTallerRoute
   '/tienda-admin': typeof AuthenticatedTiendaAdminRoute
@@ -737,6 +750,7 @@ export interface FileRoutesByFullPath {
   '/cotizaciones/': typeof AuthenticatedCotizacionesIndexRoute
   '/pedidos/': typeof AuthenticatedPedidosIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/paypal/webhook': typeof ApiPublicPaypalWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -804,6 +818,7 @@ export interface FileRoutesByTo {
   '/operario': typeof AuthenticatedOperarioRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/pizarra': typeof AuthenticatedPizarraRoute
+  '/progreso': typeof AuthenticatedProgresoRoute
   '/servicios-externos': typeof AuthenticatedServiciosExternosRoute
   '/taller': typeof AuthenticatedTallerRoute
   '/tienda-admin': typeof AuthenticatedTiendaAdminRoute
@@ -835,6 +850,7 @@ export interface FileRoutesByTo {
   '/cotizaciones': typeof AuthenticatedCotizacionesIndexRoute
   '/pedidos': typeof AuthenticatedPedidosIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/paypal/webhook': typeof ApiPublicPaypalWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -907,6 +923,7 @@ export interface FileRoutesById {
   '/_authenticated/pedidos': typeof AuthenticatedPedidosRouteWithChildren
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/pizarra': typeof AuthenticatedPizarraRoute
+  '/_authenticated/progreso': typeof AuthenticatedProgresoRoute
   '/_authenticated/servicios-externos': typeof AuthenticatedServiciosExternosRoute
   '/_authenticated/taller': typeof AuthenticatedTallerRoute
   '/_authenticated/tienda-admin': typeof AuthenticatedTiendaAdminRoute
@@ -938,6 +955,7 @@ export interface FileRoutesById {
   '/_authenticated/cotizaciones/': typeof AuthenticatedCotizacionesIndexRoute
   '/_authenticated/pedidos/': typeof AuthenticatedPedidosIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/paypal/webhook': typeof ApiPublicPaypalWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1010,6 +1028,7 @@ export interface FileRouteTypes {
     | '/pedidos'
     | '/perfil'
     | '/pizarra'
+    | '/progreso'
     | '/servicios-externos'
     | '/taller'
     | '/tienda-admin'
@@ -1041,6 +1060,7 @@ export interface FileRouteTypes {
     | '/cotizaciones/'
     | '/pedidos/'
     | '/api/public/payments/webhook'
+    | '/api/public/paypal/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -1108,6 +1128,7 @@ export interface FileRouteTypes {
     | '/operario'
     | '/perfil'
     | '/pizarra'
+    | '/progreso'
     | '/servicios-externos'
     | '/taller'
     | '/tienda-admin'
@@ -1139,6 +1160,7 @@ export interface FileRouteTypes {
     | '/cotizaciones'
     | '/pedidos'
     | '/api/public/payments/webhook'
+    | '/api/public/paypal/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -1210,6 +1232,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pedidos'
     | '/_authenticated/perfil'
     | '/_authenticated/pizarra'
+    | '/_authenticated/progreso'
     | '/_authenticated/servicios-externos'
     | '/_authenticated/taller'
     | '/_authenticated/tienda-admin'
@@ -1241,6 +1264,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cotizaciones/'
     | '/_authenticated/pedidos/'
     | '/api/public/payments/webhook'
+    | '/api/public/paypal/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -1288,6 +1312,7 @@ export interface RootRouteChildren {
   TransferIndexRoute: typeof TransferIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
+  ApiPublicPaypalWebhookRoute: typeof ApiPublicPaypalWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -1764,6 +1789,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPizarraRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/progreso': {
+      id: '/_authenticated/progreso'
+      path: '/progreso'
+      fullPath: '/progreso'
+      preLoaderRoute: typeof AuthenticatedProgresoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/servicios-externos': {
       id: '/_authenticated/servicios-externos'
       path: '/servicios-externos'
@@ -1974,6 +2006,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/paypal/webhook': {
+      id: '/api/public/paypal/webhook'
+      path: '/api/public/paypal/webhook'
+      fullPath: '/api/public/paypal/webhook'
+      preLoaderRoute: typeof ApiPublicPaypalWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -2075,6 +2114,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPedidosRoute: typeof AuthenticatedPedidosRouteWithChildren
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedPizarraRoute: typeof AuthenticatedPizarraRoute
+  AuthenticatedProgresoRoute: typeof AuthenticatedProgresoRoute
   AuthenticatedServiciosExternosRoute: typeof AuthenticatedServiciosExternosRoute
   AuthenticatedTallerRoute: typeof AuthenticatedTallerRoute
   AuthenticatedTiendaAdminRoute: typeof AuthenticatedTiendaAdminRoute
@@ -2122,6 +2162,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPedidosRoute: AuthenticatedPedidosRouteWithChildren,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedPizarraRoute: AuthenticatedPizarraRoute,
+  AuthenticatedProgresoRoute: AuthenticatedProgresoRoute,
   AuthenticatedServiciosExternosRoute: AuthenticatedServiciosExternosRoute,
   AuthenticatedTallerRoute: AuthenticatedTallerRoute,
   AuthenticatedTiendaAdminRoute: AuthenticatedTiendaAdminRoute,
@@ -2227,6 +2268,7 @@ const rootRouteChildren: RootRouteChildren = {
   TransferIndexRoute: TransferIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
+  ApiPublicPaypalWebhookRoute: ApiPublicPaypalWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

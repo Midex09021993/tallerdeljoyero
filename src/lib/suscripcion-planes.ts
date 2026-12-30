@@ -24,6 +24,60 @@ export function planDesdePrecio(priceId: unknown): PlanComercialId | null {
   return PLANES_DE_PAGO.find((p) => p.mensual.priceId === priceId || p.anual.priceId === priceId)?.planId ?? null;
 }
 
+export type DetallePrecio = {
+  planId: PlanComercialId;
+  productId: string;
+  priceId: string;
+  nombre: string;
+  periodo: "mensual" | "anual";
+  usd: number;
+};
+
+export function detallePrecio(priceId: unknown): DetallePrecio | null {
+  for (const p of PLANES_DE_PAGO) {
+    if (p.mensual.priceId === priceId) {
+      return { planId: p.planId, productId: p.productId, priceId: p.mensual.priceId, nombre: p.nombre, periodo: "mensual", usd: p.mensual.usd };
+    }
+    if (p.anual.priceId === priceId) {
+      return { planId: p.planId, productId: p.productId, priceId: p.anual.priceId, nombre: p.nombre, periodo: "anual", usd: p.anual.usd };
+    }
+  }
+  return null;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Empaqueta userId, participanteId y priceId en <= 127 caracteres para `custom_id` de PayPal. */
+export function codificarCustomIdPayPal(userId: string, participanteId: string, priceId: string): string {
+  return `${userId}|${participanteId}|${priceId}`;
+}
+
+export function decodificarCustomIdPayPal(raw: unknown): { userId: string; participanteId: string; priceId: string } | null {
+  if (typeof raw !== "string") return null;
+  const partes = raw.split("|");
+  const [userId, participanteId, priceId] = partes;
+  if (partes.length !== 3 || !userId || !participanteId || !priceId) return null;
+  if (!UUID_RE.test(userId) || !UUID_RE.test(participanteId) || !PRECIOS_VALIDOS.includes(priceId)) return null;
+  return { userId, participanteId, priceId };
+}
+
+/** Convierte el estado de suscripción de PayPal al estado interno compartido con Paddle. */
+export function estadoDesdePayPal(status: unknown): "active" | "trialing" | "past_due" | "paused" | "canceled" {
+  switch (String(status ?? "").toUpperCase()) {
+    case "ACTIVE":
+      return "active";
+    case "APPROVAL_PENDING":
+    case "APPROVED":
+      return "trialing";
+    case "SUSPENDED":
+      return "past_due";
+    case "CANCELLED":
+    case "EXPIRED":
+    default:
+      return "canceled";
+  }
+}
+
 const ESTADOS_VIGENTES = ["active", "trialing", "past_due"];
 
 /**

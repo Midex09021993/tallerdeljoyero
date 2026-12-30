@@ -7,9 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/lib/auth";
 import { getPaddleEnvironment } from "@/lib/paddle";
 import { abrirPortalSuscripcion, cambiarPlanSuscripcion } from "@/lib/payments.functions";
+import { cambiarPlanPayPal, cancelarSuscripcionPayPal } from "@/lib/paypal.functions";
 import { PLANES_DE_PAGO, planDesdeProducto, rangoPlan, suscripcionVigente } from "@/lib/suscripcion-planes";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
+import { PayPalSubscriptionButton, getPayPalClientId } from "@/components/PayPalSubscriptionButton";
 
 const fecha = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Lima" }) : "";
@@ -20,8 +22,11 @@ export function SuscripcionPlan() {
   const userId = sesion?.user.id ?? null;
   const participanteId = sesion?.participante?.id ?? null;
   const [periodo, setPeriodo] = useState<"mensual" | "anual">("mensual");
+  const [metodo, setMetodo] = useState<"paddle" | "paypal">("paddle");
+  const [precioPayPal, setPrecioPayPal] = useState<string | null>(null);
   const [pagoReciente, setPagoReciente] = useState(false);
   const { openCheckout, loading: abriendoPago } = usePaddleCheckout();
+  const paypalDisponible = Boolean(getPayPalClientId());
 
   // Tras volver del pago, la confirmación puede tardar unos segundos en llegar.
   useEffect(() => {
@@ -38,7 +43,7 @@ export function SuscripcionPlan() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("subscriptions")
-        .select("product_id, price_id, status, current_period_end, cancel_at_period_end")
+        .select("paddle_subscription_id, provider, product_id, price_id, status, current_period_end, cancel_at_period_end")
         .eq("user_id", userId!)
         .eq("environment", getPaddleEnvironment())
         .order("created_at", { ascending: false })
@@ -53,6 +58,7 @@ export function SuscripcionPlan() {
   const vigente = suscripcionVigente(fila);
   const gestionable = vigente && fila?.status !== "canceled";
   const planSuscrito = vigente ? planDesdeProducto(fila?.product_id) : null;
+  const esPayPalActivo = gestionable && fila?.provider === "paypal";
 
   useEffect(() => {
     if (pagoReciente && vigente) {
@@ -89,6 +95,34 @@ export function SuscripcionPlan() {
     onError: () => toast.error("No se pudo cambiar el plan."),
   });
 
+  const cancelarPayPalFn = useServerFn(cancelarSuscripcionPayPal);
+  const cancelarPayPal = useMutation({
+    mutationFn: (subscriptionId: string) => cancelarPayPalFn({ data: { subscriptionId } }),
+    onSuccess: (r) => {
+      if (!r.ok) { toast.error(r.error); return; }
+      toast.success("Suscripción de PayPal cancelada. Conservarás tu plan hasta el fin del periodo ya pagado.");
+      refrescar();
+    },
+    onError: () => toast.error("No se pudo cancelar la suscripción de PayPal."),
+  });
+
+  const cambiarPayPalFn = useServerFn(cambiarPlanPayPal);
+  const cambiarPayPal = useMutation({
+    mutationFn: ({ priceId, subscriptionId }: { priceId: string; subscriptionId: string }) =>
+      cambiarPayPalFn({ data: { priceId, subscriptionId } }),
+    onSuccess: (r) => {
+      if (!r.ok) { toast.error(r.error); return; }
+      if (r.approveUrl) {
+        window.open(r.approveUrl, "_blank", "noopener");
+        toast.info("Confirma el cambio de plan en la ventana de PayPal que se abrió.");
+      } else {
+        toast.success("Cambio de plan enviado a PayPal.");
+      }
+      window.setTimeout(refrescar, 4000);
+    },
+    onError: () => toast.error("No se pudo cambiar el plan en PayPal."),
+  });
+
   if (!userId || !participanteId || !sesion?.esAdmin) return null;
 
   const suscribirse = async (priceId: string) => {
@@ -104,7 +138,10 @@ export function SuscripcionPlan() {
     }
   };
 
-  const ocupado = abriendoPago || cambiar.isPending;
+  const ocupado = abriendoPago || cambiar.isPending || cambiarPayPal.isPending || cancelarPayPal.isPending;
+  const planSeleccionadoPayPal = precioPayPal
+    ? PLANES_DE_PAGO.find((p) => p.mensual.priceId === precioPayPal || p.anual.priceId === precioPayPal) ?? null
+    : null;
 
   return (
     <div className="border-t border-[#e5dfd2] bg-[#fffdf8] px-4 py-4 sm:px-5">
@@ -117,24 +154,47 @@ export function SuscripcionPlan() {
               : !fila || !vigente ? "Aún no tienes una suscripción de pago. Precios en dólares (USD)."
               : fila.status === "past_due" ? "No pudimos cobrar tu última renovación. Actualiza tu medio de pago para conservar el plan."
               : fila.status === "canceled" || fila.cancel_at_period_end ? `Suscripción cancelada: conservas tu plan hasta el ${fecha(fila.current_period_end)}.`
-              : `Suscripción activa. Se renueva el ${fecha(fila.current_period_end)}.`}
+              : `Suscripción activa${esPayPalActivo ? " con PayPal" : ""}. ${fila.current_period_end ? `Se renueva el ${fecha(fila.current_period_end)}.` : "Renovación automática activa."}`}
           </p>
         </div>
-        {gestionable && (
+        {gestionable && !esPayPalActivo && (
           <button type="button" onClick={() => portal.mutate()} disabled={portal.isPending}
             className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#d6b56d] px-4 py-2 text-xs font-bold text-[#6f5216] transition hover:bg-[#f8efd9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] disabled:opacity-60">
             {portal.isPending && <Loader2 className="size-3.5 animate-spin" />}Administrar suscripción
           </button>
         )}
+        {esPayPalActivo && fila?.paddle_subscription_id && (
+          <button type="button" disabled={cancelarPayPal.isPending}
+            onClick={() => {
+              if (window.confirm("¿Cancelar tu suscripción recurrente en PayPal? Conservarás tu plan hasta el fin del periodo ya pagado.")) {
+                cancelarPayPal.mutate(fila.paddle_subscription_id);
+              }
+            }}
+            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#d6b56d] px-4 py-2 text-xs font-bold text-[#6f5216] transition hover:bg-[#f8efd9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] disabled:opacity-60">
+            {cancelarPayPal.isPending && <Loader2 className="size-3.5 animate-spin" />}Cancelar suscripción
+          </button>
+        )}
       </div>
 
-      <div className="mt-4 flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
-        {(["mensual", "anual"] as const).map((op) => (
-          <button key={op} type="button" onClick={() => setPeriodo(op)} aria-pressed={periodo === op}
-            className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (periodo === op ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
-            {op === "mensual" ? "Mensual" : "Anual · 25 % menos"}
-          </button>
-        ))}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
+          {(["mensual", "anual"] as const).map((op) => (
+            <button key={op} type="button" onClick={() => { setPeriodo(op); setPrecioPayPal(null); }} aria-pressed={periodo === op}
+              className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (periodo === op ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
+              {op === "mensual" ? "Mensual" : "Anual · 25 % menos"}
+            </button>
+          ))}
+        </div>
+        {!gestionable && paypalDisponible && (
+          <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Medio de pago">
+            {(["paddle", "paypal"] as const).map((op) => (
+              <button key={op} type="button" onClick={() => { setMetodo(op); setPrecioPayPal(null); }} aria-pressed={metodo === op}
+                className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === op ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
+                {op === "paddle" ? "Tarjeta / Paddle" : "PayPal"}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -142,20 +202,50 @@ export function SuscripcionPlan() {
           const precio = plan[periodo];
           const esActual = gestionable && fila?.price_id === precio.priceId;
           const esMejora = rangoPlan(plan.planId) >= rangoPlan(planSuscrito);
+          const seleccionadoPayPal = !gestionable && metodo === "paypal" && precioPayPal === precio.priceId;
           return (
-            <div key={plan.planId} className={"flex flex-col rounded-xl border bg-white p-3 " + (esActual ? "border-[#b99a50]" : "border-[#e5dfd2]")}>
+            <div key={plan.planId} className={"flex flex-col rounded-xl border bg-white p-3 " + (esActual || seleccionadoPayPal ? "border-[#b99a50]" : "border-[#e5dfd2]")}>
               <p className="text-sm font-bold text-[#25231f]">{plan.nombre}</p>
               <p className="mt-1 text-lg font-extrabold tabular-nums text-[#25231f]">US$ {precio.usd}<span className="ml-1 text-xs font-medium text-[#66645e]">{periodo === "mensual" ? "al mes" : "al año"}</span></p>
               <button type="button" disabled={ocupado || esActual}
-                onClick={() => (gestionable ? cambiar.mutate(precio.priceId) : void suscribirse(precio.priceId))}
+                onClick={() => {
+                  if (gestionable) {
+                    if (esPayPalActivo && fila?.paddle_subscription_id) {
+                      cambiarPayPal.mutate({ priceId: precio.priceId, subscriptionId: fila.paddle_subscription_id });
+                    } else {
+                      cambiar.mutate(precio.priceId);
+                    }
+                  } else if (metodo === "paypal" && paypalDisponible) {
+                    setPrecioPayPal(precio.priceId);
+                  } else {
+                    void suscribirse(precio.priceId);
+                  }
+                }}
                 className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#9a741f] px-3 py-2 text-xs font-bold text-white transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] disabled:cursor-not-allowed disabled:bg-[#e8e3d9] disabled:text-[#66645e]">
                 {ocupado && !esActual && <Loader2 className="size-3.5 animate-spin" />}
-                {esActual ? "Tu plan actual" : !gestionable ? "Suscribirme" : esMejora ? "Cambiar a este plan" : "Cambiar en la renovación"}
+                {esActual ? "Tu plan actual"
+                  : !gestionable ? (metodo === "paypal" && paypalDisponible ? (seleccionadoPayPal ? "Seleccionado · PayPal" : "Pagar con PayPal") : "Suscribirme")
+                  : esMejora ? "Cambiar a este plan" : "Cambiar en la renovación"}
               </button>
             </div>
           );
         })}
       </div>
+      {!gestionable && metodo === "paypal" && precioPayPal && planSeleccionadoPayPal && (
+        <div className="mt-4 max-w-sm rounded-xl border border-[#d6b56d] bg-white p-4">
+          <p className="mb-3 text-xs font-semibold text-[#25231f]">
+            Plan {planSeleccionadoPayPal.nombre} ({periodo === "mensual" ? `US$ ${planSeleccionadoPayPal.mensual.usd}/mes` : `US$ ${planSeleccionadoPayPal.anual.usd}/año`}) · cobro recurrente con PayPal
+          </p>
+          <PayPalSubscriptionButton
+            priceId={precioPayPal}
+            participanteId={participanteId}
+            onActivated={() => {
+              setPrecioPayPal(null);
+              refrescar();
+            }}
+          />
+        </div>
+      )}
       {gestionable && <p className="mt-3 text-xs text-[#66645e]">Las mejoras se aplican al instante cobrando la diferencia. Las reducciones se aplican en tu próxima renovación.</p>}
     </div>
   );

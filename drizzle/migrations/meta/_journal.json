@@ -43,6 +43,13 @@
       "when": 1798048694465,
       "tag": "0005_lock_aurum_ai_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798650681904,
+      "tag": "0006_add_paypal_subscriptions_support",
+      "breakpoints": true
     }
   ]
 }

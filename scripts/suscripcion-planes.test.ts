@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { PLANES_DE_PAGO, decidirPlanTaller, suscripcionVigente } from "../src/lib/suscripcion-planes";
+import {
+  PLANES_DE_PAGO,
+  codificarCustomIdPayPal,
+  decidirPlanTaller,
+  decodificarCustomIdPayPal,
+  detallePrecio,
+  estadoDesdePayPal,
+  suscripcionVigente,
+} from "../src/lib/suscripcion-planes";
 
 describe("Reglas de suscripción AURUM LAB", () => {
   test("precios: US$9, US$24 y US$49 al mes; anual con 25 % de descuento", () => {
@@ -31,5 +39,23 @@ describe("Reglas de suscripción AURUM LAB", () => {
     const ahora = new Date("2026-12-22T00:00:00Z");
     expect(suscripcionVigente({ status: "canceled", current_period_end: "2027-01-10T00:00:00Z" }, ahora)).toBe(true);
     expect(suscripcionVigente({ status: "canceled", current_period_end: "2026-12-01T00:00:00Z" }, ahora)).toBe(false);
+  });
+
+  test("PayPal: custom_id cabe en 127 caracteres y valida UUID y precio", () => {
+    const u = "11111111-1111-4111-8111-111111111111";
+    const p = "22222222-2222-4222-8222-222222222222";
+    const raw = codificarCustomIdPayPal(u, p, "empresarial_mensual");
+    expect(raw.length).toBeLessThanOrEqual(127);
+    expect(decodificarCustomIdPayPal(raw)).toEqual({ userId: u, participanteId: p, priceId: "empresarial_mensual" });
+    expect(decodificarCustomIdPayPal(`${u}|${p}|precio_falso`)).toBeNull();
+    expect(decodificarCustomIdPayPal("invalido")).toBeNull();
+  });
+
+  test("PayPal: mapea estados y precios USD", () => {
+    expect(estadoDesdePayPal("ACTIVE")).toBe("active");
+    expect(estadoDesdePayPal("SUSPENDED")).toBe("past_due");
+    expect(estadoDesdePayPal("CANCELLED")).toBe("canceled");
+    expect(estadoDesdePayPal("EXPIRED")).toBe("canceled");
+    expect(detallePrecio("profesional_anual")).toMatchObject({ planId: "profesional", periodo: "anual", usd: 216 });
   });
 });

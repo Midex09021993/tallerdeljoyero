@@ -5391,6 +5391,43 @@ export type Database = {
           },
         ]
       }
+      paypal_billing_plans: {
+        Row: {
+          client_key: string
+          created_at: string
+          environment: string
+          id: string
+          paypal_plan_id: string
+          paypal_product_id: string
+          price_id: string
+          product_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_key: string
+          created_at?: string
+          environment?: string
+          id?: string
+          paypal_plan_id: string
+          paypal_product_id: string
+          price_id: string
+          product_id: string
+          updated_at?: string
+        }
+        Update: {
+          client_key?: string
+          created_at?: string
+          environment?: string
+          id?: string
+          paypal_plan_id?: string
+          paypal_product_id?: string
+          price_id?: string
+          product_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pedido_archivos: {
         Row: {
           created_at: string
@@ -6520,8 +6557,10 @@ export type Database = {
           id: string
           paddle_customer_id: string
           paddle_subscription_id: string
+          participante_id: string | null
           price_id: string
           product_id: string
+          provider: string
           status: string
           updated_at: string
           user_id: string
@@ -6536,8 +6575,10 @@ export type Database = {
           id?: string
           paddle_customer_id: string
           paddle_subscription_id: string
+          participante_id?: string | null
           price_id: string
           product_id: string
+          provider?: string
           status?: string
           updated_at?: string
           user_id: string
@@ -6551,8 +6592,10 @@ export type Database = {
           id?: string
           paddle_customer_id?: string
           paddle_subscription_id?: string
+          participante_id?: string | null
           price_id?: string
           product_id?: string
+          provider?: string
           status?: string
           updated_at?: string
           user_id?: string
