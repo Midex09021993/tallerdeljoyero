@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Gauge, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { ResumenPlanComercial } from "@/components/ResumenPlanComercial";
 
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/suscripcion")({
 
 function SuscripcionPage() {
   return (
-    <AppShell>
+    <AppShell titulo="Plan y consumo" ocultarEncabezado>
       <div className="mx-auto w-full max-w-6xl space-y-5 pb-8">
         <header className="relative overflow-hidden rounded-2xl border border-[#C5A36B]/30 bg-[linear-gradient(112deg,#FFFEFC_0%,#FFFEFC_68%,#F2EBDD_100%)] p-5 shadow-card sm:p-7">
           <div className="absolute inset-y-0 left-0 w-1 bg-[#C5A36B]" />
