@@ -175,7 +175,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
         {mostrarDominio && <div className="mx-auto mt-7 max-w-5xl rounded-2xl border border-[#d8c58f] bg-[#fffdf7] p-5 shadow-[0_8px_24px_rgba(23,35,45,.05)] sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
             <p className="text-sm font-extrabold text-[#17232d]">Tu dominio propio para el catálogo.</p>
-            <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu catálogo a un dominio que puedes adquirir con AURUM LAB o con el proveedor de tu preferencia. Nuestro equipo se encarga de la puesta en marcha y configuración para que tu joyería comience a proyectar su propia identidad digital. La compra y renovación del dominio se pagan según las condiciones del proveedor.</p>
+            <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu catálogo a un dominio que puedes adquirir con AURUM LAB o con el proveedor de tu preferencia. Nuestro equipo se encarga de la puesta en marcha y configuración para que tu joyería comience a proyectar su propia identidad digital. El dominio se contrata y renueva de forma anual; el precio depende del proveedor que elijas.</p>
           </div>
           <a href={mostrarDominio ? "#modalidades" : "/aurum-catalogo#modalidades"} className="mt-4 inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-4 py-2 text-xs font-bold text-[#755a20] transition hover:bg-[#f8f1e2] sm:mt-0">Ver modalidades <ArrowRight className="size-4"/></a>
         </div>}
