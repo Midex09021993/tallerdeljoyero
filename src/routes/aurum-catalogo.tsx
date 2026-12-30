@@ -137,13 +137,13 @@ function AurumStoresPage() {
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#182838]"></span>
               </div>
               <h3 className="mt-4 text-2xl font-black tracking-tight text-[#182838] sm:text-3xl">En tu web</h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Integramos tu catálogo dentro de la página web que tu joyería ya tiene. Disponible en los planes Taller, Profesional y Empresarial. La integración tiene un costo único de US$35 por configuración.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687887] sm:text-base">Integramos tu catálogo dentro de la página web que tu joyería ya tiene. Disponible en los planes Taller, Profesional y Empresarial. Nuestro equipo te acompaña durante la integración y puesta en marcha para que tu catálogo quede conectado y listo para compartir.</p>
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Tu catálogo aparece dentro de tu web.</li>
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Mantiene el estilo de tu página.</li>
                 <li className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-[#00A99E]" aria-hidden="true" />Gestiona tus productos desde AURUM LAB.</li>
               </ul>
-              <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5"><p className="text-xs font-semibold text-[#687887]">Disponible en Taller, Profesional y Empresarial. Configuración: US$35 por única vez.</p></div>
+              <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5"><p className="text-xs font-semibold text-[#687887]">Disponible en Taller, Profesional y Empresarial. Acompañamiento de integración y puesta en marcha incluido.</p></div>
             </article>
             <article className="group rounded-[28px] border border-white bg-white p-6 shadow-[0_18px_50px_rgba(23,43,64,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(23,43,64,.13)] sm:p-8">
               <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#293B4A]/[0.11] bg-[#F0EDE6] px-4 py-3">
@@ -160,9 +160,9 @@ function AurumStoresPage() {
               <ul className="mt-5 space-y-3 text-sm leading-6 text-[#293B4A]">
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Disponible desde Profesional. La conexión no añade una mensualidad al plan; solo se paga el registro y la renovación del dominio.</li>
                 <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" />Administra tus productos, colecciones y contenido desde AURUM LAB, conservando la dirección de tu propia marca.</li>
-                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" /><span><strong>Instalación gratis para los primeros 10 dominios.</strong> Al agotarse la promoción, la configuración tendrá un costo único de US$35. Puedes comprar el dominio a AURUM LAB o a tu proveedor de preferencia. Si AURUM LAB gestiona el registro, te informaremos el precio anual y las condiciones; el dominio se registra a nombre de AURUM LAB mientras gestionamos el servicio y podrás solicitar su entrega y transferencia si finalizas el servicio.</span></li>
+                <li className="flex gap-3"><Sparkles className="mt-1 size-4 shrink-0 text-[#92734B]" aria-hidden="true" /><span><strong>Activa la identidad digital de tu joyería.</strong> Nuestro equipo te acompaña en la conexión y puesta en marcha de tu dominio para que tu catálogo tenga una dirección propia. Puedes adquirir el dominio con AURUM LAB o con tu proveedor de preferencia. Si AURUM LAB gestiona el registro, te informaremos el precio anual y las condiciones; el dominio se registra a nombre de AURUM LAB mientras gestionamos el servicio y podrás solicitar su entrega y transferencia si finalizas el servicio.</span></li>
               </ul>
-              <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5"><p className="text-xs font-semibold text-[#687887]">Disponible en Profesional y Empresarial. Instalación gratis para los primeros 10 dominios; después, US$35 por única vez.</p></div>
+              <div className="mt-7 border-t border-[#293B4A]/[0.08] pt-5"><p className="text-xs font-semibold text-[#687887]">Disponible en Profesional y Empresarial. Acompañamiento para conectar y poner en marcha tu dominio.</p></div>
             </article>
 
           </div>
