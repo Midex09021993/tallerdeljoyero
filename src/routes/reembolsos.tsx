@@ -35,7 +35,7 @@ function LegalLayout({ eyebrow, title, updated, intro, children }: { eyebrow: st
 }
 
 export const Route = createFileRoute("/reembolsos")({
-  head: () => ({ meta: [{ title: "Política de reembolsos | AURUM LAB" }, { name: "description", content: "Información para solicitar revisión de cobros y reembolsos de suscripciones AURUM LAB." }, { name: "robots", content: "index, follow" }] }),
+  head: () => ({ meta: [{ title: "Política de reembolsos | AURUM LAB" }, { name: "description", content: "Información para solicitar revisión de cobros y reembolsos de suscripciones AURUM LAB." }, { name: "robots", content: "index, follow" }], links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/reembolsos" }] }),
   component: RefundsPage,
 });
 

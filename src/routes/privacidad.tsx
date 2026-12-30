@@ -35,7 +35,7 @@ function LegalLayout({ eyebrow, title, updated, intro, children }: { eyebrow: st
 }
 
 export const Route = createFileRoute("/privacidad")({
-  head: () => ({ meta: [{ title: "Política de privacidad | AURUM LAB" }, { name: "description", content: "Conoce cómo AURUM LAB recopila, utiliza, protege y conserva tus datos personales." }, { name: "robots", content: "index, follow" }] }),
+  head: () => ({ meta: [{ title: "Política de privacidad | AURUM LAB" }, { name: "description", content: "Conoce cómo AURUM LAB recopila, utiliza, protege y conserva tus datos personales." }, { name: "robots", content: "index, follow" }], links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/privacidad" }] }),
   component: PrivacyPage,
 });
 

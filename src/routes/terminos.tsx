@@ -35,7 +35,7 @@ function LegalLayout({ eyebrow, title, updated, intro, children }: { eyebrow: st
 }
 
 export const Route = createFileRoute("/terminos")({
-  head: () => ({ meta: [{ title: "Condiciones de servicio | AURUM LAB" }, { name: "description", content: "Condiciones de uso, suscripción y contratación de los servicios AURUM LAB." }, { name: "robots", content: "index, follow" }] }),
+  head: () => ({ meta: [{ title: "Condiciones de servicio | AURUM LAB" }, { name: "description", content: "Condiciones de uso, suscripción y contratación de los servicios AURUM LAB." }, { name: "robots", content: "index, follow" }], links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/terminos" }] }),
   component: TermsPage,
 });
 

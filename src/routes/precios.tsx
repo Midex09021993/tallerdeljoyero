@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { PlanesPreciosAurum } from "@/components/PlanesPreciosAurum";
 
 export const Route = createFileRoute("/precios")({
-  head: () => ({ meta: [{ title: "Planes y precios | AURUM LAB" }, { name: "description", content: "Conoce los planes Emprendedor, Taller, Profesional y Empresarial de AURUM LAB." }, { name: "robots", content: "index, follow" }] }),
+  head: () => ({ meta: [{ title: "Planes y precios | AURUM LAB" }, { name: "description", content: "Conoce los planes Emprendedor, Taller, Profesional y Empresarial de AURUM LAB." }, { name: "robots", content: "index, follow" }], links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/precios" }] }),
   component: PricingPage,
 });
 
