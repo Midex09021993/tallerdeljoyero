@@ -286,38 +286,45 @@ export function SuscripcionPlan() {
               </div>
             </div>
             <div className="p-4 sm:p-6">
-              <div className="mb-4">
-                <h4 className="text-base font-bold text-[#25231f]">Mira todo lo que ganas al ascender</h4>
-                <p className="mt-1 text-xs text-[#77736b]">Comparamos tus capacidades actuales con las que tendrás en {siguientePlan.nombre}.</p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {filasComparativa.map((item) => {
-                  const aumento = textoAumento(item.actualNum, item.nuevoNum);
-                  return (
-                    <div key={item.etiqueta} className="rounded-xl border border-[#e9e3d8] bg-[#fffdfa] p-3 sm:p-4">
-                      <p className="text-xs font-semibold text-[#66645e]">{item.etiqueta}</p>
-                      <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-                        <div className="min-w-0">
-                          <p className="text-[10px] text-[#88847c]">{obtenerPlanComercial(planActualId)?.nombre ?? "Actual"}</p>
-                          <p className="mt-1 truncate text-lg font-bold tabular-nums text-[#77736b]">{item.actual}</p>
-                        </div>
-                        <span className="pb-1 text-[#b99a50]" aria-hidden="true">→</span>
-                        <div className="min-w-0 text-right">
-                          <p className="text-[10px] font-semibold text-[#8a6a25]">{siguientePlan.nombre}</p>
-                          <p className="mt-1 truncate text-xl font-extrabold tabular-nums text-[#946b18]">{item.nuevo}</p>
-                        </div>
-                      </div>
-                      {aumento && <div className="mt-3 inline-flex rounded-full bg-[#edf5ed] px-2.5 py-1 text-[10px] font-bold text-[#397448]">{aumento}</div>}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="mt-3 flex flex-col gap-2 rounded-xl border border-[#e5dfd2] bg-[#f8f6f0] p-3 sm:flex-row sm:items-center">
-                <div className="flex-1">
-                  <p className="text-xs font-bold text-[#25231f]">Almacenamiento interno de AURUM LAB</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#77736b]">Incluido para la gestión interna de la plataforma. Es independiente del espacio de archivos de Mi Nube.</p>
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9a741f]">La diferencia se nota</p>
+                  <h4 className="mt-1 text-lg font-bold tracking-tight text-[#25231f]">Esto es lo que desbloqueas</h4>
+                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#77736b]">Compara tus recursos actuales con la capacidad que tendrás al pasar a {siguientePlan.nombre}.</p>
                 </div>
-                <span className="w-fit rounded-full border border-[#dfc98f] bg-white px-3 py-1 text-[10px] font-bold text-[#8a6a25]">Incluido en ambos niveles</span>
+                <span className="rounded-full border border-[#d8c58f] bg-[#fbf7ee] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#8a6a25]">Comparativa de beneficios</span>
+              </div>
+              <div className="overflow-hidden rounded-xl border border-[#e6dfd2]">
+                <div className="grid grid-cols-[minmax(0,1fr)_minmax(88px,0.72fr)_minmax(108px,0.9fr)] items-center bg-[#f8f6f0] px-3 py-3 sm:px-5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#77736b]">Capacidad</span>
+                  <span className="text-right text-[10px] font-semibold text-[#77736b]">{obtenerPlanComercial(planActualId)?.nombre ?? "Actual"}</span>
+                  <span className="ml-2 rounded-lg bg-[#9a741f] px-2 py-2 text-right text-[10px] font-bold text-white">{siguientePlan.nombre}</span>
+                </div>
+                <div className="divide-y divide-[#eee9df]">
+                  {filasComparativa.map((item) => {
+                    const aumento = textoAumento(item.actualNum, item.nuevoNum);
+                    return (
+                      <div key={item.etiqueta} className="grid grid-cols-[minmax(0,1fr)_minmax(88px,0.72fr)_minmax(108px,0.9fr)] items-center px-3 py-3.5 transition-colors hover:bg-[#fdfbf7] sm:px-5">
+                        <span className="pr-2 text-xs font-semibold leading-snug text-[#514d45]">{item.etiqueta}</span>
+                        <span className="text-right text-sm font-medium tabular-nums text-[#89847a]">{item.actual}</span>
+                        <span className="ml-2 flex flex-wrap items-center justify-end gap-1.5">
+                          <strong className="text-base font-extrabold tabular-nums text-[#946b18]">{item.nuevo}</strong>
+                          {aumento && <span className="rounded-full bg-[#edf4eb] px-2 py-0.5 text-[9px] font-bold text-[#47734a]">{aumento}</span>}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="mt-3 flex items-start gap-3 rounded-xl border border-[#e8e2d7] bg-[#fbfaf7] px-3 py-3 sm:px-4">
+                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#eee8da] text-[#8a6a25]">
+                  <Database className="size-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-[#39352e]">Almacenamiento interno de AURUM LAB</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#77736b]">Se utiliza para la gestión interna de la plataforma y es independiente del espacio de archivos de Mi Nube.</p>
+                </div>
+                <span className="shrink-0 rounded-full border border-[#dfc98f] bg-white px-2.5 py-1 text-[9px] font-bold text-[#8a6a25]">Incluido</span>
               </div>
               <button type="button" disabled={ocupado || (!gestionable && metodo === "paypal" && !paypalDisponible)}
                 onClick={() => {
