@@ -53,7 +53,7 @@ const paginas = {
   },
   "inspector-stl": {
     titulo: "Inspector y reparador de archivos STL para impresión 3D",
-    metaTitulo: "Inspector STL gratis: detectar y reparar errores de malla | AURUM LAB",
+    metaTitulo: "Inspector y reparador de archivos STL 3D | AURUM LAB",
     descripcion: "Inspecciona archivos STL, detecta bordes abiertos, conexiones no-manifold y caras degeneradas. Intenta reparar la malla y exportar un nuevo STL gratis, sin registro.",
     contenido: "Carga un archivo STL para revisar su geometría directamente en el navegador. Si se detectan defectos compatibles con la reparación automática, puedes generar una copia reparada sin sobrescribir el archivo original.",
     palabrasClave: ["reparar STL", "inspector STL", "bordes abiertos", "malla 3D", "impresión 3D", "reparar modelo 3D"],
@@ -99,7 +99,7 @@ const paginas = {
   },
   "yeso-agua": {
     titulo: "Calculadora de yeso y agua para fundición de joyería",
-    metaTitulo: "Calculadora de yeso y agua para fundición de joyería | AURUM LAB",
+    metaTitulo: "Calculadora de yeso y agua para joyería | AURUM LAB",
     descripcion: "Calcula la cantidad estimada de revestimiento y agua para cilindros de fundición de joyería según sus medidas y la proporción configurada para el material.",
     contenido: "Introduce el diámetro interior, la altura útil y el tipo de cilindro para calcular una referencia de polvo de revestimiento y agua antes del proceso de fundición a la cera perdida.",
     id: "yeso",
@@ -128,7 +128,7 @@ const paginas = {
   },
   "tallas-anillos": {
     titulo: "Conversor de tallas de anillos: España, Europa y USA",
-    metaTitulo: "Conversor de tallas de anillos: España, Europa y USA | AURUM LAB",
+    metaTitulo: "Conversor de tallas de anillos internacional | AURUM LAB",
     descripcion: "Convierte tallas de anillos de España, Europa y USA. Consulta equivalencias entre sistemas o encuentra tu talla a partir del diámetro interior en milímetros.",
     contenido: "Selecciona el sistema de tallaje, introduce una talla conocida o mide el diámetro interior de tu anillo en milímetros. Consulta la equivalencia disponible y utiliza la medición visual en pantalla después de calibrarla.",
     id: "tallas",
