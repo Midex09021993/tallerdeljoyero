@@ -123,15 +123,16 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                 </ul>
                 {plan.id === "taller" && (
                   <div className="relative mt-4 overflow-hidden rounded-2xl border border-[#d9ad24] bg-gradient-to-br from-[#fff4c7] via-[#f8df83] to-[#e9c34b] p-3 text-center text-[#30270e] shadow-[0_8px_24px_rgba(185,145,35,.22)]">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-[#1d394a] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wider text-[#f8df83]">Oferta limitada</span>
-                      <span className="text-[10px] font-black uppercase tracking-wide">Solo 10 instalaciones</span>
+                    <div aria-hidden="true" className="pointer-events-none absolute -right-3 -top-5 text-7xl text-white/40">✦</div>
+                    <div className="relative flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-[#1d394a] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wider text-[#f8df83]">Oferta por tiempo limitado</span>
+                      <span className="text-[10px] font-black uppercase tracking-wide">10 instalaciones</span>
                     </div>
-                    <p className="mt-3 text-sm font-black uppercase leading-tight tracking-wide">Tu joyería merece su propio dominio</p>
-                    <p className="mt-1 text-[11px] font-semibold leading-4">Conecta tu catálogo con la identidad de tu marca.</p>
-                    <div className="mt-3 rounded-xl border border-[#9f7b1e]/30 bg-white/55 p-2.5">
+                    <p className="relative mt-3 text-sm font-black uppercase leading-tight tracking-wide">Tu joyería merece su propio dominio</p>
+                    <p className="relative mt-1 text-[11px] font-semibold leading-4">Aprovecha la promoción para conectar tu catálogo con tu identidad web.</p>
+                    <div className="relative mt-3 rounded-xl border border-[#9f7b1e]/30 bg-white/55 p-2.5 text-left">
                       <p className="text-[10px] font-extrabold uppercase leading-4">Hasta el 31 de enero de 2027 o hasta agotar las 10 instalaciones disponibles.</p>
-                      <p className="mt-1 text-[9px] leading-4">El dominio se paga por separado y el registro cubre 1 año. La renovación anual también se paga por separado.</p>
+                      <p className="mt-1 text-[9px] leading-4">El dominio se cotiza y se paga por separado. El registro es por 1 año, con renovación anual. La instalación y configuración del catálogo están incluidas en tu plan.</p>
                     </div>
                   </div>
                 )}
