@@ -392,12 +392,24 @@ Equipo AURUM LAB`;
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <a href={"https://wa.me/" + d.telefono.replace(/\\D/g, "") + "?text=" + encodeURIComponent(mensaje)} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">Abrir WhatsApp</a>
-                    {d.estado === "pendiente" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"contactado"})} className="rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-ink-foreground">Marcar contactado</button> : null}
-                    {d.estado !== "demo_agendada" && d.estado !== "atendida" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"demo_agendada"})} className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800">Marcar demo coordinada</button> : null}
-                    <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"atendida"})} className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800">Atendida</button>
-                    <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"no_atendida"})} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-semibold text-rose-800">No atendida</button>
-                    <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"sin_respuesta"})} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">No respondió</button>
-                    {d.estado === "cerrado" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"pendiente"})} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800">Reabrir</button> : <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"cerrado"})} className="rounded-lg border px-3 py-2 text-xs font-semibold text-muted-foreground">Archivar</button>}
+                    <select
+                      aria-label={`Cambiar estado de la solicitud de ${d.nombre}`}
+                      defaultValue=""
+                      onChange={(e) => {
+                        const estado = e.target.value as SolicitudDemo["estado"];
+                        if (estado) actualizarSolicitudDemo.mutate({ id: d.id, estado });
+                        e.target.value = "";
+                      }}
+                      className="rounded-lg border bg-background px-3 py-2 text-xs font-semibold text-foreground outline-none focus:border-gold"
+                    >
+                      <option value="" disabled>Actualizar estado…</option>
+                      {d.estado === "pendiente" ? <option value="contactado">Contactado</option> : null}
+                      {d.estado !== "demo_agendada" ? <option value="demo_agendada">Demo coordinada</option> : null}
+                      {d.estado !== "atendida" ? <option value="atendida">Atendida</option> : null}
+                      {d.estado !== "no_atendida" ? <option value="no_atendida">No atendida</option> : null}
+                      {d.estado !== "sin_respuesta" ? <option value="sin_respuesta">No respondió</option> : null}
+                      {d.estado !== "cerrado" ? <option value="cerrado">Archivar</option> : <option value="pendiente">Reabrir</option>}
+                    </select>
                   </div>
                 </article>;
               })}
