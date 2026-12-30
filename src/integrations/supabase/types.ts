@@ -417,6 +417,60 @@ export type Database = {
           },
         ]
       }
+      aurum_afiliado_premios_dominio: {
+        Row: {
+          afiliado_id: string
+          created_at: string
+          dominio: string | null
+          entregado_en: string | null
+          estado: string
+          id: string
+          observaciones: string | null
+          revisado_en: string | null
+          revisado_por: string | null
+          solicitado_en: string
+          updated_at: string
+          vence_en: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          afiliado_id: string
+          created_at?: string
+          dominio?: string | null
+          entregado_en?: string | null
+          estado?: string
+          id?: string
+          observaciones?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
+          solicitado_en?: string
+          updated_at?: string
+          vence_en?: string | null
+        }
+        Update: {
+          afiliado_id?: string
+          created_at?: string
+          dominio?: string | null
+          entregado_en?: string | null
+          estado?: string
+          id?: string
+          observaciones?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
+          solicitado_en?: string
+          updated_at?: string
+          vence_en?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_afiliado_premios_dominio_afiliado_id_fkey"
+            columns: ["afiliado_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_afiliados"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aurum_afiliado_referidos: {
         Row: {
           afiliado_id: string
@@ -1589,6 +1643,323 @@ export type Database = {
         }
         Relationships: []
       }
+      aurum_progreso_config: {
+        Row: {
+          activado_en: string
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          activado_en?: string
+          id?: boolean
+        }
+        Update: {
+          activado_en?: string
+          id?: boolean
+        }
+        Relationships: []
+      }
+      aurum_progreso_eventos: {
+        Row: {
+          actor_user_id: string | null
+          codigo: string
+          creado_en: string
+          id: string
+          metadata: NonNullable<Json>
+          participante_id: string
+          referencia: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          codigo: string
+          creado_en?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          participante_id: string
+          referencia: string
+          xp: number
+        }
+        Update: {
+          actor_user_id?: string | null
+          codigo?: string
+          creado_en?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          participante_id?: string
+          referencia?: string
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_progreso_eventos_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_progreso_logros: {
+        Row: {
+          activo: boolean
+          codigo: string
+          creado_en: string
+          descripcion: string
+          nombre: string
+          xp_referencia: number
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          codigo: string
+          creado_en?: string
+          descripcion: string
+          nombre: string
+          xp_referencia?: number
+        }
+        Update: {
+          activo?: boolean
+          codigo?: string
+          creado_en?: string
+          descripcion?: string
+          nombre?: string
+          xp_referencia?: number
+        }
+        Relationships: []
+      }
+      aurum_progreso_logros_obtenidos: {
+        Row: {
+          evento_id: string | null
+          logro_codigo: string
+          obtenido_en: string
+          participante_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          evento_id?: string | null
+          logro_codigo: string
+          obtenido_en?: string
+          participante_id: string
+        }
+        Update: {
+          evento_id?: string | null
+          logro_codigo?: string
+          obtenido_en?: string
+          participante_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_progreso_logros_obtenidos_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_progreso_eventos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aurum_progreso_logros_obtenidos_logro_codigo_fkey"
+            columns: ["logro_codigo"]
+            isOneToOne: false
+            referencedRelation: "aurum_progreso_logros"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "aurum_progreso_logros_obtenidos_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_progreso_perfiles: {
+        Row: {
+          actualizado_en: string
+          creado_en: string
+          mostrar_insignia_publica: boolean
+          participante_id: string
+          xp_total: number
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          creado_en?: string
+          mostrar_insignia_publica?: boolean
+          participante_id: string
+          xp_total?: number
+        }
+        Update: {
+          actualizado_en?: string
+          creado_en?: string
+          mostrar_insignia_publica?: boolean
+          participante_id?: string
+          xp_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_progreso_perfiles_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: true
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_progreso_retos: {
+        Row: {
+          activo: boolean
+          codigo: string
+          creado_en: string
+          creado_por: string | null
+          descripcion: string
+          id: string
+          inicia_en: string
+          nombre: string
+          termina_en: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          codigo: string
+          creado_en?: string
+          creado_por?: string | null
+          descripcion: string
+          id?: string
+          inicia_en: string
+          nombre: string
+          termina_en: string
+          xp: number
+        }
+        Update: {
+          activo?: boolean
+          codigo?: string
+          creado_en?: string
+          creado_por?: string | null
+          descripcion?: string
+          id?: string
+          inicia_en?: string
+          nombre?: string
+          termina_en?: string
+          xp?: number
+        }
+        Relationships: []
+      }
+      aurum_progreso_retos_participantes: {
+        Row: {
+          creado_en: string
+          estado: string
+          evento_id: string | null
+          evidencia: NonNullable<Json>
+          participante_id: string
+          reto_id: string
+          validado_en: string | null
+          validado_por: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          estado?: string
+          evento_id?: string | null
+          evidencia?: NonNullable<Json>
+          participante_id: string
+          reto_id: string
+          validado_en?: string | null
+          validado_por?: string | null
+        }
+        Update: {
+          creado_en?: string
+          estado?: string
+          evento_id?: string | null
+          evidencia?: NonNullable<Json>
+          participante_id?: string
+          reto_id?: string
+          validado_en?: string | null
+          validado_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_progreso_retos_participantes_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_progreso_eventos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aurum_progreso_retos_participantes_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aurum_progreso_retos_participantes_reto_id_fkey"
+            columns: ["reto_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_progreso_retos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_progreso_validaciones: {
+        Row: {
+          actor_user_id: string | null
+          codigo: string
+          creado_en: string
+          descripcion: string
+          estado: string
+          evento_id: string | null
+          id: string
+          participante_id: string
+          revisado_en: string | null
+          revisado_por: string | null
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          codigo: string
+          creado_en?: string
+          descripcion: string
+          estado?: string
+          evento_id?: string | null
+          id?: string
+          participante_id: string
+          revisado_en?: string | null
+          revisado_por?: string | null
+          xp: number
+        }
+        Update: {
+          actor_user_id?: string | null
+          codigo?: string
+          creado_en?: string
+          descripcion?: string
+          estado?: string
+          evento_id?: string | null
+          id?: string
+          participante_id?: string
+          revisado_en?: string | null
+          revisado_por?: string | null
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_progreso_validaciones_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "aurum_progreso_eventos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aurum_progreso_validaciones_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aurum_pruebas_comerciales: {
         Row: {
           aprobado_por: string | null
@@ -1910,6 +2281,9 @@ export type Database = {
           nieve_navidad: boolean
           nombre_publico: string
           participante_id: string
+          permite_cita_presencial: boolean
+          permite_cita_virtual: boolean
+          plantilla_id: string
           redes_sociales: NonNullable<Json>
           slug: string
           telefono_contacto: string | null
@@ -1944,6 +2318,9 @@ export type Database = {
           nieve_navidad?: boolean
           nombre_publico: string
           participante_id: string
+          permite_cita_presencial?: boolean
+          permite_cita_virtual?: boolean
+          plantilla_id?: string
           redes_sociales?: NonNullable<Json>
           slug?: string
           telefono_contacto?: string | null
@@ -1977,6 +2354,9 @@ export type Database = {
           nieve_navidad?: boolean
           nombre_publico?: string
           participante_id?: string
+          permite_cita_presencial?: boolean
+          permite_cita_virtual?: boolean
+          plantilla_id?: string
           redes_sociales?: NonNullable<Json>
           slug?: string
           telefono_contacto?: string | null
@@ -2126,17 +2506,18 @@ export type Database = {
           aurum_render_url: string | null
           categoria: string
           codigo: string
+          condicion_envio: string
           created_at: string
           descripcion: string | null
           destacado: boolean
           disponibilidad: string
-          condicion_envio: string
           ficha_tecnica_url: string | null
           galeria: NonNullable<Json>
           id: string
           imagen_principal_url: string | null
           medidas: string | null
           metal_principal: string | null
+          modalidad_talla: string | null
           moneda: string
           mostrar_ficha_tecnica: boolean
           mostrar_precio: boolean
@@ -2149,8 +2530,10 @@ export type Database = {
           piedras: string | null
           precio_desde: number | null
           publicado: boolean
+          sistema_tallas: string | null
           slug: string
           talla: string | null
+          tallas_disponibles: string | null
           tecnica: string | null
           tiempo_fabricacion_dias: number | null
           updated_at: string
@@ -2162,17 +2545,18 @@ export type Database = {
           aurum_render_url?: string | null
           categoria?: string
           codigo: string
+          condicion_envio?: string
           created_at?: string
           descripcion?: string | null
           destacado?: boolean
           disponibilidad?: string
-          condicion_envio?: string
           ficha_tecnica_url?: string | null
           galeria?: NonNullable<Json>
           id?: string
           imagen_principal_url?: string | null
           medidas?: string | null
           metal_principal?: string | null
+          modalidad_talla?: string | null
           moneda?: string
           mostrar_ficha_tecnica?: boolean
           mostrar_precio?: boolean
@@ -2185,8 +2569,10 @@ export type Database = {
           piedras?: string | null
           precio_desde?: number | null
           publicado?: boolean
+          sistema_tallas?: string | null
           slug?: string
           talla?: string | null
+          tallas_disponibles?: string | null
           tecnica?: string | null
           tiempo_fabricacion_dias?: number | null
           updated_at?: string
@@ -2197,17 +2583,18 @@ export type Database = {
           aurum_render_url?: string | null
           categoria?: string
           codigo?: string
+          condicion_envio?: string
           created_at?: string
           descripcion?: string | null
           destacado?: boolean
           disponibilidad?: string
-          condicion_envio?: string
           ficha_tecnica_url?: string | null
           galeria?: NonNullable<Json>
           id?: string
           imagen_principal_url?: string | null
           medidas?: string | null
           metal_principal?: string | null
+          modalidad_talla?: string | null
           moneda?: string
           mostrar_ficha_tecnica?: boolean
           mostrar_precio?: boolean
@@ -2220,8 +2607,10 @@ export type Database = {
           piedras?: string | null
           precio_desde?: number | null
           publicado?: boolean
+          sistema_tallas?: string | null
           slug?: string
           talla?: string | null
+          tallas_disponibles?: string | null
           tecnica?: string | null
           tiempo_fabricacion_dias?: number | null
           updated_at?: string
@@ -3409,6 +3798,7 @@ export type Database = {
         Row: {
           actualizado_en: string
           creado_en: string
+          estado: string
           id: string
           observaciones: string | null
           participante_id: string
@@ -3421,6 +3811,7 @@ export type Database = {
         Insert: {
           actualizado_en?: string
           creado_en?: string
+          estado?: string
           id?: string
           observaciones?: string | null
           participante_id: string
@@ -3432,6 +3823,7 @@ export type Database = {
         Update: {
           actualizado_en?: string
           creado_en?: string
+          estado?: string
           id?: string
           observaciones?: string | null
           participante_id?: string
@@ -6855,6 +7247,12 @@ export type Database = {
           solicitud_id: string
         }[]
       }
+      agenda_solicitar_demo_sin_reserva_publica: {
+        Args: { _interes: string; _nombre: string; _telefono: string }
+        Returns: {
+          solicitud_id: string
+        }[]
+      }
       asignar_participante_externo_trabajo: {
         Args: { _participante_id: string; _trabajo_id: string }
         Returns: Json
@@ -6863,9 +7261,40 @@ export type Database = {
         Args: { _responsable_user_id: string; _trabajo_id: string }
         Returns: Json
       }
+      aurum_admin_listar_premios_dominio: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          afiliado_id: string
+          codigo: string
+          dominio: string
+          estado: string
+          observaciones: string
+          premio_id: string
+          referidos_validos: number
+          solicitado_en: string
+          tipo: string
+        }[]
+      }
+      aurum_admin_resolver_premio_dominio: {
+        Args: {
+          _decision: string
+          _dominio?: string
+          _observaciones?: string
+          _premio_id: string
+        }
+        Returns: undefined
+      }
+      aurum_afiliado_campana_dominio_progreso: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       aurum_afiliado_es_propietario: {
         Args: { _afiliado_id: string }
         Returns: boolean
+      }
+      aurum_afiliado_solicitar_premio_dominio: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       aurum_aprobar_prueba_comercial: {
         Args: { _nota?: string; _prueba_id: string }
@@ -6961,6 +7390,34 @@ export type Database = {
       aurum_plan_comercial_efectivo_interno: {
         Args: { _participante_id: string }
         Returns: string
+      }
+      aurum_progreso_configurar_insignia_publica: {
+        Args: { _mostrar: boolean }
+        Returns: boolean
+      }
+      aurum_progreso_insignias_publicas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          nivel: number
+          nombre: string
+          participante_id: string
+        }[]
+      }
+      aurum_progreso_nivel: {
+        Args: { _xp: number }
+        Returns: {
+          nivel: number
+          nombre: string
+          xp_siguiente: number
+        }[]
+      }
+      aurum_progreso_registrar_evento: {
+        Args: { _codigo: string; _metadata?: Json; _referencia: string }
+        Returns: boolean
+      }
+      aurum_progreso_resolver_validacion: {
+        Args: { _aprobar: boolean; _validacion_id: string }
+        Returns: boolean
       }
       aurum_rechazar_prueba_comercial: {
         Args: { _nota?: string; _prueba_id: string }
@@ -7367,11 +7824,11 @@ export type Database = {
           codigo: string
           coleccion_nombre: string
           coleccion_slug: string
+          condicion_envio: string
           descripcion_producto: string
           descripcion_publica: string
           destacado: boolean
           disponibilidad: string
-          condicion_envio: string
           ficha_tecnica_url: string
           galeria: Json
           imagen_principal_url: string
@@ -7383,6 +7840,7 @@ export type Database = {
           mostrar_precio: boolean
           nombre: string
           nombre_publico: string
+          opciones_compra: Json
           peso_gramos: number
           piedras: string
           precio_desde: number
@@ -7457,6 +7915,16 @@ export type Database = {
           ranking_score: number
           slug: string
           tipo: string
+        }[]
+      }
+      obtener_directorio_ranking_desglose: {
+        Args: { _participante_id: string }
+        Returns: {
+          actividad: number
+          perfil: number
+          productos: number
+          total: number
+          verificacion: number
         }[]
       }
       obtener_enlace_visor_3d: {
@@ -7542,6 +8010,10 @@ export type Database = {
           titulo: string
         }[]
       }
+      obtener_modalidades_atencion_catalogo_publico: {
+        Args: { _slug: string }
+        Returns: Json
+      }
       obtener_opciones_compra_catalogo_publico: {
         Args: { _slug: string }
         Returns: {
@@ -7626,6 +8098,29 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      owner_actualizar_verificacion_directorio: {
+        Args: {
+          p_estado: string
+          p_observaciones?: string
+          p_participante_id: string
+          p_tipo_verificacion?: string
+        }
+        Returns: boolean
+      }
+      owner_listar_verificaciones_directorio: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ciudad: string
+          estado: string
+          nombre: string
+          observaciones: string
+          pais: string
+          participante_id: string
+          tipo: string
+          tipo_verificacion: string
+          verificado_en: string
+        }[]
       }
       preparar_produccion_pedido: {
         Args: { _pedido_id: string }
