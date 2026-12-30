@@ -77,6 +77,7 @@ type Seccion = {
     | "/progreso"
 ;
   label: string;
+  hash?: string;
   area?: string;
   roles?: Rol[];
   icono?: typeof LayoutGrid;
@@ -85,6 +86,7 @@ type Seccion = {
 
 const secciones: Seccion[] = [
   { to: "/inicio", label: "Inicio", roles: ["dueno", "gerente"], icono: LayoutDashboard, grupo: "principal" },
+  { to: "/inicio", hash: "#suscripcion-consumo", label: "Plan y consumo", roles: ["dueno", "gerente"], icono: Gauge, grupo: "principal" },
   { to: "/agenda", label: "Agenda", roles: ["dueno", "gerente"], icono: CalendarDays, grupo: "principal" },
   { to: "/operario", label: "Mi trabajo", roles: ["operario"], icono: LayoutDashboard, grupo: "principal" },
   { to: "/pedidos", label: "Pedidos", area: "Pedidos", icono: ClipboardList, grupo: "comercial" },
@@ -385,6 +387,7 @@ export function AppShell({
   const tallerVisible = sesion?.participante?.nombre?.trim() || sesion?.sede?.nombre?.trim() || "";
   const inicial = nombreVisible.charAt(0).toUpperCase();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const hash = useRouterState({ select: (state) => state.location.hash });
   const seccionActual = [...visiblesOrdenadas].sort((a, b) => b.to.length - a.to.length).find((s) => pathname === s.to || pathname.startsWith(`${s.to}/`));
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -464,11 +467,16 @@ export function AppShell({
                   <div className="space-y-1">
                     {items.map((s) => {
                       const Icon = s.icono;
-                      const activo = pathname === s.to;
+                      const esPlanConsumo = s.hash === "#suscripcion-consumo";
+                      const activo = esPlanConsumo
+                        ? pathname === s.to && hash === s.hash
+                        : pathname === s.to && hash !== "#suscripcion-consumo";
                       const clases = `flex min-h-11 items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 xl:px-4 ${
                         activo
                           ? "border-[#C5A36B]/45 bg-[#C5A36B]/15 text-[#F5E5C4] shadow-[inset_3px_0_0_0_#C5A36B]"
-                          : "border-transparent text-[#E0E5E9] hover:border-white/10 hover:bg-white/[0.07] hover:text-white"
+                          : esPlanConsumo
+                            ? "border-[#C5A36B]/30 bg-[#C5A36B]/[0.08] text-[#F0D7A5] hover:bg-[#C5A36B]/15 hover:text-white"
+                            : "border-transparent text-[#E0E5E9] hover:border-white/10 hover:bg-white/[0.07] hover:text-white"
                       }`;
                       if (s.to === "/herramientas") {
                         return (
@@ -480,8 +488,9 @@ export function AppShell({
                       }
                       return (
                         <Link
-                          key={s.to}
+                          key={`${s.to}-${s.hash ?? s.label}`}
                           to={s.to}
+                          hash={s.hash}
                           activeOptions={{ exact: true }}
                           className={clases}
                           activeProps={{ className: "border-[#C5A36B]/45 bg-[#C5A36B]/15 text-[#F5E5C4] shadow-[inset_3px_0_0_0_#C5A36B]" }}
@@ -615,8 +624,9 @@ export function AppShell({
                           const Icon = s.icono;
                           return (
                             <Link
-                              key={s.to}
+                              key={`${s.to}-${s.hash ?? s.label}`}
                               to={s.to}
+                              hash={s.hash}
                               onClick={() => setMobileMenuOpen(false)}
                               className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               activeProps={{ className: "bg-gold/10 text-gold-deep font-semibold" }}

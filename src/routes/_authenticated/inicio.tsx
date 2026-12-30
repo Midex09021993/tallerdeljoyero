@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Boxes,
   ChevronRight,
@@ -50,6 +50,7 @@ export const Route = createFileRoute("/_authenticated/inicio")({
 });
 
 function Inicio() {
+  const hash = useRouterState({ select: (state) => state.location.hash });
   const { data: sesion, isLoading } = useSesion();
   const { data: pedidos = [], isLoading: cargandoPedidos, isError: errorPedidos, refetch: recargarPedidos } = usePedidosSelector();
   const { data: capacidades = [] } = useCapacidadesMenu(sesion);
@@ -668,7 +669,7 @@ function Inicio() {
                 ) : null}
               </div>
             </details>
-            <details className="group rounded-xl border border-border bg-card">
+            <details id="suscripcion-consumo" open={hash === "#suscripcion-consumo"} className="group rounded-xl border border-border bg-card">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center gap-2 text-xs font-semibold"><Gem className="size-4 text-gold-deep" /> Suscripción y consumo</span>
                 <ChevronRight className="size-4 text-muted-foreground transition group-open:rotate-90" />
