@@ -9,6 +9,7 @@ import { getPaddleEnvironment } from "@/lib/paddle";
 import { abrirPortalSuscripcion, cambiarPlanSuscripcion } from "@/lib/payments.functions";
 import { cambiarPlanPayPal, cancelarSuscripcionPayPal, obtenerConfigPayPal } from "@/lib/paypal.functions";
 import { PLANES_DE_PAGO, planDesdeProducto, rangoPlan, suscripcionVigente } from "@/lib/suscripcion-planes";
+import { obtenerPlanComercial } from "@/lib/planes-comerciales";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { PayPalSubscriptionButton, getPayPalClientId } from "@/components/PayPalSubscriptionButton";
 
@@ -63,6 +64,27 @@ export function SuscripcionPlan() {
 
   const fila = suscripcion.data ?? null;
   const vigente = suscripcionVigente(fila);
+  const comparativa = useQuery({
+    queryKey: ["comparativa-ascenso-plan", participanteId],
+    enabled: Boolean(participanteId),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data: participante, error: participanteError } = await supabase
+        .from("ecosistema_participantes")
+        .select("metadata")
+        .eq("id", participanteId!)
+        .maybeSingle();
+      if (participanteError) throw participanteError;
+      const metadata = participante?.metadata as Record<string, unknown> | null;
+      const planMetadata = obtenerPlanComercial(metadata?.["plan_comercial"])?.id ?? null;
+      const { data: cuotas, error: cuotasError } = await supabase
+        .from("aurum_plan_quotas")
+        .select("plan_id, productos_catalogo_max, operaciones_comerciales_mes, almacenamiento_mib, usos_render_mes, carpetas_mi_nube_max")
+        .in("plan_id", ["emprendedor", "taller", "profesional", "empresarial"]);
+      if (cuotasError) throw cuotasError;
+      return { planMetadata, cuotas: cuotas ?? [] };
+    },
+  });
   const gestionable = vigente && fila?.status !== "canceled";
   const planSuscrito = vigente ? planDesdeProducto(fila?.product_id) : null;
   const esPayPalActivo = gestionable && fila?.provider === "paypal";
@@ -206,38 +228,96 @@ export function SuscripcionPlan() {
         )}
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {PLANES_DE_PAGO.map((plan) => {
-          const precio = plan[periodo];
-          const esActual = gestionable && fila?.price_id === precio.priceId;
-          const esMejora = rangoPlan(plan.planId) >= rangoPlan(planSuscrito);
-          const seleccionadoPayPal = !gestionable && metodo === "paypal" && precioPayPal === precio.priceId;
-          return (
-            <div key={plan.planId} className={"flex flex-col rounded-xl border bg-white p-3 " + (esActual || seleccionadoPayPal ? "border-[#b99a50]" : "border-[#e5dfd2]")}>
-              <p className="text-sm font-bold text-[#25231f]">{plan.nombre}</p>
-              <p className="mt-1 text-lg font-extrabold tabular-nums text-[#25231f]">US$ {precio.usd}<span className="ml-1 text-xs font-medium text-[#66645e]">{periodo === "mensual" ? "al mes" : "al año"}</span></p>
-              <button type="button" disabled={ocupado || esActual || (!gestionable && metodo === "paypal" && !paypalDisponible)}
+      {(() => {
+        const planActualId = (vigente ? planDesdeProducto(fila?.product_id) : null)
+          ?? comparativa.data?.planMetadata
+          ?? "emprendedor";
+        const siguientePlan = PLANES_DE_PAGO.find((plan) => rangoPlan(plan.planId) > rangoPlan(planActualId));
+        const cuotaActual = comparativa.data?.cuotas.find((cuota) => cuota.plan_id === planActualId);
+        const cuotaSiguiente = siguientePlan
+          ? comparativa.data?.cuotas.find((cuota) => cuota.plan_id === siguientePlan.planId)
+          : null;
+        const formatoLimite = (valor: number | null | undefined, unidad = "") =>
+          valor == null ? "No configurado" : valor < 0 ? "Ilimitado" : `${valor.toLocaleString("es-PE")}${unidad}`;
+        const formatoAlmacenamiento = (valor: number | null | undefined) =>
+          valor == null ? "No configurado" : valor < 0 ? "Ilimitado" : valor >= 1024 ? `${(valor / 1024).toFixed(1)} GB` : `${valor} MB`;
+        const filasComparativa = [
+          { etiqueta: "Productos en catálogo", actual: formatoLimite(cuotaActual?.productos_catalogo_max), nuevo: formatoLimite(cuotaSiguiente?.productos_catalogo_max) },
+          { etiqueta: "Operaciones comerciales al mes", actual: formatoLimite(cuotaActual?.operaciones_comerciales_mes), nuevo: formatoLimite(cuotaSiguiente?.operaciones_comerciales_mes) },
+          { etiqueta: "Carpetas en Mi Nube", actual: formatoLimite(cuotaActual?.carpetas_mi_nube_max), nuevo: formatoLimite(cuotaSiguiente?.carpetas_mi_nube_max) },
+          { etiqueta: "Almacenamiento", actual: formatoAlmacenamiento(cuotaActual?.almacenamiento_mib), nuevo: formatoAlmacenamiento(cuotaSiguiente?.almacenamiento_mib) },
+          { etiqueta: "Usos de AURUM RENDER al mes", actual: formatoLimite(cuotaActual?.usos_render_mes), nuevo: formatoLimite(cuotaSiguiente?.usos_render_mes) },
+        ];
+        return siguientePlan ? (
+          <div className="mt-4 overflow-hidden rounded-2xl border border-[#d6b56d] bg-white">
+            <div className="border-b border-[#e5dfd2] bg-[#fbf7ee] p-4 sm:p-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a6a25]">Tu siguiente nivel</p>
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-xl font-bold text-[#25231f]">Asciende a {siguientePlan.nombre}</h3>
+                  <p className="mt-1 text-xs text-[#66645e]">Conoce lo que ganas al dar el siguiente paso.</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xl font-extrabold tabular-nums text-[#946b18]">US$ {siguientePlan[periodo].usd}</p>
+                  <p className="text-xs text-[#66645e]">{periodo === "mensual" ? "por mes" : "por año · 25 % menos"}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center gap-2 text-xs text-[#66645e]">
+                <span className="rounded-full border border-[#dfc98f] bg-white px-3 py-1 font-semibold">Nivel actual: {obtenerPlanComercial(planActualId)?.nombre ?? "Emprendedor"}</span>
+                <span aria-hidden="true">→</span>
+                <span className="rounded-full bg-[#9a741f] px-3 py-1 font-semibold text-white">{siguientePlan.nombre}</span>
+              </div>
+            </div>
+            <div className="p-4 sm:p-5">
+              <h4 className="mb-3 text-sm font-bold text-[#25231f]">Compara lo que tienes con lo que obtendrás</h4>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[460px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#e5dfd2] text-[#66645e]">
+                      <th className="py-2 pr-3 font-semibold">Capacidad</th>
+                      <th className="px-3 py-2 font-semibold">{obtenerPlanComercial(planActualId)?.nombre ?? "Actual"}</th>
+                      <th className="px-3 py-2 font-bold text-[#8a6a25]">{siguientePlan.nombre}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filasComparativa.map((filaComparativa) => (
+                      <tr key={filaComparativa.etiqueta} className="border-b border-[#f0ece4] last:border-0">
+                        <th scope="row" className="py-3 pr-3 font-medium text-[#514d45]">{filaComparativa.etiqueta}</th>
+                        <td className="px-3 py-3 tabular-nums text-[#77736b]">{filaComparativa.actual}</td>
+                        <td className="px-3 py-3 font-bold tabular-nums text-[#25231f]">{filaComparativa.nuevo}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <button type="button" disabled={ocupado || (!gestionable && metodo === "paypal" && !paypalDisponible)}
                 onClick={() => {
                   if (gestionable) {
                     if (esPayPalActivo && fila?.paddle_subscription_id) {
-                      cambiarPayPal.mutate({ priceId: precio.priceId, subscriptionId: fila.paddle_subscription_id });
+                      cambiarPayPal.mutate({ priceId: siguientePlan[periodo].priceId, subscriptionId: fila.paddle_subscription_id });
                     } else {
-                      cambiar.mutate(precio.priceId);
+                      cambiar.mutate(siguientePlan[periodo].priceId);
                     }
-                  } else if (metodo === "yape" || (metodo === "paypal" && paypalDisponible)) {
-                    setPrecioPayPal(precio.priceId);
+                  } else {
+                    setPrecioPayPal(siguientePlan[periodo].priceId);
                   }
                 }}
-                className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#9a741f] px-3 py-2 text-xs font-bold text-white transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] disabled:cursor-not-allowed disabled:bg-[#e8e3d9] disabled:text-[#66645e]">
-                {ocupado && !esActual && <Loader2 className="size-3.5 animate-spin" />}
-                {esActual ? "Tu plan actual"
-                  : !gestionable ? (metodo === "yape" ? (seleccionadoPayPal ? "Seleccionado · Yape" : "Elegir con Yape") : (paypalDisponible ? (seleccionadoPayPal ? "Seleccionado · PayPal" : "Elegir con PayPal") : "PayPal no disponible"))
-                  : esMejora ? "Cambiar a este plan" : "Cambiar en la renovación"}
+                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#9a741f] px-4 py-3 text-sm font-bold text-white transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] disabled:cursor-not-allowed disabled:bg-[#e8e3d9] disabled:text-[#66645e] sm:w-auto">
+                {ocupado && <Loader2 className="size-4 animate-spin" />}
+                {gestionable ? `Ascender a ${siguientePlan.nombre}` : `Elegir ${siguientePlan.nombre} con ${metodo === "yape" ? "Yape" : "PayPal"}`}
               </button>
+              {comparativa.isLoading && <p className="mt-2 text-xs text-[#77736b]">Cargando comparativa de capacidades…</p>}
+              {comparativa.isError && <p className="mt-2 text-xs text-amber-700">Algunas capacidades podrían no estar disponibles para comparar.</p>}
             </div>
-          );
-        })}
-      </div>
+          </div>
+        ) : (
+          <div className="mt-4 rounded-2xl border border-[#d6b56d] bg-[#fbf7ee] p-5 text-center">
+            <Sparkles className="mx-auto size-7 text-[#946b18]" />
+            <h3 className="mt-2 text-lg font-bold">Has alcanzado el nivel Empresarial</h3>
+            <p className="mt-1 text-sm text-[#66645e]">Gracias por crecer con AURUM LAB. Ya disfrutas del nivel más alto de nuestros planes.</p>
+          </div>
+        );
+      })()}
       {!gestionable && metodo === "paypal" && precioPayPal && planSeleccionadoPayPal && paypalClientId && (
         <div className="mt-4 max-w-sm rounded-xl border border-[#d6b56d] bg-white p-4">
           <p className="mb-3 text-xs font-semibold text-[#25231f]">
