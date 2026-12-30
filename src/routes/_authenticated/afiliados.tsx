@@ -347,6 +347,7 @@ function AfiliadosPage() {
       <div className="space-y-6 pb-8">
         {(actividadQuery.isError || (configuracionQuery.isError && (ids.length > 0 || !esAdmin))) ? <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"><p className="font-semibold">No se pudo completar una consulta del programa de afiliados.</p>{actividadQuery.isError ? <p className="mt-1">Actividad: {(actividadQuery.error as any)?.message ?? "error desconocido"}</p> : null}{configuracionQuery.isError && (ids.length > 0 || !esAdmin) ? <p className="mt-1">Configuración: {(configuracionQuery.error as any)?.message ?? "error desconocido"}</p> : null}<p className="mt-1">No uses importes mostrados como confirmados hasta resolver el error.</p><button type="button" onClick={() => { void configuracionQuery.refetch(); void actividadQuery.refetch(); }} className="mt-2 underline font-semibold">Reintentar consultas</button></div> : null}
         {esAdmin ? (
+          <>
           <section className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-orange-50 p-6 shadow-sm md:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="max-w-2xl">
@@ -387,6 +388,7 @@ function AfiliadosPage() {
               {campanaQuery.data.premio?.dominio ? <p className="mt-2 text-sm font-semibold">Dominio: {campanaQuery.data.premio.dominio}</p> : null}
             </section>
           {campanaQuery.isLoading ? <p className="text-sm text-muted-foreground">Verificando si tu cuenta participa en la campaña…</p> : campanaQuery.isError ? <p role="alert" className="text-sm text-rose-700">No se pudo consultar tu progreso personal: {(campanaQuery.error as any)?.message ?? "error desconocido"}</p> : null}
+          </>
         ) : (
           <>
             {afiliadoActivo ? (
