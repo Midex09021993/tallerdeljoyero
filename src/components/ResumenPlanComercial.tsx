@@ -158,9 +158,10 @@ export function ResumenPlanComercial({ expandidoInicial = false }: { expandidoIn
   const precio = plan?.precioEtiqueta ?? "Consultar plan";
 
   return (
+    <div className="mx-auto w-full space-y-4">
     <section
-      className="mx-4 mb-4 overflow-hidden rounded-2xl border border-[#d6b56d] bg-[#fffdf8] text-[#25231f] shadow-card"
-      aria-label="Resumen del plan comercial"
+      className="overflow-hidden rounded-2xl border border-[#d6b56d] bg-[#fffdf8] text-[#25231f] shadow-card"
+      aria-label="Capacidades del plan"
     >
       <button
         type="button"
@@ -175,7 +176,7 @@ export function ResumenPlanComercial({ expandidoInicial = false }: { expandidoIn
           </span>
           <span className="min-w-0">
             <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#66645e]">
-              Suscripción y consumo
+              Capacidades del plan
             </span>
             <span className="mt-1 block text-xl font-bold leading-tight text-[#25231f]">
               Plan {plan?.nombre ?? "Emprendedor"}
@@ -250,7 +251,8 @@ export function ResumenPlanComercial({ expandidoInicial = false }: { expandidoIn
         <div className="mt-3 flex items-center justify-between gap-3 text-xs text-[#66645e]"><span>Carpetas compartidas contigo</span><span className="font-semibold tabular-nums">{nube.carpetasCompartidas} · {formatoBytes(nube.bytesCompartidos)} accesibles</span></div>
       </div>
       </div>}
-      <SuscripcionPlan />
     </section>
+    <SuscripcionPlan />
+    </div>
   );
 }
