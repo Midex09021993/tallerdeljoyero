@@ -121,20 +121,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                 </ul>
                 {plan.id === "taller" && <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-3 text-center text-red-700"><p className="text-[10px] font-extrabold uppercase tracking-wide">Dominio propio para tu catálogo</p><p className="mt-1 text-[10px] font-extrabold uppercase tracking-wide">Promoción disponible hasta el 30 de enero de 2027</p><p className="mt-1 text-[10px] leading-4">El registro y la renovación anual del dominio se pagan por separado.</p></div>}
 
-                {(() => {
-                  const cuota = cuotasPlanes?.find((item) => item.plan_id === plan.id);
-                                    const cuadros = [
-                    { etiqueta: "Productos catálogo", valor: formatoCantidad(cuota?.productos_catalogo_max) },
-                    { etiqueta: "Operaciones / mes", valor: formatoCantidad(cuota?.operaciones_comerciales_mes) },
-                    { etiqueta: "Almacenamiento", valor: "Interno" },
-                    { etiqueta: "Carpetas Mi Nube", valor: formatoCantidad(cuota?.carpetas_mi_nube_max) },
-                  ];
-                  return (
 
-                      ))}
-                    </div>
-                  );
-                })()}
 
                 <div className="mt-6 grid gap-2">
                   <a href="/auth" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "bg-[#d9ad24] text-[#17232d] hover:bg-[#ebc84d]" : "bg-[#17232d] text-white hover:bg-[#2b3c47]"}`}>
