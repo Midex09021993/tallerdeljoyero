@@ -182,9 +182,7 @@ function PlanesPublicos() {
               <div aria-hidden="true" className={"pointer-events-none absolute inset-2 z-20 grid grid-cols-2 content-center gap-3 rounded-[20px] border p-4 opacity-0 shadow-xl transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 " + (oscuro ? "border-[#e4ca7a]/60 bg-[#1d394a] text-white" : plan.estilo === "business" ? "border-[#d8c58f] bg-[#fffdf7] text-[#17232d]" : "border-[#d8c58f] bg-white text-[#17232d]")}>
                 {cuadros.map((cuadro) => <div key={cuadro.etiqueta} className={"flex min-h-[76px] flex-col justify-center rounded-xl border p-3 " + (oscuro ? "border-white/15 bg-black/15" : "border-[#e7e0d2] bg-[#f8f6f0]")}><p className={"text-[10px] leading-tight " + (oscuro ? "text-white/60" : "text-[#778087]")}>{cuadro.etiqueta}</p><p className="mt-2 text-xl font-extrabold leading-none tabular-nums">{cuadro.valor}</p></div>)}
               </div>
-              <a href={plan.href} onClick={(event) => event.stopPropagation()} className={"mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " + (oscuro ? "bg-[#f2d98a] text-[#17232d] shadow-md hover:bg-white focus-visible:ring-[#f2d98a]" : "bg-[#17232d] text-white hover:bg-[#263b4b] focus-visible:ring-[#d4aa19]")}>
-                {plan.accion}<ArrowRight className="size-4" />
-              </a>
+              <RegistroTaller planSolicitado={plan.id} periodoPago={periodicidad} className={"mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " + (oscuro ? "bg-[#f2d98a] text-[#17232d] shadow-md hover:bg-white focus-visible:ring-[#f2d98a]" : "bg-[#17232d] text-white hover:bg-[#263b4b] focus-visible:ring-[#d4aa19]")}>{plan.accion}<ArrowRight className="size-4" /></RegistroTaller>
             </article>
           );
         })}
