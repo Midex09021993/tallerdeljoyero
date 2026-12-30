@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Gem, Info, Sparkles, X } from "lucide-react";
+import { ArrowRight, Gem, Info, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PLANES_DE_PAGO } from "@/lib/suscripcion-planes";
 
@@ -105,7 +105,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                 {plan.etiqueta && <span className={`absolute -top-3 left-5 rounded-full px-3 py-1 text-[9px] font-extrabold uppercase tracking-[.13em] ${destacado ? "bg-[#d9ad24] text-[#30280f]" : empresarial ? "bg-[#17232d] text-[#e7cd82]" : "bg-[#079b78] text-white"}`}>{plan.etiqueta}</span>}
                 <div className="flex min-h-7 items-center justify-between gap-2">
                   <span className={`text-[10px] font-bold uppercase tracking-[.14em] ${destacado ? "text-[#d9c58a]" : empresarial ? "text-[#92733b]" : "text-[#75818a]"}`}>{plan.id === "emprendedor" ? "Para comenzar" : plan.id === "taller" ? "Para tu taller" : plan.id === "profesional" ? "Para crecer" : "Para organizaciones"}</span>
-                  {destacado ? <Gem className="size-5 text-[#e5ce82]" aria-hidden="true"/> : empresarial ? <Sparkles className="size-5 text-[#a88739]" aria-hidden="true"/> : null}
+                  {destacado ? <Gem className="size-5 text-[#e5ce82]" aria-hidden="true"/> : null}
                 </div>
                 <h3 className="mt-3 text-2xl font-extrabold tracking-tight">{plan.nombre}</h3>
                 <p className={`mt-2 min-h-[58px] text-xs leading-5 ${destacado ? "text-slate-200" : "text-[#5f6b72]"}`}>{plan.descripcion}</p>
