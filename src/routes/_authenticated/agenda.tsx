@@ -63,55 +63,7 @@ function fechaLocal(date: Date) {
   return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
 }
 
-const INTERESES_DEMO = [
-  "AURUM RENDER",
-  "Curso: Diseño CAD 3D para Joyería y Manufactura Aditiva con Inteligencia Artificial",
-  "Calculadoras y herramientas técnicas",
-  "Gestión de clientes, cotizaciones y pedidos",
-  "Mi Nube y catálogo digital",
-  "Quiero conocer toda la plataforma"
-];
-function MensajeSolicitudDemo({ solicitud }: { solicitud: SolicitudDemo }) {
-  const [interes, setInteres] = useState(solicitud.interes);
-  const enlaceAgenda = "https://tallerdeljoyero.com/agenda-demo";
-  const yaAgendada = solicitud.estado === "demo_agendada" && Boolean(solicitud.fecha_reunion_at);
-  const fechaDemo = solicitud.fecha_reunion_at
-    ? new Date(solicitud.fecha_reunion_at).toLocaleString("es-PE", { dateStyle: "long", timeStyle: "short" })
-    : "";
-  const contenidoPorInteres: Record<string, string> = {
-    "AURUM RENDER": "Te compartiremos información de AURUM RENDER, nuestro render 3D especializado en joyería, y podemos mostrarte materiales, gemas, iluminación y fotografía de producto.",
-    "Curso: Diseño CAD 3D para Joyería y Manufactura Aditiva con Inteligencia Artificial": "Te enviaremos la información del curso de Diseño CAD 3D para Joyería: contenidos, modalidad, sesiones, laboratorios y opciones de matrícula.",
-    "Calculadoras y herramientas técnicas": "Te orientaremos sobre las calculadoras de aleaciones, cálculos de metal y demás herramientas técnicas disponibles para tu trabajo.",
-    "Gestión de clientes, cotizaciones y pedidos": "Te mostraremos cómo organizar clientes, cotizaciones, pedidos y el seguimiento de tu taller desde AURUM LAB.",
-    "Mi Nube y catálogo digital": "Te explicaremos cómo organizar archivos en Mi Nube y compartir diseños mediante tu catálogo digital.",
-    "Quiero conocer toda la plataforma": "Prepararemos un recorrido por las herramientas de AURUM LAB, enfocándonos en las funciones más útiles para tu taller.",
-  };
-  const detalle = yaAgendada
-    ? "¡Tu demostración personalizada ya está coordinada! Te esperamos en la fecha y hora reservadas. Si necesitas hacer algún cambio, responde a este mensaje y te ayudaremos."
-    : (contenidoPorInteres[interes] || "Te brindaremos información y orientación sobre lo que necesitas conocer de AURUM LAB.") + "\n\nSi deseas una demostración personalizada, elige el día y horario disponible en nuestro calendario:";
-  const mensaje = [
-    "Hola " + solicitud.nombre + ", 👋",
-    "",
-    "Gracias por tu interés en AURUM LAB" + (solicitud.empresa ? " y en " + solicitud.empresa : "") + ".",
-    "",
-    "Interés: " + interes + ".",
-    "",
-    detalle,
-    yaAgendada ? "" : enlaceAgenda,
-    "",
-    yaAgendada ? "Tu demostración está reservada para: " + fechaDemo + "." : (solicitud.horario_preferido ? "Horario preferido que nos indicaste: " + solicitud.horario_preferido + "." : ""),
-    "",
-    "¡Quedamos atentos!",
-    "Equipo AURUM LAB",
-  ].filter(Boolean).join("\n");
-  return <div className="w-full space-y-2 rounded-xl border border-gold/25 bg-gold/5 p-3">
-    <p className="text-xs font-semibold text-gold-deep">Personaliza el mensaje antes de contactar</p>
-    <label className="block space-y-1"><span className="text-xs font-medium">Interés (opciones del formulario web)</span><select value={interes} onChange={e => setInteres(e.target.value)} className="w-full rounded-lg border bg-background px-2.5 py-2 text-xs">{INTERESES_DEMO.map(op => <option key={op} value={op}>{op}</option>)}</select></label>
-    <p className="text-[11px] text-muted-foreground">El texto se adapta al interés seleccionado y al estado de la solicitud. Si ya tiene una demostración agendada, incluye la fecha reservada y no invita a reservar otra. Nombre, empresa y horario preferido se completan automáticamente.</p>
-    <textarea readOnly value={mensaje} rows={8} className="w-full resize-y rounded-lg border bg-background p-2.5 text-xs leading-5 text-foreground" aria-label="Vista previa del mensaje" />
-    <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { void navigator.clipboard.writeText(mensaje).then(() => toast.success("Mensaje copiado", { description: "Ya puedes pegarlo en WhatsApp." })).catch(() => toast.error("No se pudo copiar", { description: "Selecciona y copia el mensaje manualmente." })); }} className="rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-accent">Copiar mensaje</button><a href={"https://wa.me/" + solicitud.telefono.replace(/\\D/g, "") + "?text=" + encodeURIComponent(mensaje)} target="_blank" rel="noreferrer" className="rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-accent">WhatsApp</a></div>
-  </div>;
-}
+
 function AgendaPage() {
   const { data: sesion } = useSesion();
   const qc = useQueryClient();
@@ -349,7 +301,7 @@ function AgendaPage() {
     const termino = busquedaSolicitudes.trim().toLocaleLowerCase("es");
     return (solicitudesDemo.data ?? []).filter((d) => {
       const coincideEstado = estadoSolicitudes === "todas" || d.estado === estadoSolicitudes;
-      const coincideTexto = !termino || [d.empresa, d.nombre, d.email, d.telefono, d.interes]
+      const coincideTexto = !termino || [d.nombre, d.telefono, d.interes]
         .some((valor) => valor.toLocaleLowerCase("es").includes(termino));
       return coincideEstado && coincideTexto;
     });
@@ -397,18 +349,41 @@ function AgendaPage() {
               <button type="button" onClick={() => {setEstadoSolicitudes("cerrado");setPaginaSolicitudes(1);}} className={"rounded-xl border p-3 text-left transition "+(estadoSolicitudes==="cerrado"?"border-slate-400 bg-slate-100":"bg-background hover:bg-accent")}><p className="text-2xl font-semibold tabular-nums text-slate-700">{conteoSolicitudes.cerrados}</p><p className="text-xs text-muted-foreground">Cerrados</p></button>
             </div>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input value={busquedaSolicitudes} onChange={(e)=>{setBusquedaSolicitudes(e.target.value);setPaginaSolicitudes(1);}} placeholder="Buscar empresa, persona, correo, teléfono o interés…" className="w-full rounded-lg border bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-gold"/></div>
+              <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input value={busquedaSolicitudes} onChange={(e)=>{setBusquedaSolicitudes(e.target.value);setPaginaSolicitudes(1);}} placeholder="Buscar nombre, teléfono o interés…" className="w-full rounded-lg border bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-gold"/></div>
               <select value={estadoSolicitudes} onChange={(e)=>{setEstadoSolicitudes(e.target.value as typeof estadoSolicitudes);setPaginaSolicitudes(1);}} className="rounded-lg border bg-background px-3 py-2.5 text-sm"><option value="todas">Todos los estados</option><option value="pendiente">Pendientes</option><option value="contactado">Contactados</option><option value="demo_agendada">Demo coordinada</option><option value="cerrado">Cerrados</option></select>
             </div>
             {solicitudesDemo.isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Cargando solicitudes…</p> : null}
             {solicitudesDemo.isError ? <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">No se pudieron cargar las solicitudes. Verifica la función SQL agenda_listar_solicitudes_demo.</p> : null}
             <div className="mt-4 grid gap-3 md:grid-cols-2">
-                            {solicitudesPagina.map((d) => <article key={d.id} className="rounded-xl border bg-background p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-semibold">{d.empresa}</p><p className="mt-1 text-xs text-muted-foreground">{d.nombre} · {fechaHoraZona(d.created_at)}</p></div><span className={"rounded-full border px-2.5 py-1 text-[11px] font-semibold " + (d.estado === "pendiente" ? "border-amber-300 bg-amber-50 text-amber-800" : d.estado === "contactado" ? "border-sky-300 bg-sky-50 text-sky-800" : "border-emerald-300 bg-emerald-50 text-emerald-800")}>{d.estado === "pendiente" ? "Pendiente" : d.estado === "contactado" ? "Contactado" : d.estado === "demo_agendada" ? "Demo coordinada" : "Cerrado"}</span></div>
-                <div className="mt-3 space-y-1 text-sm text-muted-foreground"><p>{d.email}</p><p>{d.telefono}</p><p className="pt-1 text-xs">Interés: {d.interes}</p>{d.horario_preferido ? <p className="text-xs">Horario preferido: {d.horario_preferido}</p> : null}{d.fecha_reunion_at ? <div className="mt-2 rounded-lg border border-indigo-200 bg-indigo-50 p-2 text-xs text-indigo-900"><p className="font-semibold">Demostración reservada</p><p>{fechaHoraZona(d.fecha_reunion_at)} · Discord</p><a href="https://discord.gg/TEjqZUcbg" target="_blank" rel="noreferrer" className="mt-1 inline-flex font-semibold underline">Abrir servidor de Discord</a></div> : null}</div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                <MensajeSolicitudDemo solicitud={d}/><a href={"https://wa.me/" + d.telefono.replace(/\\D/g, "") + "?text=" + encodeURIComponent("Hola " + d.nombre + ", 👋\\n\\nGracias por tu interés en AURUM LAB. Vimos que deseas conocer " + d.interes + ".\\n\\nPuedes elegir directamente el día y horario que mejor te acomode en nuestro calendario de demostraciones: https://tallerdeljoyero.com/agenda-demo\\n\\nLas sesiones son online y duran aproximadamente 20–30 minutos.\\n\\n¡Te esperamos!\\nEquipo AURUM LAB")} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">WhatsApp · Enviar agenda</a><a href={"mailto:" + d.email + "?subject=" + encodeURIComponent("Confirmación de tu demostración de AURUM LAB") + "&body=" + encodeURIComponent("Hola " + d.nombre + ",\n\nTu demostración de AURUM LAB está reservada para " + (d.fecha_reunion_at ? fechaHoraZona(d.fecha_reunion_at) : "la fecha coordinada") + ".\n\nNos reuniremos por Discord: https://discord.gg/TEjqZUcbg\n\nSaludos,\nEquipo AURUM LAB\nfabricaciondigital@hotmail.com")} className="rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-accent">Correo</a>{d.estado === "pendiente" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"contactado"})} className="rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-ink-foreground">Marcar contactado</button> : null}{d.estado !== "demo_agendada" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"demo_agendada"})} className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800">Marcar demo coordinada</button> : null}{d.estado === "cerrado" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"pendiente"})} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800">Reabrir</button> : <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"cerrado"})} className="rounded-lg border px-3 py-2 text-xs font-semibold text-muted-foreground">Cerrar</button>}</div>
-              </article>)}
+              {solicitudesPagina.map((d) => {
+                const mensaje = `Hola ${d.nombre}, 👋
+
+Gracias por tu interés en AURUM LAB. Vimos que deseas conocer ${d.interes}.
+
+Podemos coordinar una demostración personalizada por este medio. ¿Qué día te viene bien?
+
+Equipo AURUM LAB`;
+                return <article key={d.id} className="rounded-xl border bg-background p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold">{d.nombre}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{fechaHoraZona(d.created_at)}</p>
+                    </div>
+                    <span className={"rounded-full border px-2.5 py-1 text-[11px] font-semibold " + (d.estado === "pendiente" ? "border-amber-300 bg-amber-50 text-amber-800" : d.estado === "contactado" ? "border-sky-300 bg-sky-50 text-sky-800" : "border-emerald-300 bg-emerald-50 text-emerald-800")}>{d.estado === "pendiente" ? "Pendiente" : d.estado === "contactado" ? "Contactado" : d.estado === "demo_agendada" ? "Demo coordinada" : "Cerrado"}</span>
+                  </div>
+                  <div className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+                    <p>{d.telefono}</p>
+                    <p className="text-xs">Interés: {d.interes}</p>
+                    {d.fecha_reunion_at ? <p className="text-xs font-medium text-emerald-700">Demostración: {fechaHoraZona(d.fecha_reunion_at)}</p> : null}
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <a href={"https://wa.me/" + d.telefono.replace(/\\D/g, "") + "?text=" + encodeURIComponent(mensaje)} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">Abrir WhatsApp</a>
+                    {d.estado === "pendiente" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"contactado"})} className="rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-ink-foreground">Marcar contactado</button> : null}
+                    {d.estado !== "demo_agendada" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"demo_agendada"})} className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800">Marcar demo coordinada</button> : null}
+                    {d.estado === "cerrado" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"pendiente"})} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800">Reabrir</button> : <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"cerrado"})} className="rounded-lg border px-3 py-2 text-xs font-semibold text-muted-foreground">Cerrar</button>}
+                  </div>
+                </article>;
+              })}
             </div>
             {!solicitudesDemo.isLoading && !solicitudesDemo.isError && solicitudesFiltradas.length===0 ? <p className="mt-4 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{(solicitudesDemo.data ?? []).length===0 ? "Todavía no hay solicitudes de demostración." : "No hay solicitudes que coincidan con esos filtros."}</p> : null}
             {!solicitudesDemo.isLoading && !solicitudesDemo.isError && solicitudesFiltradas.length>0 ? <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
