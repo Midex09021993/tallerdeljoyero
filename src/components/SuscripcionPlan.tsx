@@ -237,58 +237,80 @@ export function SuscripcionPlan() {
         const cuotaSiguiente = siguientePlan
           ? comparativa.data?.cuotas.find((cuota) => cuota.plan_id === siguientePlan.planId)
           : null;
-        const formatoLimite = (valor: number | null | undefined, unidad = "") =>
-          valor == null ? "No configurado" : valor < 0 ? "Ilimitado" : `${valor.toLocaleString("es-PE")}${unidad}`;
+        const formatoLimite = (valor: number | null | undefined) =>
+          valor == null ? "No configurado" : valor < 0 ? "Ilimitado" : valor.toLocaleString("es-PE");
         const formatoAlmacenamiento = (valor: number | null | undefined) =>
           valor == null ? "No configurado" : valor < 0 ? "Ilimitado" : valor >= 1024 ? `${(valor / 1024).toFixed(1)} GB` : `${valor} MB`;
         const filasComparativa = [
-          { etiqueta: "Productos en catálogo", actual: formatoLimite(cuotaActual?.productos_catalogo_max), nuevo: formatoLimite(cuotaSiguiente?.productos_catalogo_max) },
-          { etiqueta: "Operaciones comerciales al mes", actual: formatoLimite(cuotaActual?.operaciones_comerciales_mes), nuevo: formatoLimite(cuotaSiguiente?.operaciones_comerciales_mes) },
-          { etiqueta: "Carpetas en Mi Nube", actual: formatoLimite(cuotaActual?.carpetas_mi_nube_max), nuevo: formatoLimite(cuotaSiguiente?.carpetas_mi_nube_max) },
-          { etiqueta: "Almacenamiento", actual: formatoAlmacenamiento(cuotaActual?.almacenamiento_mib), nuevo: formatoAlmacenamiento(cuotaSiguiente?.almacenamiento_mib) },
-          { etiqueta: "Usos de AURUM RENDER al mes", actual: formatoLimite(cuotaActual?.usos_render_mes), nuevo: formatoLimite(cuotaSiguiente?.usos_render_mes) },
+          { etiqueta: "Productos publicados en catálogo", actual: formatoLimite(cuotaActual?.productos_catalogo_max), nuevo: formatoLimite(cuotaSiguiente?.productos_catalogo_max), actualNum: cuotaActual?.productos_catalogo_max, nuevoNum: cuotaSiguiente?.productos_catalogo_max },
+          { etiqueta: "Operaciones comerciales al mes", actual: formatoLimite(cuotaActual?.operaciones_comerciales_mes), nuevo: formatoLimite(cuotaSiguiente?.operaciones_comerciales_mes), actualNum: cuotaActual?.operaciones_comerciales_mes, nuevoNum: cuotaSiguiente?.operaciones_comerciales_mes },
+          { etiqueta: "Carpetas en Mi Nube", actual: formatoLimite(cuotaActual?.carpetas_mi_nube_max), nuevo: formatoLimite(cuotaSiguiente?.carpetas_mi_nube_max), actualNum: cuotaActual?.carpetas_mi_nube_max, nuevoNum: cuotaSiguiente?.carpetas_mi_nube_max },
+          { etiqueta: "Almacenamiento de Mi Nube", actual: formatoAlmacenamiento(cuotaActual?.almacenamiento_mib), nuevo: formatoAlmacenamiento(cuotaSiguiente?.almacenamiento_mib), actualNum: cuotaActual?.almacenamiento_mib, nuevoNum: cuotaSiguiente?.almacenamiento_mib },
+          { etiqueta: "Usos de AURUM RENDER al mes", actual: formatoLimite(cuotaActual?.usos_render_mes), nuevo: formatoLimite(cuotaSiguiente?.usos_render_mes), actualNum: cuotaActual?.usos_render_mes, nuevoNum: cuotaSiguiente?.usos_render_mes },
         ];
+        const ahorroAnual = siguientePlan ? siguientePlan.mensual.usd * 12 - siguientePlan.anual.usd : 0;
+        const textoAumento = (actual: number | undefined, nuevo: number | undefined) => {
+          if (actual == null || nuevo == null || actual < 0 || nuevo < 0 || actual === 0 || nuevo <= actual) return null;
+          const factor = nuevo / actual;
+          return factor >= 2 ? `${Number.isInteger(factor) ? factor : factor.toFixed(1)}× más` : `+${Math.round((factor - 1) * 100)} %`;
+        };
         return siguientePlan ? (
-          <div className="mt-4 overflow-hidden rounded-2xl border border-[#d6b56d] bg-white">
-            <div className="border-b border-[#e5dfd2] bg-[#fbf7ee] p-4 sm:p-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a6a25]">Tu siguiente nivel</p>
-              <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-xl font-bold text-[#25231f]">Asciende a {siguientePlan.nombre}</h3>
-                  <p className="mt-1 text-xs text-[#66645e]">Conoce lo que ganas al dar el siguiente paso.</p>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-[#d6b56d] bg-white shadow-[0_10px_30px_rgba(105,82,30,0.07)]">
+            <div className="relative overflow-hidden border-b border-[#e5dfd2] bg-gradient-to-br from-[#fbf7ee] via-[#fffdf8] to-[#f3ead5] p-4 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#dfc98f] bg-white/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.13em] text-[#8a6a25]">
+                    <Sparkles className="size-3.5" /> Tu próximo paso
+                  </div>
+                  <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-[#25231f]">Haz crecer tu joyería</h3>
+                  <p className="mt-1 text-sm text-[#66645e]">Desbloquea más capacidad con el plan {siguientePlan.nombre}.</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full border border-[#dfc98f] bg-white px-3 py-1.5 font-semibold text-[#66645e]">Nivel actual · {obtenerPlanComercial(planActualId)?.nombre ?? "Emprendedor"}</span>
+                    <span className="text-[#9a741f]" aria-hidden="true">→</span>
+                    <span className="rounded-full bg-[#9a741f] px-3 py-1.5 font-bold text-white">{siguientePlan.nombre}</span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-xl font-extrabold tabular-nums text-[#946b18]">US$ {siguientePlan[periodo].usd}</p>
-                  <p className="text-xs text-[#66645e]">{periodo === "mensual" ? "por mes" : "por año · 25 % menos"}</p>
+                <div className="min-w-[145px] rounded-xl border border-[#dfc98f] bg-white/90 p-3 text-left sm:text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#77736b]">Tu inversión</p>
+                  <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#946b18]">US$ {siguientePlan[periodo].usd}</p>
+                  <p className="text-xs text-[#66645e]">{periodo === "mensual" ? "por mes" : "por año"}</p>
+                  {periodo === "anual" && ahorroAnual > 0 && <p className="mt-2 inline-flex rounded-full bg-[#edf5ed] px-2 py-1 text-[10px] font-bold text-[#397448]">Ahorras US$ {ahorroAnual} al año</p>}
                 </div>
-              </div>
-              <div className="mt-3 flex items-center gap-2 text-xs text-[#66645e]">
-                <span className="rounded-full border border-[#dfc98f] bg-white px-3 py-1 font-semibold">Nivel actual: {obtenerPlanComercial(planActualId)?.nombre ?? "Emprendedor"}</span>
-                <span aria-hidden="true">→</span>
-                <span className="rounded-full bg-[#9a741f] px-3 py-1 font-semibold text-white">{siguientePlan.nombre}</span>
               </div>
             </div>
-            <div className="p-4 sm:p-5">
-              <h4 className="mb-3 text-sm font-bold text-[#25231f]">Compara lo que tienes con lo que obtendrás</h4>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[460px] text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#e5dfd2] text-[#66645e]">
-                      <th className="py-2 pr-3 font-semibold">Capacidad</th>
-                      <th className="px-3 py-2 font-semibold">{obtenerPlanComercial(planActualId)?.nombre ?? "Actual"}</th>
-                      <th className="px-3 py-2 font-bold text-[#8a6a25]">{siguientePlan.nombre}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filasComparativa.map((filaComparativa) => (
-                      <tr key={filaComparativa.etiqueta} className="border-b border-[#f0ece4] last:border-0">
-                        <th scope="row" className="py-3 pr-3 font-medium text-[#514d45]">{filaComparativa.etiqueta}</th>
-                        <td className="px-3 py-3 tabular-nums text-[#77736b]">{filaComparativa.actual}</td>
-                        <td className="px-3 py-3 font-bold tabular-nums text-[#25231f]">{filaComparativa.nuevo}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <div className="p-4 sm:p-6">
+              <div className="mb-4">
+                <h4 className="text-base font-bold text-[#25231f]">Mira todo lo que ganas al ascender</h4>
+                <p className="mt-1 text-xs text-[#77736b]">Comparamos tus capacidades actuales con las que tendrás en {siguientePlan.nombre}.</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {filasComparativa.map((item) => {
+                  const aumento = textoAumento(item.actualNum, item.nuevoNum);
+                  return (
+                    <div key={item.etiqueta} className="rounded-xl border border-[#e9e3d8] bg-[#fffdfa] p-3 sm:p-4">
+                      <p className="text-xs font-semibold text-[#66645e]">{item.etiqueta}</p>
+                      <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-[#88847c]">{obtenerPlanComercial(planActualId)?.nombre ?? "Actual"}</p>
+                          <p className="mt-1 truncate text-lg font-bold tabular-nums text-[#77736b]">{item.actual}</p>
+                        </div>
+                        <span className="pb-1 text-[#b99a50]" aria-hidden="true">→</span>
+                        <div className="min-w-0 text-right">
+                          <p className="text-[10px] font-semibold text-[#8a6a25]">{siguientePlan.nombre}</p>
+                          <p className="mt-1 truncate text-xl font-extrabold tabular-nums text-[#946b18]">{item.nuevo}</p>
+                        </div>
+                      </div>
+                      {aumento && <div className="mt-3 inline-flex rounded-full bg-[#edf5ed] px-2.5 py-1 text-[10px] font-bold text-[#397448]">{aumento}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-3 flex flex-col gap-2 rounded-xl border border-[#e5dfd2] bg-[#f8f6f0] p-3 sm:flex-row sm:items-center">
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-[#25231f]">Almacenamiento interno de AURUM LAB</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#77736b]">Incluido para la gestión interna de la plataforma. Es independiente del espacio de archivos de Mi Nube.</p>
+                </div>
+                <span className="w-fit rounded-full border border-[#dfc98f] bg-white px-3 py-1 text-[10px] font-bold text-[#8a6a25]">Incluido en ambos niveles</span>
               </div>
               <button type="button" disabled={ocupado || (!gestionable && metodo === "paypal" && !paypalDisponible)}
                 onClick={() => {
@@ -302,9 +324,9 @@ export function SuscripcionPlan() {
                     setPrecioPayPal(siguientePlan[periodo].priceId);
                   }
                 }}
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#9a741f] px-4 py-3 text-sm font-bold text-white transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] disabled:cursor-not-allowed disabled:bg-[#e8e3d9] disabled:text-[#66645e] sm:w-auto">
+                className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#9a741f] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#856319] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#e8e3d9] disabled:text-[#66645e] sm:w-auto">
                 {ocupado && <Loader2 className="size-4 animate-spin" />}
-                {gestionable ? `Ascender a ${siguientePlan.nombre}` : `Elegir ${siguientePlan.nombre} con ${metodo === "yape" ? "Yape" : "PayPal"}`}
+                {gestionable ? `Ascender a ${siguientePlan.nombre}` : metodo === "yape" ? `Ver instrucciones para pagar con Yape` : `Continuar con PayPal`}
               </button>
               {comparativa.isLoading && <p className="mt-2 text-xs text-[#77736b]">Cargando comparativa de capacidades…</p>}
               {comparativa.isError && <p className="mt-2 text-xs text-amber-700">Algunas capacidades podrían no estar disponibles para comparar.</p>}
