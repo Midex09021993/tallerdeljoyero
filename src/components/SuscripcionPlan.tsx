@@ -237,6 +237,8 @@ export function SuscripcionPlan() {
           ? PLANES_DE_PAGO.find((plan) => plan.planId === planObjetivoId && rangoPlan(plan.planId) > rangoPlan(planActualId))
           : null) ?? PLANES_DE_PAGO.find((plan) => rangoPlan(plan.planId) > rangoPlan(planActualId));
         const planProfesional = PLANES_DE_PAGO.find((plan) => plan.planId === "profesional" && rangoPlan(plan.planId) > rangoPlan(planActualId));
+        const planTaller = PLANES_DE_PAGO.find((plan) => plan.planId === "taller" && rangoPlan(plan.planId) > rangoPlan(planActualId));
+        const planesComparables = [planTaller, planProfesional].filter((plan) => plan != null);
         const cuotaActual = comparativa.data?.cuotas.find((cuota) => cuota.plan_id === planActualId);
         const cuotaSiguiente = siguientePlan
           ? comparativa.data?.cuotas.find((cuota) => cuota.plan_id === siguientePlan.planId)
@@ -291,6 +293,30 @@ export function SuscripcionPlan() {
               </div>
             </div>
             <div className="p-4 sm:p-6">
+              {planesComparables.length > 1 && (
+                <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#e8e2d7] bg-[#fbfaf7] p-3">
+                  <span className="mr-1 text-xs font-semibold text-[#66645e]">Comparar con:</span>
+                  {planesComparables.map((plan) => {
+                    const seleccionado = plan.planId === siguientePlan.planId;
+                    return (
+                      <button
+                        key={plan.planId}
+                        type="button"
+                        aria-pressed={seleccionado}
+                        onClick={() => {
+                          setPlanObjetivoId(plan.planId);
+                          setPrecioPayPal(null);
+                        }}
+                        className={seleccionado
+                          ? "rounded-full border border-[#9a741f] bg-[#1d394a] px-4 py-2 text-xs font-bold text-white"
+                          : "rounded-full border border-[#d9d1c1] bg-white px-4 py-2 text-xs font-semibold text-[#514d45] transition hover:border-[#b99a50] hover:bg-[#f8f3e8]"}
+                      >
+                        {plan.nombre} · US$ {plan[periodo].usd}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9a741f]">La diferencia se nota</p>
