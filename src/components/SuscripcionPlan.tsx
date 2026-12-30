@@ -170,14 +170,17 @@ export function SuscripcionPlan() {
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
-          {(["mensual", "anual"] as const).map((op) => (
-            <button key={op} type="button" onClick={() => { setPeriodo(op); setPrecioPayPal(null); }} aria-pressed={periodo === op}
-              className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (periodo === op ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
-              {op === "mensual" ? "Mensual" : "Anual · 25 % menos"}
-            </button>
-          ))}
+      <div className="mt-4 flex flex-wrap items-start gap-x-3 gap-y-3">
+        <div className="flex w-fit flex-col gap-2">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[#77736b]">Periodo de pago</p>
+          <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
+            {(["mensual", "anual"] as const).map((op) => (
+              <button key={op} type="button" onClick={() => { setPeriodo(op); setPrecioPayPal(null); }} aria-pressed={periodo === op}
+                className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (periodo === op ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
+                {op === "mensual" ? "Mensual" : "Anual · 25 % menos"}
+              </button>
+            ))}
+          </div>
         </div>
         {!gestionable && (
           <div className="flex w-full flex-col gap-2 sm:w-auto">
