@@ -181,7 +181,21 @@ function PlanesPublicos() {
               <ul className="mt-3 flex-1 space-y-3">
                 {plan.funciones.map((funcion) => <li key={funcion} className={"flex items-start gap-2.5 text-xs leading-[1.55] " + (oscuro ? "text-slate-100" : "text-slate-700")}><Check className={"mt-0.5 size-4 shrink-0 " + (oscuro ? "text-[#f2d98a]" : "text-[#b58b2a]")} strokeWidth={2.5} />{funcion}</li>)}
               </ul>
-              {plan.id === "taller" && <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-center text-amber-900"><p className="text-[10px] font-extrabold uppercase tracking-wide">Promoción de dominio propio para tu catálogo</p><p className="mt-1 text-[10px] font-extrabold uppercase tracking-wide">Hasta el 31 de enero de 2027 o hasta agotar los 10 dominios disponibles</p><p className="mt-1 text-[10px] leading-4">Lo que ocurra primero. El registro y la renovación anual se pagan por separado.</p></div>}
+              {plan.id === "taller" && (
+                <div className="relative mt-4 overflow-hidden rounded-2xl border border-[#d9ad24] bg-gradient-to-br from-[#fff4c7] via-[#f8df83] to-[#e9c34b] p-3 text-[#30270e] shadow-[0_8px_24px_rgba(185,145,35,.22)]">
+                  <div aria-hidden="true" className="pointer-events-none absolute -right-3 -top-5 text-7xl text-white/40">✦</div>
+                  <div className="relative flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#1d394a] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wider text-[#f8df83]">Oferta por tiempo limitado</span>
+                    <span className="text-[10px] font-black uppercase tracking-wide">10 dominios</span>
+                  </div>
+                  <p className="relative mt-3 text-sm font-black uppercase leading-tight tracking-wide">Tu joyería merece su propio dominio</p>
+                  <p className="relative mt-1 text-[11px] font-semibold leading-4">Aprovecha la promoción para conectar tu catálogo con tu identidad web.</p>
+                  <div className="relative mt-3 rounded-xl border border-[#9f7b1e]/30 bg-white/55 p-2.5">
+                    <p className="text-[10px] font-extrabold uppercase leading-4">Hasta el 31 de enero de 2027 o hasta agotar los 10 dominios disponibles.</p>
+                    <p className="mt-1 text-[9px] leading-4">Lo que ocurra primero. El registro y la renovación anual se pagan por separado.</p>
+                  </div>
+                </div>
+              )}
 
               <RegistroTaller planSolicitado={plan.id as PlanComercialId} periodoPago={periodicidad} label={plan.accion} className={"mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " + (oscuro ? "bg-[#f2d98a] text-[#17232d] shadow-md hover:bg-white focus-visible:ring-[#f2d98a]" : "bg-[#17232d] text-white hover:bg-[#263b4b] focus-visible:ring-[#d4aa19]")} />
               <button type="button" onClick={() => setPlanDetalle(plan.id)} className={"mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 " + (oscuro ? "border-white/25 text-white hover:bg-white/10" : "border-[#d9d2c2] text-[#59666c] hover:border-[#b9954b] hover:bg-[#f8f6f0]")}>
