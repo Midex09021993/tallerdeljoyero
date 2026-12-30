@@ -542,7 +542,7 @@ function InicioPublico() {
             "@type": "FAQPage",
             "@id": "https://www.tallerdeljoyero.com/#herramientas-faq",
             "mainEntity": [
-              { "@type": "Question", "name": "¿Qué es AURUM LAB?", "acceptedAnswer": { "@type": "Answer", "text": "AURUM LAB es un software de gestión para joyerías y talleres de joyería que reúne calculadoras técnicas, render 3D, clientes, cotizaciones, pedidos y catálogo digital." } },
+              { "@type": "Question", "name": "¿Qué es AURUM LAB?", "acceptedAnswer": { "@type": "Answer", "text": "AURUM LAB es un ecosistema digital integral creado para el sector joyero. Conecta herramientas de gestión, diseño y visualización 3D, fabricación, almacenamiento en la nube, transferencia de archivos, catálogos digitales y recursos especializados en un mismo entorno. Integra soluciones para que joyeros, talleres y empresas puedan gestionar sus operaciones, optimizar sus procesos y desarrollar su negocio desde un solo lugar." } },
               { "@type": "Question", "name": "¿Cómo calculo cuánto oro necesito para una pieza?", "acceptedAnswer": { "@type": "Answer", "text": "Usa la calculadora de aleaciones de oro de AURUM LAB para calcular proporciones de oro fino y ligadura para 18K, 14K y 9K. El cálculo depende del peso final que ingreses." } },
               { "@type": "Question", "name": "¿AURUM RENDER funciona con Rhino 7 y Rhino 8?", "acceptedAnswer": { "@type": "Answer", "text": "AURUM RENDER es el render 3D de joyería de AURUM LAB y cuenta con complementos AURUM CONNECT para Rhino 7 y Rhino 8." } },
               { "@type": "Question", "name": "¿Puedo probar las herramientas sin crear una cuenta?", "acceptedAnswer": { "@type": "Answer", "text": "Sí. Las herramientas públicas de cálculo se pueden explorar sin registro. Para funciones de gestión y Mi Nube necesitas ingresar a tu cuenta." } }
@@ -1027,7 +1027,7 @@ function InicioPublico() {
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#17232d] sm:text-lg [&::-webkit-details-marker]:hidden"><span>¿Qué es AURUM LAB?</span><span className="text-xl font-medium text-[#4542d8] transition-transform group-open:rotate-45">+</span></summary>
-                <p className="mt-3 text-sm leading-7 text-slate-600">AURUM LAB es una plataforma para talleres y joyerías que reúne herramientas técnicas, presentación 3D, clientes, cotizaciones, pedidos y catálogo digital.</p>
+                <p className="mt-3 text-sm leading-7 text-slate-600">AURUM LAB es un ecosistema digital integral creado para el sector joyero. Conecta herramientas de gestión, diseño y visualización 3D, fabricación, almacenamiento en la nube, transferencia de archivos, catálogos digitales y recursos especializados en un mismo entorno. Integra soluciones para que joyeros, talleres y empresas puedan gestionar sus operaciones, optimizar sus procesos y desarrollar su negocio desde un solo lugar.</p>
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-[#17232d] sm:text-lg [&::-webkit-details-marker]:hidden"><span>¿Cómo calculo cuánto oro necesito para una pieza?</span><span className="text-xl font-medium text-[#4542d8] transition-transform group-open:rotate-45">+</span></summary>
