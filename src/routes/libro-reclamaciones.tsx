@@ -7,7 +7,7 @@ export const Route = createFileRoute("/libro-reclamaciones")({
     { title: "Libro de Reclamaciones | AURUM LAB" },
     { name: "description", content: "Presenta una queja o reclamo sobre los servicios de AURUM LAB." },
     { name: "robots", content: "index, follow" },
-  ] }),
+  ], links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/libro-reclamaciones" }] }),
   component: LibroReclamacionesPage,
 });
 
