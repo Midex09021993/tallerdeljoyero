@@ -229,12 +229,12 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
 
   return <main className="min-h-screen bg-[#f8f9fb] text-[#17232d]">
     <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-4">
         <Link to="/" className="flex items-center gap-2.5 text-sm font-semibold text-[#17232d]"><img src="/brand/aurum-symbol.svg" alt="AURUM LAB" width="36" height="36" className="size-9 shrink-0 object-contain" /><span className="leading-tight">AURUM LAB</span></Link>
-        <div className="flex items-center gap-2"><Link to="/" className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#d4aa19] bg-white px-4 py-2 text-xs font-semibold text-[#17232d] transition hover:bg-[#fff8d8]">Volver a AURUM LAB</Link><Link to="/auth" className="rounded-full bg-[#17232d] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#293b49]">Ingresar</Link></div>
+        <div className="flex flex-wrap items-center justify-end gap-2"><Link to="/" className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#d4aa19] bg-white px-4 py-2 text-xs font-semibold text-[#17232d] transition hover:bg-[#fff8d8]">Volver a AURUM LAB</Link><Link to="/auth" className="rounded-full bg-[#17232d] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#293b49]">Ingresar</Link></div>
       </div>
     </header>
-    <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
+    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-10">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div><h1 className="mt-2 font-display text-3xl tracking-tight sm:text-4xl">Conoce el talento de la comunidad joyera</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Descubre joyerías, talleres y sus catálogos. Explora el trabajo de marcas y profesionales del sector.</p></div>
         <label className="flex min-h-12 w-full items-center gap-3 rounded-full border border-slate-200 bg-white px-4 lg:max-w-md"><Search className="size-4 shrink-0 text-[#987400]" /><input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar joyerías o talleres…" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#9a9187]" /></label>
@@ -246,10 +246,10 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         <span className="ml-auto text-xs font-medium text-slate-500" aria-live="polite">{entradasOrdenadas.length} {entradasOrdenadas.length===1?"resultado":"resultados"}</span>
       </div>
       
-      {isLoading ? <div className="grid gap-5 py-8 sm:grid-cols-2 lg:grid-cols-3">{[0,1,2].map(n=><div key={n} className="h-64 animate-pulse rounded-2xl border border-[#211d1910] bg-white/70" />)}</div>
+      {isLoading ? <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5 py-8">{[0,1,2].map(n=><div key={n} className="h-64 animate-pulse rounded-2xl border border-[#211d1910] bg-white/70" />)}</div>
       : isError ? <div className="mt-8 rounded-2xl border border-[#b453091f] bg-white p-6"><h3 className="font-semibold">No pudimos cargar la comunidad</h3><p className="mt-2 text-sm text-slate-600">La interfaz está preparada; falta habilitar la consulta pública segura en la base de datos. No se muestran datos inventados.</p><button type="button" onClick={() => void refetch()} className="mt-3 rounded-lg border border-[#b453091f] px-3 py-2 text-xs font-semibold">Reintentar</button></div>
       : entradasRegulares.length===0 && (soloDominioPropio || dominiosDestacados.length===0) ? <div className="mt-8 rounded-2xl border border-slate-200 bg-white/75 px-6 py-12 text-center"><BookOpen className="mx-auto size-8 text-[#987400]" /><h3 className="mt-4 text-lg font-semibold">Aún no hay resultados para mostrar</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">{busqueda?"Prueba con otro término de búsqueda.":"Los talleres y profesores aparecerán aquí cuando haya información pública disponible."}</p></div>
-      : <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{entradasRegulares.map(item=>{
+      : <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">{entradasRegulares.map(item=>{
         const dominioPropioVerificado = item.tipo === "taller" && item.slug ? dominiosPropiosVerificados[item.slug] : undefined;
         const esCurso = item.tipo === "curso";
         const titulo = esCurso ? (item.formacion_titulo || "Cursos y formación") : (item.identidad_nombre?.trim() || item.nombre);
