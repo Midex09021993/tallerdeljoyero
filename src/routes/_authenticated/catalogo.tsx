@@ -20,9 +20,11 @@ import { CATALOGO_PLANTILLAS, CATALOGO_PLANTILLA_PREDETERMINADA, type CatalogoPl
 export const Route = createFileRoute("/_authenticated/catalogo")({
   head: () => ({
     meta: [
-      { title: "Catálogo — Taller del Joyero" },
+      { title: "Gestión de catálogo digital | AURUM LAB" },
       { name: "description", content: "Catálogo interno y publicación digital de modelos de joyería." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
+    links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/catalogo" }],
   }),
   component: CatalogoPage,
 });
