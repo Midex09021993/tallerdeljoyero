@@ -381,7 +381,7 @@ Equipo AURUM LAB`;
                       <p className="font-semibold">{d.nombre}</p>
                       <p className="mt-1 text-xs text-muted-foreground">{fechaHoraZona(d.created_at)}</p>
                     </div>
-                    <span className={"rounded-full border px-2.5 py-1 text-[11px] font-semibold " + (d.estado === "pendiente" ? "border-amber-300 bg-amber-50 text-amber-800" : d.estado === "contactado" ? "border-sky-300 bg-sky-50 text-sky-800" : "border-emerald-300 bg-emerald-50 text-emerald-800")}>{d.estado === "pendiente" ? "Pendiente" : d.estado === "contactado" ? "Contactado" : d.estado === "demo_agendada" ? "Demo coordinada" : d.estado === "atendida" ? "Atendida" : d.estado === "no_atendida" ? "No atendida" : d.estado === "sin_respuesta" ? "Sin respuesta" : "Archivada"}</span>
+                    <span className={"rounded-full border px-2.5 py-1 text-[11px] font-semibold " + (d.estado === "pendiente" ? "border-amber-300 bg-amber-50 text-amber-800" : d.estado === "contactado" ? "border-sky-300 bg-sky-50 text-sky-800" : d.estado === "no_atendida" ? "border-rose-300 bg-rose-50 text-rose-800" : d.estado === "sin_respuesta" ? "border-slate-300 bg-slate-100 text-slate-700" : "border-emerald-300 bg-emerald-50 text-emerald-800")}>{d.estado === "pendiente" ? "Pendiente" : d.estado === "contactado" ? "Contactado" : d.estado === "demo_agendada" ? "Demo coordinada" : d.estado === "atendida" ? "Atendida" : d.estado === "no_atendida" ? "No atendida" : d.estado === "sin_respuesta" ? "Sin respuesta" : "Archivada"}</span>
                   </div>
                   <div className="mt-3 space-y-1.5 text-sm text-muted-foreground">
                     <p>{d.telefono}</p>
