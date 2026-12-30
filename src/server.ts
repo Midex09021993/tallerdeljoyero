@@ -181,7 +181,22 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    const hostname = new URL(request.url).hostname;
+    const requestUrl = new URL(request.url);
+    const hostname = requestUrl.hostname;
+
+    // Keep the platform's public SEO URLs on the www host. Restrict this
+    // canonical redirect to safe page requests and the exact apex hostname;
+    // verified customer catalog domains are intentionally unaffected.
+    if (
+      hostname === "tallerdeljoyero.com" &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
+      requestUrl.hostname = "www.tallerdeljoyero.com";
+      return new Response(null, {
+        status: 301,
+        headers: { Location: requestUrl.toString() },
+      });
+    }
     const platformHost = hostname === "localhost" || hostname === "tallerdeljoyero.com" || hostname === "www.tallerdeljoyero.com" || hostname.endsWith(".lovable.app");
     const homepageKey = platformHost ? homepageCacheKey(request) : null;
     const catalogKey = platformHost ? publicCatalogCacheKey(request) : null;
