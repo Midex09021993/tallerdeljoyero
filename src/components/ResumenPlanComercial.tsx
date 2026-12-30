@@ -249,8 +249,8 @@ export function ResumenPlanComercial({ expandidoInicial = false }: { expandidoIn
         </div>
         <div className="mt-3 flex items-center justify-between gap-3 text-xs text-[#66645e]"><span>Carpetas compartidas contigo</span><span className="font-semibold tabular-nums">{nube.carpetasCompartidas} · {formatoBytes(nube.bytesCompartidos)} accesibles</span></div>
       </div>
-      <SuscripcionPlan />
       </div>}
+      <SuscripcionPlan />
     </section>
   );
 }
