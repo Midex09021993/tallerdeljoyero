@@ -255,32 +255,32 @@ export function SuscripcionPlan() {
           return factor >= 2 ? `${Number.isInteger(factor) ? factor : factor.toFixed(1)}× más` : `+${Math.round((factor - 1) * 100)} %`;
         };
         return siguientePlan ? (
-          <div className="mt-4 overflow-hidden rounded-2xl border border-[#d6b56d] bg-white shadow-[0_10px_30px_rgba(105,82,30,0.07)]">
-            <div className="relative overflow-hidden border-b border-[#e5dfd2] bg-gradient-to-br from-[#fbf7ee] via-[#fffdf8] to-[#f3ead5] p-4 sm:p-6">
+          <div className="mt-4 overflow-hidden rounded-[24px] border border-[#c5a45b] bg-white shadow-[0_16px_42px_rgba(23,35,45,0.10)]">
+            <div className="relative overflow-hidden border-b border-[#c5a45b]/50 bg-[#1d394a] p-4 text-white sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#dfc98f] bg-white/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.13em] text-[#8a6a25]">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#d9ad24]/60 bg-[#d9ad24] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.13em] text-[#30280f]">
                     <Sparkles className="size-3.5" /> Tu próximo paso
                   </div>
-                  <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-[#25231f]">Haz crecer tu joyería</h3>
-                  <p className="mt-1 text-sm text-[#66645e]">Desbloquea más capacidad con el plan {siguientePlan.nombre}.</p>
+                  <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-white">Haz crecer tu joyería</h3>
+                  <p className="mt-1 text-sm text-white/75">Desbloquea más capacidad con el plan {siguientePlan.nombre}.</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full border border-[#dfc98f] bg-white px-3 py-1.5 font-semibold text-[#66645e]">Nivel actual · {obtenerPlanComercial(planActualId)?.nombre ?? "Emprendedor"}</span>
+                    <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 font-semibold text-white/85">Nivel actual · {obtenerPlanComercial(planActualId)?.nombre ?? "Emprendedor"}</span>
                     <span className="text-[#9a741f]" aria-hidden="true">→</span>
-                    <span className="rounded-full bg-[#9a741f] px-3 py-1.5 font-bold text-white">{siguientePlan.nombre}</span>
+                    <span className="rounded-full border border-[#e5c76e] bg-[#d9ad24] px-3 py-1.5 font-extrabold text-[#30280f]">{siguientePlan.nombre}</span>
                   </div>
                 </div>
-                <div className="min-w-[145px] rounded-xl border border-[#dfc98f] bg-white/90 p-3 text-left sm:text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#77736b]">Tu inversión</p>
+                <div className="min-w-[145px] rounded-xl border border-white/20 bg-white/10 p-3 text-left backdrop-blur-sm sm:text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-white/65">Tu inversión</p>
                   {periodo === "anual" && (
-                    <p className="mt-1 text-sm font-semibold tabular-nums text-[#89847a] line-through decoration-2">
+                    <p className="mt-1 text-sm font-semibold tabular-nums text-white/55 line-through decoration-2">
                       US$ {siguientePlan.mensual.usd * 12}
                     </p>
                   )}
-                  <p className={periodo === "anual" ? "text-2xl font-extrabold tabular-nums text-[#946b18]" : "mt-1 text-2xl font-extrabold tabular-nums text-[#946b18]"}>
+                  <p className={periodo === "anual" ? "text-2xl font-extrabold tabular-nums text-[#f0cf72]" : "mt-1 text-2xl font-extrabold tabular-nums text-[#f0cf72]"}>
                     US$ {siguientePlan[periodo].usd}
                   </p>
-                  <p className="text-xs text-[#66645e]">{periodo === "mensual" ? "por mes" : "por año · 25 % menos"}</p>
+                  <p className="text-xs text-white/70">{periodo === "mensual" ? "por mes" : "por año · 25 % menos"}</p>
                   {periodo === "anual" && ahorroAnual > 0 && <p className="mt-2 inline-flex rounded-full bg-[#edf5ed] px-2 py-1 text-[10px] font-bold text-[#397448]">Ahorras US$ {ahorroAnual} al año</p>}
                 </div>
               </div>
