@@ -246,10 +246,10 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
         <span className="ml-auto text-xs font-medium text-slate-500" aria-live="polite">{entradasOrdenadas.length} {entradasOrdenadas.length===1?"resultado":"resultados"}</span>
       </div>
       
-      {isLoading ? <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5 py-8">{[0,1,2].map(n=><div key={n} className="h-64 animate-pulse rounded-2xl border border-[#211d1910] bg-white/70" />)}</div>
+      {isLoading ? <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-5 py-8">{[0,1,2].map(n=><div key={n} className="h-64 animate-pulse rounded-2xl border border-[#211d1910] bg-white/70" />)}</div>
       : isError ? <div className="mt-8 rounded-2xl border border-[#b453091f] bg-white p-6"><h3 className="font-semibold">No pudimos cargar la comunidad</h3><p className="mt-2 text-sm text-slate-600">La interfaz está preparada; falta habilitar la consulta pública segura en la base de datos. No se muestran datos inventados.</p><button type="button" onClick={() => void refetch()} className="mt-3 rounded-lg border border-[#b453091f] px-3 py-2 text-xs font-semibold">Reintentar</button></div>
       : entradasRegulares.length===0 && (soloDominioPropio || dominiosDestacados.length===0) ? <div className="mt-8 rounded-2xl border border-slate-200 bg-white/75 px-6 py-12 text-center"><BookOpen className="mx-auto size-8 text-[#987400]" /><h3 className="mt-4 text-lg font-semibold">Aún no hay resultados para mostrar</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">{busqueda?"Prueba con otro término de búsqueda.":"Los talleres y profesores aparecerán aquí cuando haya información pública disponible."}</p></div>
-      : <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">{entradasRegulares.map(item=>{
+      : <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-5">{entradasRegulares.map(item=>{
         const dominioPropioVerificado = item.tipo === "taller" && item.slug ? dominiosPropiosVerificados[item.slug] : undefined;
         const esCurso = item.tipo === "curso";
         const titulo = esCurso ? (item.formacion_titulo || "Cursos y formación") : (item.identidad_nombre?.trim() || item.nombre);
