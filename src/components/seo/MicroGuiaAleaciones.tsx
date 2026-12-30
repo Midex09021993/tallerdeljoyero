@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Calculator, BookOpen } from "lucide-react";
 
 export const microGuiasOro = {
   "convertir-oro-14k-a-18k": {
-    title: "Cómo pasar oro de 14K a 18K: cálculo en gramos",
+    title: "Cómo convertir oro de 14K a 18K en gramos",
     description: "Calcula cuánto oro fino necesitas añadir para elevar una aleación de 14 quilates a 18K. Fórmula, ejemplo en gramos y diferencias entre 14K nominal y 585‰.",
     intro: "Para elevar la ley de oro de 14K a 18K se añade oro fino de 24K. La cantidad depende del peso inicial y de la ley real del material; esta guía muestra el balance teórico y cómo comprobarlo.",
     formula: "x = m × (f objetivo − f inicial) ÷ (1 − f objetivo)",
@@ -17,7 +17,7 @@ export const microGuiasOro = {
     ]
   },
   "bajar-oro-24k-a-18k": {
-    title: "Cómo bajar oro de 24K a 18K calculando la liga",
+    title: "Cómo bajar oro de 24K a 18K con liga",
     description: "Aprende a calcular la cantidad teórica de liga que se añade a oro fino de 24K para obtener 18K, con fórmula y ejemplo práctico en gramos.",
     intro: "Para reducir oro fino de 24K a 18K, se añade una aleación sin oro fino o de composición conocida hasta que la proporción de oro represente el 75 % de la masa final. El cálculo determina la masa total añadida, no una receta universal de color.",
     formula: "x = m × (f inicial − f objetivo) ÷ f objetivo",
@@ -31,7 +31,7 @@ export const microGuiasOro = {
     ]
   },
   "calcular-oro-fino-18k-14k-9k": {
-    title: "Cuánto oro fino contiene una pieza de 18K, 14K y 9K",
+    title: "Oro fino en piezas de 18K, 14K y 9K: cálculo",
     description: "Consulta el porcentaje y milésimas de oro fino de 18K, 14K y 9K, y calcula el contenido de oro puro en una pieza según su peso.",
     intro: "El quilataje expresa la proporción de oro fino respecto de 24 partes. Para estimar oro fino en una pieza, multiplica su peso por la fracción de ley. La cifra es teórica si la ley no ha sido comprobada.",
     formula: "Oro fino (g) = peso de la pieza (g) × ley como fracción",
@@ -45,7 +45,7 @@ export const microGuiasOro = {
     ]
   },
   "calcular-liga-oro-18k-14k": {
-    title: "Cómo calcular la liga que debes añadir al oro",
+    title: "Cómo calcular la liga para ajustar la ley del oro",
     description: "Calcula la masa de metal de liga necesaria para ajustar oro a una ley objetivo. Fórmula de balance, ejemplos y límites para joyería.",
     intro: "Cuando se reduce la ley añadiendo una liga sin oro fino, se conserva la masa de oro inicial y aumenta la masa total. El cálculo de la liga es un balance de masa; la receta de metales debe seleccionarse por separado.",
     formula: "Liga a añadir (g) = m inicial × (f inicial − f objetivo) ÷ f objetivo",
@@ -59,7 +59,7 @@ export const microGuiasOro = {
     ]
   },
   "diferencia-oro-14k-585-milesimas": {
-    title: "Diferencia entre oro 14K, 583 y 585 milésimas",
+    title: "Oro 14K: diferencia entre 583 y 585 milésimas",
     description: "Entiende la equivalencia matemática entre 14 quilates y 583,33 milésimas, por qué se usa 585 y cómo elegir la ley correcta para tus cálculos.",
     intro: "El quilataje y las milésimas expresan la finura del oro en escalas distintas. 14K se calcula como 14 partes de oro de cada 24; expresado en milésimas equivale a 583,33‰. La marca 585‰ representa 58,5 % de oro fino y es una finura comercial habitual asociada a 14K.",
     formula: "Milésimas = (K ÷ 24) × 1000",
