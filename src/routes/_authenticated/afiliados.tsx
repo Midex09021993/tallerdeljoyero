@@ -387,6 +387,7 @@ function AfiliadosPage() {
               {campanaQuery.data.estado === "listo_para_solicitar" ? <button type="button" disabled={solicitarPremioMutation.isPending} onClick={() => solicitarPremioMutation.mutate()} className="mt-4 rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{solicitarPremioMutation.isPending ? "Enviando…" : "Solicitar mi dominio gratis"}</button> : null}
               {campanaQuery.data.premio?.dominio ? <p className="mt-2 text-sm font-semibold">Dominio: {campanaQuery.data.premio.dominio}</p> : null}
             </section>
+          ) : null}
           {campanaQuery.isLoading ? <p className="text-sm text-muted-foreground">Verificando si tu cuenta participa en la campaña…</p> : campanaQuery.isError ? <p role="alert" className="text-sm text-rose-700">No se pudo consultar tu progreso personal: {(campanaQuery.error as any)?.message ?? "error desconocido"}</p> : null}
           </>
         ) : (
