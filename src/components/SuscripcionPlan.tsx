@@ -233,6 +233,7 @@ export function SuscripcionPlan() {
           ?? comparativa.data?.planMetadata
           ?? "emprendedor";
         const siguientePlan = PLANES_DE_PAGO.find((plan) => rangoPlan(plan.planId) > rangoPlan(planActualId));
+        const planProfesional = PLANES_DE_PAGO.find((plan) => plan.planId === "profesional" && rangoPlan(plan.planId) > rangoPlan(planActualId));
         const cuotaActual = comparativa.data?.cuotas.find((cuota) => cuota.plan_id === planActualId);
         const cuotaSiguiente = siguientePlan
           ? comparativa.data?.cuotas.find((cuota) => cuota.plan_id === siguientePlan.planId)
@@ -336,6 +337,33 @@ export function SuscripcionPlan() {
                 {ocupado && <Loader2 className="size-4 animate-spin" />}
                 {gestionable ? `Ascender a ${siguientePlan.nombre}` : metodo === "yape" ? `Ver instrucciones para pagar con Yape` : `Continuar con PayPal`}
               </button>
+              {planProfesional && planProfesional.planId !== siguientePlan.planId && (
+                <div className="mt-3 flex flex-col gap-2 rounded-xl border border-[#d9d1c1] bg-[#fbfaf7] p-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-[#39352e]">¿Prefieres avanzar directamente?</p>
+                    <p className="mt-1 text-[11px] text-[#77736b]">También puedes elegir el plan Profesional sin pasar primero por Taller.</p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={ocupado || (!gestionable && metodo === "paypal" && !paypalDisponible)}
+                    onClick={() => {
+                      if (gestionable) {
+                        if (esPayPalActivo && fila?.paddle_subscription_id) {
+                          cambiarPayPal.mutate({ priceId: planProfesional[periodo].priceId, subscriptionId: fila.paddle_subscription_id });
+                        } else {
+                          cambiar.mutate(planProfesional[periodo].priceId);
+                        }
+                      } else {
+                        setPrecioPayPal(planProfesional[periodo].priceId);
+                      }
+                    }}
+                    className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-[#b99a50] bg-white px-4 py-2 text-xs font-bold text-[#80601b] transition hover:bg-[#f6f0e2] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {metodo === "yape" ? "Elegir Profesional con Yape" : "Elegir Profesional con PayPal"}
+                    <span className="ml-2 tabular-nums">· US$ {planProfesional[periodo].usd}</span>
+                  </button>
+                </div>
+              )}
               {comparativa.isLoading && <p className="mt-2 text-xs text-[#77736b]">Cargando comparativa de capacidades…</p>}
               {comparativa.isError && <p className="mt-2 text-xs text-amber-700">Algunas capacidades podrían no estar disponibles para comparar.</p>}
             </div>
