@@ -6,6 +6,7 @@ import {
   Gauge,
   Landmark,
   CalendarDays,
+  Bell,
   LayoutDashboard,
   LayoutGrid,
   PackageCheck,
@@ -330,6 +331,20 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { data: sesion } = useSesion();
+  const esAdminFadilab = Boolean(sesion?.esDueno && (
+    sesion.participante?.nombre.trim().toLocaleLowerCase("es") === "fadilab" ||
+    sesion.participantes.some((p) => p.nombre.trim().toLocaleLowerCase("es") === "fadilab")
+  ));
+  const solicitudesDemoPendientes = useQuery({
+    queryKey: ["menu-solicitudes-demo-pendientes"],
+    enabled: esAdminFadilab,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("agenda_listar_solicitudes_demo");
+      if (error) throw error;
+      return (data ?? []).filter((solicitud: { estado?: string }) => solicitud.estado === "pendiente").length;
+    },
+  });
   const cerrarSesion = useCerrarSesion();
   const { data: capacidadesMenu, isSuccess: capacidadesCargadas, isError: capacidadesError, isLoading: capacidadesLoading } = useCapacidadesMenu(sesion);
   const { data: modalidadesMenu, isSuccess: modalidadesCargadas, isError: modalidadesError, isLoading: modalidadesLoading } = useModalidadesMenu(sesion);
@@ -472,7 +487,13 @@ export function AppShell({
                           activeProps={{ className: "border-[#C5A36B]/45 bg-[#C5A36B]/15 text-[#F5E5C4] shadow-[inset_3px_0_0_0_#C5A36B]" }}
                         >
                           {Icon ? <Icon className="size-4 shrink-0 opacity-70" /> : null}
-                          {s.label}
+                          <span className="min-w-0 flex-1">{s.label}</span>
+                          {s.to === "/agenda" && esAdminFadilab && (solicitudesDemoPendientes.data ?? 0) > 0 ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-[#182838]" aria-label={`${solicitudesDemoPendientes.data} solicitudes de demostración pendientes`}>
+                              <Bell className="size-3" aria-hidden="true" />
+                              {solicitudesDemoPendientes.data}
+                            </span>
+                          ) : null}
                         </Link>
                       );
                     })}
@@ -601,7 +622,13 @@ export function AppShell({
                               activeProps={{ className: "bg-gold/10 text-gold-deep font-semibold" }}
                             >
                               {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
-                              <span className="min-w-0">{s.label}</span>
+                              <span className="min-w-0 flex-1">{s.label}</span>
+                              {s.to === "/agenda" && esAdminFadilab && (solicitudesDemoPendientes.data ?? 0) > 0 ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-[#182838]" aria-label={`${solicitudesDemoPendientes.data} solicitudes de demostración pendientes`}>
+                                  <Bell className="size-3" aria-hidden="true" />
+                                  {solicitudesDemoPendientes.data}
+                                </span>
+                              ) : null}
                             </Link>
                           );
                         })}
