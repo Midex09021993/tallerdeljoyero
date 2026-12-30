@@ -76,7 +76,7 @@ function ComparativaPage() {
         <div className="relative mx-auto max-w-[1240px] px-5 pb-14 pt-8 sm:px-8 sm:pb-20 lg:px-12">
           <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#dfc78e] hover:text-white"><ArrowRight className="size-4 rotate-180" /> AURUM LAB</Link>
           <div className="mt-14 max-w-4xl sm:mt-20">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#d0b477]/40 bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[.2em] text-[#e5cf9b]"><Gem className="size-4" /> Software especializado en joyería</span>
+            
             <h1 className="mt-6 text-4xl font-black leading-[1.04] tracking-[-.045em] sm:text-5xl lg:text-6xl">Tu joyería necesita más que un software genérico.</h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">Diseño 3D, catálogo digital, herramientas técnicas, archivos, formación y gestión en una sola plataforma.</p>
             <div className="mt-8 flex flex-wrap gap-3">
