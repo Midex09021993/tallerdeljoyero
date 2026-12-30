@@ -245,7 +245,8 @@ export function SuscripcionPlan() {
           { etiqueta: "Productos publicados en catálogo", actual: formatoLimite(cuotaActual?.productos_catalogo_max), nuevo: formatoLimite(cuotaSiguiente?.productos_catalogo_max), actualNum: cuotaActual?.productos_catalogo_max, nuevoNum: cuotaSiguiente?.productos_catalogo_max },
           { etiqueta: "Operaciones comerciales al mes", actual: formatoLimite(cuotaActual?.operaciones_comerciales_mes), nuevo: formatoLimite(cuotaSiguiente?.operaciones_comerciales_mes), actualNum: cuotaActual?.operaciones_comerciales_mes, nuevoNum: cuotaSiguiente?.operaciones_comerciales_mes },
           { etiqueta: "Carpetas en Mi Nube", actual: formatoLimite(cuotaActual?.carpetas_mi_nube_max), nuevo: formatoLimite(cuotaSiguiente?.carpetas_mi_nube_max), actualNum: cuotaActual?.carpetas_mi_nube_max, nuevoNum: cuotaSiguiente?.carpetas_mi_nube_max },
-          { etiqueta: "Almacenamiento de Mi Nube", actual: formatoAlmacenamiento(cuotaActual?.almacenamiento_mib), nuevo: formatoAlmacenamiento(cuotaSiguiente?.almacenamiento_mib), actualNum: cuotaActual?.almacenamiento_mib, nuevoNum: cuotaSiguiente?.almacenamiento_mib },
+          { etiqueta: "Espacio de archivos en Mi Nube", actual: formatoAlmacenamiento(cuotaActual?.almacenamiento_mib), nuevo: formatoAlmacenamiento(cuotaSiguiente?.almacenamiento_mib), actualNum: cuotaActual?.almacenamiento_mib, nuevoNum: cuotaSiguiente?.almacenamiento_mib },
+          { etiqueta: "Almacenamiento interno de AURUM LAB", actual: "Incluido", nuevo: "Incluido", actualNum: undefined, nuevoNum: undefined },
           { etiqueta: "AURUM RENDER", actual: "Ilimitado", nuevo: "Ilimitado", actualNum: -1, nuevoNum: -1 },
         ];
         const ahorroAnual = siguientePlan ? siguientePlan.mensual.usd * 12 - siguientePlan.anual.usd : 0;
@@ -318,16 +319,7 @@ export function SuscripcionPlan() {
                   </section>
                 ))}
               </div>
-              <div className="mt-3 flex items-start gap-3 rounded-xl border border-[#e8e2d7] bg-[#fbfaf7] px-3 py-3 sm:px-4">
-                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#eee8da] text-[#8a6a25]">
-                  <Database className="size-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-[#39352e]">Almacenamiento interno de AURUM LAB</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#77736b]">Se utiliza para la gestión interna de la plataforma y es independiente del espacio de archivos de Mi Nube.</p>
-                </div>
-                <span className="shrink-0 rounded-full border border-[#dfc98f] bg-white px-2.5 py-1 text-[9px] font-bold text-[#8a6a25]">Incluido</span>
-              </div>
+
               <button type="button" disabled={ocupado || (!gestionable && metodo === "paypal" && !paypalDisponible)}
                 onClick={() => {
                   if (gestionable) {
