@@ -77,9 +77,6 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient; catalogDomain: CatalogDomain | null }>()({
   head: ({ match, matches }) => ({
-    links: [
-      { rel: "canonical", href: catalogUrl(matches[matches.length - 1]?.pathname ?? "/", match.context.catalogDomain) },
-    ],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -110,6 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; cata
       { name: "google-site-verification", content: "49aJ2jM3v8am3NB35oWtwgwSFmdGB1cIuUxyxT0UdDM" },
     ],
     links: [
+      { rel: "canonical", href: catalogUrl(matches[matches.length - 1]?.pathname ?? "/", match.context.catalogDomain) },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       // Las fuentes se precargan sin bloquear el primer pintado (ver script abajo).
