@@ -245,7 +245,7 @@ export function SuscripcionPlan() {
           { etiqueta: "Productos publicados en catálogo", actual: formatoLimite(cuotaActual?.productos_catalogo_max), nuevo: formatoLimite(cuotaSiguiente?.productos_catalogo_max), actualNum: cuotaActual?.productos_catalogo_max, nuevoNum: cuotaSiguiente?.productos_catalogo_max },
           { etiqueta: "Operaciones comerciales al mes", actual: formatoLimite(cuotaActual?.operaciones_comerciales_mes), nuevo: formatoLimite(cuotaSiguiente?.operaciones_comerciales_mes), actualNum: cuotaActual?.operaciones_comerciales_mes, nuevoNum: cuotaSiguiente?.operaciones_comerciales_mes },
           { etiqueta: "Carpetas en Mi Nube", actual: formatoLimite(cuotaActual?.carpetas_mi_nube_max), nuevo: formatoLimite(cuotaSiguiente?.carpetas_mi_nube_max), actualNum: cuotaActual?.carpetas_mi_nube_max, nuevoNum: cuotaSiguiente?.carpetas_mi_nube_max },
-          { etiqueta: "Espacio de archivos en Mi Nube", actual: formatoAlmacenamiento(cuotaActual?.almacenamiento_mib), nuevo: formatoAlmacenamiento(cuotaSiguiente?.almacenamiento_mib), actualNum: cuotaActual?.almacenamiento_mib, nuevoNum: cuotaSiguiente?.almacenamiento_mib },
+
           { etiqueta: "Almacenamiento", actual: "Interno", nuevo: "Interno", actualNum: undefined, nuevoNum: undefined },
           { etiqueta: "AURUM RENDER", actual: "Ilimitado", nuevo: "Ilimitado", actualNum: -1, nuevoNum: -1 },
         ];
