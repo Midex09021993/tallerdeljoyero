@@ -153,7 +153,7 @@ export function SuscripcionPlan() {
     : null;
 
   return (
-    <div className="border-t border-[#e5dfd2] bg-[#fffdf8] px-4 py-4 sm:px-5">
+    <section className="overflow-hidden rounded-2xl border border-[#d6b56d] bg-[#fffdf8] px-4 py-4 text-[#25231f] shadow-card sm:px-5" aria-label="Suscripción y pagos">
       <PaymentTestModeBanner />
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
@@ -257,6 +257,6 @@ export function SuscripcionPlan() {
         </div>
       )}
       {gestionable && <p className="mt-3 text-xs text-[#66645e]">Las mejoras se aplican al instante cobrando la diferencia. Las reducciones se aplican en tu próxima renovación.</p>}
-    </div>
+    </section>
   );
 }
