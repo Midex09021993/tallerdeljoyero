@@ -348,12 +348,7 @@ function AfiliadosPage() {
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.24em] text-amber-300">AURUM LAB · PARTNERS</p>
               <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">{esAdmin ? "Centro de afiliados" : "Crece con AURUM LAB"}</h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-300">{esAdmin ? "Supervisa afiliaciones, conversiones, comisiones y solicitudes de retiro con aprobación manual." : "Recomienda el programa de Diseño CAD 3D para Joyería. Cada matrícula pagada y validada puede generar una comisión configurada por AURUM LAB."}</p>
-            </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur">
-              <p className="text-xs text-zinc-300">Comisión por matrícula</p>
-              <p className="mt-1 text-3xl font-semibold">{money(comisionPorMatricula)}</p>
-              <p className="mt-1 text-xs text-zinc-300">Curso: {USD.format(precioCursoUsd)} · retiro mínimo: {money(retiroMinimo)}</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-zinc-300">{esAdmin ? "Administra las afiliaciones y revisa las solicitudes de beneficios y recompensas de AURUM LAB." : "Comparte tu enlace personal, invita a nuevos negocios a AURUM LAB y consulta el progreso de tus beneficios."}</p>
             </div>
           </div>
         </header>
