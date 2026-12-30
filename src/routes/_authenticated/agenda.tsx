@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/agenda")({
 type Horario = { id: string; inicio_at: string; fin_at: string; zona_horaria: string; invitacion_titulo: string | null; invitacion_descripcion: string | null; invitacion_url: string | null; };
 type DiaDisponibilidad = { fecha: string; disponible: boolean };
 type Evento = { id: string; titulo: string; tipo: "reunion" | "capacitacion" | "evento" | "bloqueo" | "vacaciones" | "otro"; descripcion: string | null; inicio_at: string; fin_at: string; todo_el_dia: boolean; };
-type SolicitudDemo = { id: string; empresa: string; nombre: string; telefono: string; email: string; interes: string; horario_preferido: string | null; estado: "pendiente" | "contactado" | "demo_agendada" | "cerrado"; created_at: string; fecha_reunion_at: string | null; };
+type SolicitudDemo = { id: string; empresa: string; nombre: string; telefono: string; email: string; interes: string; horario_preferido: string | null; estado: "pendiente" | "contactado" | "demo_agendada" | "atendida" | "no_atendida" | "sin_respuesta" | "cerrado"; created_at: string; fecha_reunion_at: string | null; };
 type Reserva = {
   id: string; horario_id: string; tema: string; descripcion: string | null; estado: "pendiente" | "confirmada" | "cancelada" | "realizada";
   enlace_reunion: string | null; nota_administrador: string | null; created_at: string; inicio_at: string; fin_at: string;
@@ -93,7 +93,7 @@ function AgendaPage() {
   const [invitacionDescripcion, setInvitacionDescripcion] = useState("");
   const [invitacionUrl, setInvitacionUrl] = useState("");
   const [busquedaSolicitudes, setBusquedaSolicitudes] = useState("");
-  const [estadoSolicitudes, setEstadoSolicitudes] = useState<"todas" | "pendiente" | "contactado" | "demo_agendada" | "cerrado">("todas");
+  const [estadoSolicitudes, setEstadoSolicitudes] = useState<"todas" | "pendiente" | "contactado" | "demo_agendada" | "atendida" | "no_atendida" | "sin_respuesta" | "cerrado">("todas");
   const [paginaSolicitudes, setPaginaSolicitudes] = useState(1);
   const solicitudesPorPagina = 10;
 
@@ -312,6 +312,9 @@ function AgendaPage() {
     pendientes: (solicitudesDemo.data ?? []).filter((d) => d.estado === "pendiente").length,
     contactados: (solicitudesDemo.data ?? []).filter((d) => d.estado === "contactado").length,
     coordinados: (solicitudesDemo.data ?? []).filter((d) => d.estado === "demo_agendada").length,
+    atendidas: (solicitudesDemo.data ?? []).filter((d) => d.estado === "atendida").length,
+    noAtendidas: (solicitudesDemo.data ?? []).filter((d) => d.estado === "no_atendida").length,
+    sinRespuesta: (solicitudesDemo.data ?? []).filter((d) => d.estado === "sin_respuesta").length,
     cerrados: (solicitudesDemo.data ?? []).filter((d) => d.estado === "cerrado").length,
   };
   const diasDisponiblesMap = new Map((diasDisponibilidad.data ?? []).map((d) => [d.fecha, d.disponible]));
@@ -342,15 +345,24 @@ function AgendaPage() {
               <div><h2 className="flex items-center gap-2 text-xl font-semibold"><UserRound className="size-5 text-gold-deep" /> Solicitudes de demostración</h2><p className="mt-1 text-sm text-muted-foreground">Bandeja comercial de interesados. Las solicitudes cerradas se conservan en el historial.</p></div>
               <button type="button" onClick={() => solicitudesDemo.refetch()} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-accent"><RefreshCw className="size-3.5"/> Actualizar</button>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <button type="button" onClick={() => {setEstadoSolicitudes("pendiente");setPaginaSolicitudes(1);}} className={"rounded-xl border p-3 text-left transition "+(estadoSolicitudes==="pendiente"?"border-amber-400 bg-amber-50":"bg-background hover:bg-accent")}><p className="text-2xl font-semibold tabular-nums text-amber-700">{conteoSolicitudes.pendientes}</p><p className="text-xs text-muted-foreground">Pendientes</p></button>
-              <button type="button" onClick={() => {setEstadoSolicitudes("contactado");setPaginaSolicitudes(1);}} className={"rounded-xl border p-3 text-left transition "+(estadoSolicitudes==="contactado"?"border-sky-400 bg-sky-50":"bg-background hover:bg-accent")}><p className="text-2xl font-semibold tabular-nums text-sky-700">{conteoSolicitudes.contactados}</p><p className="text-xs text-muted-foreground">Contactados</p></button>
-              <button type="button" onClick={() => {setEstadoSolicitudes("demo_agendada");setPaginaSolicitudes(1);}} className={"rounded-xl border p-3 text-left transition "+(estadoSolicitudes==="demo_agendada"?"border-emerald-400 bg-emerald-50":"bg-background hover:bg-accent")}><p className="text-2xl font-semibold tabular-nums text-emerald-700">{conteoSolicitudes.coordinados}</p><p className="text-xs text-muted-foreground">Demo coordinada</p></button>
-              <button type="button" onClick={() => {setEstadoSolicitudes("cerrado");setPaginaSolicitudes(1);}} className={"rounded-xl border p-3 text-left transition "+(estadoSolicitudes==="cerrado"?"border-slate-400 bg-slate-100":"bg-background hover:bg-accent")}><p className="text-2xl font-semibold tabular-nums text-slate-700">{conteoSolicitudes.cerrados}</p><p className="text-xs text-muted-foreground">Cerrados</p></button>
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+              {([
+                ["pendiente", "Pendientes", conteoSolicitudes.pendientes, "text-amber-700"],
+                ["contactado", "Contactados", conteoSolicitudes.contactados, "text-sky-700"],
+                ["demo_agendada", "Demo coordinada", conteoSolicitudes.coordinados, "text-emerald-700"],
+                ["atendida", "Atendidas", conteoSolicitudes.atendidas, "text-emerald-700"],
+                ["no_atendida", "No atendidas", conteoSolicitudes.noAtendidas, "text-rose-700"],
+                ["sin_respuesta", "Sin respuesta", conteoSolicitudes.sinRespuesta, "text-slate-700"],
+                ["cerrado", "Archivadas", conteoSolicitudes.cerrados, "text-muted-foreground"],
+              ] as const).map(([estado, etiqueta, total, color]) => (
+                <button key={estado} type="button" onClick={() => {setEstadoSolicitudes(estado);setPaginaSolicitudes(1);}} className={"rounded-xl border p-3 text-left transition "+(estadoSolicitudes===estado?"border-gold bg-gold/10":"bg-background hover:bg-accent")}>
+                  <p className={"text-2xl font-semibold tabular-nums "+color}>{total}</p><p className="text-xs text-muted-foreground">{etiqueta}</p>
+                </button>
+              ))}
             </div>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input value={busquedaSolicitudes} onChange={(e)=>{setBusquedaSolicitudes(e.target.value);setPaginaSolicitudes(1);}} placeholder="Buscar nombre, teléfono o interés…" className="w-full rounded-lg border bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-gold"/></div>
-              <select value={estadoSolicitudes} onChange={(e)=>{setEstadoSolicitudes(e.target.value as typeof estadoSolicitudes);setPaginaSolicitudes(1);}} className="rounded-lg border bg-background px-3 py-2.5 text-sm"><option value="todas">Todos los estados</option><option value="pendiente">Pendientes</option><option value="contactado">Contactados</option><option value="demo_agendada">Demo coordinada</option><option value="cerrado">Cerrados</option></select>
+              <select value={estadoSolicitudes} onChange={(e)=>{setEstadoSolicitudes(e.target.value as typeof estadoSolicitudes);setPaginaSolicitudes(1);}} className="rounded-lg border bg-background px-3 py-2.5 text-sm"><option value="todas">Todos los estados</option><option value="pendiente">Pendientes</option><option value="contactado">Contactados</option><option value="demo_agendada">Demo coordinada</option><option value="atendida">Atendidas</option><option value="no_atendida">No atendidas</option><option value="sin_respuesta">Sin respuesta</option><option value="cerrado">Archivadas</option></select>
             </div>
             {solicitudesDemo.isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Cargando solicitudes…</p> : null}
             {solicitudesDemo.isError ? <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">No se pudieron cargar las solicitudes. Verifica la función SQL agenda_listar_solicitudes_demo.</p> : null}
@@ -369,7 +381,7 @@ Equipo AURUM LAB`;
                       <p className="font-semibold">{d.nombre}</p>
                       <p className="mt-1 text-xs text-muted-foreground">{fechaHoraZona(d.created_at)}</p>
                     </div>
-                    <span className={"rounded-full border px-2.5 py-1 text-[11px] font-semibold " + (d.estado === "pendiente" ? "border-amber-300 bg-amber-50 text-amber-800" : d.estado === "contactado" ? "border-sky-300 bg-sky-50 text-sky-800" : "border-emerald-300 bg-emerald-50 text-emerald-800")}>{d.estado === "pendiente" ? "Pendiente" : d.estado === "contactado" ? "Contactado" : d.estado === "demo_agendada" ? "Demo coordinada" : "Cerrado"}</span>
+                    <span className={"rounded-full border px-2.5 py-1 text-[11px] font-semibold " + (d.estado === "pendiente" ? "border-amber-300 bg-amber-50 text-amber-800" : d.estado === "contactado" ? "border-sky-300 bg-sky-50 text-sky-800" : "border-emerald-300 bg-emerald-50 text-emerald-800")}>{d.estado === "pendiente" ? "Pendiente" : d.estado === "contactado" ? "Contactado" : d.estado === "demo_agendada" ? "Demo coordinada" : d.estado === "atendida" ? "Atendida" : d.estado === "no_atendida" ? "No atendida" : d.estado === "sin_respuesta" ? "Sin respuesta" : "Archivada"}</span>
                   </div>
                   <div className="mt-3 space-y-1.5 text-sm text-muted-foreground">
                     <p>{d.telefono}</p>
@@ -379,8 +391,11 @@ Equipo AURUM LAB`;
                   <div className="mt-4 flex flex-wrap gap-2">
                     <a href={"https://wa.me/" + d.telefono.replace(/\\D/g, "") + "?text=" + encodeURIComponent(mensaje)} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">Abrir WhatsApp</a>
                     {d.estado === "pendiente" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"contactado"})} className="rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-ink-foreground">Marcar contactado</button> : null}
-                    {d.estado !== "demo_agendada" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"demo_agendada"})} className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800">Marcar demo coordinada</button> : null}
-                    {d.estado === "cerrado" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"pendiente"})} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800">Reabrir</button> : <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"cerrado"})} className="rounded-lg border px-3 py-2 text-xs font-semibold text-muted-foreground">Cerrar</button>}
+                    {d.estado !== "demo_agendada" && d.estado !== "atendida" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"demo_agendada"})} className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800">Marcar demo coordinada</button> : null}
+                    <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"atendida"})} className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800">Atendida</button>
+                    <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"no_atendida"})} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-semibold text-rose-800">No atendida</button>
+                    <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"sin_respuesta"})} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">No respondió</button>
+                    {d.estado === "cerrado" ? <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"pendiente"})} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800">Reabrir</button> : <button type="button" onClick={() => actualizarSolicitudDemo.mutate({id:d.id,estado:"cerrado"})} className="rounded-lg border px-3 py-2 text-xs font-semibold text-muted-foreground">Archivar</button>}
                   </div>
                 </article>;
               })}
