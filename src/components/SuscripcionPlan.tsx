@@ -366,7 +366,7 @@ export function SuscripcionPlan() {
                 {ocupado && <Loader2 className="size-4 animate-spin" />}
                 {gestionable ? `Ascender a ${siguientePlan.nombre}` : metodo === "yape" ? `Ver instrucciones para pagar con Yape` : `Continuar con PayPal`}
               </button>
-              {comparativa.isLoadingarativa.isLoading && <p className="mt-2 text-xs text-[#77736b]">Cargando comparativa de capacidades…</p>}
+              {comparativa.isLoading && <p className="mt-2 text-xs text-[#77736b]">Cargando comparativa de capacidades…</p>}
               {comparativa.isError && <p className="mt-2 text-xs text-amber-700">Algunas capacidades podrían no estar disponibles para comparar.</p>}
             </div>
           </div>
