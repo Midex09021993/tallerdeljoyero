@@ -142,9 +142,9 @@ export function EcosistemaParticipantesOwner(){
   try {
     const solicitudActual = p.metadata?.["solicitud_plan"];
     const solicitudPlan = solicitudActual && typeof solicitudActual === "object" && !Array.isArray(solicitudActual)
-      ? { ...(solicitudActual as Record<string, unknown>), estado: (solicitudActual as Record<string, unknown>).plan === planId ? "activada" : (solicitudActual as Record<string, unknown>).estado }
+      ? { ...(solicitudActual as Record<string, unknown>), estado: (solicitudActual as Record<string, unknown>)["plan"] === planId ? "activada" : (solicitudActual as Record<string, unknown>)["estado"] }
       : solicitudActual;
-    const metadata = { ...(p.metadata ?? {}), plan_comercial: planId, solicitud_plan: solicitudPlan };
+    const metadata = { ...(p.metadata ?? {}), plan_comercial: planId, ...(solicitudPlan === undefined ? {} : { solicitud_plan: solicitudPlan }) } as any;
     const { error } = await supabase.from("ecosistema_participantes").update({ metadata }).eq("id", p.id);
     if (error) throw error;
     toast.success("Plan comercial asignado");
