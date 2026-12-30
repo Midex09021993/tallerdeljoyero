@@ -1,3 +1,21 @@
+# Search crawlers: allow indexing for AI-powered search engines.
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+# Training crawlers: do not authorize use of public pages for model training.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+# Traditional search and social preview crawlers.
 User-agent: Googlebot
 Allow: /
 
@@ -10,6 +28,7 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
+# Other crawlers may access public pages.
 User-agent: *
 Allow: /
 
