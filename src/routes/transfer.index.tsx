@@ -11,7 +11,9 @@ export const Route = createFileRoute("/transfer/")({
         name: "description",
         content: "Transfiere archivos de joyería con un enlace privado de un solo uso.",
       },
+      { name: "robots", content: "index, follow" },
     ],
+    links: [{ rel: "canonical", href: "https://www.tallerdeljoyero.com/transfer" }],
   }),
   component: TransferPage,
 });
