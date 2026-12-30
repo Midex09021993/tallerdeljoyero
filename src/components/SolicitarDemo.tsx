@@ -1,17 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, CheckCircle2, Gem, Mail, Phone, UserRound, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Phone, UserRound, X } from "lucide-react";
 import { supabasePublic } from "@/integrations/supabase/client";
 import { registrarEvento } from "@/lib/analytics";
 
 type Props = { className?: string; abrirAlCargar?: boolean; origen?: string; id?: string };
 
 const intereses = [
+  "Gestión y herramientas para mi joyería",
   "AURUM RENDER",
-  "Curso: Diseño CAD 3D para Joyería y Manufactura Aditiva con Inteligencia Artificial",
-  "Calculadoras y herramientas técnicas",
-  "Gestión de clientes, cotizaciones y pedidos",
-  "Mi Nube y catálogo digital",
+  "AURUM CATÁLOGO",
+  "Formación y cursos",
   "Quiero conocer toda la plataforma",
 ];
 
@@ -23,7 +22,7 @@ export function SolicitarDemo({ className = "", origen = "homepage", id = "solic
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [codigoPais, setCodigoPais] = useState("+51");
-  const [form, setForm] = useState({ empresa: "", nombre: "", telefono: "", email: "", interes: intereses[4], sitio: "" });
+  const [form, setForm] = useState({ nombre: "", telefono: "", interes: intereses[0], sitio: "" });
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -51,10 +50,8 @@ export function SolicitarDemo({ className = "", origen = "homepage", id = "solic
     setCargando(true);
     try {
       const { error: insertError } = await (supabasePublic as any).rpc("agenda_solicitar_demo_sin_reserva_publica", {
-        _empresa: form.empresa.trim(),
         _nombre: form.nombre.trim(),
         _telefono: `${codigoPais}${form.telefono.replace(/\\D/g, "")}`,
-        _email: form.email.trim().toLowerCase(),
         _interes: form.interes,
       });
       if (insertError) throw insertError;
@@ -91,12 +88,9 @@ export function SolicitarDemo({ className = "", origen = "homepage", id = "solic
               <>
                 <div className="pr-8">
                   <h2 id="solicitud-demo-title" className="mt-3 text-2xl font-extrabold tracking-tight text-[#17232d] sm:text-3xl">Solicita una demostración personalizada.</h2>
-                  <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Cuéntanos sobre tu taller y qué te gustaría conocer. Nuestro equipo se pondrá en contacto contigo para coordinarla.</p>
+                  <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Conoce cómo AURUM LAB puede ayudarte a gestionar y hacer crecer tu joyería.</p>
                 </div>
                 <form onSubmit={enviar} className="mt-6 space-y-4">
-                  <label className="block text-xs font-semibold text-slate-700">Nombre del taller o empresa *
-                    <input required maxLength={140} autoComplete="organization" value={form.empresa} onChange={e => setForm(v => ({ ...v, empresa: e.target.value }))} className={inputClass} placeholder="Ej. Joyería Aurora" />
-                  </label>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block text-xs font-semibold text-slate-700">Nombre y apellido *
                       <span className="relative block"><UserRound className="pointer-events-none absolute left-3 top-[calc(50%+3px)] size-4 -translate-y-1/2 text-slate-400" /><input required maxLength={120} autoComplete="name" value={form.nombre} onChange={e => setForm(v => ({ ...v, nombre: e.target.value }))} className={inputClass + " pl-10"} placeholder="Tu nombre" /></span>
@@ -110,9 +104,6 @@ export function SolicitarDemo({ className = "", origen = "homepage", id = "solic
                       </span>
                     </label>
                   </div>
-                  <label className="block text-xs font-semibold text-slate-700">Correo electrónico *
-                    <span className="relative block"><Mail className="pointer-events-none absolute left-3 top-[calc(50%+3px)] size-4 -translate-y-1/2 text-slate-400" /><input required type="email" maxLength={160} autoComplete="email" value={form.email} onChange={e => setForm(v => ({ ...v, email: e.target.value }))} className={inputClass + " pl-10"} placeholder="tu@correo.com" /></span>
-                  </label>
                   <label className="block text-xs font-semibold text-slate-700">¿Qué te gustaría conocer?
                     <select value={form.interes} onChange={e => setForm(v => ({ ...v, interes: e.target.value }))} className={inputClass}>
                       {intereses.map(item => <option key={item} value={item}>{item}</option>)}
@@ -125,7 +116,7 @@ export function SolicitarDemo({ className = "", origen = "homepage", id = "solic
                   {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
                   <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
                     <button type="button" onClick={cerrar} disabled={cargando} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Ahora no</button>
-                    <button type="submit" disabled={cargando} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#f8c928] px-6 py-3 text-sm font-bold text-[#17232d] transition hover:bg-[#ffdf65] disabled:cursor-wait disabled:opacity-60">{cargando ? "Enviando solicitud…" : "Solicitar mi demostración"} {!cargando && <ArrowRight className="size-4" />}</button>
+                    <button type="submit" disabled={cargando} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#f8c928] px-6 py-3 text-sm font-bold text-[#17232d] transition hover:bg-[#ffdf65] disabled:cursor-wait disabled:opacity-60">{cargando ? "Enviando solicitud…" : "Solicitar demostración"} {!cargando && <ArrowRight className="size-4" />}</button>
                   </div>
                 </form>
               </>
