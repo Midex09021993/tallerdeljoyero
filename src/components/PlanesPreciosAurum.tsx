@@ -131,7 +131,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                     <p className="mt-1 text-[11px] font-semibold leading-4">Conecta tu catálogo con la identidad de tu marca.</p>
                     <div className="mt-3 rounded-xl border border-[#9f7b1e]/30 bg-white/55 p-2.5">
                       <p className="text-[10px] font-extrabold uppercase leading-4">Hasta el 31 de enero de 2027 o hasta agotar los 10 dominios disponibles.</p>
-                      <p className="mt-1 text-[9px] leading-4">Lo que ocurra primero. El registro y la renovación anual se pagan por separado.</p>
+                      <p className="mt-1 text-[9px] leading-4">El dominio se paga por separado y el registro cubre 1 año. La renovación anual también se paga por separado.</p>
                     </div>
                   </div>
                 )}
@@ -185,7 +185,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
         {mostrarDominio && <div className="mx-auto mt-7 max-w-5xl rounded-2xl border border-[#d8c58f] bg-[#fffdf7] p-5 shadow-[0_8px_24px_rgba(23,35,45,.05)] sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
             <p className="text-sm font-extrabold text-[#17232d]">Tu dominio propio para el catálogo.</p>
-            <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu catálogo a un dominio que puedes adquirir con AURUM LAB o con el proveedor de tu preferencia. Hasta el 31 de enero de 2027 o hasta agotar los 10 dominios disponibles, lo que ocurra primero, los clientes del plan Taller también pueden contratar un dominio propio mediante esta promoción temporal. El cliente asume el registro y las renovaciones anuales; AURUM LAB acompaña la configuración. Fuera de la promoción, la contratación desde Taller no estará disponible. El plan Profesional mantiene la posibilidad de dominio propio según sus condiciones. La compra del dominio no incluye plantillas personalizadas: estas corresponden al plan Profesional.</p>
+            <p className="mt-1 text-xs leading-6 text-[#59666c]">Conecta tu catálogo a un dominio que puedes adquirir con AURUM LAB o con el proveedor de tu preferencia. Hasta el 31 de enero de 2027 o hasta agotar los 10 dominios disponibles, lo que ocurra primero, los clientes del plan Taller también pueden contratar un dominio propio mediante esta promoción temporal. El dominio se paga por separado y se registra por 1 año. Las renovaciones posteriores también son pagadas por el cliente; AURUM LAB acompaña la configuración. Fuera de la promoción, la contratación desde Taller no estará disponible. El plan Profesional mantiene la posibilidad de dominio propio según sus condiciones. La compra del dominio no incluye plantillas personalizadas: estas corresponden al plan Profesional.</p>
             <p className="mt-3 inline-flex rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-red-700">Promoción hasta el 31 de enero de 2027 o hasta agotar los 10 dominios disponibles</p>
           </div>
           <a href={mostrarDominio ? "#modalidades" : "/aurum-catalogo#modalidades"} className="mt-4 inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-4 py-2 text-xs font-bold text-[#755a20] transition hover:bg-[#f8f1e2] sm:mt-0">Ver modalidades <ArrowRight className="size-4"/></a>
