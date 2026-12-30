@@ -8,11 +8,12 @@ import { registrarEvento } from "@/lib/analytics";
 
 type Props = {
   className?: string;
+  label?: string;
   planSolicitado?: "emprendedor" | "taller" | "profesional" | "empresarial";
   periodoPago?: "mensual" | "trimestral" | "anual";
 };
 
-export function RegistroTaller({ className = "", planSolicitado = "emprendedor", periodoPago = "mensual" }: Props) {
+export function RegistroTaller({ className = "", label = "Crear mi taller", planSolicitado = "emprendedor", periodoPago = "mensual" }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [creado, setCreado] = useState(false);
   const [correoEnviado, setCorreoEnviado] = useState(false);
@@ -85,7 +86,7 @@ export function RegistroTaller({ className = "", planSolicitado = "emprendedor",
         }}
         className={className || "inline-flex items-center gap-2 rounded-lg border border-gold/50 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-gold transition hover:bg-gold/10"}
       >
-        Crear mi taller
+        {label}
       </button>
 
       {abierto ? createPortal(
@@ -110,8 +111,8 @@ export function RegistroTaller({ className = "", planSolicitado = "emprendedor",
                 <p className="mt-3 text-lg font-semibold text-gold">Tu taller está listo</p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
                   {correoEnviado
-                    ? "Tu cuenta y tu taller fueron creados con el plan Emprendedor. También registramos tu solicitud del plan ${planSolicitado.charAt(0).toUpperCase() + planSolicitado.slice(1)}. Te contactaremos para coordinar el pago y activar las funciones contratadas. También enviamos a tu correo el acceso."
-                    : "Tu cuenta y tu taller fueron creados con el plan Emprendedor. Tu solicitud del plan ${planSolicitado.charAt(0).toUpperCase() + planSolicitado.slice(1)} quedó registrada. Te contactaremos para coordinar el pago y activar las funciones contratadas. Puedes entrar ahora."}
+                    ? `Tu cuenta y tu taller fueron creados con el plan Emprendedor. ${planSolicitado === "emprendedor" ? "Ya puedes comenzar a utilizar AURUM LAB." : `Registramos tu solicitud del plan ${planSolicitado.charAt(0).toUpperCase() + planSolicitado.slice(1)} (${periodoPago}). Te contactaremos para coordinar el pago y activar las funciones contratadas.`} También enviamos a tu correo el acceso.`
+                    : `Tu cuenta y tu taller fueron creados con el plan Emprendedor. ${planSolicitado === "emprendedor" ? "Ya puedes comenzar a utilizar AURUM LAB." : `Tu solicitud del plan ${planSolicitado.charAt(0).toUpperCase() + planSolicitado.slice(1)} (${periodoPago}) quedó registrada. Te contactaremos para coordinar el pago y activar las funciones contratadas.`} Puedes entrar ahora.`}
                 </p>
               </div>
             ) : (
