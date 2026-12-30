@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Info, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PLANES_DE_PAGO } from "@/lib/suscripcion-planes";
+import { RegistroTaller } from "@/components/RegistroTaller";
+import type { PlanComercialId } from "@/lib/planes-comerciales";
 
 type Periodo = "mensual" | "anual";
 
@@ -124,10 +126,12 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
 
 
                 <div className="mt-6 grid gap-2">
-                  <a href="/auth" className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "bg-[#d9ad24] text-[#17232d] hover:bg-[#ebc84d]" : "bg-[#17232d] text-white hover:bg-[#2b3c47]"}`}>
-                    {plan.id === "emprendedor" ? "Crear cuenta gratis" : plan.id === "empresarial" ? "Consultar plan Empresarial" : `Elegir ${plan.nombre}`}
-                    <ArrowRight className="size-4" />
-                  </a>
+                  <RegistroTaller
+                    planSolicitado={plan.id as PlanComercialId}
+                    periodoPago={periodo}
+                    label={plan.id === "emprendedor" ? "Crear cuenta gratis" : plan.id === "empresarial" ? "Consultar plan Empresarial" : `Elegir ${plan.nombre}`}
+                    className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "bg-[#d9ad24] text-[#17232d] hover:bg-[#ebc84d]" : "bg-[#17232d] text-white hover:bg-[#2b3c47]"}`}
+                  />
                   <button type="button" onClick={() => setPlanDetalle(plan)} className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a45b] focus-visible:ring-offset-2 ${destacado ? "border-white/25 text-white hover:bg-white/10" : "border-[#d9d2c2] text-[#59666c] hover:border-[#b9954b] hover:bg-[#f8f6f0]"}`}>
                     <Info className="size-4" />
                     Ver capacidades
