@@ -230,6 +230,8 @@ type RegistroTaller = {
   ciudad?: string;
   pais?: string;
   password: string;
+  planSolicitado?: "emprendedor" | "taller" | "profesional" | "empresarial";
+  periodoPago?: "mensual" | "trimestral" | "anual";
 };
 
 /**
@@ -246,6 +248,15 @@ export const registrarTaller = createServerFn({ method: "POST" })
     const telefono = data.telefono?.trim() ?? "";
     const ciudad = data.ciudad?.trim() ?? "";
     const pais = data.pais?.trim() ?? "";
+    const planSolicitado = data.planSolicitado ?? "emprendedor";
+    const periodoPago = data.periodoPago ?? "mensual";
+    const preciosPlanes: Record<string, Record<string, number>> = {
+      emprendedor: { mensual: 0, trimestral: 0, anual: 0 },
+      taller: { mensual: 9, trimestral: 24.3, anual: 81 },
+      profesional: { mensual: 24, trimestral: 64.8, anual: 216 },
+      empresarial: { mensual: 49, trimestral: 132.3, anual: 441 },
+    };
+    if (!preciosPlanes[planSolicitado] || !Object.hasOwn(preciosPlanes[planSolicitado], periodoPago)) throw new Error("El plan o periodo seleccionado no es válido.");
 
     if (!nombre || nombre.length > 120) throw new Error("Ingresa tu nombre.");
     if (!taller || taller.length > 160) throw new Error("Ingresa el nombre de tu taller.");
@@ -356,7 +367,18 @@ export const registrarTaller = createServerFn({ method: "POST" })
         ciudad: ciudad || null,
         estado: "activo",
         sede_id: sedeId,
-        metadata: { origen: "registro_publico", plan_comercial: "emprendedor", pais },
+        metadata: {
+          origen: "registro_publico",
+          plan_comercial: "emprendedor",
+          pais,
+          solicitud_plan: planSolicitado === "emprendedor" ? null : {
+            plan: planSolicitado,
+            periodo: periodoPago,
+            precio_usd: preciosPlanes[planSolicitado][periodoPago],
+            estado: "pendiente_pago",
+            solicitada_en: new Date().toISOString(),
+          },
+        },
       })
       .select("id")
       .single();
