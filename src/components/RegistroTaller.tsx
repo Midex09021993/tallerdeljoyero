@@ -8,9 +8,11 @@ import { registrarEvento } from "@/lib/analytics";
 
 type Props = {
   className?: string;
+  planSolicitado?: "emprendedor" | "taller" | "profesional" | "empresarial";
+  periodoPago?: "mensual" | "trimestral" | "anual";
 };
 
-export function RegistroTaller({ className = "" }: Props) {
+export function RegistroTaller({ className = "", planSolicitado = "emprendedor", periodoPago = "mensual" }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [creado, setCreado] = useState(false);
   const [correoEnviado, setCorreoEnviado] = useState(false);
@@ -42,7 +44,7 @@ export function RegistroTaller({ className = "" }: Props) {
     let tallerCreado = false;
 
     try {
-      const resultado = await registrarTaller({ data: form });
+      const resultado = await registrarTaller({ data: { ...form, planSolicitado, periodoPago } });
       tallerCreado = true;
       registrarEvento("registration_completed", { source: "public_workshop_form" });
       setCorreoEnviado(resultado.correoEnviado === true);
@@ -108,8 +110,8 @@ export function RegistroTaller({ className = "" }: Props) {
                 <p className="mt-3 text-lg font-semibold text-gold">Tu taller está listo</p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
                   {correoEnviado
-                    ? "Tu cuenta y tu taller fueron creados. También enviamos a tu correo el acceso y el enlace para entrar."
-                    : "Tu cuenta y tu taller fueron creados. Puedes entrar ahora; el correo de bienvenida quedó pendiente de configuración de envío."}
+                    ? "Tu cuenta y tu taller fueron creados con el plan Emprendedor. También registramos tu solicitud del plan ${planSolicitado.charAt(0).toUpperCase() + planSolicitado.slice(1)}. Te contactaremos para coordinar el pago y activar las funciones contratadas. También enviamos a tu correo el acceso."
+                    : "Tu cuenta y tu taller fueron creados con el plan Emprendedor. Tu solicitud del plan ${planSolicitado.charAt(0).toUpperCase() + planSolicitado.slice(1)} quedó registrada. Te contactaremos para coordinar el pago y activar las funciones contratadas. Puedes entrar ahora."}
                 </p>
               </div>
             ) : (
@@ -185,11 +187,11 @@ export function RegistroTaller({ className = "" }: Props) {
 
                 <div className="rounded-2xl border border-[#eadca8] bg-[#fffaf0] p-4 text-sm leading-relaxed text-slate-700">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold text-[#987400]">Plan Emprendedor</p>
+                    <p className="font-semibold text-[#987400]">Plan de acceso inicial: Emprendedor</p>
                     <span className="rounded-full border border-[#d9bd68] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#987400]">Gratis</span>
                   </div>
-                  <p className="mt-2">Empieza gratis con las herramientas públicas y organiza clientes, cotizaciones y pedidos desde tu taller.</p>
-                  <p className="mt-2 text-xs text-slate-500">Al registrarte crearás tu taller y tu cuenta de <span className="font-semibold text-[#987400]">gerente</span>. No se activa ningún pago.</p>
+                  <p className="mt-2">Tu taller se creará con acceso gratuito. ${planSolicitado !== "emprendedor" ? `Has solicitado el plan ${planSolicitado} (${periodoPago}).` : "Puedes comenzar sin contratar un plan de pago."}</p>
+                  <p className="mt-2 text-xs text-slate-500">Si elegiste un plan de pago, revisaremos tu solicitud y te enviaremos los datos para realizar el pago. Las funciones de pago se activarán después de confirmar el abono.</p>
                 </div>
 
                 {error ? <p role="alert" className="text-xs text-danger">{error}</p> : null}
