@@ -16,6 +16,13 @@ const precioSchema = z.string().refine((v) => PRECIOS_VALIDOS.includes(v), "Prec
 const uuidSchema = z.string().uuid();
 const subIdSchema = z.string().min(4).max(120);
 
+/** Devuelve solo el client ID público de PayPal (nunca las claves privadas). */
+export const obtenerConfigPayPal = createServerFn({ method: "GET" }).handler(async () => {
+  const clientId = process.env["PAYPAL_CLIENT_ID"]?.trim() || null;
+  const configurado = Boolean(clientId && process.env["PAYPAL_API_KEY"] && process.env["LOVABLE_API_KEY"]);
+  return { clientId: configurado ? clientId : null };
+});
+
 export const prepararSuscripcionPayPal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ priceId: precioSchema, participanteId: uuidSchema }).parse(d))

@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/lib/auth";
 import { getPaddleEnvironment } from "@/lib/paddle";
 import { abrirPortalSuscripcion, cambiarPlanSuscripcion } from "@/lib/payments.functions";
-import { cambiarPlanPayPal, cancelarSuscripcionPayPal } from "@/lib/paypal.functions";
+import { cambiarPlanPayPal, cancelarSuscripcionPayPal, obtenerConfigPayPal } from "@/lib/paypal.functions";
 import { PLANES_DE_PAGO, planDesdeProducto, rangoPlan, suscripcionVigente } from "@/lib/suscripcion-planes";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
@@ -26,7 +26,16 @@ export function SuscripcionPlan() {
   const [precioPayPal, setPrecioPayPal] = useState<string | null>(null);
   const [pagoReciente, setPagoReciente] = useState(false);
   const { openCheckout, loading: abriendoPago } = usePaddleCheckout();
-  const paypalDisponible = Boolean(getPayPalClientId());
+  const envClientId = getPayPalClientId();
+  const configPayPalFn = useServerFn(obtenerConfigPayPal);
+  const configPayPal = useQuery({
+    queryKey: ["paypal-client-config"],
+    enabled: !envClientId && Boolean(userId),
+    staleTime: 5 * 60_000,
+    queryFn: () => configPayPalFn(),
+  });
+  const paypalClientId = envClientId ?? configPayPal.data?.clientId ?? null;
+  const paypalDisponible = Boolean(paypalClientId);
 
   // Tras volver del pago, la confirmación puede tardar unos segundos en llegar.
   useEffect(() => {
@@ -231,12 +240,13 @@ export function SuscripcionPlan() {
           );
         })}
       </div>
-      {!gestionable && metodo === "paypal" && precioPayPal && planSeleccionadoPayPal && (
+      {!gestionable && metodo === "paypal" && precioPayPal && planSeleccionadoPayPal && paypalClientId && (
         <div className="mt-4 max-w-sm rounded-xl border border-[#d6b56d] bg-white p-4">
           <p className="mb-3 text-xs font-semibold text-[#25231f]">
             Plan {planSeleccionadoPayPal.nombre} ({periodo === "mensual" ? `US$ ${planSeleccionadoPayPal.mensual.usd}/mes` : `US$ ${planSeleccionadoPayPal.anual.usd}/año`}) · cobro recurrente con PayPal
           </p>
           <PayPalSubscriptionButton
+            clientId={paypalClientId}
             priceId={precioPayPal}
             participanteId={participanteId}
             onActivated={() => {

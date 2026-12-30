@@ -37,10 +37,12 @@ function loadPayPalSdk(clientId: string): Promise<void> {
 }
 
 export function PayPalSubscriptionButton({
+  clientId,
   priceId,
   participanteId,
   onActivated,
 }: {
+  clientId: string;
   priceId: string;
   participanteId: string;
   onActivated: () => void;
@@ -52,7 +54,6 @@ export function PayPalSubscriptionButton({
   const [errorSdk, setErrorSdk] = useState<string | null>(null);
 
   useEffect(() => {
-    const clientId = getPayPalClientId();
     if (!clientId) {
       setErrorSdk("PayPal no está configurado.");
       setCargando(false);
@@ -109,7 +110,7 @@ export function PayPalSubscriptionButton({
       cancelado = true;
       if (buttonsInstance?.close) void buttonsInstance.close().catch(() => undefined);
     };
-  }, [priceId, participanteId, prepararFn, confirmarFn, onActivated]);
+  }, [clientId, priceId, participanteId, prepararFn, confirmarFn, onActivated]);
 
   if (errorSdk) return <p className="text-xs text-red-700">{errorSdk}</p>;
 
