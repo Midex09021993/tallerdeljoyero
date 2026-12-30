@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { Building2, Eye, EyeOff, MapPin, Mail, UserRound, X } from "lucide-react";
+import { ArrowRight, Building2, Eye, EyeOff, MapPin, Mail, UserRound, X } from "lucide-react";
 import { TelefonoInternacional, PAISES_TELEFONO } from "@/components/TelefonoInternacional";
 import { supabase } from "@/integrations/supabase/client";
 import { registrarTaller } from "@/lib/cuentas.functions";
@@ -86,7 +86,7 @@ export function RegistroTaller({ className = "", label = "Crear mi taller", plan
         }}
         className={className || "inline-flex items-center gap-2 rounded-lg border border-gold/50 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-gold transition hover:bg-gold/10"}
       >
-        {label}
+        {label}<ArrowRight className="size-4" />
       </button>
 
       {abierto ? createPortal(
