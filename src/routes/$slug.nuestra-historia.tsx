@@ -16,7 +16,7 @@ type HistoriaCatalogo = {
 export const Route = createFileRoute("/$slug/nuestra-historia")({
   loader: async ({ params }) => {
     const slug = params.slug.trim().toLowerCase();
-    const { data, error } = await supabase.rpc("obtener_historia_catalogo_publica", { _slug: slug });
+    const { data, error } = await (supabase as any).rpc("obtener_historia_catalogo_publica", { _slug: slug });
     if (error) throw error;
     return ((data ?? []) as HistoriaCatalogo[])[0] ?? null;
   },
