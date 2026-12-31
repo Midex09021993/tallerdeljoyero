@@ -126,12 +126,12 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                     <div aria-hidden="true" className="pointer-events-none absolute -right-3 -top-5 text-7xl text-white/40">✦</div>
                     <div className="relative flex items-center justify-between gap-2">
                       <span className="rounded-full bg-[#1d394a] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wider text-[#f8df83]">Oferta por tiempo limitado</span>
-                      <span className="text-[10px] font-black uppercase tracking-wide">10 instalaciones</span>
+                      <span className="text-[10px] font-black uppercase tracking-wide"><span className="mr-1 text-[#6b5b35]/65 line-through decoration-2">10</span>9 instalaciones</span>
                     </div>
                     <p className="relative mt-3 text-sm font-black uppercase leading-tight tracking-wide">Tu joyería merece su propio dominio</p>
                     <p className="relative mt-1 text-[11px] font-semibold leading-4">Aprovecha la promoción para conectar tu catálogo con tu identidad web.</p>
                     <div className="relative mt-3 rounded-xl border border-[#9f7b1e]/30 bg-white/55 p-2.5 text-left">
-                      <p className="text-[10px] font-extrabold uppercase leading-4">Hasta el 31 de enero de 2027 o hasta agotar las 10 instalaciones disponibles.</p>
+                      <p className="text-[10px] font-extrabold uppercase leading-4">Hasta el 31 de enero de 2027 o hasta agotar las 9 instalaciones disponibles.</p>
                       <p className="mt-1 text-[9px] leading-4">El dominio se cotiza y se paga por separado. El registro es por 1 año, con renovación anual. La instalación y configuración del catálogo están incluidas en tu plan.</p>
                     </div>
                   </div>
@@ -187,7 +187,7 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
           <div>
             <p className="text-sm font-extrabold text-[#17232d]">Tu dominio propio para el catálogo.</p>
             <p className="mt-1 text-xs leading-6 text-[#59666c]">Puedes adquirir el dominio a través de AURUM LAB o con el proveedor de tu preferencia. El dominio se cotiza y se paga por separado según la extensión y disponibilidad; el registro es por 1 año, con renovación anual. La instalación, configuración y puesta en marcha de tu catálogo están incluidas en tu plan. Promoción para clientes del plan Taller hasta el 31 de enero de 2027 o hasta agotar las 10 instalaciones disponibles, lo que ocurra primero.</p>
-            <p className="mt-3 inline-flex rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-red-700">Promoción hasta el 31 de enero de 2027 o hasta agotar las 10 instalaciones disponibles</p>
+            <p className="mt-3 inline-flex rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-red-700">Promoción hasta el 31 de enero de 2027 o hasta agotar las 9 instalaciones disponibles</p>
           </div>
           <a href={mostrarDominio ? "#modalidades" : "/aurum-catalogo#modalidades"} className="mt-4 inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#b9954b] px-4 py-2 text-xs font-bold text-[#755a20] transition hover:bg-[#f8f1e2] sm:mt-0">Ver modalidades <ArrowRight className="size-4"/></a>
         </div>}
