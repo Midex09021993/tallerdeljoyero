@@ -16,7 +16,7 @@ export async function catalogSitemap(domain: CatalogDomain): Promise<Response> {
       const emit = (text: string) => controller.enqueue(encoder.encode(text));
       const url = (path: string) => emit(`<url><loc>${escapeXml(origin + path)}</loc></url>\n`);
       try {
-        emit('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\\n');
+        emit('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n');
         url("/");
         // Bounded pages, scoped to the visible storefront; no internal notes.
         for (const table of ["catalogo_productos", "catalogo_categorias", "catalogo_colecciones"] as const) {
@@ -42,7 +42,7 @@ export async function catalogSitemap(domain: CatalogDomain): Promise<Response> {
               if (table === "catalogo_productos" && "imagen_principal_url" in row && row.imagen_principal_url) {
                 emit(`<image:image><image:loc>${escapeXml(row.imagen_principal_url)}</image:loc>${"nombre" in row && row.nombre ? `<image:title>${escapeXml(row.nombre)}</image:title>` : ""}</image:image>`);
               }
-              emit("</url>\\n");
+              emit("</url>\n");
             }
             offset += data.length;
           }
