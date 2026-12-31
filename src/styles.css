@@ -207,6 +207,11 @@
   }
 }
 
+/* Tipografía editorial compartida por todos los catálogos públicos. */
+.catalogo-tipografia-premium :is(h1, h2, h3, [data-catalogo-heading]) {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
 @layer components {
   .auth-shell {
     background:
