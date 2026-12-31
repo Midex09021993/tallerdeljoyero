@@ -212,7 +212,7 @@ export function CatalogoProductoPublicoPage() {
     : destinoCatalogoBase;
 
   return (
-    <main className="min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
+    <main data-catalogo-producto className="catalogo-tipografia-premium min-h-screen bg-[#f7f4ef] text-[#1f1b18]">
       <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-5 py-3 backdrop-blur sm:px-8 sm:py-4">
         <div className="mx-auto flex max-w-[1720px] items-center justify-between gap-4 lg:px-2 2xl:px-4">
           <Link to={destinoCatalogo} className="inline-flex items-center gap-2 text-xs font-semibold"><ArrowLeft className="size-4" /> Volver al catálogo</Link>
