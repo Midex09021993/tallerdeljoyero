@@ -40,7 +40,6 @@ export type EntradaPublica = {
   identidad_pais: string | null;
   identidad_sitio_web: string | null;
   ranking_score?: number | null;
-  ranking_community_score?: number | null;
   ranking_level?: "none" | "bronze" | "silver" | "gold" | "diamond" | null;
   ranking_diamond_position?: number | null;
 };
@@ -221,8 +220,6 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       if (orden === "ranking") {
         const scoreDiff = Number(b.ranking_score ?? 0) - Number(a.ranking_score ?? 0);
         if (scoreDiff !== 0) return scoreDiff;
-        const communityDiff = Number(b.ranking_community_score ?? 0) - Number(a.ranking_community_score ?? 0);
-        if (communityDiff !== 0) return communityDiff;
         const positionA = a.ranking_diamond_position ?? Number.MAX_SAFE_INTEGER;
         const positionB = b.ranking_diamond_position ?? Number.MAX_SAFE_INTEGER;
         return positionA - positionB;
