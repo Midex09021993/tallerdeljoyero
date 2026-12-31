@@ -46,11 +46,11 @@ function NuestraHistoriaCatalogoPage() {
       `}</style>
       <header className="border-b border-[#a8874e]/20 bg-white">
         <div className="mx-auto flex min-h-[76px] max-w-[1100px] items-center justify-between gap-4 px-5 sm:px-8">
-          <Link to="/$slug/" params={{ slug }} className="flex min-w-0 items-center gap-3 no-underline">
+          <Link to="/$slug" params={{ slug }} className="flex min-w-0 items-center gap-3 no-underline">
             {catalogo?.logo_url ? <CatalogoStorageImage src={catalogo.logo_url} alt={nombre} width={120} height={100} fit="contain" className="h-10 w-11 object-contain" /> : null}
             <span className="signature-display truncate text-xl text-[#29251f] sm:text-2xl">{nombre}</span>
           </Link>
-          <Link to="/$slug/" params={{ slug }} className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-[#806438] no-underline sm:text-sm">
+          <Link to="/$slug" params={{ slug }} className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-[#806438] no-underline sm:text-sm">
             <ArrowLeft className="size-4" /> Volver al catálogo
           </Link>
         </div>
