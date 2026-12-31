@@ -7,6 +7,7 @@ type ConfiguracionAuriComercial = {
   nombre_publico: string;
   mensaje_bienvenida: string;
   whatsapp: string | null;
+  respuestas_faq: Array<{ pregunta: string; respuesta: string }>;
 };
 
 export function AuriComercialBoton({ slug }: { slug: string }) {
@@ -34,6 +35,7 @@ export function AuriComercialBoton({ slug }: { slug: string }) {
             ? `¡Hola! Soy AURI, la asesora virtual de ${nombrePublico}. Estoy aquí para ayudarte a descubrir sus joyas, conocer los detalles y consultar los precios publicados. ¿Qué estás buscando hoy?`
             : bienvenidaRecibida,
           whatsapp: typeof fila.whatsapp === "string" ? fila.whatsapp : null,
+          respuestas_faq: Array.isArray(fila.respuestas_faq) ? fila.respuestas_faq.filter((item: unknown): item is { pregunta: string; respuesta: string } => Boolean(item) && typeof item === "object" && typeof (item as { pregunta?: unknown }).pregunta === "string" && typeof (item as { respuesta?: unknown }).respuesta === "string").slice(0, 20) : [],
         });
       });
     return () => { vigente = false; };
@@ -58,6 +60,7 @@ export function AuriComercialBoton({ slug }: { slug: string }) {
             rutaActual={"/" + encodeURIComponent(slug)}
             bienvenidaPersonalizada={configuracion.mensaje_bienvenida}
             nombreJoyería={configuracion.nombre_publico}
+            respuestasFrecuentes={configuracion.respuestas_faq}
             onContact={() => setAbierto(false)}
           />
         </div>
