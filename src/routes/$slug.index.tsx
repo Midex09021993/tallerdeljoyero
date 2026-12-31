@@ -2139,7 +2139,8 @@ function CatalogoSignature({
           <a className="shrink-0" href="#signature-destacados">Joyas</a>
           <a className="shrink-0" href="#signature-historia">Nuestra esencia</a>
         </nav>
-      </header>\n        <div className="relative min-h-[520px] overflow-hidden bg-[#e6ded2] sm:min-h-[600px] lg:col-start-1 lg:row-start-1 lg:min-h-[min(720px,68vw)]">
+      </header>
+        <div className="relative min-h-[520px] overflow-hidden bg-[#e6ded2] sm:min-h-[600px] lg:col-start-1 lg:row-start-1 lg:min-h-[min(720px,68vw)]">
           {imagenPortada || destacados[0]?.imagen || coleccionPrincipal.find(([, , image]) => image)?.[2] ? <CatalogoStorageImage src={(imagenPortada || destacados[0]?.imagen || coleccionPrincipal.find(([, , image]) => image)?.[2]) as string} alt={"Colección de " + config.nombre_publico} width={2200} height={1600} responsive sizes="(max-width: 1023px) 100vw, 50vw" loading="eager" fetchPriority="high" className="absolute inset-0 size-full object-cover object-center" /> : <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_72%_42%,#fffdf8_0%,#e9e0d3_58%,#d9cbb8_100%)]"><Gem className="size-16 text-[#a8874e]" /><span className="absolute bottom-8 left-8 text-[10px] uppercase tracking-[.2em] text-[#806438]">Descubre nuestra colección</span></div>}
           <div className="absolute inset-0 bg-gradient-to-t from-[#17130f]/25 via-transparent to-transparent" />
           <span className="absolute bottom-5 left-5 text-[9px] font-semibold uppercase tracking-[.2em] text-white drop-shadow sm:bottom-8 sm:left-8">Una pieza, una historia · {config.nombre_publico}</span>
