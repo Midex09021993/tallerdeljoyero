@@ -230,10 +230,18 @@ function getPublicPageConfig(pathname = ""): PublicPageConfig {
   };
 }
 
-export function AuriChat({ onContact, modo = "publico", rutaActual = "", contextoCurso = "", bienvenidaPersonalizada = "" }: { onContact: () => void; modo?: "publico" | "interno" | "comercial"; rutaActual?: string; contextoCurso?: string; bienvenidaPersonalizada?: string }) {
+export function AuriChat({ onContact, modo = "publico", rutaActual = "", contextoCurso = "", bienvenidaPersonalizada = "", nombreJoyería = "" }: { onContact: () => void; modo?: "publico" | "interno" | "comercial"; rutaActual?: string; contextoCurso?: string; bienvenidaPersonalizada?: string; nombreJoyería?: string }) {
   const interno = modo === "interno";
+  const comercial = modo === "comercial";
   const tutorCurso = Boolean(contextoCurso.trim());
-  const publicPage = !interno ? getPublicPageConfig(rutaActual) : null;
+  const publicPage = !interno ? (comercial ? {
+    eyebrow: "ASESORA VIRTUAL DE JOYERÍA",
+    title: `¿Qué te gustaría conocer de ${nombreJoyería || "esta joyería"}?`,
+    description: "Puedo ayudarte a descubrir sus joyas, consultar precios publicados y conocer la disponibilidad de sus productos.",
+    welcome: bienvenidaPersonalizada || `¡Hola! Soy AURI, la asesora virtual de ${nombreJoyería || "esta joyería"}. ¿Qué joya te gustaría conocer?`,
+    actions: [],
+    focus: `La persona está conversando con la asesora comercial del catálogo público de ${nombreJoyería || "esta joyería"}. Responde exclusivamente sobre esta joyería y los productos que devuelve su catálogo público. No menciones ni promociones AURUM LAB, AURUM RENDER, herramientas, planes o formación. No inventes productos, precios, materiales ni disponibilidad; si un dato no está publicado, indícalo y ofrece contactar a la joyería.`,
+  } satisfies PublicPageConfig : getPublicPageConfig(rutaActual)) : null;
   const bienvenida = bienvenidaPersonalizada.trim() || (tutorCurso ? "¡Hola! Soy AURI Tutor. Estoy aquí para acompañarte en este apartado del curso. Puedo aclarar conceptos, relacionarlos con la práctica de joyería y ayudarte a consultar comandos de Rhino con apoyo de la biblioteca FADILAB." : publicPage?.welcome ?? WELCOME.text);
   const accionesTutor = [
     { label: "Explícame este tema", prompt: "Explícame este apartado con palabras sencillas y un ejemplo aplicado a joyería.", icon: MessageCircle },
@@ -569,8 +577,8 @@ async function sendMessage(event?: FormEvent<HTMLFormElement>, messageOverride?:
               <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-white bg-[#4b9b79]" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2"><p className="font-semibold tracking-tight text-[#263746]">AURI</p><span className="auri-brand-tag rounded-full border border-[#e9dfc7] bg-[#fbf8ef] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[#9b7936]">AURUM LAB</span></div>
-              {(interno || !tutorCurso) && <p className="mt-0.5 truncate text-[11px] text-[#87919a]">{interno ? "Tu asistente de gestión" : "Asistente virtual de AURUM LAB"}</p>}
+              <div className="flex items-center gap-2"><p className="font-semibold tracking-tight text-[#263746]">AURI</p><span className="auri-brand-tag max-w-[150px] truncate rounded-full border border-[#e9dfc7] bg-[#fbf8ef] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#9b7936]">{comercial ? (nombreJoyería || "JOYERÍA") : "AURUM LAB"}</span></div>
+              {(interno || !tutorCurso) && <p className="mt-0.5 truncate text-[11px] text-[#87919a]">{interno ? "Tu asistente de gestión" : comercial ? `Asesora virtual de ${nombreJoyería || "esta joyería"}` : "Asistente virtual de AURUM LAB"}</p>}
             </div>
           </div>
           <div className="auri-header__controls flex shrink-0 items-center gap-1.5 sm:gap-2">
