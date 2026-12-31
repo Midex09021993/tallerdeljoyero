@@ -141,7 +141,7 @@ function CategoriaPublicaPage() {
             </button>
             <Link to="/$slug" params={{ slug: catalogoSlug }} search={embed ? { embed: true } : {}} aria-label={"Inicio de " + config.nombre_publico} className="flex min-w-0 items-center gap-2.5">
               {config.logo_url && !logoError ? <CatalogoStorageImage src={config.logo_url} alt="" width={128} height={72} fit="contain" sizes="64px" onError={() => setLogoError(true)} className="h-8 max-w-[54px] object-contain sm:h-9 sm:max-w-[64px]" /> : null}
-              <span className="max-w-[190px] truncate font-display text-sm font-semibold text-[#234a38] sm:text-base">{config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s&-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}</span>
+              <span className="max-w-[190px] truncate text-sm font-normal text-[#234a38] sm:text-base" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 400, letterSpacing: "0", textTransform: "none" }}>{config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s&-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}</span>
             </Link>
           </div>
           <div className="justify-self-center whitespace-nowrap text-[9px] font-semibold uppercase tracking-[.22em] text-[#8a6b36] sm:text-[10px] sm:tracking-[.28em]">Showroom · Joyería</div>
