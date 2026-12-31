@@ -2257,6 +2257,8 @@ export type Database = {
       }
       catalogo_configuracion: {
         Row: {
+          auri_bienvenida: string | null
+          auri_comercial_activo: boolean
           campana_barra: NonNullable<Json>
           color_categorias: string
           color_colecciones: string
@@ -2294,6 +2296,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auri_bienvenida?: string | null
+          auri_comercial_activo?: boolean
           campana_barra?: NonNullable<Json>
           color_categorias?: string
           color_colecciones?: string
