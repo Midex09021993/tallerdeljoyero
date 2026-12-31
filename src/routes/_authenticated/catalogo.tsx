@@ -129,6 +129,26 @@ function formatBytesUpload(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+async function convertirImagenHistoriaWebp(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const escala = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * escala));
+    canvas.height = Math.max(1, Math.round(bitmap.height * escala));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("No se pudo preparar la imagen del sello.");
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.9));
+    if (!webp || webp.type !== "image/webp") throw new Error("Este navegador no pudo convertir la imagen a WebP.");
+    if (webp.size > 5 * 1024 * 1024) throw new Error("La imagen optimizada supera 5 MB. Prueba con un archivo más pequeño.");
+    return webp;
+  } finally {
+    bitmap.close();
+  }
+}
+
 function formatPrice(value: number | null, moneda: string | null) {
   if (value === null || value === undefined) return null;
   return new Intl.NumberFormat("es-PE", {
@@ -735,6 +755,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [historiaTitulo, setHistoriaTitulo] = useState("");
   const [historiaContenido, setHistoriaContenido] = useState("");
   const [historiaImagenUrl, setHistoriaImagenUrl] = useState("");
+  const [subiendoHistoriaImagen, setSubiendoHistoriaImagen] = useState(false);
   const [frasePortada, setFrasePortada] = useState("");
   const [textoSuperiorPortada, setTextoSuperiorPortada] = useState("");
   const [campanasBarra, setCampanasBarra] = useState<CampanaBarra[]>([]);
@@ -776,7 +797,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
 
   // Restaurar el punto exacto del formulario después de seleccionar/subir archivos.
   useEffect(() => {
-    if (subiendoImagenes || subiendoCarrusel || subiendoLogo) return;
+    if (subiendoImagenes || subiendoCarrusel || subiendoLogo || subiendoHistoriaImagen) return;
     const scrollGuardado = scrollFormularioAntesDeArchivoRef.current;
     if (scrollGuardado === null) return;
     const frame = window.requestAnimationFrame(() => {
@@ -784,7 +805,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       scrollFormularioAntesDeArchivoRef.current = null;
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [subiendoImagenes, subiendoCarrusel, subiendoLogo, imagenesPortada, enlacesCarrusel, logoUrl, error]);
+  }, [subiendoImagenes, subiendoCarrusel, subiendoLogo, subiendoHistoriaImagen, imagenesPortada, enlacesCarrusel, logoUrl, historiaImagenUrl, error]);
 
   // Algunos navegadores desplazan el formulario al abrir el selector nativo.
   // Recuperar la posición al volver al navegador, incluso si el usuario cancela.
@@ -832,11 +853,11 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   useEffect(() => {
     if (!open) return;
     const manejarTeclado = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !guardando && !subiendoImagenes && !subiendoCarrusel && !subiendoLogo) onClose();
+      if (event.key === "Escape" && !guardando && !subiendoImagenes && !subiendoCarrusel && !subiendoLogo && !subiendoHistoriaImagen) onClose();
     };
     window.addEventListener("keydown", manejarTeclado);
     return () => window.removeEventListener("keydown", manejarTeclado);
-  }, [open, guardando, subiendoImagenes, subiendoCarrusel, subiendoLogo, onClose]);
+  }, [open, guardando, subiendoImagenes, subiendoCarrusel, subiendoLogo, subiendoHistoriaImagen, onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -929,6 +950,37 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setArchivosPortadaPendientes([]);
     } finally {
       setSubiendoImagenes(false);
+    }
+  }
+
+  async function subirImagenHistoria(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0] ?? null;
+    input.value = "";
+    input.blur();
+    if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > 12 * 1024 * 1024) {
+      setError("Selecciona una imagen PNG, JPG, WebP, AVIF o SVG de hasta 12 MB.");
+      return;
+    }
+    setSubiendoHistoriaImagen(true);
+    setError(null);
+    try {
+      const webp = await convertirImagenHistoriaWebp(file);
+      const destino = participanteId + "/historias/" + crypto.randomUUID() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("catalogo-joyas").upload(destino, webp, {
+        upsert: false,
+        contentType: "image/webp",
+        cacheControl: "31536000",
+      });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("catalogo-joyas").getPublicUrl(destino);
+      if (!data?.publicUrl) throw new Error("No se pudo obtener la URL pública del sello.");
+      setHistoriaImagenUrl(data.publicUrl);
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "No se pudo convertir y subir el sello de la historia.");
+    } finally {
+      setSubiendoHistoriaImagen(false);
     }
   }
 
@@ -1147,7 +1199,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="catalogo-configuracion-title" onMouseDown={event => { if (event.target === event.currentTarget && !guardando && !subiendoImagenes && !subiendoCarrusel && !subiendoLogo) onClose(); }} className="aurum-erp-theme text-foreground fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-ink/45 px-3 py-3 backdrop-blur-md sm:px-4 sm:py-5">
+    <div role="dialog" aria-modal="true" aria-labelledby="catalogo-configuracion-title" onMouseDown={event => { if (event.target === event.currentTarget && !guardando && !subiendoImagenes && !subiendoCarrusel && !subiendoLogo && !subiendoHistoriaImagen) onClose(); }} className="aurum-erp-theme text-foreground fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-none bg-ink/45 px-3 py-3 backdrop-blur-md sm:px-4 sm:py-5">
       <div className="mx-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] border border-gold/35 bg-background shadow-raised ring-1 ring-border/70 sm:max-h-[calc(100dvh-2.5rem)]">
         <div className="relative flex shrink-0 items-center justify-between overflow-hidden border-b border-border bg-gradient-to-r from-background via-card to-surface-muted px-5 py-5 sm:px-7 sm:py-6">
           <div className="pointer-events-none absolute -right-8 -top-14 size-36 rounded-full border border-gold/15" /><div className="pointer-events-none absolute -right-1 -top-8 size-24 rounded-full border border-gold/20" />
@@ -1203,7 +1255,19 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
             <div><p className="text-sm font-semibold">Nuestra historia</p><p className="mt-1 text-xs font-normal text-muted-foreground">Este contenido pertenece únicamente a tu joyería y se muestra en la página pública “Nuestra historia”. Puedes dejarlo vacío mientras lo preparas.</p></div>
             <label className="grid gap-1.5 text-xs font-semibold">Título de la historia<input value={historiaTitulo} onChange={e => setHistoriaTitulo(e.target.value)} maxLength={100} placeholder="Nuestra historia" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
             <label className="grid gap-1.5 text-xs font-semibold">Historia de tu joyería<textarea value={historiaContenido} onChange={e => setHistoriaContenido(e.target.value)} rows={7} maxLength={10000} placeholder="Cuéntales a tus clientes cómo nació tu joyería, qué te inspira y qué hace especiales tus creaciones. Separa los párrafos con una línea en blanco." className="min-h-36 rounded-xl border border-input bg-card px-3.5 py-3 text-sm font-normal leading-6 text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
-            <label className="grid gap-1.5 text-xs font-semibold">Imagen o sello de la historia (URL)<input value={historiaImagenUrl} onChange={e => setHistoriaImagenUrl(e.target.value)} type="url" placeholder="https://..." className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
+            <div className="grid gap-2">
+              <span className="text-xs font-semibold">Imagen o sello de la historia</span>
+              <label onPointerDownCapture={capturarScrollFormulario} className={`relative inline-flex w-fit items-center gap-2 overflow-hidden rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${subiendoHistoriaImagen ? "cursor-wait border-gold bg-accent text-accent-foreground" : "cursor-pointer border-border bg-card hover:border-gold hover:bg-accent/40"}`}>
+                <ImageIcon className="size-4" /> {subiendoHistoriaImagen ? "Convirtiendo y subiendo…" : historiaImagenUrl ? "Cambiar imagen o sello" : "Subir imagen o sello"}
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml" disabled={subiendoHistoriaImagen} onFocus={capturarScrollFormulario} onClick={capturarScrollFormulario} onChange={subirImagenHistoria} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-wait" aria-label="Subir imagen o sello para la historia" />
+              </label>
+              <p className="text-[11px] font-normal text-muted-foreground">Sube PNG, JPG, WebP, AVIF o SVG de hasta 12 MB. Se optimiza automáticamente a WebP, conservando la transparencia cuando existe.</p>
+              {historiaImagenUrl ? <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-3">
+                <img src={historiaImagenUrl} alt="Vista previa del sello de la historia" className="h-24 w-24 rounded-lg border border-border bg-white object-contain" />
+                <div className="min-w-0 flex-1"><p className="text-xs font-semibold">Imagen lista para guardar</p><p className="mt-1 break-all text-[10px] text-muted-foreground">Se publicará junto con la historia de esta joyería.</p></div>
+                <button type="button" onClick={() => setHistoriaImagenUrl("")} disabled={subiendoHistoriaImagen} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:border-destructive/40 hover:text-destructive">Quitar</button>
+              </div> : <p className="text-[11px] font-normal text-muted-foreground">Todavía no has subido una imagen o sello.</p>}
+            </div>
           </section>
           <section className="grid gap-3 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
             <div><p className="text-sm font-semibold">Modalidades de atención</p><p className="mt-1 text-xs font-normal text-muted-foreground">Elige qué tipos de cita podrá solicitar el cliente desde tu catálogo.</p></div>
