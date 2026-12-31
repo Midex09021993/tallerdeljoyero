@@ -39,14 +39,58 @@ export const Route = createFileRoute("/$slug/categoria/$categoria")({
   validateSearch: (search: Record<string, unknown>) => ({
     ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
-  head: ({ params, match }) => ({
-    links: [{ rel: "canonical", href: catalogUrl(`/${params.slug}/categoria/${params.categoria}`, match.context.catalogDomain) }],
-    meta: [
-      { title: `${params.categoria === "todas-las-joyas" ? "Todas las joyas" : params.categoria.replace(/-/g, " ")} | Catálogo de joyería` },
-      { name: "description", content: `Explora ${params.categoria === "todas-las-joyas" ? "todas las joyas" : "joyas y modelos de " + params.categoria.replace(/-/g, " ")} en el catálogo digital.` },
-      { name: "robots", content: "index, follow, max-image-preview:large" },
-    ],
-  }),
+  loader: async ({ params }) => {
+    const { data, error } = await supabase.rpc("obtener_catalogo_publico", {
+      _slug: params.slug.trim().toLowerCase(),
+    });
+    if (error) {
+      console.error("[Catálogo público] No se pudo preparar el SEO de la categoría:", error);
+      return [];
+    }
+    return (data ?? []) as Row[];
+  },
+  head: ({ params, match, loaderData }) => {
+    const rows = (loaderData ?? []) as Row[];
+    const slugCategoria = normalizarSlugCategoria(params.categoria);
+    const todas = slugCategoria === "todas-las-joyas";
+    const profile = rows[0];
+    const productos = rows.filter((row) => row.producto_id && (
+      todas || normalizarSlugCategoria(separarCategoriaProducto(row.categoria).principal) === slugCategoria
+    ));
+    const nombreCategoria = todas ? "Todas las joyas" :
+      (productos[0]?.categoria ? separarCategoriaProducto(productos[0].categoria).principal : params.categoria.replace(/-/g, " "));
+    const businessName = profile?.nombre_publico?.trim() || params.slug;
+    const title = `${nombreCategoria} | ${businessName}`;
+    const description = (productos.find((row) => row.descripcion_producto?.trim())?.descripcion_producto?.trim()
+      || profile?.descripcion_publica?.trim()
+      || `Explora ${nombreCategoria.toLocaleLowerCase("es")} y descubre las joyas de ${businessName}.`).slice(0, 300);
+    const image = productos.find((row) => row.imagen_principal_url)?.imagen_principal_url || profile?.logo_url || undefined;
+    const canonical = catalogUrl(
+      `/${encodeURIComponent(params.slug)}/categoria/${encodeURIComponent(params.categoria)}`,
+      match.context.catalogDomain,
+    );
+    return {
+      links: [{ rel: "canonical", href: canonical }],
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { name: "robots", content: productos.length || todas ? "index, follow, max-image-preview:large" : "noindex, follow" },
+        { property: "og:type", content: "website" },
+        { property: "og:site_name", content: businessName },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: canonical },
+        { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        ...(image ? [
+          { property: "og:image", content: image },
+          { property: "og:image:alt", content: nombreCategoria },
+          { name: "twitter:image", content: image },
+        ] : []),
+      ],
+    };
+  },
   component: CategoriaPublicaPage,
 });
 
