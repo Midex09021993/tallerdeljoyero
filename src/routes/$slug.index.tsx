@@ -2099,6 +2099,9 @@ function CatalogoSignature({
       <div className="border-b border-[#e8dfd3] bg-[#29251f] px-4 py-2 text-center text-[9px] font-semibold uppercase tracking-[.16em] text-[#f5ead8] sm:text-[10px]">
         Atención personalizada · Piezas para momentos extraordinarios
       </div>
+      <section id="signature-historia" className="relative isolate scroll-mt-4 overflow-hidden bg-[#f4f1e9] px-6 py-16 sm:px-10 sm:py-24" >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: "radial-gradient(circle at 8% 12%, rgba(168,135,78,.18) 0 1px, transparent 2px), radial-gradient(circle at 92% 88%, rgba(168,135,78,.16) 0 1px, transparent 2px
+
       <section id="signature-inicio" className="relative grid min-h-[560px] grid-cols-1 items-stretch pt-[76px] lg:min-h-[min(720px,68vw)] lg:grid-cols-2 lg:pt-0" style={{ backgroundColor: colorTitulos }}>
               <header className="absolute inset-x-0 top-0 z-40 border-b border-white/15 bg-[#17130f]/25 text-white backdrop-blur-[2px]">
         <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-7 lg:min-h-[88px] lg:px-10">
@@ -2224,19 +2227,7 @@ function CatalogoSignature({
         </Link>)}
       </section> : null}
 
-      {slugNormalizado === "e-g-viale-jewelry" ? (
-      <section id="signature-historia" className="relative isolate overflow-hidden bg-[#f4f1e9] px-6 py-16 sm:px-10 sm:py-24">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: "radial-gradient(circle at 8% 12%, rgba(168,135,78,.18) 0 1px, transparent 2px), radial-gradient(circle at 92% 88%, rgba(168,135,78,.16) 0 1px, transparent 2px)", backgroundSize: "34px 34px" }} />
-        <div className="relative mx-auto max-w-[850px] border-y border-[#a8874e]/25 px-2 py-10 text-center sm:px-12 sm:py-14">
-          <p className="aurum-story-script mb-7 text-6xl leading-none text-[#211d19] sm:mb-9 sm:text-7xl md:text-8xl">Nuestra historia</p>
-          <div className="aurum-story-copy mx-auto max-w-[680px] space-y-6 text-[10px] leading-[2.05] text-[#393630] sm:text-[11px] sm:leading-[2.15] md:text-xs">
-            <p>Todo gran viaje comienza con un pequeño paso, y el nuestro nace en Piura, entre piedras naturales, hilos, detalles y muchas ganas de crear.</p>
-            <p>Cada pieza está hecha con cariño y representa una parte de un sueño familiar: el de dos hermanas que decidieron emprender juntas y que hoy quieren compartir este pequeño gran proyecto contigo.</p>
-            <p>Gracias por acompañarnos en este viaje y ayudarnos a crecer, una joyita a la vez.</p>
-          </div>
-        </div>
-      </section>
-    ) : (
+      
       <section id="signature-historia" className="mx-auto grid max-w-[1500px] gap-8 px-5 py-16 sm:px-9 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-20">
         <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e0d5]">
           {destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1200} height={960} responsive sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-cover" /> : <div className="grid size-full place-items-center"><Gem className="size-12 text-[#a8874e]" /></div>}
