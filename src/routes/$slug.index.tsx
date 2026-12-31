@@ -2229,7 +2229,7 @@ function CatalogoSignature({
       <footer className="px-5 py-12 sm:px-9 sm:py-16" style={{ backgroundColor: colorTitulos, color: colorFondo }}>
         <div className="mx-auto grid max-w-[1500px] gap-8 sm:grid-cols-2 sm:items-end">
           <div><p className="signature-display text-3xl tracking-[.08em]">{config.nombre_publico}</p><p className="mt-3 max-w-md text-xs leading-6 text-white/60">El arte de elegir algo único. Descubre nuestras piezas y contáctanos para recibir atención personalizada.</p></div>
-          <div className="sm:text-right"><p className="signature-kicker text-[9px] uppercase text-[#d2b77d]">Visita nuestro showroom digital</p><a href={urlCatalogo} className="mt-3 inline-block text-xs text-white/75 underline underline-offset-4">Compartir catálogo</a>{config.email_contacto ? <p className="mt-2 text-xs text-white/60">{config.email_contacto}</p> : null}</div>
+          <div className="sm:text-right"><p className="signature-kicker text-[9px] uppercase text-[#d2b77d]">Visita nuestro showroom digital</p><a href={urlCatalogo} className="mt-3 inline-block text-xs text-white/75 underline underline-offset-4">Compartir catálogo</a><Link to="/$slug/nuestra-historia" params={{ slug: config.slug }} className="mt-3 block text-xs text-white/75 underline underline-offset-4">Nuestra historia</Link>{config.email_contacto ? <p className="mt-2 text-xs text-white/60">{config.email_contacto}</p> : null}</div>
         </div>
         <div className="mx-auto mt-10 max-w-[1500px] border-t border-white/15 pt-5 text-[9px] uppercase tracking-[.14em] text-white/45">© {new Date().getFullYear()} {config.nombre_publico}. Todos los derechos reservados.</div>
       </footer>
