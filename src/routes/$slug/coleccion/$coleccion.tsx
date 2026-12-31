@@ -30,16 +30,57 @@ export const Route = createFileRoute("/$slug/coleccion/$coleccion")({
   validateSearch: (search: Record<string, unknown>) => ({
     ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
-  head: ({ params, match }) => ({
-    meta: [
-      { title: `Colección ${params.coleccion} | ${params.slug} · Taller del Joyero` },
-      { name: "description", content: `Descubre las joyas de la colección ${params.coleccion} publicadas por ${params.slug} en su catálogo digital.` },
-      { name: "robots", content: "index, follow, max-image-preview:large" },
-      { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Taller del Joyero" },
-    ],
-    links: [{ rel: "canonical", href: catalogUrl(`/${encodeURIComponent(params.slug)}/coleccion/${encodeURIComponent(params.coleccion)}`, match.context.catalogDomain) }],
-  }),
+  loader: async ({ params }) => {
+    const { data, error } = await supabase.rpc("obtener_catalogo_publico", {
+      _slug: params.slug.trim().toLowerCase(),
+    });
+    if (error) {
+      console.error("[Catálogo público] No se pudo preparar el SEO de la colección:", error);
+      return [];
+    }
+    return (data ?? []) as Row[];
+  },
+  head: ({ params, match, loaderData }) => {
+    const rows = (loaderData ?? []) as Row[];
+    const coleccionSlug = params.coleccion.trim().toLowerCase();
+    const profile = rows[0];
+    const productos = rows.filter((row) =>
+      row.producto_id && row.coleccion_slug?.trim().toLowerCase() === coleccionSlug
+    );
+    const nombreColeccion = productos.find((row) => row.coleccion_nombre?.trim())?.coleccion_nombre?.trim()
+      || params.coleccion.replace(/-/g, " ");
+    const businessName = profile?.nombre_publico?.trim() || params.slug;
+    const title = `${nombreColeccion} | ${businessName}`;
+    const description = (productos.find((row) => row.descripcion_producto?.trim())?.descripcion_producto?.trim()
+      || profile?.descripcion_publica?.trim()
+      || `Descubre la colección ${nombreColeccion} de ${businessName} en su catálogo digital.`).slice(0, 300);
+    const image = productos.find((row) => row.imagen_principal_url)?.imagen_principal_url || profile?.logo_url || undefined;
+    const canonical = catalogUrl(
+      `/${encodeURIComponent(params.slug)}/coleccion/${encodeURIComponent(params.coleccion)}`,
+      match.context.catalogDomain,
+    );
+    return {
+      links: [{ rel: "canonical", href: canonical }],
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { name: "robots", content: productos.length ? "index, follow, max-image-preview:large" : "noindex, follow" },
+        { property: "og:type", content: "website" },
+        { property: "og:site_name", content: businessName },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: canonical },
+        { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        ...(image ? [
+          { property: "og:image", content: image },
+          { property: "og:image:alt", content: nombreColeccion },
+          { name: "twitter:image", content: image },
+        ] : []),
+      ],
+    };
+  },
   component: ColeccionPublicaPage,
 });
 
