@@ -732,6 +732,9 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [mapaGoogleUrl, setMapaGoogleUrl] = useState("");
   const [redesSociales, setRedesSociales] = useState({ instagram: "", tiktok: "", youtube: "", facebook: "", pinterest: "" });
   const [descripcion, setDescripcion] = useState("");
+  const [historiaTitulo, setHistoriaTitulo] = useState("");
+  const [historiaContenido, setHistoriaContenido] = useState("");
+  const [historiaImagenUrl, setHistoriaImagenUrl] = useState("");
   const [frasePortada, setFrasePortada] = useState("");
   const [textoSuperiorPortada, setTextoSuperiorPortada] = useState("");
   const [campanasBarra, setCampanasBarra] = useState<CampanaBarra[]>([]);
@@ -840,7 +843,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      (supabase as any).from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, plantilla_id, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones, permite_cita_presencial, permite_cita_virtual").eq("participante_id", participanteId).maybeSingle(),
+      (supabase as any).from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, historia_titulo, historia_contenido, historia_imagen_url, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, plantilla_id, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones, permite_cita_presencial, permite_cita_virtual").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       if (configResult.error) {
@@ -858,6 +861,9 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       const redes = redesValue && typeof redesValue === "object" && !Array.isArray(redesValue) ? redesValue as Record<string, string | null | undefined> : {};
       setRedesSociales({ instagram: redes["instagram"] ?? "", tiktok: redes["tiktok"] ?? "", youtube: redes["youtube"] ?? "", facebook: redes["facebook"] ?? "", pinterest: redes["pinterest"] ?? "" });
       setDescripcion(configResult.data?.descripcion ?? "");
+      setHistoriaTitulo(configResult.data?.historia_titulo ?? "");
+      setHistoriaContenido(configResult.data?.historia_contenido ?? "");
+      setHistoriaImagenUrl(configResult.data?.historia_imagen_url ?? "");
       setFrasePortada(configResult.data?.frase_portada ?? "");
       setTextoSuperiorPortada(configResult.data?.texto_superior_portada ?? "");
       setNieveNavidad(configResult.data?.nieve_navidad === true);
@@ -1092,6 +1098,9 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         nombre_publico: nombre.trim(),
         slug: slugNormalizado,
         descripcion: descripcion.trim() || null,
+        historia_titulo: historiaTitulo.trim() || null,
+        historia_contenido: historiaContenido.trim() || null,
+        historia_imagen_url: historiaImagenUrl.trim() || null,
         frase_portada: frasePortada.trim() || null,
         texto_superior_portada: "SHOWROOM " + nombre.trim(),
         campana_barra: campanasBarra.map(item => ({ ...item, duracionCampana: duracionCampanaGlobal, pausaIngresoTexto: pausaIngresoTextoGlobal })),
@@ -1184,6 +1193,12 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Nombre público<input required value={nombre} onChange={e => { const nuevoNombre = e.target.value; setNombre(nuevoNombre); if (!slug.trim() || slug === normalizarSlugCatalogo(nombre)) setSlug(normalizarSlugCatalogo(nuevoNombre)); }} className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">URL pública<input value={slug} onChange={e => setSlug(normalizarSlugCatalogo(e.target.value))} placeholder="siberiana" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">WhatsApp<input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="51987654321" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
+          <section className="grid gap-3 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
+            <div><p className="text-sm font-semibold">Nuestra historia</p><p className="mt-1 text-xs font-normal text-muted-foreground">Este contenido pertenece únicamente a tu joyería y se muestra en la página pública “Nuestra historia”. Puedes dejarlo vacío mientras lo preparas.</p></div>
+            <label className="grid gap-1.5 text-xs font-semibold">Título de la historia<input value={historiaTitulo} onChange={e => setHistoriaTitulo(e.target.value)} maxLength={100} placeholder="Nuestra historia" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
+            <label className="grid gap-1.5 text-xs font-semibold">Historia de tu joyería<textarea value={historiaContenido} onChange={e => setHistoriaContenido(e.target.value)} rows={7} maxLength={10000} placeholder="Cuéntales a tus clientes cómo nació tu joyería, qué te inspira y qué hace especiales tus creaciones. Separa los párrafos con una línea en blanco." className="min-h-36 rounded-xl border border-input bg-card px-3.5 py-3 text-sm font-normal leading-6 text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
+            <label className="grid gap-1.5 text-xs font-semibold">Imagen o sello de la historia (URL)<input value={historiaImagenUrl} onChange={e => setHistoriaImagenUrl(e.target.value)} type="url" placeholder="https://..." className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
+          </section>
           <section className="grid gap-3 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
             <div><p className="text-sm font-semibold">Modalidades de atención</p><p className="mt-1 text-xs font-normal text-muted-foreground">Elige qué tipos de cita podrá solicitar el cliente desde tu catálogo.</p></div>
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm"><span><span className="block font-semibold">Atención presencial</span><span className="text-xs text-muted-foreground">Visitas en tu joyería o taller.</span></span><input type="checkbox" checked={permiteCitaPresencial} onChange={e => setPermiteCitaPresencial(e.target.checked)} className="size-5 accent-gold" /></label>
