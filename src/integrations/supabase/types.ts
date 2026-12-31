@@ -2298,8 +2298,6 @@ export type Database = {
         Insert: {
           auri_bienvenida?: string | null
           auri_comercial_activo?: boolean
-          auri_bienvenida?: string | null
-          auri_comercial_activo?: boolean
           campana_barra?: NonNullable<Json>
           color_categorias?: string
           color_colecciones?: string
@@ -2336,6 +2334,8 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          auri_bienvenida?: string | null
+          auri_comercial_activo?: boolean
           campana_barra?: NonNullable<Json>
           color_categorias?: string
           color_colecciones?: string
