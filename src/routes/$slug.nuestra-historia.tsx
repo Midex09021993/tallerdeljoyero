@@ -36,7 +36,14 @@ function NuestraHistoriaCatalogoPage() {
   const nombre = catalogo?.nombre_publico?.trim() || slug;
 
   return (
-    <main className="min-h-screen bg-[#f4f1e9] text-[#29251f]">
+    <main className="aurum-signature min-h-screen bg-[#f4f1e9] text-[#29251f]">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+        .aurum-signature .aurum-story-script{font-family:'Allura','Brush Script MT',cursive;font-weight:400}
+        .aurum-signature .aurum-story-copy{font-family:'DM Sans',Arial,sans-serif;letter-spacing:.19em;text-transform:uppercase}
+        .aurum-signature{font-family:'DM Sans',Arial,sans-serif}
+        .aurum-signature .signature-display{font-family:'Cormorant Garamond',Georgia,serif}
+      `}</style>
       <header className="border-b border-[#a8874e]/20 bg-white">
         <div className="mx-auto flex min-h-[76px] max-w-[1100px] items-center justify-between gap-4 px-5 sm:px-8">
           <Link to="/$slug/" params={{ slug }} className="flex min-w-0 items-center gap-3 no-underline">
