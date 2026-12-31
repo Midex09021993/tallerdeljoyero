@@ -763,6 +763,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
   const [visible, setVisible] = useState(false);
   const [permiteCitaPresencial, setPermiteCitaPresencial] = useState(true);
   const [permiteCitaVirtual, setPermiteCitaVirtual] = useState(true);
+  const [auriComercialActivo, setAuriComercialActivo] = useState(false);
+  const [auriBienvenida, setAuriBienvenida] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const formularioRef = useRef<HTMLFormElement | null>(null);
@@ -843,7 +845,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
     setVisible(Boolean(initial?.visible));
     setError(null);
     void Promise.all([
-      (supabase as any).from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, historia_titulo, historia_contenido, historia_imagen_url, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, plantilla_id, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones, permite_cita_presencial, permite_cita_virtual").eq("participante_id", participanteId).maybeSingle(),
+      (supabase as any).from("catalogo_configuracion").select("whatsapp, telefono_contacto, email_contacto, direccion_contacto, mapa_google_url, descripcion, historia_titulo, historia_contenido, historia_imagen_url, logo_url, frase_portada, texto_superior_portada, campana_barra, nieve_navidad, imagenes_portada, intervalo_portada_segundos, redes_sociales, enlaces_carrusel, plantilla_id, color_fondo, color_fondo_productos, color_titulos, color_categorias, color_colecciones, permite_cita_presencial, permite_cita_virtual, auri_comercial_activo, auri_bienvenida").eq("participante_id", participanteId).maybeSingle(),
       supabase.from("identidades_comerciales").select("logo_url, activa").eq("participante_id", participanteId).not("logo_url", "is", null).order("activa", { ascending: false }).limit(1).maybeSingle(),
     ]).then(([configResult, identidadResult]) => {
       if (configResult.error) {
@@ -857,6 +859,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
       setMapaGoogleUrl(configResult.data?.mapa_google_url ?? "");
       setPermiteCitaPresencial(configResult.data?.permite_cita_presencial !== false);
       setPermiteCitaVirtual(configResult.data?.permite_cita_virtual !== false);
+      setAuriComercialActivo(configResult.data?.auri_comercial_activo === true);
+      setAuriBienvenida(configResult.data?.auri_bienvenida ?? "¡Hola! Soy AURI, la asistente virtual de esta joyería. Puedo ayudarte a conocer nuestras joyas, precios y disponibilidad.");
       const redesValue = configResult.data?.redes_sociales;
       const redes = redesValue && typeof redesValue === "object" && !Array.isArray(redesValue) ? redesValue as Record<string, string | null | undefined> : {};
       setRedesSociales({ instagram: redes["instagram"] ?? "", tiktok: redes["tiktok"] ?? "", youtube: redes["youtube"] ?? "", facebook: redes["facebook"] ?? "", pinterest: redes["pinterest"] ?? "" });
@@ -1123,7 +1127,9 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
         enlaces_carrusel: enlacesCarrusel.map(slide => ({ ...slide, enlace_url: slide.enlace_url.trim(), url_imagen_externa: slide.url_imagen_externa.trim(), texto: slide.texto.trim() })),
         visible,
         permite_cita_presencial: permiteCitaPresencial,
-        permite_cita_virtual: permiteCitaVirtual
+        permite_cita_virtual: permiteCitaVirtual,
+        auri_comercial_activo: auriComercialActivo,
+        auri_bienvenida: auriBienvenida.trim() || null
       }, { onConflict: "participante_id" });
       if (error) throw error;
       onSaved();
@@ -1204,6 +1210,12 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm"><span><span className="block font-semibold">Atención presencial</span><span className="text-xs text-muted-foreground">Visitas en tu joyería o taller.</span></span><input type="checkbox" checked={permiteCitaPresencial} onChange={e => setPermiteCitaPresencial(e.target.checked)} className="size-5 accent-gold" /></label>
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm"><span><span className="block font-semibold">Asesoría virtual</span><span className="text-xs text-muted-foreground">Atención por videollamada.</span></span><input type="checkbox" checked={permiteCitaVirtual} onChange={e => setPermiteCitaVirtual(e.target.checked)} className="size-5 accent-gold" /></label>
             {!permiteCitaPresencial && !permiteCitaVirtual ? <p className="text-xs text-muted-foreground">Las reservas de citas quedarán desactivadas en el catálogo público.</p> : null}
+          </section>
+          <section className="grid gap-3 rounded-2xl border border-[#00a99d]/25 bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
+            <div><p className="text-sm font-semibold">AURI · Asistente comercial</p><p className="mt-1 text-xs font-normal text-muted-foreground">Configura el asistente comercial de esta joyería. AURI consultará únicamente los productos publicados y respetará la visibilidad de sus precios.</p></div>
+            <label className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-3"><span><span className="block text-xs font-semibold">Activar AURI comercial</span><span className="mt-1 block text-[11px] font-normal text-muted-foreground">La activación es independiente para cada joyería y está deshabilitada por defecto.</span></span><input type="checkbox" checked={auriComercialActivo} onChange={e => setAuriComercialActivo(e.target.checked)} className="size-5 accent-[#00a99d]" /></label>
+            <label className="grid gap-1.5 text-xs font-semibold">Mensaje de bienvenida<textarea value={auriBienvenida} onChange={e => setAuriBienvenida(e.target.value)} rows={3} maxLength={500} placeholder="¡Hola! Soy AURI, la asistente virtual de esta joyería." disabled={!auriComercialActivo} className="rounded-xl border border-input bg-card px-3.5 py-3 text-sm font-normal text-foreground outline-none transition focus:border-[#00a99d] focus:ring-4 focus:ring-[#00a99d]/15 disabled:cursor-not-allowed disabled:opacity-60" /><span className="text-[10px] font-normal text-muted-foreground">Máximo 500 caracteres. Si lo dejas vacío, se utilizará el saludo predeterminado.</span></label>
+            <p className="text-[10px] text-muted-foreground">AURI podrá responder sobre precio (solo cuando esté publicado), materiales y disponibilidad. El contacto se realizará mediante el WhatsApp configurado arriba. Esta opción no modifica el asistente interno privado de AURUM LAB.</p>
           </section>
           <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
             <div>
