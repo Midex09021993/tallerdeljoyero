@@ -7909,6 +7909,14 @@ export type Database = {
           color_titulos: string
         }[]
       }
+      obtener_configuracion_auri_comercial_publica: {
+        Args: { _slug: string }
+        Returns: {
+          nombre_publico: string
+          mensaje_bienvenida: string
+          whatsapp: string
+        }[]
+      }
       obtener_configuracion_portada_publica: {
         Args: { _slug: string }
         Returns: {
