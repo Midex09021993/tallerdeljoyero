@@ -1216,7 +1216,7 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
             </summary>
             <div className="grid gap-4 border-t border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:p-5">
-ssName="mt-1 text-xs font-normal text-muted-foreground">Sube hasta 10 fotografías. Se alternarán automáticamente en la portada pública.</p></div>
+<div><p className="text-sm font-semibold">Imágenes de portada</p><p className="mt-1 text-xs font-normal text-muted-foreground">Sube hasta 10 fotografías. Se alternarán automáticamente en la portada pública.</p></div>
             <label onPointerDownCapture={capturarScrollFormulario} className="relative inline-flex w-fit cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-border px-3 py-2.5 text-xs font-semibold transition duration-200 hover:border-gold/60 hover:bg-card active:scale-[.98]">
               <ImageIcon className="size-4" /> {subiendoImagenes ? "Subiendo imágenes…" : "Añadir imágenes"}
               <input type="file" accept="image/*" multiple disabled={subiendoImagenes || archivosPortadaPendientes.length > 0 || imagenesPortada.length >= 10} onFocus={capturarScrollFormulario} onClick={capturarScrollFormulario} onChange={subirImagenesPortada} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
