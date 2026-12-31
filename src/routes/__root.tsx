@@ -105,6 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; cata
       { name: "apple-mobile-web-app-title", content: "AURUM LAB" },
       { name: "google", content: "notranslate" },
       { name: "google-site-verification", content: "49aJ2jM3v8am3NB35oWtwgwSFmdGB1cIuUxyxT0UdDM" },
+      ...(match.context.catalogDomain?.canonicalHost === "www.eygvialejewelry.com" ? [{ name: "google-site-verification", content: "K8YuzgtjNjHr_cJqR-l28K2l--z0X4o9tPHkB5GEGsk" }] : []),
     ],
     links: [
       { rel: "canonical", href: catalogUrl(matches[matches.length - 1]?.pathname ?? "/", match.context.catalogDomain) },
