@@ -2230,7 +2230,7 @@ function CatalogoSignature({
         <div className="relative mx-auto max-w-[850px] border-y border-[#a8874e]/25 px-2 py-10 text-center sm:px-12 sm:py-14">
           <p className="aurum-story-script mb-7 text-6xl leading-none text-[#211d19] sm:mb-9 sm:text-7xl md:text-8xl">Nuestra historia</p>
           <div className="aurum-story-copy mx-auto max-w-[680px] space-y-6 text-[10px] leading-[2.05] text-[#393630] sm:text-[11px] sm:leading-[2.15] md:text-xs">
-            <p>Todo gran viaje comienza con un pequeño paso, y el nuestro nació en Piura, entre piedras naturales, hilos, detalles y muchas ganas de crear.</p>
+            <p>Todo gran viaje comienza con un pequeño paso, y el nuestro nace en Piura, entre piedras naturales, hilos, detalles y muchas ganas de crear.</p>
             <p>Cada pieza está hecha con cariño y representa una parte de un sueño familiar: el de dos hermanas que decidieron emprender juntas y que hoy quieren compartir este pequeño gran proyecto contigo.</p>
             <p>Gracias por acompañarnos en este viaje y ayudarnos a crecer, una joyita a la vez.</p>
           </div>
