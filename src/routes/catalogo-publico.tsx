@@ -272,7 +272,7 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
           <div className="flex flex-1 flex-col p-5 sm:p-6">
             <div className="flex items-center gap-3">
               {logo ? <img src={logo} alt={`Logo de ${titulo}`} width={56} height={56} loading="lazy" decoding="async" className="size-14 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-2"/> : <div aria-label={`Iniciales de ${titulo}`} className="grid size-14 shrink-0 place-items-center rounded-xl border border-[#d4aa19]/35 bg-[#fff4d2] text-lg font-semibold text-[#987400]">{initials}</div>}
-              <div className="min-w-0 flex-1"><h2 className="line-clamp-2 font-display text-xl leading-tight tracking-[-.02em] text-[#17232d]">{titulo}</h2><p className="mt-1 truncate text-xs text-slate-500">{[city,country].filter(Boolean).join(" · ") || "Comunidad joyera"}</p></div>
+              <div className="min-w-0 flex-1"><h2 className="line-clamp-2 font-display text-xl leading-tight tracking-[-.02em] text-[#17232d]">{titulo.split(/(&)/g).map((parte, indice) => parte === "&" ? <span key={`amp-${indice}`} className="inline-block align-[0.08em] text-[0.72em] font-normal">&</span> : parte)}</h2><p className="mt-1 truncate text-xs text-slate-500">{[city,country].filter(Boolean).join(" · ") || "Comunidad joyera"}</p></div>
             </div>
             <p className="mt-4 line-clamp-2 min-h-[3rem] text-sm leading-6 text-slate-600">{descripcion?.trim() || "Descripción pendiente de completar."}</p>
             {(() => {
