@@ -1375,8 +1375,8 @@ function CatalogoPublicoPage() {
             <button type="button" onClick={() => setCarritoAbierto(true)} className="group relative inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent p-0 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#b89a62]/35 hover:bg-[#b89a62]/[0.05] sm:h-11 sm:w-auto sm:px-3.5" aria-label={"Carrito de compras, " + cantidadCarrito + " artículos"}><ShoppingBag className="size-[19px] stroke-[1.3] text-[#292724] transition-colors group-hover:text-[#927849]" /><span className="hidden sm:inline">Carrito</span>{cantidadCarrito > 0 ? <span className="absolute -right-0.5 -top-0.5 grid min-w-[17px] place-items-center rounded-full border border-[#fbfaf7] bg-[#263746] px-1 py-0.5 text-[9px] font-semibold leading-none text-white">{cantidadCarrito}</span> : null}</button>
           </div>
           {menuMovilAbierto ? <nav className="absolute inset-x-0 top-full z-[110] border-b border-[#1f1b1815] bg-white px-4 pb-3 shadow-[0_14px_28px_rgba(0,0,0,.14)] sm:hidden" aria-label="Menú principal">
-            <a onClick={() => setMenuMovilAbierto(false)} href="#coleccion" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Colección</a>
             <a onClick={() => setMenuMovilAbierto(false)} href="#signature-historia" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Nuestra historia</a>
+            <a onClick={() => setMenuMovilAbierto(false)} href="#coleccion" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Colección</a>
             {enlacesCarruselPublicos.length ? <a onClick={() => setMenuMovilAbierto(false)} href="#enlaces-carrusel" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inspiración</a> : null}
             <a onClick={() => setMenuMovilAbierto(false)} href="#preguntas-frecuentes" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Preguntas frecuentes</a>
             {(modalidadesAtencion.presencial || modalidadesAtencion.virtual) ? <a onClick={() => { setMenuMovilAbierto(false); setPasoCita(1); setReservaCitaAbierta(true); }} href="#reservar-cita" className="flex items-center gap-2 border-b border-[#1f1b1810] px-2 py-3 text-sm font-semibold text-[#92713d]"><CalendarDays className="size-4" /> Reserva tu cita</a> : null}
@@ -2238,18 +2238,6 @@ function CatalogoSignature({
       </section> : null}
 
       
-      <section id="signature-historia" className="mx-auto grid max-w-[1500px] gap-8 px-5 py-16 sm:px-9 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-20">
-        <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e0d5]">
-          {destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1200} height={960} responsive sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-cover" /> : <div className="grid size-full place-items-center"><Gem className="size-12 text-[#a8874e]" /></div>}
-        </div>
-        <div className="max-w-xl">
-          <p className="signature-kicker text-[9px] font-semibold uppercase text-[#9a7840]">La esencia de {config.nombre_publico}</p>
-          <h2 className="signature-display mt-4 text-5xl leading-[1.02] text-[#29251f] sm:text-6xl">Joyas con una historia propia.</h2>
-          <p className="mt-6 text-sm leading-7 text-[#756c60]">{config.descripcion_publica?.trim() || "Creemos en la belleza que permanece: en los detalles cuidados, en los materiales elegidos y en las piezas que se convierten en parte de tu historia."}</p>
-          {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-3 border-b border-[#a8874e] pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[#806438]">Conversa con nuestro equipo <ArrowRight className="size-4" /></a> : null}
-        </div>
-      </section>
-
       <footer className="px-5 py-12 sm:px-9 sm:py-16" style={{ backgroundColor: colorTitulos, color: colorFondo }}>
         <div className="mx-auto grid max-w-[1500px] gap-8 sm:grid-cols-2 sm:items-end">
           <div><p className="signature-display text-3xl tracking-[.08em]">{config.nombre_publico}</p><p className="mt-3 max-w-md text-xs leading-6 text-white/60">El arte de elegir algo único. Descubre nuestras piezas y contáctanos para recibir atención personalizada.</p></div>
