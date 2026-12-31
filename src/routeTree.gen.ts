@@ -78,6 +78,7 @@ import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedPizarraRouteImport } from './routes/_authenticated/pizarra'
 import { Route as AuthenticatedProgresoRouteImport } from './routes/_authenticated/progreso'
 import { Route as AuthenticatedServiciosExternosRouteImport } from './routes/_authenticated/servicios-externos'
+import { Route as AuthenticatedSuscripcionRouteImport } from './routes/_authenticated/suscripcion'
 import { Route as AuthenticatedTallerRouteImport } from './routes/_authenticated/taller'
 import { Route as AuthenticatedTiendaAdminRouteImport } from './routes/_authenticated/tienda-admin'
 import { Route as AuthenticatedVectorizadorLaserRouteImport } from './routes/_authenticated/vectorizador-laser'
@@ -473,6 +474,12 @@ const AuthenticatedServiciosExternosRoute =
     path: '/servicios-externos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSuscripcionRoute =
+  AuthenticatedSuscripcionRouteImport.update({
+    id: '/suscripcion',
+    path: '/suscripcion',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTallerRoute = AuthenticatedTallerRouteImport.update({
   id: '/taller',
   path: '/taller',
@@ -720,6 +727,7 @@ export interface FileRoutesByFullPath {
   '/pizarra': typeof AuthenticatedPizarraRoute
   '/progreso': typeof AuthenticatedProgresoRoute
   '/servicios-externos': typeof AuthenticatedServiciosExternosRoute
+  '/suscripcion': typeof AuthenticatedSuscripcionRoute
   '/taller': typeof AuthenticatedTallerRoute
   '/tienda-admin': typeof AuthenticatedTiendaAdminRoute
   '/vectorizador-laser': typeof AuthenticatedVectorizadorLaserRoute
@@ -820,6 +828,7 @@ export interface FileRoutesByTo {
   '/pizarra': typeof AuthenticatedPizarraRoute
   '/progreso': typeof AuthenticatedProgresoRoute
   '/servicios-externos': typeof AuthenticatedServiciosExternosRoute
+  '/suscripcion': typeof AuthenticatedSuscripcionRoute
   '/taller': typeof AuthenticatedTallerRoute
   '/tienda-admin': typeof AuthenticatedTiendaAdminRoute
   '/vectorizador-laser': typeof AuthenticatedVectorizadorLaserRoute
@@ -925,6 +934,7 @@ export interface FileRoutesById {
   '/_authenticated/pizarra': typeof AuthenticatedPizarraRoute
   '/_authenticated/progreso': typeof AuthenticatedProgresoRoute
   '/_authenticated/servicios-externos': typeof AuthenticatedServiciosExternosRoute
+  '/_authenticated/suscripcion': typeof AuthenticatedSuscripcionRoute
   '/_authenticated/taller': typeof AuthenticatedTallerRoute
   '/_authenticated/tienda-admin': typeof AuthenticatedTiendaAdminRoute
   '/_authenticated/vectorizador-laser': typeof AuthenticatedVectorizadorLaserRoute
@@ -1030,6 +1040,7 @@ export interface FileRouteTypes {
     | '/pizarra'
     | '/progreso'
     | '/servicios-externos'
+    | '/suscripcion'
     | '/taller'
     | '/tienda-admin'
     | '/vectorizador-laser'
@@ -1130,6 +1141,7 @@ export interface FileRouteTypes {
     | '/pizarra'
     | '/progreso'
     | '/servicios-externos'
+    | '/suscripcion'
     | '/taller'
     | '/tienda-admin'
     | '/vectorizador-laser'
@@ -1234,6 +1246,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pizarra'
     | '/_authenticated/progreso'
     | '/_authenticated/servicios-externos'
+    | '/_authenticated/suscripcion'
     | '/_authenticated/taller'
     | '/_authenticated/tienda-admin'
     | '/_authenticated/vectorizador-laser'
@@ -1803,6 +1816,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedServiciosExternosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/suscripcion': {
+      id: '/_authenticated/suscripcion'
+      path: '/suscripcion'
+      fullPath: '/suscripcion'
+      preLoaderRoute: typeof AuthenticatedSuscripcionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/taller': {
       id: '/_authenticated/taller'
       path: '/taller'
@@ -2116,6 +2136,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPizarraRoute: typeof AuthenticatedPizarraRoute
   AuthenticatedProgresoRoute: typeof AuthenticatedProgresoRoute
   AuthenticatedServiciosExternosRoute: typeof AuthenticatedServiciosExternosRoute
+  AuthenticatedSuscripcionRoute: typeof AuthenticatedSuscripcionRoute
   AuthenticatedTallerRoute: typeof AuthenticatedTallerRoute
   AuthenticatedTiendaAdminRoute: typeof AuthenticatedTiendaAdminRoute
   AuthenticatedVectorizadorLaserRoute: typeof AuthenticatedVectorizadorLaserRoute
@@ -2164,6 +2185,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPizarraRoute: AuthenticatedPizarraRoute,
   AuthenticatedProgresoRoute: AuthenticatedProgresoRoute,
   AuthenticatedServiciosExternosRoute: AuthenticatedServiciosExternosRoute,
+  AuthenticatedSuscripcionRoute: AuthenticatedSuscripcionRoute,
   AuthenticatedTallerRoute: AuthenticatedTallerRoute,
   AuthenticatedTiendaAdminRoute: AuthenticatedTiendaAdminRoute,
   AuthenticatedVectorizadorLaserRoute: AuthenticatedVectorizadorLaserRoute,
