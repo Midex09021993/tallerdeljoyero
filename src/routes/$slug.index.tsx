@@ -1363,7 +1363,7 @@ function CatalogoPublicoPage() {
               {config.logo_url && !logoError ? (
                 <CatalogoStorageImage draggable={false} onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} src={config.logo_url} alt={"Logotipo de " + config.nombre_publico} width={112} height={104} fit="contain" sizes="56px" className="h-[clamp(32px,3.1vw,52px)] w-[clamp(36px,3.4vw,56px)] shrink-0 object-contain object-center" onError={() => setLogoError(true)} />
               ) : null}
-              <p className="min-w-0 max-w-full truncate text-[clamp(15px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 400, letterSpacing: "0", textTransform: "none" }} aria-label={config.nombre_publico}>
+              <p className="min-w-0 max-w-full truncate font-display text-[clamp(15px,1.35vw,25px)] font-semibold leading-[1.1] tracking-[.018em] text-[#29251f]" aria-label={config.nombre_publico}>
                 {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s&-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}
               </p>
             </div>
