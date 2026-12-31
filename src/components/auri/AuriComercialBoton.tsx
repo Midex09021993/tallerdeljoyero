@@ -25,9 +25,14 @@ export function AuriComercialBoton({ slug }: { slug: string }) {
         if (!vigente) return;
         const fila = Array.isArray(data) ? data[0] : null;
         if (!fila || typeof fila.nombre_publico !== "string" || typeof fila.mensaje_bienvenida !== "string") return;
+        const nombrePublico = fila.nombre_publico.trim();
+        const bienvenidaRecibida = fila.mensaje_bienvenida.trim();
+        const bienvenidaGenerica = /^¡Hola! Soy AURI, la asistente virtual de esta joyería\./i.test(bienvenidaRecibida);
         setConfiguracion({
-          nombre_publico: fila.nombre_publico,
-          mensaje_bienvenida: fila.mensaje_bienvenida,
+          nombre_publico: nombrePublico,
+          mensaje_bienvenida: bienvenidaGenerica
+            ? `¡Hola! Soy AURI, la asesora virtual de ${nombrePublico}. Estoy aquí para ayudarte a descubrir sus joyas, conocer los detalles y consultar los precios publicados. ¿Qué estás buscando hoy?`
+            : bienvenidaRecibida,
           whatsapp: typeof fila.whatsapp === "string" ? fila.whatsapp : null,
         });
       });
