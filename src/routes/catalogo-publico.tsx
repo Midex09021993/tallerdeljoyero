@@ -40,6 +40,7 @@ export type EntradaPublica = {
   identidad_pais: string | null;
   identidad_sitio_web: string | null;
   ranking_score?: number | null;
+  ranking_community_score?: number | null;
   ranking_level?: "none" | "bronze" | "silver" | "gold" | "diamond" | null;
   ranking_diamond_position?: number | null;
 };
@@ -217,7 +218,15 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
   const entradasOrdenadas = useMemo(() => {
     const lista = entradas.filter(item => filtro !== "talleres" || paisFiltro === "todos" || item.identidad_pais?.trim() === paisFiltro);
     return [...lista].sort((a,b) => {
-      if (orden === "ranking") return Number(b.ranking_score ?? 0) - Number(a.ranking_score ?? 0);
+      if (orden === "ranking") {
+        const scoreDiff = Number(b.ranking_score ?? 0) - Number(a.ranking_score ?? 0);
+        if (scoreDiff !== 0) return scoreDiff;
+        const communityDiff = Number(b.ranking_community_score ?? 0) - Number(a.ranking_community_score ?? 0);
+        if (communityDiff !== 0) return communityDiff;
+        const positionA = a.ranking_diamond_position ?? Number.MAX_SAFE_INTEGER;
+        const positionB = b.ranking_diamond_position ?? Number.MAX_SAFE_INTEGER;
+        return positionA - positionB;
+      }
       if (orden === "productos" && a.tipo === "taller" && b.tipo === "taller") return b.productos_publicados - a.productos_publicados;
       const nameA = a.tipo === "curso" ? (a.formacion_titulo || a.nombre) : (a.identidad_nombre || a.nombre);
       const nameB = b.tipo === "curso" ? (b.formacion_titulo || b.nombre) : (b.identidad_nombre || b.nombre);
