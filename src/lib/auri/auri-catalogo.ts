@@ -67,8 +67,9 @@ export function responderConsultaCatalogoAuri(rows: readonly FilaCatalogoPublico
       .map((row) => {
         const nombre = row.nombre!.trim();
         const codigo = row.codigo?.trim();
-        const nombreSinCodigo = codigo
-          ? nombre.replace(new RegExp("^" + codigo.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\  const uniqueProducts = [...new Map(rows.filter((row) => row.producto_id && row.nombre).map((row) => [row.producto_id, row])).values()];") + "\\s*[-–—:]\\s*", "i"), "").trim()
+        const prefijoCodigo = codigo ? nombre.match(/^([A-Z0-9-]+)\\s*[-–—:]\\s*/i)?.[1] : undefined;
+        const nombreSinCodigo = codigo && prefijoCodigo?.toLowerCase() === codigo.toLowerCase()
+          ? nombre.slice(prefijoCodigo.length).replace(/^\\s*[-–—:]\\s*/, "").trim()
           : nombre;
         const clave = row.producto_id?.trim() || normalizarTextoCatalogo(nombreSinCodigo + " " + (row.categoria || ""));
         return [clave, { ...row, nombre: nombreSinCodigo || nombre }] as const;
