@@ -65,6 +65,16 @@ function NuestraHistoriaCatalogoPage() {
             <p>Cada pieza está hecha con cariño y representa una parte de un sueño familiar: el de dos hermanas que decidieron emprender juntas y que hoy quieren compartir este pequeño gran proyecto contigo.</p>
             <p>Gracias por acompañarnos en este viaje y ayudarnos a crecer, una joyita a la vez.</p>
           </div>
+          <div className="mt-12 flex justify-center sm:mt-14">
+            <img
+              src="/images/sello-piura-31-oct-2025.svg"
+              alt="Sello de origen: Piura, Perú · 31 de octubre de 2025"
+              width={220}
+              height={143}
+              loading="lazy"
+              className="h-auto w-[clamp(132px,18vw,220px)] -rotate-6 opacity-80"
+            />
+          </div>
         </article>
       </section>
     </main>
