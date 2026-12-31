@@ -58,7 +58,7 @@ returns table (
   catalogo_visible boolean, formacion_titulo text, formacion_descripcion text,
   productos_publicados bigint, productos_destacados jsonb, identidad_nombre text,
   identidad_logo text, identidad_ciudad text, identidad_pais text, identidad_sitio_web text,
-  ranking_score numeric, ranking_level text, ranking_diamond_position integer
+  ranking_score numeric, ranking_level text, ranking_community_score numeric, ranking_diamond_position integer
 )
 language sql stable security definer set search_path=''
 as $function$
@@ -110,13 +110,44 @@ as $function$
       where h.participante_id=n.id order by h.calculado_en desc limit 1
     ) h on true
   ),
+  reconocimiento as (
+    -- Reconocimiento real de la comunidad durante los últimos 90 días.
+    -- Se excluyen las vistas: el tráfico por sí solo no debe decidir un empate.
+    select
+      participante_id,
+      round(
+        ln(1 + count(*) filter (where tipo = 'me_gusta')::numeric) * 0.45 +
+        ln(1 + count(*) filter (where tipo = 'compartir')::numeric) * 0.35 +
+        ln(1 + count(*) filter (where tipo = 'valoracion')::numeric) * 0.20,
+        6
+      ) as community_score
+    from public.aurum_directorio_interacciones
+    where created_at >= now() - interval '90 days'
+      and tipo in ('me_gusta', 'compartir', 'valoracion')
+    group by participante_id
+  ),
   ranks as (
-    select n.*, row_number() over(partition by b.tipo order by n.total desc,n.id) as diamond_rank
-    from niveles n join (select distinct tipo,participante_id from base) b on b.participante_id=n.id
+    select
+      n.*,
+      coalesce(rec.community_score, 0)::numeric as community_score,
+      row_number() over (
+        partition by b.tipo
+        order by
+          n.total desc,
+          coalesce(rec.community_score, 0) desc,
+          n.actividad_score desc,
+          n.productos_score desc,
+          n.perfil_score desc,
+          n.id
+      ) as diamond_rank
+    from niveles n
+    join (select distinct tipo, participante_id from base) b on b.participante_id = n.id
+    left join reconocimiento rec on rec.participante_id = n.id
   )
   select b.tipo,b.participante_id,b.nombre,b.descripcion,b.imagen_url,b.slug,b.catalogo_visible,b.formacion_titulo,b.formacion_descripcion,b.productos_publicados,b.productos_destacados,b.identidad_nombre,b.identidad_logo,b.identidad_ciudad,b.identidad_pais,b.identidad_sitio_web,
     r.total,
     case when r.diamond_rank<=r.diamantes_por_categoria and r.total>0 then 'diamond' else r.nivel end,
+    r.community_score,
     case when r.diamond_rank<=r.diamantes_por_categoria and r.total>0 then r.diamond_rank::integer else null end
   from base b join ranks r on r.id=b.participante_id
   order by b.nombre,b.tipo;
