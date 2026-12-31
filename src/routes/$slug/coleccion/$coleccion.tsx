@@ -85,7 +85,7 @@ function ColeccionPublicaPage() {
     <main className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
       {!embed ? <header className="border-b border-[#1f1b1815] bg-[#f7f4ef]/95 px-5 py-5 sm:px-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          <Link to="/$slug" params={{ slug: catalogoSlug }} search={embed ? { embed: true } : {}} className="inline-flex items-center gap-2 text-xs font-semibold"><ArrowLeft className="size-4" /> {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s&-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}</Link>
+          <Link to="/$slug" params={{ slug: catalogoSlug }} search={embed ? { embed: true } : {}} className="inline-flex items-center gap-2 text-sm font-normal" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 400, letterSpacing: "0", textTransform: "none" }}><ArrowLeft className="size-4" /> {config.nombre_publico.toLocaleLowerCase("es-PE").replace(/(^|[\s&-])(\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}</Link>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void navigator.share?.({ title: config.coleccion_nombre ?? "Colección", url: window.location.href })} className="rounded-full border border-[#1f1b1820] px-3 py-2 text-xs font-semibold"><Share2 className="mr-1.5 inline size-3.5" /> Compartir</button>
             {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noreferrer" className="rounded-full bg-[#1f1b18] px-3.5 py-2 text-xs font-semibold text-white">WhatsApp</a> : null}
