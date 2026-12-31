@@ -1376,6 +1376,7 @@ function CatalogoPublicoPage() {
           </div>
           {menuMovilAbierto ? <nav className="absolute inset-x-0 top-full z-[110] border-b border-[#1f1b1815] bg-white px-4 pb-3 shadow-[0_14px_28px_rgba(0,0,0,.14)] sm:hidden" aria-label="Menú principal">
             <a onClick={() => setMenuMovilAbierto(false)} href="#coleccion" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Colección</a>
+            <a onClick={() => setMenuMovilAbierto(false)} href="#signature-historia" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Nuestra historia</a>
             {enlacesCarruselPublicos.length ? <a onClick={() => setMenuMovilAbierto(false)} href="#enlaces-carrusel" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inspiración</a> : null}
             <a onClick={() => setMenuMovilAbierto(false)} href="#preguntas-frecuentes" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Preguntas frecuentes</a>
             {(modalidadesAtencion.presencial || modalidadesAtencion.virtual) ? <a onClick={() => { setMenuMovilAbierto(false); setPasoCita(1); setReservaCitaAbierta(true); }} href="#reservar-cita" className="flex items-center gap-2 border-b border-[#1f1b1810] px-2 py-3 text-sm font-semibold text-[#92713d]"><CalendarDays className="size-4" /> Reserva tu cita</a> : null}
@@ -2081,7 +2082,9 @@ function CatalogoSignature({
   return (
     <main data-catalogo-plantilla="signature" className="aurum-signature catalogo-tipografia-premium min-h-screen overflow-hidden" style={{ backgroundColor: colorFondo, color: colorTitulos, ["--signature-bg" as string]: colorFondo, ["--signature-title" as string]: colorTitulos, ["--signature-category" as string]: colorCategorias, ["--signature-collection" as string]: colorColecciones }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+        .aurum-signature .aurum-story-script{font-family:'Allura','Brush Script MT',cursive;font-weight:400}
+        .aurum-signature .aurum-story-copy{font-family:'DM Sans',Arial,sans-serif;letter-spacing:.19em;text-transform:uppercase}
         .aurum-signature{font-family:'DM Sans',Arial,sans-serif}
         .aurum-signature .signature-display{font-family:'Cormorant Garamond',Georgia,serif}
         .aurum-signature .signature-kicker{letter-spacing:.24em}
@@ -2221,6 +2224,19 @@ function CatalogoSignature({
         </Link>)}
       </section> : null}
 
+      {slugNormalizado === "e-g-viale-jewelry" ? (
+      <section id="signature-historia" className="relative isolate overflow-hidden bg-[#f4f1e9] px-6 py-16 sm:px-10 sm:py-24">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: "radial-gradient(circle at 8% 12%, rgba(168,135,78,.18) 0 1px, transparent 2px), radial-gradient(circle at 92% 88%, rgba(168,135,78,.16) 0 1px, transparent 2px)", backgroundSize: "34px 34px" }} />
+        <div className="relative mx-auto max-w-[850px] border-y border-[#a8874e]/25 px-2 py-10 text-center sm:px-12 sm:py-14">
+          <p className="aurum-story-script mb-7 text-6xl leading-none text-[#211d19] sm:mb-9 sm:text-7xl md:text-8xl">Nuestra historia</p>
+          <div className="aurum-story-copy mx-auto max-w-[680px] space-y-6 text-[10px] leading-[2.05] text-[#393630] sm:text-[11px] sm:leading-[2.15] md:text-xs">
+            <p>Todo gran viaje comienza con un pequeño paso, y el nuestro nació en Piura, entre piedras naturales, hilos, detalles y muchas ganas de crear.</p>
+            <p>Cada pieza está hecha con cariño y representa una parte de un sueño familiar: el de dos hermanas que decidieron emprender juntas y que hoy quieren compartir este pequeño gran proyecto contigo.</p>
+            <p>Gracias por acompañarnos en este viaje y ayudarnos a crecer, una joyita a la vez.</p>
+          </div>
+        </div>
+      </section>
+    ) : (
       <section id="signature-historia" className="mx-auto grid max-w-[1500px] gap-8 px-5 py-16 sm:px-9 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-20">
         <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e0d5]">
           {destacados[0]?.imagen ? <CatalogoStorageImage src={destacados[0].imagen} alt={destacados[0].nombre} width={1200} height={960} responsive sizes="(max-width: 1024px) 100vw, 50vw" className="size-full object-cover" /> : <div className="grid size-full place-items-center"><Gem className="size-12 text-[#a8874e]" /></div>}
@@ -2232,6 +2248,7 @@ function CatalogoSignature({
           {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-3 border-b border-[#a8874e] pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[#806438]">Conversa con nuestro equipo <ArrowRight className="size-4" /></a> : null}
         </div>
       </section>
+    )}
 
       <footer className="px-5 py-12 sm:px-9 sm:py-16" style={{ backgroundColor: colorTitulos, color: colorFondo }}>
         <div className="mx-auto grid max-w-[1500px] gap-8 sm:grid-cols-2 sm:items-end">
