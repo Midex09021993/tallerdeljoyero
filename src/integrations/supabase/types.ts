@@ -7918,6 +7918,7 @@ export type Database = {
           nombre_publico: string
           mensaje_bienvenida: string
           whatsapp: string
+          respuestas_faq: Json
         }[]
       }
       obtener_configuracion_portada_publica: {
