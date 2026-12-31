@@ -252,7 +252,8 @@ export function ComunidadPublicaPage({ initialData }: { initialData?: EntradaPub
       : <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-5">{entradasRegulares.map(item=>{
         const dominioPropioVerificado = item.tipo === "taller" && item.slug ? dominiosPropiosVerificados[item.slug] : undefined;
         const esCurso = item.tipo === "curso";
-        const titulo = esCurso ? (item.formacion_titulo || "Cursos y formación") : (item.identidad_nombre?.trim() || item.nombre);
+        const tituloOriginal = esCurso ? (item.formacion_titulo || "Cursos y formación") : (item.identidad_nombre?.trim() || item.nombre);
+        const titulo = esCurso ? tituloOriginal : tituloOriginal.toLocaleLowerCase("es-PE").replace(/(^|[\\s-])(\\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"));
         const descripcion = esCurso ? (item.formacion_descripcion || item.descripcion) : item.descripcion;
         const href = esCurso && item.slug ? `/formacion/${encodeURIComponent(item.slug)}` : item.catalogo_visible && item.slug ? (dominioPropioVerificado ? `https://${dominioPropioVerificado}/` : `/${encodeURIComponent(item.slug)}`) : null;
         const hrefExterno = !esCurso && Boolean(dominioPropioVerificado);
