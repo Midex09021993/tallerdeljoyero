@@ -76,7 +76,7 @@ export function debeConsultarCatalogoAuri(question: string): boolean {\n  const 
     const names = uniqueProducts.slice(0, 8).map((item) => "• " + item.nombre + (item.categoria ? " — " + item.categoria : ""));
     return names.length ? "Estas son algunas piezas publicadas en el catálogo:\n" + names.join("\n") + (uniqueProducts.length > 8 ? "\nY hay " + (uniqueProducts.length - 8) + " piezas más. Puedes explorar el catálogo para verlas todas." : "") : "No encuentro productos publicados en este catálogo por el momento.";
   }
-  if (!product) return null;
+  if (!product) return "No encuentro una pieza que coincida con esa consulta en la información pública de este catálogo. Si me indicas el nombre de la joya o su código, puedo buscarla. Para confirmar modelos, precios o disponibilidad que no estén publicados, contacta directamente con la joyería.";
 
   const details = ["**" + product.nombre + "**"];
   if (product.categoria) details.push("Categoría: " + product.categoria + ".");
