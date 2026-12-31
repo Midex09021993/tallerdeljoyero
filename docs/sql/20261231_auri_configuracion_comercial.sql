@@ -18,7 +18,11 @@ COMMENT ON COLUMN public.catalogo_configuracion.auri_respuestas_faq IS
 
 -- Expone únicamente la configuración comercial mínima de un catálogo visible
 -- y con AURI activado. No expone datos internos ni acepta participante_id.
-CREATE OR REPLACE FUNCTION public.obtener_configuracion_auri_comercial_publica(_slug text)
+-- La firma amplía el retorno respecto de la versión inicial de AURI comercial.
+-- Se elimina antes de recrearla para evitar el error PostgreSQL 42P13.
+DROP FUNCTION IF EXISTS public.obtener_configuracion_auri_comercial_publica(text);
+
+CREATE FUNCTION public.obtener_configuracion_auri_comercial_publica(_slug text)
 RETURNS TABLE (
   nombre_publico text,
   mensaje_bienvenida text,
