@@ -18,7 +18,11 @@ export function AuriComercialBoton({ slug }: { slug: string }) {
     void supabasePublic
       .rpc("obtener_configuracion_auri_comercial_publica", { _slug: slug })
       .then(({ data, error }) => {
-        if (!vigente || error) return;
+        if (error) {
+          console.error("[AURI comercial] No se pudo cargar la configuración pública:", error);
+          return;
+        }
+        if (!vigente) return;
         const fila = Array.isArray(data) ? data[0] : null;
         if (!fila || typeof fila.nombre_publico !== "string" || typeof fila.mensaje_bienvenida !== "string") return;
         setConfiguracion({
@@ -26,9 +30,6 @@ export function AuriComercialBoton({ slug }: { slug: string }) {
           mensaje_bienvenida: fila.mensaje_bienvenida,
           whatsapp: typeof fila.whatsapp === "string" ? fila.whatsapp : null,
         });
-      })
-      .catch((error: unknown) => {
-        console.error("[AURI comercial] No se pudo cargar la configuración pública:", error);
       });
     return () => { vigente = false; };
   }, [slug]);
@@ -51,6 +52,7 @@ export function AuriComercialBoton({ slug }: { slug: string }) {
             modo="comercial"
             rutaActual={"/" + encodeURIComponent(slug)}
             bienvenidaPersonalizada={configuracion.mensaje_bienvenida}
+            nombreJoyería={configuracion.nombre_publico}
             onContact={() => setAbierto(false)}
           />
         </div>
