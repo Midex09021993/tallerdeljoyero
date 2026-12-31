@@ -649,7 +649,7 @@ async function sendMessage(event?: FormEvent<HTMLFormElement>, messageOverride?:
           <div className="relative z-10 w-full max-w-md text-center">
             {voiceTranscript && <p className="auri-voice__transcript mx-auto mb-3 max-w-sm rounded-xl px-4 py-2.5 text-center text-xs leading-5">“{voiceTranscript}”</p>}
             
-            <p className="mt-2 text-[9px] font-medium uppercase tracking-[0.2em] text-[#71869a]">AURUM LAB · VOICE SYSTEM</p>
+            <p className="mt-2 text-[9px] font-medium uppercase tracking-[0.2em] text-[#71869a]">{comercial ? `ASISTENTE DE ${nombreJoyería || "JOYERÍA"}` : "AURUM LAB · VOICE SYSTEM"}</p>
             {error && <p role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-950/40 px-3 py-2 text-xs text-red-100">{error}</p>}
           </div>
         </div>
@@ -661,9 +661,9 @@ async function sendMessage(event?: FormEvent<HTMLFormElement>, messageOverride?:
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a98535]">{interno ? "CENTRO DE ASISTENCIA" : tutorCurso ? "AURI TUTOR · FORMACIÓN FADILAB" : publicPage?.eyebrow ?? "GUÍA VIRTUAL DE TALLER DEL JOYERO"}</p>
                 <h2 className="mt-2 font-display text-2xl leading-tight text-[#263746] sm:text-[27px]">{interno ? "¿Qué necesitas resolver hoy?" : tutorCurso ? "Aprendamos este módulo juntos" : publicPage?.title ?? "¿Qué te gustaría conocer de AURUM LAB?"}</h2>
                 <p className="mt-2 max-w-sm text-xs leading-5 text-[#7f8991]">{interno ? "Consulta la información de tu taller en lenguaje natural." : tutorCurso ? "Te acompaño con el contenido del módulo y te explico comandos de Rhino, apoyándome en el inventario y las fichas de FADILAB." : publicPage?.description ?? "Te explico nuestras herramientas, render 3D, recursos de formación y planes."}</p>
-                <div className="mt-4 grid grid-cols-2 gap-2">
+                {(interno ? QUICK_ACTIONS : tutorCurso ? accionesTutor : publicPage?.actions ?? PUBLIC_QUICK_ACTIONS).length > 0 && <div className="mt-4 grid grid-cols-2 gap-2">
                   {(interno ? QUICK_ACTIONS : tutorCurso ? accionesTutor : publicPage?.actions ?? PUBLIC_QUICK_ACTIONS).map(({ label, prompt, icon: Icon }) => <button key={label} type="button" onClick={() => void sendMessage(undefined, prompt, label)} disabled={loading} className="group flex min-h-[66px] items-center gap-2.5 rounded-xl border border-[#e9e2d3] bg-white px-3 py-3 text-left shadow-[0_2px_8px_rgba(38,55,70,.025)] transition hover:-translate-y-0.5 hover:border-[#d5bf87] hover:shadow-md disabled:opacity-50"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#f8f3e7] text-[#a98535] transition group-hover:bg-[#f1e6c9]"><Icon className="size-4" /></span><span className="text-[11px] font-semibold leading-4 text-[#475663]">{label}</span></button>)}
-                </div>
+                </div>}
               </div>
             )}
             <div className="space-y-4">
