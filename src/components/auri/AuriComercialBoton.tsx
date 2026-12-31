@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { X } from "lucide-react";
 import { supabasePublic } from "@/integrations/supabase/client";
 import { AuriChat, AuriMascota } from "@/components/auri/AuriChat";
 
@@ -65,17 +65,12 @@ export function AuriComercialBoton({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={() => setAbierto(true)}
-          aria-label={"Conversar con AURI de " + configuracion.nombre_publico}
-          className="fixed bottom-24 right-4 z-[80] flex min-h-14 items-center gap-2.5 rounded-full border border-[#d8c49a] bg-white/95 py-2 pl-2 pr-4 text-left shadow-[0_10px_35px_rgba(38,55,70,.18)] backdrop-blur transition hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b18b4d] sm:bottom-24 sm:right-6"
+          aria-label={"Abrir asesora virtual AURI de " + configuracion.nombre_publico}
+          title={"Conversa con AURI · " + configuracion.nombre_publico}
+          className="fixed bottom-24 right-4 z-[80] grid size-[60px] place-items-center rounded-full border border-[#d8c49a] bg-gradient-to-br from-[#fffdf7] to-[#eee1c5] shadow-[0_10px_30px_rgba(38,55,70,.22)] transition hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(38,55,70,.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b18b4d] focus-visible:ring-offset-2 sm:bottom-24 sm:right-6"
         >
-          <span className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-[#fffaf0] to-[#eee1c5]">
-            <AuriMascota compact />
-          </span>
-          <span className="flex flex-col">
-            <span className="text-xs font-bold text-[#263746]">Conversa con AURI</span>
-            <span className="text-[10px] font-medium text-[#92713c]">Asesora de {configuracion.nombre_publico}</span>
-          </span>
-          <MessageCircle className="ml-1 size-4 text-[#92713c]" />
+          <AuriMascota compact />
+          <span className="absolute bottom-1 right-1 size-3 rounded-full border-2 border-white bg-[#4b9b79]" aria-hidden="true" />
         </button>
       )}
     </>
