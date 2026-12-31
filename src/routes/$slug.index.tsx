@@ -2249,7 +2249,6 @@ function CatalogoSignature({
           {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-3 border-b border-[#a8874e] pb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-[#806438]">Conversa con nuestro equipo <ArrowRight className="size-4" /></a> : null}
         </div>
       </section>
-    )}
 
       <footer className="px-5 py-12 sm:px-9 sm:py-16" style={{ backgroundColor: colorTitulos, color: colorFondo }}>
         <div className="mx-auto grid max-w-[1500px] gap-8 sm:grid-cols-2 sm:items-end">
