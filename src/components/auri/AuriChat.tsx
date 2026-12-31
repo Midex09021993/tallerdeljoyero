@@ -230,7 +230,7 @@ function getPublicPageConfig(pathname = ""): PublicPageConfig {
   };
 }
 
-export function AuriChat({ onContact, modo = "publico", rutaActual = "", contextoCurso = "", bienvenidaPersonalizada = "", nombreJoyería = "" }: { onContact: () => void; modo?: "publico" | "interno" | "comercial"; rutaActual?: string; contextoCurso?: string; bienvenidaPersonalizada?: string; nombreJoyería?: string }) {
+export function AuriChat({ onContact, modo = "publico", rutaActual = "", contextoCurso = "", bienvenidaPersonalizada = "", nombreJoyería = "", respuestasFrecuentes = [] }: { onContact: () => void; modo?: "publico" | "interno" | "comercial"; rutaActual?: string; contextoCurso?: string; bienvenidaPersonalizada?: string; nombreJoyería?: string; respuestasFrecuentes?: Array<{ pregunta: string; respuesta: string }> }) {
   const interno = modo === "interno";
   const comercial = modo === "comercial";
   const tutorCurso = Boolean(contextoCurso.trim());
@@ -503,6 +503,19 @@ async function sendMessage(event?: FormEvent<HTMLFormElement>, messageOverride?:
         setMessages((current) => [...current, { role: "model", text: r.reply, ...(r.motor ? { source: { motor: r.motor, herramientas: r.herramientas ?? [], consultadoEn: r.consultadoEn ?? new Date().toISOString() } } : {}) }]);
         speak(textoParaVoz(r.reply));
         return;
+      }
+      if (comercial) {
+        const normalizarFaq = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("es").replace(/[^a-z0-9]+/g, " ").trim();
+        const consultaFaq = normalizarFaq(question);
+        const respuestaFaq = respuestasFrecuentes.find((item) => {
+          const preguntaFaq = normalizarFaq(item.pregunta);
+          return preguntaFaq.length >= 8 && (consultaFaq === preguntaFaq || consultaFaq.includes(preguntaFaq) || (consultaFaq.length >= 8 && preguntaFaq.includes(consultaFaq)));
+        });
+        if (respuestaFaq) {
+          setMessages((current) => [...current, { role: "model", text: respuestaFaq.respuesta }]);
+          speak(textoParaVoz(respuestaFaq.respuesta));
+          return;
+        }
       }
       const slugCatalogo = !tutorCurso ? extraerSlugCatalogoAuri(rutaActual) : null;
       if (slugCatalogo && debeConsultarCatalogoAuri(question)) {
