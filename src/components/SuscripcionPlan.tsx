@@ -52,7 +52,7 @@ export function SuscripcionPlan() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("subscriptions")
-        .select("paddle_subscription_id, provider, product_id, price_id, status, current_period_end, cancel_at_period_end")
+        .select("paddle_subscription_id, provider, product_id, price_id, status, created_at, current_period_start, current_period_end, cancel_at_period_end")
         .eq("user_id", userId!)
         .eq("environment", getPaddleEnvironment())
         .order("created_at", { ascending: false })
@@ -170,8 +170,8 @@ export function SuscripcionPlan() {
             {pagoReciente && !vigente ? "Confirmando tu pago…"
               : !fila || !vigente ? "Aún no tienes una suscripción de pago. Precios en dólares (USD)."
               : fila.status === "past_due" ? "No pudimos cobrar tu última renovación. Actualiza tu medio de pago para conservar el plan."
-              : fila.status === "canceled" || fila.cancel_at_period_end ? `Suscripción cancelada: conservas tu plan hasta el ${fecha(fila.current_period_end)}.`
-              : `Suscripción activa${esPayPalActivo ? " con PayPal" : ""}. ${fila.current_period_end ? `Se renueva el ${fecha(fila.current_period_end)}.` : "Renovación automática activa."}`}
+              : fila.status === "canceled" || fila.cancel_at_period_end ? `Plan activo desde el ${fecha(fila.created_at)}. Suscripción cancelada: conservas el acceso hasta el ${fecha(fila.current_period_end)}.`
+              : `Plan activo desde el ${fecha(fila.created_at)}. ${fila.current_period_end ? `Próximo pago y renovación: ${fecha(fila.current_period_end)}.` : "Fecha de próxima renovación pendiente de confirmación del proveedor."}`}
           </p>
         </div>
         {gestionable && !esPayPalActivo && (
