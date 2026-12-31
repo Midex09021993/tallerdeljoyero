@@ -16,18 +16,62 @@ export const Route = createFileRoute("/$slug/$producto")({
     ...(typeof search["returnTo"] === "string" ? { returnTo: search["returnTo"] } : {}),
     ...(search["embed"] === true || search["embed"] === "true" ? { embed: true as const } : {}),
   }),
-  head: ({ params, match }) => ({
-    meta: [
-      { name: "robots", content: "index, follow, max-image-preview:large" },
-      { title: `Joya ${params.producto} | Catálogo ${params.slug} · Taller del Joyero` },
-      { name: "description", content: `Consulta detalles, materiales y disponibilidad de esta joya del catálogo digital ${params.slug}.` },
+  loader: async ({ params }) => {
+    const { data, error } = await supabase.rpc("obtener_catalogo_publico", {
+      _slug: params.slug.trim().toLowerCase(),
+    });
+    if (error) {
+      console.error("[Catálogo público] No se pudo preparar el SEO de la joya:", error);
+      return [];
+    }
+    return (data ?? []) as CatalogoRow[];
+  },
+  head: ({ params, match, loaderData }) => {
+    const rows = (loaderData ?? []) as CatalogoRow[];
+    const productSlug = params.producto.trim().toLowerCase();
+    const profile = rows[0];
+    const product = rows.find((row) =>
+      row.producto_id &&
+      (row.producto_slug?.trim().toLowerCase() === productSlug ||
+        row.producto_id.toLowerCase() === productSlug)
+    );
+    const canonical = catalogUrl(
+      `/${encodeURIComponent(params.slug)}/${encodeURIComponent(params.producto)}`,
+      match.context.catalogDomain,
+    );
+    const name = product?.nombre?.trim() || `Joya ${params.producto}`;
+    const businessName = profile?.nombre_publico?.trim() || params.slug;
+    const description = product?.descripcion_producto?.trim()
+      || `Consulta detalles, materiales y disponibilidad de ${name} en el catálogo de ${businessName}.`;
+    const image = product?.imagen_principal_url || profile?.logo_url || undefined;
+    const title = `${name} | ${businessName}`;
+    const metadata = [
+      { name: "robots", content: product ? "index, follow, max-image-preview:large" : "noindex, follow" },
+      { title },
+      { name: "description", content: description.slice(0, 300) },
       { property: "og:type", content: "product" },
-      { property: "og:site_name", content: "Taller del Joyero" },
-      { property: "og:title", content: `Joya ${params.producto} | ${params.slug}` },
-      { property: "og:description", content: `Ficha de joya publicada en el catálogo digital ${params.slug}.` },
-    ],
-    links: [{ rel: "canonical", href: catalogUrl(`/${encodeURIComponent(params.slug)}/${encodeURIComponent(params.producto)}`, match.context.catalogDomain) }],
-  }),
+      { property: "og:site_name", content: businessName },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description.slice(0, 300) },
+      { property: "og:url", content: canonical },
+      { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description.slice(0, 300) },
+      ...(image ? [
+        { property: "og:image", content: image },
+        { property: "og:image:alt", content: name },
+        { name: "twitter:image", content: image },
+      ] : []),
+      ...(product?.mostrar_precio && product.precio_desde != null ? [
+        { property: "product:price:amount", content: String(product.precio_desde) },
+        { property: "product:price:currency", content: product.moneda || "PEN" },
+      ] : []),
+    ];
+    return {
+      meta: metadata,
+      links: [{ rel: "canonical", href: canonical }],
+    };
+  },
   component: CatalogoProductoPublicoPage,
 });
 
