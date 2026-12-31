@@ -1275,7 +1275,7 @@ function CatalogoPublicoPage() {
   }
 
   return (
-    <main data-catalogo-plantilla={plantillaActiva.id} className="min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
+    <main data-catalogo-plantilla={plantillaActiva.id} className="catalogo-tipografia-premium min-h-screen text-[#1f1b18]" style={{ backgroundColor: colorFondo }}>
       {/* AURUM SIGNATURE · EDITORIAL */}
       {!embed && campanaBarra?.nieveNavidad ? <CatalogoNieve /> : null}
       {!embed && (campanaActiva || Object.values(redesSocialesPublicas).some((url) => typeof url === "string" && /^https?:\/\//i.test(url.trim()))) ? (
@@ -2079,7 +2079,7 @@ function CatalogoSignature({
   const [mensajeEstado, setMensajeEstado] = useState("");
   const destacados = productosDestacados.length ? productosDestacados : productos.slice(0, 4);
   return (
-    <main data-catalogo-plantilla="signature" className="aurum-signature min-h-screen overflow-hidden" style={{ backgroundColor: colorFondo, color: colorTitulos, ["--signature-bg" as string]: colorFondo, ["--signature-title" as string]: colorTitulos, ["--signature-category" as string]: colorCategorias, ["--signature-collection" as string]: colorColecciones }}>
+    <main data-catalogo-plantilla="signature" className="aurum-signature catalogo-tipografia-premium min-h-screen overflow-hidden" style={{ backgroundColor: colorFondo, color: colorTitulos, ["--signature-bg" as string]: colorFondo, ["--signature-title" as string]: colorTitulos, ["--signature-category" as string]: colorCategorias, ["--signature-collection" as string]: colorColecciones }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
         .aurum-signature{font-family:'DM Sans',Arial,sans-serif}
