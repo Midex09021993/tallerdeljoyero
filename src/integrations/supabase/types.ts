@@ -7955,7 +7955,6 @@ export type Database = {
           productos_publicados: number
           ranking_diamond_position: number
           ranking_level: string
-          ranking_community_score: number
           ranking_score: number
           slug: string
           tipo: string
