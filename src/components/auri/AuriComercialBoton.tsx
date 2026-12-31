@@ -44,7 +44,7 @@ export function AuriComercialBoton({ slug }: { slug: string }) {
   return (
     <>
       {abierto ? (
-        <div className="fixed inset-0 z-[90] flex h-[100dvh] w-screen flex-col overflow-hidden bg-white pt-[env(safe-area-inset-top)] shadow-2xl sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(700px,80dvh)] sm:max-h-[80dvh] sm:w-[420px] sm:rounded-2xl sm:border sm:border-[#e8dfcc] sm:pt-0">
+        <div className="fixed inset-0 z-[130] flex h-[100dvh] w-screen flex-col overflow-hidden bg-white pt-[env(safe-area-inset-top)] shadow-2xl sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(700px,80dvh)] sm:max-h-[80dvh] sm:w-[420px] sm:rounded-2xl sm:border sm:border-[#e8dfcc] sm:pt-0">
           <button
             type="button"
             onClick={() => setAbierto(false)}
