@@ -186,12 +186,12 @@ function PlanesPublicos() {
                   <div aria-hidden="true" className="pointer-events-none absolute -right-3 -top-5 text-7xl text-white/40">✦</div>
                   <div className="relative flex items-center justify-between gap-2">
                     <span className="rounded-full bg-[#1d394a] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wider text-[#f8df83]">Oferta por tiempo limitado</span>
-                    <span className="text-[10px] font-black uppercase tracking-wide">10 instalaciones</span>
+                    <span className="text-[10px] font-black uppercase tracking-wide"><span className="mr-1 text-[#6b5b35]/65 line-through decoration-2">10</span>9 instalaciones</span>
                   </div>
                   <p className="relative mt-3 text-sm font-black uppercase leading-tight tracking-wide">Tu joyería merece su propio dominio</p>
                   <p className="relative mt-1 text-[11px] font-semibold leading-4">Aprovecha la promoción para conectar tu catálogo con tu identidad web.</p>
                   <div className="relative mt-3 rounded-xl border border-[#9f7b1e]/30 bg-white/55 p-2.5">
-                    <p className="text-[10px] font-extrabold uppercase leading-4">Hasta el 31 de enero de 2027 o hasta agotar las 10 instalaciones disponibles.</p>
+                    <p className="text-[10px] font-extrabold uppercase leading-4">Hasta el 31 de enero de 2027 o hasta agotar las 9 instalaciones disponibles.</p>
                     <p className="mt-1 text-[9px] leading-4">El dominio se cotiza y se paga por separado. El registro es por 1 año, con renovación anual. La instalación y configuración del catálogo están incluidas en tu plan.</p>
                   </div>
                 </div>
