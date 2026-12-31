@@ -1251,8 +1251,12 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Nombre público<input required value={nombre} onChange={e => { const nuevoNombre = e.target.value; setNombre(nuevoNombre); if (!slug.trim() || slug === normalizarSlugCatalogo(nombre)) setSlug(normalizarSlugCatalogo(nuevoNombre)); }} className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">URL pública<input value={slug} onChange={e => setSlug(normalizarSlugCatalogo(e.target.value))} placeholder="siberiana" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">WhatsApp<input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="51987654321" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
-          <section className="grid gap-3 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
-            <div><p className="text-sm font-semibold">Nuestra historia</p><p className="mt-1 text-xs font-normal text-muted-foreground">Este contenido pertenece únicamente a tu joyería y se muestra en la página pública “Nuestra historia”. Puedes dejarlo vacío mientras lo preparas.</p></div>
+          <details className="grid gap-3 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-0 sm:col-span-2">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+                <span><span className="block text-sm font-semibold">Nuestra historia</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Este contenido pertenece únicamente a tu joyería y se muestra en la página pública “Nuestra historia”. Puedes dejarlo vacío mientras lo preparas.</span></span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
+              </summary>
+              <div className="grid gap-3 border-t border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:p-5">
             <label className="grid gap-1.5 text-xs font-semibold">Título de la historia<input value={historiaTitulo} onChange={e => setHistoriaTitulo(e.target.value)} maxLength={100} placeholder="Nuestra historia" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
             <label className="grid gap-1.5 text-xs font-semibold">Historia de tu joyería<textarea value={historiaContenido} onChange={e => setHistoriaContenido(e.target.value)} rows={7} maxLength={10000} placeholder="Cuéntales a tus clientes cómo nació tu joyería, qué te inspira y qué hace especiales tus creaciones. Separa los párrafos con una línea en blanco." className="min-h-36 rounded-xl border border-input bg-card px-3.5 py-3 text-sm font-normal leading-6 text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
             <div className="grid gap-2">
@@ -1268,24 +1272,36 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 <button type="button" onClick={() => setHistoriaImagenUrl("")} disabled={subiendoHistoriaImagen} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition hover:border-destructive/40 hover:text-destructive">Quitar</button>
               </div> : <p className="text-[11px] font-normal text-muted-foreground">Todavía no has subido una imagen o sello.</p>}
             </div>
-          </section>
-          <section className="grid gap-3 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
-            <div><p className="text-sm font-semibold">Modalidades de atención</p><p className="mt-1 text-xs font-normal text-muted-foreground">Elige qué tipos de cita podrá solicitar el cliente desde tu catálogo.</p></div>
+                        </div>
+            </details>
+          <details className="grid gap-3 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-0 sm:col-span-2">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+                <span><span className="block text-sm font-semibold">Modalidades de atención</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Elige qué tipos de cita podrá solicitar el cliente desde tu catálogo.</span></span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
+              </summary>
+              <div className="grid gap-3 border-t border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:p-5">
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm"><span><span className="block font-semibold">Atención presencial</span><span className="text-xs text-muted-foreground">Visitas en tu joyería o taller.</span></span><input type="checkbox" checked={permiteCitaPresencial} onChange={e => setPermiteCitaPresencial(e.target.checked)} className="size-5 accent-gold" /></label>
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-3 text-sm"><span><span className="block font-semibold">Asesoría virtual</span><span className="text-xs text-muted-foreground">Atención por videollamada.</span></span><input type="checkbox" checked={permiteCitaVirtual} onChange={e => setPermiteCitaVirtual(e.target.checked)} className="size-5 accent-gold" /></label>
             {!permiteCitaPresencial && !permiteCitaVirtual ? <p className="text-xs text-muted-foreground">Las reservas de citas quedarán desactivadas en el catálogo público.</p> : null}
-          </section>
-          <section className="grid gap-3 rounded-2xl border border-[#00a99d]/25 bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
-            <div><p className="text-sm font-semibold">AURI · Asistente comercial</p><p className="mt-1 text-xs font-normal text-muted-foreground">Configura el asistente comercial de esta joyería. AURI consultará únicamente los productos publicados y respetará la visibilidad de sus precios.</p></div>
+                        </div>
+            </details>
+          <details className="grid gap-3 rounded-2xl border border-[#00a99d]/25 bg-gradient-to-br from-card to-surface-muted p-0 sm:col-span-2">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+                <span><span className="block text-sm font-semibold">AURI · Asistente comercial</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Configura el asistente comercial de esta joyería. AURI consultará únicamente los productos publicados y respetará la visibilidad de sus precios.</span></span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
+              </summary>
+              <div className="grid gap-3 border-t border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:p-5">
             <label className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background p-3"><span><span className="block text-xs font-semibold">Activar AURI comercial</span><span className="mt-1 block text-[11px] font-normal text-muted-foreground">La activación es independiente para cada joyería y está deshabilitada por defecto.</span></span><input type="checkbox" checked={auriComercialActivo} onChange={e => setAuriComercialActivo(e.target.checked)} className="size-5 accent-[#00a99d]" /></label>
             <label className="grid gap-1.5 text-xs font-semibold">Mensaje de bienvenida<textarea value={auriBienvenida} onChange={e => setAuriBienvenida(e.target.value)} rows={3} maxLength={500} placeholder="¡Hola! Soy AURI, la asistente virtual de esta joyería." disabled={!auriComercialActivo} className="rounded-xl border border-input bg-card px-3.5 py-3 text-sm font-normal text-foreground outline-none transition focus:border-[#00a99d] focus:ring-4 focus:ring-[#00a99d]/15 disabled:cursor-not-allowed disabled:opacity-60" /><span className="text-[10px] font-normal text-muted-foreground">Máximo 500 caracteres. Si lo dejas vacío, se utilizará el saludo predeterminado.</span></label>
             <p className="text-[10px] text-muted-foreground">AURI podrá responder sobre precio (solo cuando esté publicado), materiales y disponibilidad. El contacto se realizará mediante el WhatsApp configurado arriba. Esta opción no modifica el asistente interno privado de AURUM LAB.</p>
-          </section>
-          <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
-            <div>
-              <p className="text-sm font-semibold">Plantilla del catálogo</p>
-              <p className="mt-1 text-xs font-normal text-muted-foreground">Elige la estructura visual del showroom. Tus productos, colecciones y datos se conservan al cambiar de plantilla.</p>
-            </div>
+                        </div>
+            </details>
+          <details className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-0 sm:col-span-2">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+                <span><span className="block text-sm font-semibold">Plantilla del catálogo</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Elige la estructura visual del showroom. Tus productos, colecciones y datos se conservan al cambiar de plantilla.</span></span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
+              </summary>
+              <div className="grid gap-3 border-t border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:p-5">
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {CATALOGO_PLANTILLAS.map((plantilla) => {
                 const activa = plantillaId === plantilla.id;
@@ -1311,12 +1327,14 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 );
               })}
             </div>
-          </section>
-          <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
-            <div>
-              <p className="text-sm font-semibold">AURUM Color Studio</p>
-              <p className="mt-1 text-xs font-normal text-muted-foreground">Define una identidad cromática para toda tu plantilla. Los tonos se complementan y cada uno cumple una función.</p>
-            </div>
+                        </div>
+            </details>
+          <details className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-0 sm:col-span-2">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+                <span><span className="block text-sm font-semibold">AURUM Color Studio</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Define una identidad cromática para toda tu plantilla. Los tonos se complementan y cada uno cumple una función.</span></span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
+              </summary>
+              <div className="grid gap-3 border-t border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:p-5">
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               <button type="button" onClick={() => { setColorFondo("#F3F5F7"); setColorFondoProductos("#FFFFFF"); setColorTitulos("#19364D"); setColorCategorias("#668A9C"); setColorColecciones("#98713D"); }} className="rounded-xl border border-border bg-card p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold hover:shadow-sm">
                 <span className="block text-xs font-semibold">Nórdico contemporáneo</span>
@@ -1433,7 +1451,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               <p className="text-[10px] text-muted-foreground sm:col-span-2">Referencia WCAG 2.1 AA: 4.5:1 para texto normal. Los indicadores son orientativos y se calculan sobre las superficies seleccionadas.</p>
             </div>
             <p className="text-[10px] text-muted-foreground">La vista previa muestra cómo se relacionan navegación, portada, botones, fotografías, categorías y colecciones. Los colores de cada rol se guardan de forma independiente.</p>
-          </section>
+                        </div>
+            </details>
           <details className="group rounded-2xl border border-border bg-card shadow-card transition-colors hover:border-gold/50 sm:col-span-2">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
               <span><span className="block text-sm font-semibold">Datos de contacto</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Teléfono, correo y dirección que aparecerán en el catálogo público.</span></span>
@@ -1505,9 +1524,12 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               {([["instagram", "Instagram", "https://instagram.com/tuusuario"], ["tiktok", "TikTok", "https://tiktok.com/@tuusuario"], ["youtube", "YouTube", "https://youtube.com/@tuusuario"], ["facebook", "Facebook", "https://facebook.com/tuusuario"], ["pinterest", "Pinterest", "https://pinterest.com/tuusuario"]] as const).map(([key, label, placeholder]) => <label key={key} className="grid gap-1.5 text-xs font-semibold">{label}<input type="url" value={redesSociales[key]} onChange={e => setRedesSociales(actual => ({ ...actual, [key]: e.target.value }))} placeholder={placeholder} className="h-10 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>)}
             </div>
           </details>
-          <section className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:col-span-2 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div><p className="text-sm font-semibold">Franja promocional dinámica</p><p className="mt-1 text-xs font-normal text-muted-foreground">Crea varias campañas. Cada una se despliega para editarla y se activa según sus fechas.</p></div>
+          <details className="grid gap-3 rounded-2xl border border-border bg-card p-0 sm:col-span-2">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+              <span><span className="block text-sm font-semibold">Franja promocional dinámica</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Crea varias campañas. Cada una se despliega para editarla y se activa según sus fechas.</span></span>
+              <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
+            </summary>
+            <div className="grid gap-3 border-t border-border bg-card p-4 sm:p-5">
               <button type="button" onClick={() => setCampanasBarra(actual => [...actual, { ...CAMPANA_BARRA_INICIAL, id: "campana-" + Date.now(), nombre: "Campaña " + (actual.length + 1), activa: true, mensaje: "" }])} disabled={campanasBarra.length >= 20} className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm disabled:opacity-50"><Plus className="size-4" /> Añadir campaña</button>
             </div>
             <div className="grid gap-3 rounded-xl border border-primary/20 bg-background p-3 sm:grid-cols-2">
@@ -1549,7 +1571,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
               </div>
             </details>)}
             <p className="text-[10px] text-muted-foreground">Puedes guardar hasta 20 campañas. Si coinciden varias vigencias, se mostrará la que tenga la fecha de inicio más reciente.</p>
-          </section>
+                      </div>
+          </details>
           <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Texto superior de portada
             <input value={"SHOWROOM " + (nombre.trim() || "AURUM JOYERÍA")} readOnly disabled aria-readonly="true" className="h-11 cursor-not-allowed rounded-xl border border-input bg-muted/70 px-3.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground opacity-100" />
             <span className="text-[11px] font-normal text-muted-foreground">Identificador fijo del showroom. Se genera automáticamente con el nombre público de la joyería y no se puede editar.</span>
