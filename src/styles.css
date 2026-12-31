@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap");
 @source "../src";
 
 @custom-variant dark (&:is(.dark *));
@@ -208,7 +209,11 @@
 }
 
 /* Tipografía editorial compartida por todos los catálogos públicos. */
-.catalogo-tipografia-premium :is(h1, h2, h3, [data-catalogo-heading]) {
+.catalogo-tipografia-premium {
+  --font-display-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+.catalogo-tipografia-premium :is(h1, h2, h3, p[data-catalogo-heading], [data-catalogo-heading], .font-display) {
   font-family: "Cormorant Garamond", Georgia, serif;
 }
 
