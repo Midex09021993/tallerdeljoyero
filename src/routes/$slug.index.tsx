@@ -1985,6 +1985,7 @@ function CatalogoPublicoPage() {
               <ul className="space-y-2.5">
                 {(modalidadesAtencion.presencial || modalidadesAtencion.virtual) ? <li><button type="button" onClick={() => { setPasoCita(1); setReservaCitaAbierta(true); }} className="text-left text-xs font-semibold text-[#92713d] transition-colors hover:text-[#6e542c]">Reservar una cita</button></li> : null}
                 <li><a href="#preguntas-frecuentes" className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Preguntas frecuentes</a></li>
+                <li><Link to="/$slug/nuestra-historia" params={{ slug: slugNormalizado }} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Nuestra historia</Link></li>
                 {config.telefono_contacto ? <li><a href={"tel:" + config.telefono_contacto.replace(/[^+\d]/g, "")} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Contacto telefónico</a></li> : null}
                 {config.email_contacto ? <li><a href={"mailto:" + config.email_contacto} className="text-xs text-[#686761] transition-colors hover:text-[#9b8150]">Correo electrónico</a></li> : null}
               </ul>
