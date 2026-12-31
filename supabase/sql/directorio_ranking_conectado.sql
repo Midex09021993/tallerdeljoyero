@@ -58,7 +58,7 @@ returns table (
   catalogo_visible boolean, formacion_titulo text, formacion_descripcion text,
   productos_publicados bigint, productos_destacados jsonb, identidad_nombre text,
   identidad_logo text, identidad_ciudad text, identidad_pais text, identidad_sitio_web text,
-  ranking_score numeric, ranking_level text, ranking_community_score numeric, ranking_diamond_position integer
+  ranking_score numeric, ranking_level text, ranking_diamond_position integer
 )
 language sql stable security definer set search_path=''
 as $function$
@@ -147,7 +147,6 @@ as $function$
   select b.tipo,b.participante_id,b.nombre,b.descripcion,b.imagen_url,b.slug,b.catalogo_visible,b.formacion_titulo,b.formacion_descripcion,b.productos_publicados,b.productos_destacados,b.identidad_nombre,b.identidad_logo,b.identidad_ciudad,b.identidad_pais,b.identidad_sitio_web,
     r.total,
     case when r.diamond_rank<=r.diamantes_por_categoria and r.total>0 then 'diamond' else r.nivel end,
-    r.community_score,
     case when r.diamond_rank<=r.diamantes_por_categoria and r.total>0 then r.diamond_rank::integer else null end
   from base b join ranks r on r.id=b.participante_id
   order by b.nombre,b.tipo;
