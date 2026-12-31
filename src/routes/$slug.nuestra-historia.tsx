@@ -8,12 +8,15 @@ import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage
 type HistoriaCatalogo = {
   nombre_publico: string;
   logo_url: string | null;
+  historia_titulo: string | null;
+  historia_contenido: string | null;
+  historia_imagen_url: string | null;
 };
 
 export const Route = createFileRoute("/$slug/nuestra-historia")({
   loader: async ({ params }) => {
     const slug = params.slug.trim().toLowerCase();
-    const { data, error } = await supabase.rpc("obtener_catalogo_publico", { _slug: slug });
+    const { data, error } = await supabase.rpc("obtener_historia_catalogo_publica", { _slug: slug });
     if (error) throw error;
     return ((data ?? []) as HistoriaCatalogo[])[0] ?? null;
   },
@@ -34,6 +37,8 @@ function NuestraHistoriaCatalogoPage() {
   const { slug } = Route.useParams();
   const catalogo = Route.useLoaderData();
   const nombre = catalogo?.nombre_publico?.trim() || slug;
+  const parrafos = (catalogo?.historia_contenido ?? "").split(/\\n\\s*\\n/).map(parrafo => parrafo.trim()).filter(Boolean);
+  const tituloHistoria = catalogo?.historia_titulo?.trim() || "Nuestra historia";
 
   return (
     <main className="aurum-signature min-h-screen bg-[#f4f1e9] text-[#29251f]">
@@ -59,22 +64,9 @@ function NuestraHistoriaCatalogoPage() {
       <section className="relative isolate overflow-hidden px-6 py-16 sm:px-10 sm:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: "radial-gradient(circle at 8% 12%, rgba(168,135,78,.18) 0 1px, transparent 2px), radial-gradient(circle at 92% 88%, rgba(168,135,78,.16) 0 1px, transparent 2px)", backgroundSize: "34px 34px" }} />
         <article className="relative mx-auto max-w-[850px] border-y border-[#a8874e]/30 px-2 py-12 text-center sm:px-12 sm:py-16">
-          <p className="aurum-story-script mb-8 text-6xl leading-none text-[#211d19] sm:mb-10 sm:text-7xl md:text-8xl">Nuestra historia</p>
-          <div className="aurum-story-copy mx-auto max-w-[680px] space-y-7 text-[11px] leading-[2.05] text-[#393630] sm:text-xs sm:leading-[2.15] md:text-sm">
-            <p>Todo gran viaje comienza con un pequeño paso, y el nuestro nace en Piura, entre piedras naturales, hilos, detalles y muchas ganas de crear.</p>
-            <p>Cada pieza está hecha con cariño y representa una parte de un sueño familiar: el de dos hermanas que decidieron emprender juntas y que hoy quieren compartir este pequeño gran proyecto contigo.</p>
-            <p>Gracias por acompañarnos en este viaje y ayudarnos a crecer, una joyita a la vez.</p>
-          </div>
-          <div className="mt-12 flex justify-center sm:mt-14">
-            <img
-              src="/images/sello-piura-31-oct-2025.svg"
-              alt="Sello de origen: Piura, Perú · 31 de octubre de 2025"
-              width={220}
-              height={143}
-              loading="lazy"
-              className="h-auto w-[clamp(132px,18vw,220px)] -rotate-6 opacity-80"
-            />
-          </div>
+          <p className="aurum-story-script mb-8 text-6xl leading-none text-[#211d19] sm:mb-10 sm:text-7xl md:text-8xl">{tituloHistoria}</p>
+          {parrafos.length ? <div className="aurum-story-copy mx-auto max-w-[680px] space-y-7 text-[11px] leading-[2.05] text-[#393630] sm:text-xs sm:leading-[2.15] md:text-sm">{parrafos.map((parrafo, index) => <p key={index}>{parrafo}</p>)}</div> : <p className="mx-auto max-w-[620px] text-sm leading-7 text-[#6b6257]">Esta joyería está preparando su historia. Vuelve pronto para conocerla.</p>}
+          {catalogo?.historia_imagen_url ? <div className="mt-12 flex justify-center sm:mt-14"><img src={catalogo.historia_imagen_url} alt={`Imagen de ${nombre}`} width={640} height={420} loading="lazy" className="h-auto max-h-[420px] max-w-full rounded-sm object-contain" /></div> : null}
         </article>
       </section>
     </main>
