@@ -11,3 +11,35 @@ COMMENT ON COLUMN public.catalogo_configuracion.auri_comercial_activo IS
 
 COMMENT ON COLUMN public.catalogo_configuracion.auri_bienvenida IS
   'Mensaje de bienvenida personalizado para el asistente comercial AURI de esta joyería.';
+
+-- Expone únicamente la configuración comercial mínima de un catálogo visible
+-- y con AURI activado. No expone datos internos ni acepta participante_id.
+CREATE OR REPLACE FUNCTION public.obtener_configuracion_auri_comercial_publica(_slug text)
+RETURNS TABLE (
+  nombre_publico text,
+  mensaje_bienvenida text,
+  whatsapp text
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT
+    c.nombre_publico,
+    COALESCE(
+      NULLIF(btrim(left(c.auri_bienvenida, 500)), ''),
+      '¡Hola! Soy AURI, la asistente virtual de esta joyería. Puedo ayudarte a conocer nuestras joyas, precios y disponibilidad.'
+    ),
+    c.whatsapp
+  FROM public.catalogo_configuracion c
+  WHERE lower(btrim(c.slug)) = lower(btrim(_slug))
+    AND c.visible = true
+    AND c.auri_comercial_activo = true
+  LIMIT 1;
+$$;
+
+REVOKE ALL ON FUNCTION public.obtener_configuracion_auri_comercial_publica(text) FROM public;
+GRANT EXECUTE ON FUNCTION public.obtener_configuracion_auri_comercial_publica(text) TO anon, authenticated;
+
+NOTIFY pgrst, 'reload schema';
