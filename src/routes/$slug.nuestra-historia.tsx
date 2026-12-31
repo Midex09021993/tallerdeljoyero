@@ -37,7 +37,7 @@ function NuestraHistoriaCatalogoPage() {
   const { slug } = Route.useParams();
   const catalogo = Route.useLoaderData();
   const nombre = catalogo?.nombre_publico?.trim() || slug;
-  const parrafos = (catalogo?.historia_contenido ?? "").split(/\\n\\s*\\n/).map(parrafo => parrafo.trim()).filter(Boolean);
+  const parrafos = (catalogo?.historia_contenido ?? "").split(/\n\s*\n/).map(parrafo => parrafo.trim()).filter(Boolean);
   const tituloHistoria = catalogo?.historia_titulo?.trim() || "Nuestra historia";
 
   return (
