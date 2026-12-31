@@ -48,7 +48,7 @@ function NuestraHistoriaCatalogoPage() {
         <div className="mx-auto flex min-h-[76px] max-w-[1100px] items-center justify-between gap-4 px-5 sm:px-8">
           <Link to="/$slug" params={{ slug }} className="flex min-w-0 items-center gap-3 no-underline">
             {catalogo?.logo_url ? <CatalogoStorageImage src={catalogo.logo_url} alt={nombre} width={120} height={100} fit="contain" className="h-10 w-11 object-contain" /> : null}
-            <p className="min-w-0 max-w-full truncate text-[clamp(15px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 400, letterSpacing: "0", textTransform: "none" }} aria-label={nombre}>{nombre.toLocaleLowerCase("es-PE").replace(/(^|[\\s&-])(\\p{L})/gu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}</p>
+            <p className="min-w-0 max-w-full truncate text-[clamp(15px,1.35vw,25px)] font-normal leading-[1.1] tracking-[.018em] text-[#29251f]" style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontWeight: 400, letterSpacing: "0", textTransform: "none" }} aria-label={nombre}>{nombre.toLocaleLowerCase("es-PE").replace(/(^|[\s&-])([a-záéíóúüñ])/giu, (_match, boundary, letter) => boundary + letter.toLocaleUpperCase("es-PE"))}</p>
           </Link>
           <Link to="/$slug" params={{ slug }} className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-[#806438] no-underline sm:text-sm">
             <ArrowLeft className="size-4" /> Volver al catálogo
