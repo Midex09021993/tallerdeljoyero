@@ -42,7 +42,7 @@ export const Route = createFileRoute("/robots.txt")({
       "",
       `Sitemap: https://${domain.canonicalHost}/sitemap.xml`,
       "",
-    ].join("\\n") : platformRobots;
+    ].join("\n") : platformRobots;
     return new Response(catalogRobots, {
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" },
     });
