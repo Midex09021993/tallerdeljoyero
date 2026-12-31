@@ -6,9 +6,30 @@
 
 ## 1. Objetivo
 
-AURUM ASSISTANT permitirá que cada joyería atienda consultas de clientes por su propio número de WhatsApp Business. Las respuestas se basarán en el catálogo y la información comercial que esa joyería haya cargado en AURUM LAB.
+AURUM ASSISTANT permitirá que cada joyería atienda consultas de clientes por su propio número de WhatsApp Business. Las respuestas se basarán en el catálogo y la información comercial que esa joyería haya cargado en AURUM LAB. AURUM CONECT se conserva como integración CAD/3D existente y se incorpora al recorrido comercial cuando el cliente necesite conocer o visualizar una pieza.
 
 El sistema será multi-tenant: una conversación, número, producto, regla comercial o documento de conocimiento siempre estará asociado a un único `participante_id`. Nunca se mezclará información entre joyerías.
+
+## 1.1 Papel de AURUM CONECT (integración existente)
+
+AURUM CONECT se reutiliza como el puente de diseño CAD que ya existe entre Rhino 7/8, AURUM LAB y AURUM RENDER. No se reemplaza ni se duplica.
+
+Capacidades confirmadas en el código actual:
+- Complemento nativo para Rhino 7 y Rhino 8.
+- Selección y copia de geometría desde Rhino a un archivo temporal `.3dm`.
+- Canal local efímero en loopback (`127.0.0.1`), con token aleatorio, caducidad de 3 minutos y transferencia de un solo uso.
+- Apertura de AURUM RENDER en WebView2 y recepción del diseño desde el flujo autenticado.
+- No almacena credenciales de AURUM LAB dentro de Rhino.
+
+**Cómo encaja con AURUM ASSISTANT:** AURUM CONECT no es un gateway de WhatsApp ni un servidor de webhooks. Su función es aportar el flujo CAD/3D. AURUM ASSISTANT podrá explicar cómo usar AURUM CONECT, orientar al cliente a abrir el visor o catálogo y, en una fase posterior, enlazar una pieza ya publicada en el catálogo con el modelo 3D que la joyería haya decidido compartir. No debe recibir geometría CAD, archivos locales ni tokens de transferencia como contexto de conversación.
+
+**Separación de responsabilidades:**
+- AURUM CONECT: Rhino → transferencia local segura → AURUM RENDER.
+- AURUM CATÁLOGO: publicación de productos y modelos compartibles.
+- AURUM ASSISTANT: atención y respuestas comerciales por canal autorizado.
+- WhatsApp Cloud API: transporte oficial de mensajes y webhooks.
+
+No se modifica el complemento de Rhino ni el motor protegido de AURUM RENDER como parte de esta arquitectura.
 
 ## 2. Arquitectura lógica
 
