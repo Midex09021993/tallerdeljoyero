@@ -505,7 +505,7 @@ async function sendMessage(event?: FormEvent<HTMLFormElement>, messageOverride?:
         return;
       }
       if (comercial) {
-        const normalizarFaq = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("es").replace(/[^a-z0-9]+/g, " ").trim();
+        const normalizarFaq = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").replace(/[^a-z0-9]+/g, " ").trim();
         const consultaFaq = normalizarFaq(question);
         const respuestaFaq = respuestasFrecuentes.find((item) => {
           const preguntaFaq = normalizarFaq(item.pregunta);
@@ -527,6 +527,12 @@ async function sendMessage(event?: FormEvent<HTMLFormElement>, messageOverride?:
           speak(textoParaVoz(catalogReply));
           return;
         }
+      }
+      if (comercial) {
+        const reply = "No tengo esa información confirmada en los datos publicados por esta joyería. Para evitar darte un dato incorrecto, te recomiendo consultarlo directamente con su equipo mediante el WhatsApp o los datos de contacto que aparecen en este catálogo.";
+        setMessages((current) => [...current, { role: "model", text: reply }]);
+        speak(textoParaVoz(reply));
+        return;
       }
       const mensajeGemini = contextoRhino
         ? "[CONSULTA TÉCNICA DE RHINOCEROS]\n" + contextoRhino + "\n\nPregunta del alumno: " + question
