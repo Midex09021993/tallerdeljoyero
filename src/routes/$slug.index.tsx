@@ -9,6 +9,7 @@ import { CatalogoMapLibre } from "@/components/catalogo/CatalogoMapLibre";
 import { CatalogoStorageImage } from "@/components/catalogo/CatalogoStorageImage";
 import { CatalogoColeccionesPublicas } from "@/components/catalogo/CatalogoColeccionesPublicas";
 import { CatalogoPoweredBy } from "@/components/catalogo/CatalogoPoweredBy";
+import { AuriComercialBoton } from "@/components/auri/AuriComercialBoton";
 import { usePressAndHold } from "@/hooks/usePressAndHold";
 import { nombreCategoriaPublica, normalizarSlugCategoria, separarCategoriaProducto } from "@/lib/catalogo-categoria-slug";
 import { resolverCatalogoPlantilla } from "@/lib/catalogo-plantillas";
@@ -2023,6 +2024,7 @@ function CatalogoPublicoPage() {
         </div>
       </footer>
       ) : null}
+      <AuriComercialBoton slug={config.slug} />
     </main>
   );
 }
@@ -2257,6 +2259,7 @@ function CatalogoSignature({
         </section>
       </div> : null}
       {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp" className="fixed bottom-5 right-5 z-50 grid size-14 place-items-center rounded-full bg-[#a8874e] text-white shadow-[0_8px_28px_rgba(53,40,20,.28)] transition hover:scale-105 hover:bg-[#8f713f]"><MessageCircle className="size-6" /></a> : null}
+      <AuriComercialBoton slug={config.slug} />
     </main>
   );
 }
