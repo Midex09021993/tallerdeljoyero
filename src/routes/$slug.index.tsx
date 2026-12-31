@@ -1375,7 +1375,7 @@ function CatalogoPublicoPage() {
             <button type="button" onClick={() => setCarritoAbierto(true)} className="group relative inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-full border border-transparent bg-transparent p-0 text-[11px] font-medium tracking-[.015em] text-[#292724] transition-all duration-300 hover:border-[#b89a62]/35 hover:bg-[#b89a62]/[0.05] sm:h-11 sm:w-auto sm:px-3.5" aria-label={"Carrito de compras, " + cantidadCarrito + " artículos"}><ShoppingBag className="size-[19px] stroke-[1.3] text-[#292724] transition-colors group-hover:text-[#927849]" /><span className="hidden sm:inline">Carrito</span>{cantidadCarrito > 0 ? <span className="absolute -right-0.5 -top-0.5 grid min-w-[17px] place-items-center rounded-full border border-[#fbfaf7] bg-[#263746] px-1 py-0.5 text-[9px] font-semibold leading-none text-white">{cantidadCarrito}</span> : null}</button>
           </div>
           {menuMovilAbierto ? <nav className="absolute inset-x-0 top-full z-[110] border-b border-[#1f1b1815] bg-white px-4 pb-3 shadow-[0_14px_28px_rgba(0,0,0,.14)] sm:hidden" aria-label="Menú principal">
-            <a onClick={() => setMenuMovilAbierto(false)} href="#signature-historia" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Nuestra historia</a>
+            <a onClick={() => setMenuMovilAbierto(false)} href={`/${slug}/nuestra-historia`} className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Nuestra historia</a>
             <a onClick={() => setMenuMovilAbierto(false)} href="#coleccion" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Colección</a>
             {enlacesCarruselPublicos.length ? <a onClick={() => setMenuMovilAbierto(false)} href="#enlaces-carrusel" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Inspiración</a> : null}
             <a onClick={() => setMenuMovilAbierto(false)} href="#preguntas-frecuentes" className="block border-b border-[#1f1b1810] px-2 py-3 text-sm text-[#30271e]">Preguntas frecuentes</a>
@@ -2099,18 +2099,6 @@ function CatalogoSignature({
       <div className="border-b border-[#e8dfd3] bg-[#29251f] px-4 py-2 text-center text-[9px] font-semibold uppercase tracking-[.16em] text-[#f5ead8] sm:text-[10px]">
         Atención personalizada · Piezas para momentos extraordinarios
       </div>
-      <section id="signature-historia" className="relative isolate scroll-mt-4 overflow-hidden bg-[#f4f1e9] px-6 py-16 sm:px-10 sm:py-24">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: "radial-gradient(circle at 8% 12%, rgba(168,135,78,.18) 0 1px, transparent 2px), radial-gradient(circle at 92% 88%, rgba(168,135,78,.16) 0 1px, transparent 2px)", backgroundSize: "34px 34px" }} />
-        <div className="relative mx-auto max-w-[850px] border-y border-[#a8874e]/25 px-2 py-10 text-center sm:px-12 sm:py-14">
-          <p className="aurum-story-script mb-7 text-6xl leading-none text-[#211d19] sm:mb-9 sm:text-7xl md:text-8xl">Nuestra historia</p>
-          <div className="aurum-story-copy mx-auto max-w-[680px] space-y-6 text-[10px] leading-[2.05] text-[#393630] sm:text-[11px] sm:leading-[2.15] md:text-xs">
-            <p>Todo gran viaje comienza con un pequeño paso, y el nuestro nace en Piura, entre piedras naturales, hilos, detalles y muchas ganas de crear.</p>
-            <p>Cada pieza está hecha con cariño y representa una parte de un sueño familiar: el de dos hermanas que decidieron emprender juntas y que hoy quieren compartir este pequeño gran proyecto contigo.</p>
-            <p>Gracias por acompañarnos en este viaje y ayudarnos a crecer, una joyita a la vez.</p>
-          </div>
-        </div>
-      </section>
-
       <section id="signature-inicio" className="relative grid min-h-[560px] grid-cols-1 items-stretch pt-[76px] lg:min-h-[min(720px,68vw)] lg:grid-cols-2 lg:pt-0" style={{ backgroundColor: colorTitulos }}>
               <header className="absolute inset-x-0 top-0 z-40 border-b border-white/15 bg-[#17130f]/25 text-white backdrop-blur-[2px]">
         <div className="mx-auto flex min-h-[76px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-7 lg:min-h-[88px] lg:px-10">
