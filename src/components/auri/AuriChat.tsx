@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Bot, Mic, MicOff, Send, Volume2, VolumeX, Sparkles, Headphones, MessageCircle, PackageSearch, Gem, Activity, BookOpen } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { supabase, supabasePublic } from "@/integrations/supabase/client";\nimport { debeConsultarCatalogoAuri, extraerSlugCatalogoAuri, responderConsultaCatalogoAuri, type FilaCatalogoPublicoAuri } from "@/lib/auri/auri-catalogo";
+import { supabase, supabasePublic } from "@/integrations/supabase/client";
+import { debeConsultarCatalogoAuri, extraerSlugCatalogoAuri, responderConsultaCatalogoAuri, type FilaCatalogoPublicoAuri } from "@/lib/auri/auri-catalogo";
 import { auriInterno } from "@/lib/auri/auri-interno.functions";
 import { auriDirecto } from "@/lib/auri/auri-directo.functions";
 import { auriTts } from "@/lib/auri/auri-tts.functions";
