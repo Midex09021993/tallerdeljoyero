@@ -10,6 +10,7 @@ type Row = {
   slug: string;
   nombre_publico: string;
   descripcion_publica: string | null;
+  logo_url: string | null;
   whatsapp: string | null;
   producto_id: string | null;
   producto_slug: string | null;
