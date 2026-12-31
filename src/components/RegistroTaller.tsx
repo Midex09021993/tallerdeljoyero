@@ -139,10 +139,10 @@ export function RegistroTaller({ className = "", label = "Crear mi taller", plan
                   </label>
 
                   <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                    Nombre del taller
+                    Nombre de joyería o taller
                     <span className="relative mt-2 block">
                       <Building2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                      <input required maxLength={160} placeholder="Ej. Taller Lucas" value={form.taller} onChange={(e) => setForm((v) => ({ ...v, taller: e.target.value }))} className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm text-[#17232d] outline-none transition placeholder:text-slate-400 focus:border-[#c59a18] focus:ring-2 focus:ring-[#f8c928]/25" />
+                      <input required maxLength={160} placeholder="Ej. Joyería Lucas" value={form.taller} onChange={(e) => setForm((v) => ({ ...v, taller: e.target.value }))} className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-3 text-sm text-[#17232d] outline-none transition placeholder:text-slate-400 focus:border-[#c59a18] focus:ring-2 focus:ring-[#f8c928]/25" />
                     </span>
                   </label>
 
