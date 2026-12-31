@@ -230,11 +230,11 @@ function getPublicPageConfig(pathname = ""): PublicPageConfig {
   };
 }
 
-export function AuriChat({ onContact, modo = "publico", rutaActual = "", contextoCurso = "" }: { onContact: () => void; modo?: "publico" | "interno"; rutaActual?: string; contextoCurso?: string }) {
+export function AuriChat({ onContact, modo = "publico", rutaActual = "", contextoCurso = "", bienvenidaPersonalizada = "" }: { onContact: () => void; modo?: "publico" | "interno" | "comercial"; rutaActual?: string; contextoCurso?: string; bienvenidaPersonalizada?: string }) {
   const interno = modo === "interno";
   const tutorCurso = Boolean(contextoCurso.trim());
   const publicPage = !interno ? getPublicPageConfig(rutaActual) : null;
-  const bienvenida = tutorCurso ? "¡Hola! Soy AURI Tutor. Estoy aquí para acompañarte en este apartado del curso. Puedo aclarar conceptos, relacionarlos con la práctica de joyería y ayudarte a consultar comandos de Rhino con apoyo de la biblioteca FADILAB." : publicPage?.welcome ?? WELCOME.text;
+  const bienvenida = bienvenidaPersonalizada.trim() || (tutorCurso ? "¡Hola! Soy AURI Tutor. Estoy aquí para acompañarte en este apartado del curso. Puedo aclarar conceptos, relacionarlos con la práctica de joyería y ayudarte a consultar comandos de Rhino con apoyo de la biblioteca FADILAB." : publicPage?.welcome ?? WELCOME.text);
   const accionesTutor = [
     { label: "Explícame este tema", prompt: "Explícame este apartado con palabras sencillas y un ejemplo aplicado a joyería.", icon: MessageCircle },
     { label: "Guíame paso a paso", prompt: "Guíame paso a paso para comprender y aplicar este contenido.", icon: Activity },
