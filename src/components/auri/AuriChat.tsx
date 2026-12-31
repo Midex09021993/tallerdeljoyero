@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Bot, Mic, MicOff, Send, Volume2, VolumeX, Sparkles, Headphones, MessageCircle, PackageSearch, Gem, Activity, BookOpen } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, supabasePublic } from "@/integrations/supabase/client";\nimport { debeConsultarCatalogoAuri, extraerSlugCatalogoAuri, responderConsultaCatalogoAuri, type FilaCatalogoPublicoAuri } from "@/lib/auri/auri-catalogo";
 import { auriInterno } from "@/lib/auri/auri-interno.functions";
 import { auriDirecto } from "@/lib/auri/auri-directo.functions";
 import { auriTts } from "@/lib/auri/auri-tts.functions";
@@ -494,6 +494,17 @@ async function sendMessage(event?: FormEvent<HTMLFormElement>, messageOverride?:
         setMessages((current) => [...current, { role: "model", text: r.reply, ...(r.motor ? { source: { motor: r.motor, herramientas: r.herramientas ?? [], consultadoEn: r.consultadoEn ?? new Date().toISOString() } } : {}) }]);
         speak(textoParaVoz(r.reply));
         return;
+      }
+      const slugCatalogo = !tutorCurso ? extraerSlugCatalogoAuri(rutaActual) : null;
+      if (slugCatalogo && debeConsultarCatalogoAuri(question)) {
+        const { data: catalogData, error: catalogError } = await supabasePublic.rpc("obtener_catalogo_publico", { _slug: slugCatalogo });
+        if (catalogError) throw new Error("No pude consultar la información pública de este catálogo. Inténtalo nuevamente.");
+        const catalogReply = responderConsultaCatalogoAuri((catalogData ?? []) as FilaCatalogoPublicoAuri[], question);
+        if (catalogReply) {
+          setMessages((current) => [...current, { role: "model", text: catalogReply }]);
+          speak(textoParaVoz(catalogReply));
+          return;
+        }
       }
       const mensajeGemini = contextoRhino
         ? "[CONSULTA TÉCNICA DE RHINOCEROS]\n" + contextoRhino + "\n\nPregunta del alumno: " + question
