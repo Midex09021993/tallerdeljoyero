@@ -53,7 +53,12 @@ function precioCatalogo(product: FilaCatalogoPublicoAuri): string | null {
   }
 }
 
-export function debeConsultarCatalogoAuri(question: string): boolean {\n  const q = normalizarTextoCatalogo(question);\n  return /joya|joyas|producto|productos|catalogo|precio|cuanto cuesta|cuanto vale|costo|disponible|disponibilidad|stock|talla|medida|peso|metal|oro|plata|platino|piedra|acabado|whatsapp|contactar|asesor|coleccion/.test(q);\n}\n\nexport function responderConsultaCatalogoAuri(rows: readonly FilaCatalogoPublicoAuri[], question: string): string | null {
+export function debeConsultarCatalogoAuri(question: string): boolean {
+  const q = normalizarTextoCatalogo(question);
+  return /joya|joyas|producto|productos|catalogo|precio|cuanto cuesta|cuanto vale|costo|disponible|disponibilidad|stock|talla|medida|peso|metal|oro|plata|platino|piedra|acabado|whatsapp|contactar|asesor|coleccion/.test(q);
+}
+
+export function responderConsultaCatalogoAuri(rows: readonly FilaCatalogoPublicoAuri[], question: string): string | null {
   if (!rows.length) return "Este catálogo todavía no tiene productos públicos disponibles. Si deseas, puedo ayudarte a contactar directamente con la joyería.";
   const q = normalizarTextoCatalogo(question);
   const uniqueProducts = [...new Map(rows.filter((row) => row.producto_id && row.nombre).map((row) => [row.producto_id, row])).values()];
