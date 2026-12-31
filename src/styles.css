@@ -211,7 +211,6 @@
 /* Tipografía editorial compartida por todos los catálogos públicos. */
 .catalogo-tipografia-premium {
   --font-display-family: "Cormorant Garamond", Georgia, serif;
-  font-family: "Cormorant Garamond", Georgia, serif;
 }
 .catalogo-tipografia-premium :is(h1, h2, h3, p[data-catalogo-heading], [data-catalogo-heading], .font-display) {
   font-family: "Cormorant Garamond", Georgia, serif;
