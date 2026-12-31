@@ -260,7 +260,7 @@ export function CatalogoProductoPublicoPage() {
         <div className="self-start [@media(min-width:1024px)_and_(max-height:850px)]:-mt-1">
           <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#8a6b36]">{item.codigo} · {item.categoria}</p>
           <h1 className="mt-1 font-display text-4xl tracking-tight">{item.nombre}</h1>
-          <p className="mt-3 text-sm leading-6 text-[#625b54] [@media(min-width:1024px)_and_(max-height:850px)]:mt-2 [@media(min-width:1024px)_and_(max-height:850px)]:leading-5">{item.descripcion_producto || "Consulta al taller para conocer los detalles de esta pieza."}</p>
+          <p className="mt-3 text-justify text-sm leading-6 text-[#625b54] [@media(min-width:1024px)_and_(max-height:850px)]:mt-2 [@media(min-width:1024px)_and_(max-height:850px)]:leading-5">{item.descripcion_producto || "Consulta al taller para conocer los detalles de esta pieza."}</p>
           <div className="mt-3 flex items-end gap-3 [@media(min-width:1024px)_and_(max-height:850px)]:mt-2"><p className="text-2xl font-semibold tracking-tight">{precio}</p><span className="mb-1 text-[9px] font-bold uppercase tracking-[.18em] text-[#8a6b36]">Pieza de colección</span></div>
 
           {item.mostrar_ficha_tecnica ? (
