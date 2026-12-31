@@ -1210,8 +1210,13 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
           const target = event.target as HTMLElement;
           if (target.closest('input[type="file"]') || target.closest("label")?.querySelector('input[type="file"]')) capturarScrollFormulario();
         }} className="min-h-0 flex-1 overflow-y-auto overscroll-none [scrollbar-gutter:stable] grid content-start gap-5 bg-background p-4 sm:grid-cols-2 sm:gap-6 sm:p-7">
-          <section className="grid gap-4 rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:col-span-2 sm:p-5">
-            <div><p className="text-sm font-semibold">Imágenes de portada</p><p className="mt-1 text-xs font-normal text-muted-foreground">Sube hasta 10 fotografías. Se alternarán automáticamente en la portada pública.</p></div>
+          <details className="group rounded-2xl border border-border bg-gradient-to-br from-card to-surface-muted p-0 sm:col-span-2">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+              <span><span className="block text-sm font-semibold">Imágenes de portada</span><span className="mt-1 block text-xs font-normal text-muted-foreground">Sube hasta 10 fotografías. Se alternarán automáticamente en la portada pública.</span></span>
+              <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface-muted text-gold-deep transition-all group-open:rotate-180 group-open:border-gold group-open:bg-accent" aria-hidden="true">⌄</span>
+            </summary>
+            <div className="grid gap-4 border-t border-border bg-gradient-to-br from-card to-surface-muted p-4 sm:p-5">
+ssName="mt-1 text-xs font-normal text-muted-foreground">Sube hasta 10 fotografías. Se alternarán automáticamente en la portada pública.</p></div>
             <label onPointerDownCapture={capturarScrollFormulario} className="relative inline-flex w-fit cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-border px-3 py-2.5 text-xs font-semibold transition duration-200 hover:border-gold/60 hover:bg-card active:scale-[.98]">
               <ImageIcon className="size-4" /> {subiendoImagenes ? "Subiendo imágenes…" : "Añadir imágenes"}
               <input type="file" accept="image/*" multiple disabled={subiendoImagenes || archivosPortadaPendientes.length > 0 || imagenesPortada.length >= 10} onFocus={capturarScrollFormulario} onClick={capturarScrollFormulario} onChange={subirImagenesPortada} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
@@ -1247,7 +1252,8 @@ function CatalogoConfiguracionDialog({ open, participanteId, initial, onClose, o
                 {[2,3,4,5,6,8,10,12,15,20,30].map(seconds => <option key={seconds} value={seconds}>{seconds} segundos</option>)}
               </select>
             </label>
-          </section>
+            </div>
+          </details>
           <label className="grid gap-1.5 text-xs font-semibold sm:col-span-2">Nombre público<input required value={nombre} onChange={e => { const nuevoNombre = e.target.value; setNombre(nuevoNombre); if (!slug.trim() || slug === normalizarSlugCatalogo(nombre)) setSlug(normalizarSlugCatalogo(nuevoNombre)); }} className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">URL pública<input value={slug} onChange={e => setSlug(normalizarSlugCatalogo(e.target.value))} placeholder="siberiana" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
           <label className="grid gap-1.5 text-xs font-semibold">WhatsApp<input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="51987654321" className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-normal text-foreground shadow-sm outline-none transition focus:border-gold focus:ring-4 focus:ring-gold/15" /></label>
