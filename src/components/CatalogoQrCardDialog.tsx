@@ -79,6 +79,157 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
     }
   }
 
+  async function descargarTarjetaPng() {
+    if (!qrDataUrl || !safeUrl) return;
+    const presets: Record<Format, { width: number; height: number }> = {
+      business: { width: 1063, height: 591 },
+      "10x15": { width: 1181, height: 1772 },
+      a5: { width: 1748, height: 2480 },
+      a4: { width: 2480, height: 3508 },
+    };
+    const { width, height } = presets[format];
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      setError("No se pudo preparar la imagen PNG. Inténtalo de nuevo.");
+      return;
+    }
+
+    const midnight = style === "midnight";
+    const background = midnight ? "#172b3a" : "#f7f3e9";
+    const foreground = midnight ? "#f5ead1" : "#26333b";
+    const gold = midnight ? "#d7bd83" : "#a88b4e";
+    const subtitle = midnight ? "#e8e0d2" : "#687078";
+    const compact = format === "business";
+    const scale = width / 1000;
+    const center = width / 2;
+
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, width, height);
+    const glow = ctx.createRadialGradient(center, height * 0.42, 0, center, height * 0.42, width * 0.8);
+    glow.addColorStop(0, midnight ? "#20394b" : "#fffdf7");
+    glow.addColorStop(1, background);
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    const qrImage = new Image();
+    qrImage.src = qrDataUrl;
+    await new Promise<void>((resolve, reject) => {
+      qrImage.onload = () => resolve();
+      qrImage.onerror = () => reject(new Error("QR image load failed"));
+    });
+
+    if (logoUrl) {
+      try {
+        const logo = new Image();
+        logo.crossOrigin = "anonymous";
+        logo.src = logoUrl;
+        await new Promise<void>((resolve, reject) => {
+          logo.onload = () => resolve();
+          logo.onerror = () => reject(new Error("Logo load failed"));
+        });
+        const maxW = width * (compact ? 0.23 : 0.42);
+        const maxH = height * (compact ? 0.10 : 0.105);
+        const ratio = Math.min(maxW / logo.naturalWidth, maxH / logo.naturalHeight);
+        const logoW = logo.naturalWidth * ratio;
+        const logoH = logo.naturalHeight * ratio;
+        ctx.drawImage(logo, center - logoW / 2, height * (compact ? 0.10 : 0.105), logoW, logoH);
+      } catch {
+        // El diseño se exporta igualmente si el servidor del logotipo bloquea CORS.
+      }
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = gold;
+    ctx.font = `600 ${compact ? 44 : Math.round(width * 0.026)}px Georgia, serif`;
+    const brandY = compact ? height * 0.31 : height * 0.235;
+    const maxTextWidth = width * 0.86;
+    const words = displayName.split(/\\s+/);
+    const lines: string[] = [];
+    let line = "";
+    for (const word of words) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (ctx.measureText(candidate).width > maxTextWidth && line) {
+        lines.push(line);
+        line = word;
+      } else line = candidate;
+    }
+    if (line) lines.push(line);
+    const brandFontSize = compact ? 44 : Math.round(width * 0.026);
+    ctx.font = `600 ${brandFontSize}px Georgia, serif`;
+    lines.forEach((item, index) => ctx.fillText(item, center, brandY + index * brandFontSize * 1.18, maxTextWidth));
+
+    ctx.fillStyle = subtitle;
+    ctx.font = `${Math.max(13, Math.round(width * 0.009))}px Arial, sans-serif`;
+    ctx.fillText("CATÁLOGO DIGITAL", center, brandY + lines.length * brandFontSize * 1.2 + height * 0.018);
+
+    const messageText = message.trim() || "Descubre nuestra colección";
+    const messageSize = compact ? 39 : Math.round(width * 0.023);
+    ctx.fillStyle = foreground;
+    ctx.font = `${messageSize}px Georgia, serif`;
+    const messageWords = messageText.split(/\\s+/);
+    const messageLines: string[] = [];
+    let messageLine = "";
+    for (const word of messageWords) {
+      const candidate = messageLine ? `${messageLine} ${word}` : word;
+      if (ctx.measureText(candidate).width > width * 0.78 && messageLine) {
+        messageLines.push(messageLine);
+        messageLine = word;
+      } else messageLine = candidate;
+    }
+    if (messageLine) messageLines.push(messageLine);
+    const messageY = compact ? height * 0.34 : height * 0.365;
+    messageLines.forEach((item, index) => ctx.fillText(item, center, messageY + index * messageSize * 1.2));
+
+    const qrSize = compact ? height * 0.43 : Math.min(width * 0.55, height * 0.31);
+    const qrY = compact ? height * 0.39 : height * 0.455;
+    const qrPad = qrSize * 0.075;
+    ctx.fillStyle = "#ffffff";
+    const radius = qrSize * 0.055;
+    const qrX = center - qrSize / 2;
+    ctx.beginPath();
+    ctx.roundRect(qrX, qrY, qrSize, qrSize, radius);
+    ctx.fill();
+    ctx.drawImage(qrImage, qrX + qrPad, qrY + qrPad, qrSize - qrPad * 2, qrSize - qrPad * 2);
+
+    ctx.fillStyle = gold;
+    ctx.font = `bold ${Math.max(13, Math.round(width * 0.009))}px Arial, sans-serif`;
+    ctx.fillText("ESCANEA Y DESCUBRE", center, qrY + qrSize + height * 0.035);
+
+    if (!compact) {
+      const footerY = height * 0.84;
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = Math.max(1, width * 0.0008);
+      ctx.beginPath();
+      ctx.moveTo(width * 0.18, footerY);
+      ctx.lineTo(width * 0.82, footerY);
+      ctx.stroke();
+      ctx.fillStyle = subtitle;
+      ctx.font = `${Math.max(13, Math.round(width * 0.008))}px Arial, sans-serif`;
+      ctx.fillText("JOYAS · DISEÑO · MOMENTOS ESPECIALES", center, footerY + height * 0.028);
+      ctx.font = `${Math.max(11, Math.round(width * 0.0065))}px Arial, sans-serif`;
+      ctx.fillText(safeUrl, center, footerY + height * 0.052, width * 0.82);
+    }
+
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        setError("No se pudo generar el archivo PNG.");
+        return;
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = `tarjeta-qr-catalogo-${format}.png`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+    }, "image/png");
+  }
+
   function imprimirTarjeta() {
     if (!qrDataUrl || !safeUrl) return;
     const midnight = style === "midnight";
@@ -155,7 +306,7 @@ export function CatalogoQrCardDialog({ open, onOpenChange, publicUrl, businessNa
               <button type="button" disabled={!qrDataUrl} onClick={imprimirTarjeta} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-semibold text-gold-foreground disabled:opacity-50"><Printer className="size-4"/> Imprimir / Guardar PDF</button>
               <button type="button" disabled={!qrSvg} onClick={() => descargar(qrSvg, "qr-catalogo.svg", "image/svg+xml")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-xs font-semibold disabled:opacity-50"><Download className="size-4"/> Descargar QR SVG</button>
             </div>
-            <button type="button" disabled={!qrDataUrl} onClick={() => { const anchor = document.createElement("a"); anchor.href = qrDataUrl; anchor.download = "qr-catalogo.png"; document.body.appendChild(anchor); anchor.click(); anchor.remove(); }} className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground disabled:opacity-50"><Download className="size-3.5"/> Descargar QR PNG</button>
+            <button type="button" disabled={!qrDataUrl || !safeUrl} onClick={() => void descargarTarjetaPng()} className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground disabled:opacity-50"><Download className="size-3.5"/> Descargar tarjeta PNG</button>
           </div>
           <div className="flex flex-col items-center gap-2">
             <p className="text-xs font-semibold text-muted-foreground">Vista previa · {dimensions.label}</p>
