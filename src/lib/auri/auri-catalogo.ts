@@ -61,7 +61,20 @@ export function debeConsultarCatalogoAuri(question: string): boolean {
 export function responderConsultaCatalogoAuri(rows: readonly FilaCatalogoPublicoAuri[], question: string): string | null {
   if (!rows.length) return "Este catálogo todavía no tiene productos públicos disponibles. Si deseas, puedo ayudarte a contactar directamente con la joyería.";
   const q = normalizarTextoCatalogo(question);
-  const uniqueProducts = [...new Map(rows.filter((row) => row.producto_id && row.nombre).map((row) => [row.producto_id, row])).values()];
+  const uniqueProducts = [...new Map(
+    rows
+      .filter((row) => row.nombre?.trim())
+      .map((row) => {
+        const nombre = row.nombre!.trim();
+        const codigo = row.codigo?.trim();
+        const nombreSinCodigo = codigo
+          ? nombre.replace(new RegExp("^" + codigo.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\  const uniqueProducts = [...new Map(rows.filter((row) => row.producto_id && row.nombre).map((row) => [row.producto_id, row])).values()];") + "\\s*[-–—:]\\s*", "i"), "").trim()
+          : nombre;
+        const clave = row.producto_id?.trim() || normalizarTextoCatalogo(nombreSinCodigo + " " + (row.categoria || ""));
+        return [clave, { ...row, nombre: nombreSinCodigo || nombre }] as const;
+      })
+      .filter(([clave]) => Boolean(clave)),
+  ).values()];
   const asksContact = /whatsapp|contact(ar|o)|hablar con|comunicarme|asesor|vendedor/.test(q);
   const whatsapp = rows.find((row) => row.whatsapp?.trim())?.whatsapp?.trim();
   if (asksContact) {
