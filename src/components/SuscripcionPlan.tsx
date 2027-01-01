@@ -242,7 +242,7 @@ export function SuscripcionPlan() {
     : null;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#d6b56d] bg-[#fffdf8] px-4 py-4 text-[#25231f] shadow-card sm:px-5" aria-label="Suscripción y pagos">
+    <section className="w-full min-w-0 overflow-hidden rounded-2xl border border-[#d6b56d] bg-[#fffdf8] px-3 py-3 text-[#25231f] shadow-card sm:px-4 sm:py-4 lg:px-5" aria-label="Suscripción y pagos">
       <PaymentTestModeBanner />
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
@@ -304,7 +304,7 @@ export function SuscripcionPlan() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-start gap-x-3 gap-y-3">
-        <div className="flex w-fit flex-col gap-2">
+        <div className="flex min-w-0 w-fit max-w-full flex-col gap-2">
           <p className="text-[11px] font-bold uppercase tracking-wide text-[#77736b]">Periodo de pago</p>
           <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
             {(["mensual", "anual"] as const).map((op) => (
@@ -316,9 +316,9 @@ export function SuscripcionPlan() {
           </div>
         </div>
         {!gestionable && (
-          <div className="flex w-full flex-col gap-2 sm:w-auto">
+          <div className="flex min-w-0 w-full flex-col gap-2 lg:w-auto">
             <p className="text-[11px] font-bold uppercase tracking-wide text-[#77736b]">Forma de pago</p>
-            <div className="flex w-fit flex-wrap gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Forma de pago">
+            <div className="flex w-full max-w-full flex-wrap gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1 sm:w-fit" role="group" aria-label="Forma de pago">
             <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); setPlanObjetivoId(null); }}
               className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "paypal" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
               PayPal
@@ -372,8 +372,8 @@ export function SuscripcionPlan() {
           return factor >= 2 ? `${Number.isInteger(factor) ? factor : factor.toFixed(1)}× más` : `+${Math.round((factor - 1) * 100)} %`;
         };
         return siguientePlan ? (
-          <div className="mt-4 overflow-hidden rounded-[24px] border border-[#c5a45b] bg-white shadow-[0_16px_42px_rgba(23,35,45,0.10)]">
-            <div className="relative overflow-hidden border-b border-[#c5a45b]/50 bg-[#1d394a] p-4 text-white sm:p-6">
+          <div className="mt-4 min-w-0 overflow-hidden rounded-2xl border border-[#c5a45b] bg-white shadow-[0_12px_32px_rgba(23,35,45,0.10)] sm:rounded-[24px]">
+            <div className="relative min-w-0 overflow-hidden border-b border-[#c5a45b]/50 bg-[#1d394a] p-4 text-white sm:p-5 lg:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="inline-flex items-center gap-2 rounded-full border border-[#d9ad24]/60 bg-[#d9ad24] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.13em] text-[#30280f]">
@@ -387,7 +387,7 @@ export function SuscripcionPlan() {
                     <span className="rounded-full border border-[#e5c76e] bg-[#d9ad24] px-3 py-1.5 font-extrabold text-[#30280f]">{siguientePlan.nombre}</span>
                   </div>
                 </div>
-                <div className="min-w-[145px] rounded-xl border border-white/20 bg-white/10 p-3 text-left backdrop-blur-sm sm:text-right">
+                <div className="w-full min-w-0 rounded-xl border border-white/20 bg-white/10 p-3 text-left backdrop-blur-sm sm:w-auto sm:min-w-[145px] sm:text-right">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-white/65">Tu inversión</p>
                   {periodo === "anual" && (
                     <p className="mt-1 text-sm font-semibold tabular-nums text-white/55 line-through decoration-2">
@@ -402,7 +402,7 @@ export function SuscripcionPlan() {
                 </div>
               </div>
             </div>
-            <div className="p-4 sm:p-6">
+            <div className="min-w-0 p-3 sm:p-4 lg:p-6">
               {planesComparables.length > 1 && (
                 <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#e8e2d7] bg-[#fbfaf7] p-3">
                   <span className="mr-1 text-xs font-semibold text-[#66645e]">Comparar con:</span>
@@ -435,7 +435,7 @@ export function SuscripcionPlan() {
                 </div>
                 <span className="rounded-full border border-[#d8c58f] bg-[#fbf7ee] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#8a6a25]">Comparativa de beneficios</span>
               </div>
-              <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4">
+              <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-4 lg:grid-cols-2">
                 {[
                   { nombre: obtenerPlanComercial(planActualId)?.nombre ?? "Plan actual", valor: "actual" as const, destacado: false },
                   { nombre: siguientePlan.nombre, valor: "nuevo" as const, destacado: true },
