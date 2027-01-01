@@ -2340,6 +2340,7 @@ export type Database = {
         Row: {
           auri_bienvenida: string | null
           auri_comercial_activo: boolean
+          auri_respuestas_faq: NonNullable<Json>
           campana_barra: NonNullable<Json>
           color_categorias: string
           color_colecciones: string
@@ -2382,6 +2383,7 @@ export type Database = {
         Insert: {
           auri_bienvenida?: string | null
           auri_comercial_activo?: boolean
+          auri_respuestas_faq?: NonNullable<Json>
           campana_barra?: NonNullable<Json>
           color_categorias?: string
           color_colecciones?: string
@@ -2423,6 +2425,7 @@ export type Database = {
         Update: {
           auri_bienvenida?: string | null
           auri_comercial_activo?: boolean
+          auri_respuestas_faq?: NonNullable<Json>
           campana_barra?: NonNullable<Json>
           color_categorias?: string
           color_colecciones?: string
@@ -8008,7 +8011,6 @@ export type Database = {
         Returns: {
           mensaje_bienvenida: string
           nombre_publico: string
-          respuestas_faq: Json
           whatsapp: string
         }[]
       }
