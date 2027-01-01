@@ -48,7 +48,7 @@ function LibroReclamacionesPage() {
       setMensaje("Tu registro fue recibido. Guarda el código de constancia.");
       setForm({ nombre: "", documento: "", email: "", telefono: "", domicilio: "", servicio: "", detalle: "", pedido: "" });
     } catch {
-      setMensaje("No se pudo registrar tu solicitud. Inténtalo nuevamente o contáctanos en fabricaciondigital@hotmail.com.");
+      setMensaje("No se pudo registrar tu solicitud. Inténtalo nuevamente o contáctanos en noreply@tallerdeljoyero.com.");
     } finally {
       setEnviando(false);
     }
