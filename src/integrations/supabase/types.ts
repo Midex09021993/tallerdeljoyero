@@ -8008,6 +8008,7 @@ export type Database = {
         Returns: {
           mensaje_bienvenida: string
           nombre_publico: string
+          respuestas_faq: Json
           whatsapp: string
         }[]
       }
