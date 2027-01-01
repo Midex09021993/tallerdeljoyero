@@ -12,7 +12,8 @@
 --   - RLS habilitado y sin políticas para anon/authenticated: acceso solo backend.
 --   - La Edge Function deberá usar SUPABASE_SERVICE_ROLE_KEY en servidor,
 --     validar HMAC sobre el body original y resolver el tenant exclusivamente
---     por phone_number_id. Nunca confiar en participante_id enviado por Meta.
+--     por phone_number_id consultando aurum_whatsapp_numeros.
+--     Nunca confiar en participante_id enviado por Meta.
 --   - No habilitar respuestas salientes hasta definir almacenamiento seguro
 --     de credenciales por joyería y consentimiento de cada titular.
 
@@ -30,28 +31,6 @@ create table if not exists public.aurum_whatsapp_numeros (
     check (char_length(btrim(phone_number_id)) between 1 and 128),
   constraint aurum_whatsapp_numeros_phone_id_uq unique (phone_number_id),
   constraint aurum_whatsapp_numeros_participante_uq unique (participante_id),
-  constraint aurum_whatsapp_numeros_phone_participante_uq
-    unique (phone_number_id, participante_id)
-);
-
--- Compatibilidad si la tabla ya existía de una ejecución parcial anterior:
--- PostgreSQL exige UNIQUE sobre el conjunto exacto referenciado por la FK compuesta.
-do $aurum_fix$
-begin
-  if not exists (
-    select 1
-    from pg_constraint
-    where conrelid = 'public.aurum_whatsapp_numeros'::regclass
-      and conname = 'aurum_whatsapp_numeros_phone_participante_uq'
-      and contype = 'u'
-  ) then
-    alter table public.aurum_whatsapp_numeros
-      add constraint aurum_whatsapp_numeros_phone_participante_uq
-      unique (phone_number_id, participante_id);
-  end if;
-end;
-$aurum_fix$;
-
 comment on table public.aurum_whatsapp_numeros is
   'Asociación de un phone_number_id de WhatsApp Cloud API con una joyería AURUM LAB. Sin credenciales de Meta.';
 comment on column public.aurum_whatsapp_numeros.activo is
@@ -82,10 +61,9 @@ create table if not exists public.aurum_whatsapp_mensajes (
     check (char_length(tipo) between 1 and 40),
   constraint aurum_whatsapp_mensajes_texto_chk
     check (contenido_texto is null or char_length(contenido_texto) <= 4096),
-  constraint aurum_whatsapp_mensajes_phone_fk
-    foreign key (phone_number_id)
-    references public.aurum_whatsapp_numeros(phone_number_id)
-    on delete cascade
+  -- La asociación phone_number_id -> participante_id se valida en la Edge Function.
+  -- Se evita una FK entre tablas para que la instalación inicial no dependa
+  -- de restricciones compuestas ni del orden de creación de asociaciones.
 );
 
 comment on table public.aurum_whatsapp_mensajes is
