@@ -2145,6 +2145,87 @@ export type Database = {
         }
         Relationships: []
       }
+      aurum_whatsapp_mensajes: {
+        Row: {
+          contenido_texto: string | null
+          id: string
+          message_id: string
+          participante_id: string
+          phone_number_id: string
+          recibido_en: string
+          remitente: string
+          timestamp_meta: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          contenido_texto?: string | null
+          id?: string
+          message_id: string
+          participante_id: string
+          phone_number_id: string
+          recibido_en?: string
+          remitente: string
+          timestamp_meta?: string | null
+          tipo?: string
+        }
+        Update: {
+          contenido_texto?: string | null
+          id?: string
+          message_id?: string
+          participante_id?: string
+          phone_number_id?: string
+          recibido_en?: string
+          remitente?: string
+          timestamp_meta?: string | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_whatsapp_mensajes_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: false
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      aurum_whatsapp_numeros: {
+        Row: {
+          activo: boolean
+          created_at: string
+          id: string
+          participante_id: string
+          phone_number_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          created_at?: string
+          id?: string
+          participante_id: string
+          phone_number_id: string
+          updated_at?: string
+        }
+        Update: {
+          activo?: boolean
+          created_at?: string
+          id?: string
+          participante_id?: string
+          phone_number_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aurum_whatsapp_numeros_participante_id_fkey"
+            columns: ["participante_id"]
+            isOneToOne: true
+            referencedRelation: "ecosistema_participantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catalogo_categorias: {
         Row: {
           activo: boolean
@@ -2259,7 +2340,6 @@ export type Database = {
         Row: {
           auri_bienvenida: string | null
           auri_comercial_activo: boolean
-          auri_respuestas_faq: Json
           campana_barra: NonNullable<Json>
           color_categorias: string
           color_colecciones: string
@@ -2276,6 +2356,9 @@ export type Database = {
           formacion_titulo: string | null
           formacion_visible: boolean
           frase_portada: string | null
+          historia_contenido: string | null
+          historia_imagen_url: string | null
+          historia_titulo: string | null
           id: string
           imagenes_portada: NonNullable<Json>
           intervalo_portada_segundos: number
@@ -2299,7 +2382,6 @@ export type Database = {
         Insert: {
           auri_bienvenida?: string | null
           auri_comercial_activo?: boolean
-          auri_respuestas_faq?: Json
           campana_barra?: NonNullable<Json>
           color_categorias?: string
           color_colecciones?: string
@@ -2316,6 +2398,9 @@ export type Database = {
           formacion_titulo?: string | null
           formacion_visible?: boolean
           frase_portada?: string | null
+          historia_contenido?: string | null
+          historia_imagen_url?: string | null
+          historia_titulo?: string | null
           id?: string
           imagenes_portada?: NonNullable<Json>
           intervalo_portada_segundos?: number
@@ -2338,7 +2423,6 @@ export type Database = {
         Update: {
           auri_bienvenida?: string | null
           auri_comercial_activo?: boolean
-          auri_respuestas_faq?: Json
           campana_barra?: NonNullable<Json>
           color_categorias?: string
           color_colecciones?: string
@@ -2355,6 +2439,9 @@ export type Database = {
           formacion_titulo?: string | null
           formacion_visible?: boolean
           frase_portada?: string | null
+          historia_contenido?: string | null
+          historia_imagen_url?: string | null
+          historia_titulo?: string | null
           id?: string
           imagenes_portada?: NonNullable<Json>
           intervalo_portada_segundos?: number
@@ -7528,6 +7615,10 @@ export type Database = {
         Args: { _visitante_hash: string }
         Returns: string
       }
+      aurum_whatsapp_purgar_mensajes_vencidos: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       calcular_score_directorio: {
         Args: {
           p_actividad: number
@@ -7915,10 +8006,9 @@ export type Database = {
       obtener_configuracion_auri_comercial_publica: {
         Args: { _slug: string }
         Returns: {
-          nombre_publico: string
           mensaje_bienvenida: string
+          nombre_publico: string
           whatsapp: string
-          respuestas_faq: Json
         }[]
       }
       obtener_configuracion_portada_publica: {
@@ -8022,6 +8112,17 @@ export type Database = {
           precio_desde: number
           producto_id: string
           taller: string
+        }[]
+      }
+      obtener_historia_catalogo_publica: {
+        Args: { _slug: string }
+        Returns: {
+          historia_contenido: string
+          historia_imagen_url: string
+          historia_titulo: string
+          logo_url: string
+          nombre_publico: string
+          slug: string
         }[]
       }
       obtener_identidad_visual_catalogo_publico: {
