@@ -13,6 +13,7 @@ import { PLANES_DE_PAGO, planDesdeProducto, rangoPlan, suscripcionVigente } from
 import { obtenerPlanComercial } from "@/lib/planes-comerciales";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { PayPalSubscriptionButton, getPayPalClientId } from "@/components/PayPalSubscriptionButton";
+import { listarIntegracionesAurumStores } from "@/lib/aurum-stores-integraciones.functions";
 
 const fecha = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Lima" }) : "";
@@ -34,6 +35,7 @@ export function SuscripcionPlan() {
   const [pagoReciente, setPagoReciente] = useState(false);
   const envClientId = getPayPalClientId();
   const configPayPalFn = useServerFn(obtenerConfigPayPal);
+  const listarDominiosOwner = useServerFn(listarIntegracionesAurumStores);
   const configPayPal = useQuery({
     queryKey: ["paypal-client-config"],
     enabled: !envClientId && Boolean(userId),
@@ -71,6 +73,15 @@ export function SuscripcionPlan() {
 
   const fila = suscripcion.data ?? null;
   const vigente = suscripcionVigente(fila);
+  const dominiosSede = useQuery({
+    queryKey: ["dominios-vigencia-sede-owner", participanteId],
+    enabled: Boolean(esDueno && participanteId),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const resultado = await listarDominiosOwner();
+      return resultado.dominios.filter((dominio) => dominio.participante_id === participanteId);
+    },
+  });
   const comparativa = useQuery({
     queryKey: ["comparativa-ascenso-plan", participanteId],
     enabled: Boolean(participanteId),
@@ -191,6 +202,19 @@ export function SuscripcionPlan() {
               ))}
             </div>
           )}
+          <div className="mt-5 border-t border-[#e8e2d7] pt-4">
+            <h3 className="text-sm font-bold">Dominio propio</h3>
+            {dominiosSede.isLoading ? <p className="mt-2 text-xs text-[#77736b]">Consultando dominios…</p> : dominiosSede.isError ? <p className="mt-2 text-xs text-amber-700">No se pudo consultar el dominio.</p> : (dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at).length ? (
+              <div className="mt-2 space-y-2">
+                {(dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at).map((d) => (
+                  <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e8e2d7] bg-white p-3">
+                    <div><p className="text-sm font-semibold">{d.host_canonico ?? d.dominio}</p><p className="mt-1 text-xs text-[#77736b]">Inicio: {d.fecha_inicio ? fecha(d.fecha_inicio) : "Sin asignar"} · Fin: {d.fecha_fin ? fecha(d.fecha_fin) : "Sin asignar"}</p></div>
+                    <span className="rounded-full bg-[#e8f6ee] px-3 py-1 text-xs font-semibold text-[#23734a]">{d.estado === "verificado" ? "Verificado" : d.estado}</span>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="mt-2 text-xs text-[#77736b]">Esta sede no tiene un dominio propio registrado.</p>}
+          </div>
           <p className="mt-4 text-xs text-[#77736b]">Vista de supervisión del dueño. Los pagos y la suscripción de esta sede se gestionan por separado; aquí no se realizan cambios ni cobros.</p>
         </div>
       </section>
