@@ -350,7 +350,7 @@ export function SuscripcionPlan() {
           ?? comparativa.data?.planMetadata
           ?? "emprendedor";
         const siguientePlan = (planObjetivoId
-          ? PLANES_DE_PAGO.find((plan) => plan.planId === planObjetivoId && rangoPlan(plan.planId) > rangoPlan(planActualId))
+          ? PLANES_DE_PAGO.find((plan) => plan.planId === planObjetivoId && rangoPlan(plan.planId) >= rangoPlan(planActualId))
           : null) ?? PLANES_DE_PAGO.find((plan) => rangoPlan(plan.planId) > rangoPlan(planActualId));
         const planProfesional = PLANES_DE_PAGO.find((plan) => plan.planId === "profesional" && rangoPlan(plan.planId) > rangoPlan(planActualId));
         const planTaller = PLANES_DE_PAGO.find((plan) => plan.planId === "taller" && rangoPlan(plan.planId) > rangoPlan(planActualId));
@@ -506,6 +506,19 @@ export function SuscripcionPlan() {
                   </div>
                   {mostrarPeriodosPago && (
                     <div className="rounded-xl border border-[#e5dfd2] bg-[#fbfaf7] p-3">
+                      <p className="mb-2 text-xs font-semibold text-[#514d45]">Selecciona el plan que deseas pagar:</p>
+                      <div className="mb-3 grid grid-cols-2 gap-2">
+                        {PLANES_DE_PAGO.filter((plan) => rangoPlan(plan.planId) >= rangoPlan(planActualId)).map((plan) => (
+                          <button key={plan.planId} type="button"
+                            aria-pressed={siguientePlan.planId === plan.planId}
+                            onClick={() => { setPlanObjetivoId(plan.planId); setPrecioPayPal(null); }}
+                            className={siguientePlan.planId === plan.planId
+                              ? "min-h-11 rounded-lg border border-[#9a741f] bg-[#1d394a] px-3 py-2 text-xs font-bold text-white"
+                              : "min-h-11 rounded-lg border border-[#d9d1c1] bg-white px-3 py-2 text-xs font-bold text-[#514d45] transition hover:border-[#b99a50] hover:bg-[#f8f3e8]"}>
+                            {plan.nombre} · US$ {plan.mensual.usd}/mes
+                          </button>
+                        ))}
+                      </div>
                       <p className="mb-2 text-xs font-semibold text-[#514d45]">Selecciona el periodo para {metodo === "paypal" ? "PayPal" : "Yape"}:</p>
                       <div className="grid grid-cols-2 gap-2">
                         {(["mensual", "anual"] as const).map((op) => (
