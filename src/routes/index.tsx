@@ -680,33 +680,7 @@ function InicioPublico() {
         </div>
       </section>
 
-      <section id="experiencia-aurum" aria-label="Ventajas de AURUM LAB" className="relative z-20 h-auto overflow-visible bg-transparent lg:h-0">
-        <h2 className="sr-only">Ventajas de AURUM LAB</h2>
-        <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:absolute lg:top-0 lg:left-1/2 lg:w-full lg:-translate-x-1/2 lg:-translate-y-1/2 lg:px-12 lg:py-0">
-          <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-            {[
-              { titulo: "Diseñado para joyeros", texto: "Tecnología especializada en el trabajo real de la joyería.", icono: Gem, color: "indigo" },
-              { titulo: "Más agilidad", texto: "Optimiza cálculos, cotizaciones y procesos de trabajo.", icono: Calculator, color: "blue" },
-              { titulo: "Diseño y fabricación", texto: "Conecta diseño CAD 3D, render profesional y fabricación de joyería.", icono: Layers3, color: "green" },
-              { titulo: "Gestión integral", texto: "Clientes, cotizaciones, pedidos y ventas en un solo espacio.", icono: ChartNoAxesCombined, color: "gold" },
-            ].map((ficha) => {
-              const Icono = ficha.icono;
-              return (
-                <article
-                  key={ficha.titulo}
-                  className="flex min-h-[170px] flex-col justify-center rounded-[20px] border border-slate-200 bg-white p-5  sm:p-6"
-                >
-                  <span className={`mb-4 grid size-12 place-items-center rounded-2xl ${ficha.color === "green" ? "bg-[#20c56a] text-white" : ficha.color === "gold" ? "bg-[#f6c94b] text-white" : "bg-[#5559ed] text-white"}`}>
-                    <Icono className="size-6" aria-hidden="true" />
-                  </span>
-                  <p className="text-xl font-black tracking-tight text-[#17233f]">{ficha.titulo}</p>
-                  <p className="mt-2 text-sm font-normal leading-6 text-slate-600 sm:text-base">{ficha.texto}</p>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+
 
 <ComunidadPartners />
 
