@@ -97,6 +97,10 @@ export function SuscripcionPlan() {
       return data ?? [];
     },
   });
+  const dominiosUnicos = <T extends { dominio: string; host_canonico: string | null }>(dominios: T[]) =>
+    dominios.filter((dominio, index, lista) =>
+      lista.findIndex((item) => (item.host_canonico ?? item.dominio) === (dominio.host_canonico ?? dominio.dominio)) === index
+    );
   const comparativa = useQuery({
     queryKey: ["comparativa-ascenso-plan", participanteId],
     enabled: Boolean(participanteId),
@@ -219,9 +223,9 @@ export function SuscripcionPlan() {
           )}
           <div className="mt-5 border-t border-[#e8e2d7] pt-4">
             <h3 className="text-sm font-bold">Dominio propio</h3>
-            {dominiosSede.isLoading ? <p className="mt-2 text-xs text-[#77736b]">Consultando dominios…</p> : dominiosSede.isError ? <p className="mt-2 text-xs text-amber-700">No se pudo consultar el dominio.</p> : (dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at).length ? (
+            {dominiosSede.isLoading ? <p className="mt-2 text-xs text-[#77736b]">Consultando dominios…</p> : dominiosSede.isError ? <p className="mt-2 text-xs text-amber-700">No se pudo consultar el dominio.</p> : dominiosUnicos((dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at)).length ? (
               <div className="mt-2 space-y-2">
-                {(dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at).map((d) => (
+                {dominiosUnicos((dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at)).map((d) => (
                   <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e8e2d7] bg-white p-3">
                     <div><p className="text-sm font-semibold">{d.host_canonico ?? d.dominio}</p><p className="mt-1 text-xs text-[#77736b]">Inicio: {d.fecha_inicio ? fecha(d.fecha_inicio) : "Sin asignar"} · Se renueva: {d.fecha_fin ? fecha(d.fecha_fin) : "Sin asignar"}</p></div>
                     <span className="rounded-full bg-[#e8f6ee] px-3 py-1 text-xs font-semibold text-[#23734a]">{d.estado === "verificado" ? "Verificado" : d.estado}</span>
@@ -284,9 +288,9 @@ export function SuscripcionPlan() {
         </div>
         {dominiosParticipante.isError ? (
           <p className="mt-2 text-xs text-amber-700">No se pudo consultar la información del dominio.</p>
-        ) : (dominiosParticipante.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at).length ? (
+        ) : dominiosUnicos((dominiosParticipante.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at)).length ? (
           <div className="mt-3 space-y-2">
-            {(dominiosParticipante.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at).map((d) => (
+            {dominiosUnicos((dominiosParticipante.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at)).map((d) => (
               <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#eee9df] bg-[#fffdf8] p-3">
                 <div className="min-w-0">
                   <p className="break-all text-sm font-semibold">{d.host_canonico ?? d.dominio}</p>
