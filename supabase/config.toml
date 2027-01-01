@@ -69,3 +69,7 @@ verify_jwt = true # El handler vuelve a validar la sesión con auth.getUser().
 
 [functions.aurum-image-migrator]
 verify_jwt = false # El handler valida JWT y exige rol dueno.
+
+# Meta firma el POST con HMAC; el GET valida hub.verify_token en el handler.
+[functions.whatsapp-meta-webhook]
+verify_jwt = false
