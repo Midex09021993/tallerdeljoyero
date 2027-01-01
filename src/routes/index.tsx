@@ -685,7 +685,7 @@ function InicioPublico() {
 <ComunidadPartners />
 
 <section ref={demo3DSectionRef} id="aurum-render" className="relative z-10 overflow-visible border-y border-[#263743] bg-[#111a22] text-white">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-12 lg:pt-[215px] lg:pb-20">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-12 lg:pt-16 lg:pb-20">
           <div className="order-2 max-w-2xl lg:order-2">
             
             <h2 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Del diseño CAD a una presentación profesional.</h2>
