@@ -289,7 +289,9 @@ export function SuscripcionPlan() {
         )}
       </div>
 
-      <div className="mt-4 rounded-xl border border-[#9ac9d8] bg-gradient-to-br from-[#edf8fc] via-[#f5fbfd] to-[#e7f3f8] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]" aria-label="Dominio propio de la joyería">
+      <div className="mt-4 grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-2 xl:gap-5">
+        <div className="min-w-0 space-y-4">
+      <div className="rounded-xl border border-[#9ac9d8] bg-gradient-to-br from-[#edf8fc] via-[#f5fbfd] to-[#e7f3f8] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]" aria-label="Dominio propio de la joyería">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-normal text-[#946b18]">Dominio propio</p>
@@ -318,7 +320,7 @@ export function SuscripcionPlan() {
         )}
       </div>
 
-      <section className="mt-4 rounded-xl border border-[#d8e4e8] bg-gradient-to-br from-[#f5fafc] to-white p-4" aria-label="Beneficios del hosting AURUM LAB">
+      <section className="rounded-xl border border-[#d8e4e8] bg-gradient-to-br from-[#f5fafc] to-white p-4" aria-label="Beneficios del hosting AURUM LAB">
         <div className="flex items-start gap-3">
           <div className="rounded-lg bg-[#e4f0f5] p-2 text-[#31566a]"><Database className="size-5" /></div>
           <div className="min-w-0">
@@ -340,7 +342,9 @@ export function SuscripcionPlan() {
         </div>
       </section>
 
-      <div className="mt-4 flex flex-wrap items-start gap-x-3 gap-y-3">
+        </div>
+        <div className="min-w-0">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-3">
         <div className="flex min-w-0 w-fit max-w-full flex-col gap-2">
           <p className="text-[11px] font-bold uppercase tracking-normal text-[#77736b]">Periodo de pago</p>
           <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
@@ -560,6 +564,8 @@ export function SuscripcionPlan() {
         </div>
       )}
       {gestionable && <p className="mt-3 text-xs text-[#66645e]">Las mejoras se aplican al instante cobrando la diferencia. Las reducciones se aplican en tu próxima renovación.</p>}
+        </div>
+      </div>
     </section>
   );
 }
