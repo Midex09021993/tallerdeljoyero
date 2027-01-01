@@ -121,8 +121,8 @@ function PlanesPublicos() {
     {
       id: "profesional", nombre: "Profesional", precioMensual: precios.profesional, gratis: false,
       descripcion: "Acceso a toda la plataforma AURUM LAB y un sitio web de presentación para tu joyería, con catálogo integrado e identidad de marca.",
-      funciones: ["Todo lo incluido en Taller", "Sitio web de presentación con dominio propio", "Portada personalizable e historia de tu joyería", "Información de contacto, redes y colecciones", "Plantillas visuales personalizables", "SEO básico para el sitio y sus productos", "Mayor capacidad de catálogo, archivos y operaciones"],
-      capacidades: ["Acceso a toda la plataforma AURUM LAB", "Sitio web de presentación con catálogo integrado", "Dominio propio", "Portada, historia y datos de contacto personalizables", "Plantillas visuales", "Metadatos SEO para catálogo y productos", "Mayor capacidad de catálogo, Mi Nube y operaciones comerciales"],
+      funciones: ["Todo lo incluido en Taller", "Sitio web de presentación con dominio propio", "Información de contacto y redes integradas", "Plantillas visuales personalizables", "SEO básico para el sitio y sus productos", "Mayor capacidad de catálogo, archivos y operaciones"],
+      capacidades: ["Acceso a toda la plataforma AURUM LAB", "Sitio web de presentación con catálogo integrado", "Dominio propio", "Información de contacto y redes integradas", "Plantillas visuales", "Metadatos SEO para catálogo y productos", "Mayor capacidad de catálogo, Mi Nube y operaciones comerciales"],
       etiqueta: "MÁS POPULAR", estilo: "featured",
       accion: "Elegir Profesional", href: "/auth" as const,
     },
