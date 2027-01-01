@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { CreditCard, Database, Loader2, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSesion } from "@/lib/auth";
+import { TODAS_LAS_SEDES, useSedeFiltroDueno } from "@/hooks/use-sede-filtro-dueno";
 import { getPaddleEnvironment } from "@/lib/paddle";
 import { abrirPortalSuscripcion, cambiarPlanSuscripcion } from "@/lib/payments.functions";
 import { cambiarPlanPayPal, cancelarSuscripcionPayPal, obtenerConfigPayPal } from "@/lib/paypal.functions";
@@ -20,7 +21,12 @@ export function SuscripcionPlan() {
   const { data: sesion } = useSesion();
   const qc = useQueryClient();
   const userId = sesion?.user.id ?? null;
-  const participanteId = sesion?.participante?.id ?? null;
+  const { esDueno, sedeFiltro, sedeSeleccionada } = useSedeFiltroDueno();
+  const participanteSeleccionado = esDueno && sedeFiltro !== TODAS_LAS_SEDES
+    ? sesion?.participantes.find((item) => item.sede_id === sedeFiltro) ?? null
+    : sesion?.participante ?? null;
+  const participanteId = participanteSeleccionado?.id ?? null;
+  const vistaPlanOtraSede = Boolean(esDueno && sedeFiltro !== TODAS_LAS_SEDES && participanteSeleccionado);
   const [periodo, setPeriodo] = useState<"mensual" | "anual">("mensual");
   const [metodo, setMetodo] = useState<"paddle" | "paypal" | "yape">("paypal");
   const [precioPayPal, setPrecioPayPal] = useState<string | null>(null);
@@ -154,6 +160,42 @@ export function SuscripcionPlan() {
   });
 
   if (!userId || !participanteId || !sesion?.esAdmin) return null;
+
+  if (esDueno && !vistaPlanOtraSede) {
+    return (
+      <section className="rounded-2xl border border-[#d6b56d] bg-[#fffdf8] p-5 text-[#25231f] shadow-card" aria-label="Plan de la sede">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#946b18]">Plan y consumo</p>
+        <h2 className="mt-1 text-lg font-bold">Selecciona una sede</h2>
+        <p className="mt-1 text-sm text-[#66645e]">Elige una sede en «Trabajar por sede» desde Inicio para consultar su plan comercial y capacidades.</p>
+      </section>
+    );
+  }
+
+  if (vistaPlanOtraSede) {
+    const planId = comparativa.data?.planMetadata ?? "emprendedor";
+    const plan = obtenerPlanComercial(planId);
+    const cuota = comparativa.data?.cuotas.find((item) => item.plan_id === planId);
+    const limite = (value: number | null | undefined) => value == null ? "No configurado" : value < 0 ? "Ilimitado" : value.toLocaleString("es-PE");
+    const almacenamiento = cuota?.almacenamiento_mib == null ? "No configurado" : cuota.almacenamiento_mib < 0 ? "Ilimitado" : cuota.almacenamiento_mib >= 1024 ? `${(cuota.almacenamiento_mib / 1024).toFixed(1)} GB` : `${cuota.almacenamiento_mib} MB`;
+    return (
+      <section className="overflow-hidden rounded-2xl border border-[#d6b56d] bg-[#fffdf8] text-[#25231f] shadow-card" aria-label="Plan de la sede seleccionada">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1d394a] p-5 text-white">
+          <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#e5c76e]">Plan comercial de la sede</p><h2 className="mt-1 text-2xl font-extrabold">{sedeSeleccionada?.nombre ?? participanteSeleccionado?.nombre ?? "Sede seleccionada"}</h2><p className="mt-1 text-sm text-white/75">Plan {plan?.nombre ?? "Emprendedor"} · {plan?.precioEtiqueta ?? "Gratis"}</p></div>
+          <span className="rounded-full border border-[#e5c76e]/60 bg-[#d9ad24] px-3 py-1.5 text-xs font-bold text-[#30280f]">Plan asignado</span>
+        </div>
+        <div className="p-5"><h3 className="text-sm font-bold">Capacidades asignadas</h3>
+          {comparativa.isLoading ? <p className="mt-3 text-sm text-[#77736b]">Cargando plan de la sede…</p> : comparativa.isError ? <p className="mt-3 text-sm text-amber-700">No se pudo consultar el plan de esta sede. Verifica los permisos de lectura.</p> : (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[[ "Productos publicados en catálogo", limite(cuota?.productos_catalogo_max) ], [ "Operaciones comerciales al mes", limite(cuota?.operaciones_comerciales_mes) ], [ "Carpetas en Mi Nube", limite(cuota?.carpetas_mi_nube_max) ], [ "Almacenamiento", almacenamiento ], [ "Usos de AURUM RENDER al mes", limite(cuota?.usos_render_mes) ]].map(([label, value]) => (
+                <div key={label} className="rounded-xl border border-[#e8e2d7] bg-white p-4"><p className="text-xs text-[#77736b]">{label}</p><p className="mt-2 text-lg font-extrabold">{value}</p></div>
+              ))}
+            </div>
+          )}
+          <p className="mt-4 text-xs text-[#77736b]">Vista de supervisión del dueño. Los pagos y la suscripción de esta sede se gestionan por separado; aquí no se realizan cambios ni cobros.</p>
+        </div>
+      </section>
+    );
+  }
 
   const ocupado = cambiar.isPending || cambiarPayPal.isPending || cancelarPayPal.isPending;
   const planSeleccionadoPayPal = precioPayPal
