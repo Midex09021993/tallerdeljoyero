@@ -53,10 +53,12 @@ function fecha(value: string) {
 export function AurumStoresIntegracionesOwner() {
   const queryClient = useQueryClient();
   const listar = useServerFn(listarIntegracionesAurumStores);
-  const actualizar = useServerFn(actualizarIntegracionAurumStores);\n  const actualizarVigencia = useServerFn(actualizarVigenciaDominioAurumStores);
+  const actualizar = useServerFn(actualizarIntegracionAurumStores);
+  const actualizarVigencia = useServerFn(actualizarVigenciaDominioAurumStores);
   const registrarDominio = useServerFn(registrarDominioIntegracionAurumStores);
   const verificarDominio = useServerFn(verificarDominioIntegracionAurumStores);
-  const [notas, setNotas] = useState<Record<string, string>>({});\n  const [vigencias, setVigencias] = useState<Record<string, { inicio: string; fin: string }>>({});
+  const [notas, setNotas] = useState<Record<string, string>>({});
+  const [vigencias, setVigencias] = useState<Record<string, { inicio: string; fin: string }>>({});
   const [dominioPorRevocar, setDominioPorRevocar] = useState<Dominio | null>(null);
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["aurum-stores-integraciones-owner"],
