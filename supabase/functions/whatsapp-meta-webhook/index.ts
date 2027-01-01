@@ -1,3 +1,4 @@
+import { loadAuriWhatsAppTenantContext } from "../_shared/auri-whatsapp-context.ts";
 import {
   extractMetaIncomingMessages,
   resolveMetaWebhookChallenge,
@@ -139,6 +140,16 @@ Deno.serve(async (request: Request): Promise<Response> => {
       }
       // Números desconocidos o aún inactivos se ignoran; no se asigna tenant por remitente.
       if (!participantId) continue;
+
+      // Solo se conserva contenido cuando el catálogo está visible y AURI
+      // comercial está activada para el participante asociado al número.
+      const context = await loadAuriWhatsAppTenantContext(
+        supabaseUrl,
+        serviceRoleKey,
+        participantId,
+      );
+      if (!context) continue;
+
       await storeMessage(supabaseUrl, serviceRoleKey, message, participantId);
       stored += 1;
     }
