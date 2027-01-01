@@ -193,11 +193,11 @@ export function EcosistemaParticipantesOwner(){
  <label className="text-[10px] text-[#77756f]">Desde
   <Input type="date" className="mt-1 h-8 bg-white/80 text-xs" aria-label={`Inicio de membresía de ${p.nombre}`} value={fechasPlanEdit[p.id]?.desde ?? (typeof p.metadata?.["plan_fecha_inicio"] === "string" ? p.metadata["plan_fecha_inicio"] as string : "")} onChange={e=>setFechasPlanEdit(prev=>({...prev,[p.id]:{desde:e.target.value,hasta:prev[p.id]?.hasta ?? (typeof p.metadata?.["plan_fecha_fin"] === "string" ? p.metadata["plan_fecha_fin"] as string : "")}}))}/>
  </label>
- <label className="text-[10px] text-[#77756f]">Hasta
+ <label className="text-[10px] text-[#77756f]">Se renueva
   <Input type="date" className="mt-1 h-8 bg-white/80 text-xs" aria-label={`Vencimiento de membresía de ${p.nombre}`} min={fechasPlanEdit[p.id]?.desde ?? (typeof p.metadata?.["plan_fecha_inicio"] === "string" ? p.metadata["plan_fecha_inicio"] as string : undefined)} value={fechasPlanEdit[p.id]?.hasta ?? (typeof p.metadata?.["plan_fecha_fin"] === "string" ? p.metadata["plan_fecha_fin"] as string : "")} onChange={e=>setFechasPlanEdit(prev=>({...prev,[p.id]:{desde:prev[p.id]?.desde ?? (typeof p.metadata?.["plan_fecha_inicio"] === "string" ? p.metadata["plan_fecha_inicio"] as string : ""),hasta:e.target.value}}))}/>
  </label>
  <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
-  <p className="text-[10px] text-[#77756f]"><CalendarClock className="mr-1 inline size-3"/> {typeof p.metadata?.["plan_fecha_fin"] === "string" && p.metadata["plan_fecha_fin"] ? `Vence: ${new Date(`${p.metadata["plan_fecha_fin"]}T12:00:00`).toLocaleDateString("es-PE")}` : "Vigencia no registrada"}</p>
+  <p className="text-[10px] text-[#77756f]"><CalendarClock className="mr-1 inline size-3"/> {typeof p.metadata?.["plan_fecha_fin"] === "string" && p.metadata["plan_fecha_fin"] ? `Se renueva: ${new Date(`${p.metadata["plan_fecha_fin"]}T12:00:00`).toLocaleDateString("es-PE")}` : "Vigencia no registrada"}</p>
   <div className="flex gap-2">
    {fechasPlanEdit[p.id] ? <Button size="sm" variant="ghost" onClick={()=>setFechasPlanEdit(prev=>{const next={...prev};delete next[p.id];return next;})}>Cancelar</Button> : null}
    <Button size="sm" variant="outline" className="border-[#c5a24a]/50 bg-white/70 text-[#806325] hover:bg-[#f3ead6]" onClick={()=>void guardarFechasPlan(p)}>Guardar fechas</Button>
