@@ -29,8 +29,28 @@ create table if not exists public.aurum_whatsapp_numeros (
   constraint aurum_whatsapp_numeros_phone_id_chk
     check (char_length(btrim(phone_number_id)) between 1 and 128),
   constraint aurum_whatsapp_numeros_phone_id_uq unique (phone_number_id),
-  constraint aurum_whatsapp_numeros_participante_uq unique (participante_id)
+  constraint aurum_whatsapp_numeros_participante_uq unique (participante_id),
+  constraint aurum_whatsapp_numeros_phone_participante_uq
+    unique (phone_number_id, participante_id)
 );
+
+-- Compatibilidad si la tabla ya existía de una ejecución parcial anterior:
+-- PostgreSQL exige UNIQUE sobre el conjunto exacto referenciado por la FK compuesta.
+do $
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.aurum_whatsapp_numeros'::regclass
+      and conname = 'aurum_whatsapp_numeros_phone_participante_uq'
+      and contype = 'u'
+  ) then
+    alter table public.aurum_whatsapp_numeros
+      add constraint aurum_whatsapp_numeros_phone_participante_uq
+      unique (phone_number_id, participante_id);
+  end if;
+end;
+$;
 
 comment on table public.aurum_whatsapp_numeros is
   'Asociación de un phone_number_id de WhatsApp Cloud API con una joyería AURUM LAB. Sin credenciales de Meta.';
