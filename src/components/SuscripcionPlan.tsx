@@ -97,10 +97,14 @@ export function SuscripcionPlan() {
       return data ?? [];
     },
   });
-  const dominiosUnicos = <T extends { dominio: string; host_canonico: string | null }>(dominios: T[]) =>
-    dominios.filter((dominio, index, lista) =>
+  const dominiosUnicos = <T extends { dominio: string; host_canonico: string | null }>(dominios: T[]) => {
+    const canonicos = dominios.filter((dominio) =>
+      dominio.host_canonico ? dominio.dominio === dominio.host_canonico : true
+    );
+    return canonicos.filter((dominio, index, lista) =>
       lista.findIndex((item) => (item.host_canonico ?? item.dominio) === (dominio.host_canonico ?? dominio.dominio)) === index
     );
+  };
   const comparativa = useQuery({
     queryKey: ["comparativa-ascenso-plan", participanteId],
     enabled: Boolean(participanteId),
