@@ -5,7 +5,7 @@ import { RegistroTaller } from "@/components/RegistroTaller";
 const AuriPublicoBoton = lazy(() => import("@/components/auri/AuriPublicoBoton").then((m) => ({ default: m.AuriPublicoBoton })));
 import { AurumProductShowcase } from "@/components/AurumProductShowcase";
 import { SolicitarDemo } from "@/components/SolicitarDemo";
-import { ComunidadHispanoamerica } from "@/components/comunidad/ComunidadHispanoamerica";
+import { ComunidadHispanoamerica, ComunidadPartners } from "@/components/comunidad/ComunidadHispanoamerica";
 // Decoración navideña: estrellas sutiles en los márgenes, sin cubrir el contenido.
 const EstrellasNavidad = lazy(() => import("@/components/EstrellasNavidad").then((m) => ({ default: m.EstrellasNavidad })));
 const MiniAurumRender = lazy(() => import("@/components/MiniAurumRender").then((m) => ({ default: m.MiniAurumRender })));
@@ -707,6 +707,8 @@ function InicioPublico() {
           </div>
         </div>
       </section>
+
+<ComunidadPartners />
 
 <section ref={demo3DSectionRef} id="aurum-render" className="relative z-10 overflow-visible border-y border-[#263743] bg-[#111a22] text-white">
         <div className="mx-auto grid max-w-[1440px] items-center gap-9 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-12 lg:pt-[215px] lg:pb-20">
