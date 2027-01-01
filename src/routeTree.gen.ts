@@ -41,6 +41,7 @@ import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as TiendaRouteImport } from './routes/tienda'
 import { Route as SlugIndexRouteImport } from './routes/$slug.index'
 import { Route as SlugProductoRouteImport } from './routes/$slug.$producto'
+import { Route as SlugNuestraHistoriaRouteImport } from './routes/$slug.nuestra-historia'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAfiliadosRouteImport } from './routes/_authenticated/afiliados'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
@@ -270,6 +271,11 @@ const SlugIndexRoute = SlugIndexRouteImport.update({
 const SlugProductoRoute = SlugProductoRouteImport.update({
   id: '/$producto',
   path: '/$producto',
+  getParentRoute: () => SlugRoute,
+} as any)
+const SlugNuestraHistoriaRoute = SlugNuestraHistoriaRouteImport.update({
+  id: '/nuestra-historia',
+  path: '/nuestra-historia',
   getParentRoute: () => SlugRoute,
 } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
@@ -690,6 +696,7 @@ export interface FileRoutesByFullPath {
   '/terminos': typeof TerminosRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
+  '/$slug/nuestra-historia': typeof SlugNuestraHistoriaRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/afiliados': typeof AuthenticatedAfiliadosRoute
   '/agenda': typeof AuthenticatedAgendaRoute
@@ -793,6 +800,7 @@ export interface FileRoutesByTo {
   '/terminos': typeof TerminosRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
+  '/$slug/nuestra-historia': typeof SlugNuestraHistoriaRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/afiliados': typeof AuthenticatedAfiliadosRoute
   '/agenda': typeof AuthenticatedAgendaRoute
@@ -897,6 +905,7 @@ export interface FileRoutesById {
   '/terminos': typeof TerminosRoute
   '/tienda': typeof TiendaRoute
   '/$slug/$producto': typeof SlugProductoRoute
+  '/$slug/nuestra-historia': typeof SlugNuestraHistoriaRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/afiliados': typeof AuthenticatedAfiliadosRoute
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
@@ -1003,6 +1012,7 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/tienda'
     | '/$slug/$producto'
+    | '/$slug/nuestra-historia'
     | '/.well-known/oauth-protected-resource'
     | '/afiliados'
     | '/agenda'
@@ -1106,6 +1116,7 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/tienda'
     | '/$slug/$producto'
+    | '/$slug/nuestra-historia'
     | '/.well-known/oauth-protected-resource'
     | '/afiliados'
     | '/agenda'
@@ -1209,6 +1220,7 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/tienda'
     | '/$slug/$producto'
+    | '/$slug/nuestra-historia'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/afiliados'
     | '/_authenticated/agenda'
@@ -1555,6 +1567,13 @@ declare module '@tanstack/react-router' {
       path: '/$producto'
       fullPath: '/$slug/$producto'
       preLoaderRoute: typeof SlugProductoRouteImport
+      parentRoute: typeof SlugRoute
+    }
+    '/$slug/nuestra-historia': {
+      id: '/$slug/nuestra-historia'
+      path: '/nuestra-historia'
+      fullPath: '/$slug/nuestra-historia'
+      preLoaderRoute: typeof SlugNuestraHistoriaRouteImport
       parentRoute: typeof SlugRoute
     }
     '/.well-known/oauth-protected-resource': {
@@ -2201,6 +2220,7 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface SlugRouteChildren {
   SlugProductoRoute: typeof SlugProductoRoute
+  SlugNuestraHistoriaRoute: typeof SlugNuestraHistoriaRoute
   SlugIndexRoute: typeof SlugIndexRoute
   SlugCategoriaCategoriaRoute: typeof SlugCategoriaCategoriaRoute
   SlugColeccionColeccionRoute: typeof SlugColeccionColeccionRoute
@@ -2208,6 +2228,7 @@ interface SlugRouteChildren {
 
 const SlugRouteChildren: SlugRouteChildren = {
   SlugProductoRoute: SlugProductoRoute,
+  SlugNuestraHistoriaRoute: SlugNuestraHistoriaRoute,
   SlugIndexRoute: SlugIndexRoute,
   SlugCategoriaCategoriaRoute: SlugCategoriaCategoriaRoute,
   SlugColeccionColeccionRoute: SlugColeccionColeccionRoute,
