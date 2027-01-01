@@ -384,12 +384,7 @@ export function SuscripcionPlan() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h3 className="text-xl font-extrabold tracking-tight text-white">{precioPayPal ? "Resumen de pago" : "Mejora tu plan"}</h3>
-                  {precioPayPal ? (
-                    <>
-                      <p className="mt-1 text-sm text-white/75">Plan {siguientePlan.nombre} · {periodo === "mensual" ? "Suscripción mensual" : "Suscripción anual"}.</p>
-                      <p className="mt-2 text-xs leading-relaxed text-white/75">{periodo === "mensual" ? "Pago recurrente cada mes." : "Pago anual con 25 % de descuento."}</p>
-                    </>
-                  ) : (
+                  {precioPayPal ? null : (
                     <p className="mt-1 text-sm text-white/75">Tu plan actual es {obtenerPlanComercial(planActualId)?.nombre ?? "Emprendedor"}. Selecciona PayPal o Yape y luego elige si deseas pagar mensual o anualmente.</p>
                   )}
                 </div>
