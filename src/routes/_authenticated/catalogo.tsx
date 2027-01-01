@@ -181,7 +181,7 @@ function normalizarSlugCatalogo(value: string) {
 function CatalogoPage() {
   const { data: sesion, isLoading: sesionLoading, isError: sesionError, error: errorSesion, refetch: reintentarSesion } = useSesion();
   const queryClient = useQueryClient();
-  const { esDueno, sedeFiltro, sedeSeleccionada } = useSedeFiltroDueno();
+  const { esDueno, sedeFiltro } = useSedeFiltroDueno();
   const participanteCatalogo = esDueno
     ? (sedeFiltro === TODAS_LAS_SEDES
         ? null
