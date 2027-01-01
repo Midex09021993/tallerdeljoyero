@@ -2487,6 +2487,8 @@ export type Database = {
           created_at: string
           dominio: string
           estado: string
+          fecha_fin: string | null
+          fecha_inicio: string | null
           host_canonico: string | null
           id: string
           metodo_verificacion: string
@@ -2504,6 +2506,8 @@ export type Database = {
           created_at?: string
           dominio: string
           estado?: string
+          fecha_fin?: string | null
+          fecha_inicio?: string | null
           host_canonico?: string | null
           id?: string
           metodo_verificacion?: string
