@@ -128,6 +128,72 @@ function nombreDe(id: string): string {
   return PAIS_INFO[id]?.nombre ?? id;
 }
 
+export function ComunidadPartners() {
+  const { data = [] } = useQuery({
+    queryKey: ["logos-talleres-comunidad-home"],
+    queryFn: async () => {
+      const { data, error } = await (supabasePublic as any).rpc("obtener_directorio_comunidad_publica");
+      if (error) throw error;
+      return (data ?? []) as FilaDirectorio[];
+    },
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+
+  const talleres = useMemo<Taller[]>(() => {
+    const unicos = new Map<string, Taller>();
+    for (const fila of data) {
+      if (fila.tipo !== "taller") continue;
+      unicos.set(fila.participante_id, {
+        id: fila.participante_id,
+        nombre: fila.identidad_nombre?.trim() || fila.nombre,
+        logo: fila.identidad_logo?.trim() || fila.imagen_url?.trim() || "",
+        pais: fila.identidad_pais?.trim() ?? "",
+        paisId: null,
+      });
+    }
+    return Array.from(unicos.values());
+  }, [data]);
+
+  const cinta = useMemo<Taller[]>(
+    () => talleres.length === 0 ? [] : Array.from({ length: Math.ceil(8 / talleres.length) }, () => talleres).flat(),
+    [talleres],
+  );
+
+  if (cinta.length === 0) return null;
+
+  return (
+    <section aria-labelledby="hm-talleres-titulo" className="hm-strip">
+      <div className="hm-strip-in">
+        <h2 id="hm-talleres-titulo" className="hm-strip-titulo">Conoce a nuestros partners</h2>
+        <p className="mt-2 text-center text-sm text-slate-500">
+          Joyerías y talleres que forman parte de la comunidad AURUM LAB.
+        </p>
+        <div
+          className="hm-marquee"
+          role="region"
+          aria-labelledby="hm-talleres-titulo"
+          style={{ "--dur": `${Math.max(30, cinta.length * 5.5)}s` } as CSSProperties}
+        >
+          <div className="hm-track">
+            {[false, true].map((duplicado) => (
+              <ul key={String(duplicado)} className="hm-grupo" aria-hidden={duplicado || undefined}>
+                {cinta.map((t, i) => (
+                  <li key={`${t.id}-${i}`} className="hm-item" title={duplicado ? undefined : t.nombre}>
+                    <Logo taller={t} tamano="lg" />
+                    <span className="hm-item-nombre">{t.nombre}</span>
+                    {t.pais && <span className="hm-item-pais">{t.pais}</span>}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ComunidadHispanoamerica() {
   const [visible, setVisible] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
@@ -442,35 +508,7 @@ export function ComunidadHispanoamerica() {
       </div>
     </section>
 
-    {cinta.length > 0 && (
-      <section aria-labelledby="hm-talleres-titulo" className="hm-strip">
-        <div className="hm-strip-in">
-          <h3 id="hm-talleres-titulo" className="hm-strip-titulo">
-            Talleres que forman parte de la comunidad AURUM LAB.
-          </h3>
-          <div
-            className="hm-marquee"
-            role="region"
-            aria-labelledby="hm-talleres-titulo"
-            style={{ "--dur": `${Math.max(30, cinta.length * 5.5)}s` } as CSSProperties}
-          >
-            <div className="hm-track">
-              {[false, true].map((duplicado) => (
-                <ul key={String(duplicado)} className="hm-grupo" aria-hidden={duplicado || undefined}>
-                  {cinta.map((t, i) => (
-                    <li key={`${t.id}-${i}`} className="hm-item" title={duplicado ? undefined : t.nombre}>
-                      <Logo taller={t} tamano="lg" />
-                      <span className="hm-item-nombre">{t.nombre}</span>
-                      {t.pais && <span className="hm-item-pais">{t.pais}</span>}
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    )}
+
     </>
   );
 }
