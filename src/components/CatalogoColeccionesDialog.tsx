@@ -249,6 +249,14 @@ export function CatalogoColeccionesDialog({
           <section className="grid gap-3">
             {colecciones.length ? colecciones.map((collection) => {
               const selected = asignaciones[collection.id] ?? new Set<string>();
+              const asignadosEnOtrasColecciones = new Set(
+                Object.entries(asignaciones)
+                  .filter(([coleccionId]) => coleccionId !== collection.id)
+                  .flatMap(([, productoIds]) => Array.from(productoIds)),
+              );
+              const productosDisponibles = productos.filter(
+                (producto) => selected.has(producto.id) || !asignadosEnOtrasColecciones.has(producto.id),
+              );
               return (
                 <article key={collection.id} className="rounded-2xl border border-border p-4">
                   <div className="flex items-start justify-between gap-3">
@@ -256,12 +264,14 @@ export function CatalogoColeccionesDialog({
                     <div className="flex gap-1"><button type="button" onClick={() => editar(collection)} className="rounded-lg p-2 hover:bg-surface-muted" aria-label="Editar colección"><Pencil className="size-4" /></button><button type="button" onClick={() => setColeccionPendienteEliminar(collection)} className="rounded-lg p-2 text-destructive hover:bg-destructive/5" aria-label="Eliminar colección"><Trash2 className="size-4" /></button></div>
                   </div>
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    {productos.length ? productos.map((producto) => (
+                    {productosDisponibles.length ? productosDisponibles.map((producto) => (
                       <label key={producto.id} className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs">
                         <input type="checkbox" checked={selected.has(producto.id)} onChange={(e) => void alternarProducto(collection.id, producto.id, e.target.checked)} />
                         <span className="min-w-0 truncate">{producto.codigo} · {producto.nombre}</span>
                       </label>
-                    )) : <p className="text-xs text-muted-foreground">Crea modelos primero para asignarlos.</p>}
+                    )) : productos.length ? (
+                      <p className="text-xs text-muted-foreground">Todos los modelos disponibles ya están asignados a otras colecciones.</p>
+                    ) : <p className="text-xs text-muted-foreground">Crea modelos primero para asignarlos.</p>}
                   </div>
                 </article>
               );
