@@ -43,7 +43,7 @@ export const PLANES_COMERCIALES: readonly PlanComercial[] = [
     precioEtiqueta: "US$ 24 al mes",
     estadoComercial: "pago",
     enfoque: "Acceso a toda la plataforma AURUM LAB, más una web profesional para tu joyería con dominio propio, portada y secciones informativas personalizables.",
-    capacidadesRelacionadas: ["Plataforma AURUM LAB", "Gestión de clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo digital integrado", "Web profesional", "Dominio propio", "Portada personalizada", "Historia y secciones informativas", "Plantillas personalizables", "Configuración SEO"],
+    capacidadesRelacionadas: ["Plataforma AURUM LAB", "Gestión de clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo digital integrado", "Web profesional", "Dominio propio", "Portada personalizada", "Historia y secciones informativas", "Plantillas personalizables", "SEO completo"],
     limitesActivos: false,
   },
   {
