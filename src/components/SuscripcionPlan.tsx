@@ -230,7 +230,7 @@ export function SuscripcionPlan() {
             {dominiosSede.isLoading ? <p className="mt-2 text-xs text-[#77736b]">Consultando dominios…</p> : dominiosSede.isError ? <p className="mt-2 text-xs text-amber-700">No se pudo consultar el dominio.</p> : dominiosUnicos((dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at)).length ? (
               <div className="mt-2 space-y-2">
                 {dominiosUnicos((dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at)).map((d) => (
-                  <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e8e2d7] bg-white p-3">
+                  <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#c5dce5] bg-gradient-to-r from-[#f7fcfe] to-white p-3 shadow-sm">
                     <div><p className="text-sm font-semibold">{d.host_canonico ?? d.dominio}</p><p className="mt-1 text-xs text-[#77736b]">Inicio: {d.fecha_inicio ? fecha(d.fecha_inicio) : "Sin asignar"} · Se renueva: {d.fecha_fin ? fecha(d.fecha_fin) : "Sin asignar"}</p></div>
                     <span className={d.estado === "verificado" ? "inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ee] px-3 py-1 text-xs font-semibold text-[#23734a]" : "rounded-full bg-[#f5f0e3] px-3 py-1 text-xs font-semibold text-[#80631f]"}>
                       {d.estado === "verificado" ? <><span aria-hidden="true" className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" />Online</> : d.estado}
@@ -284,7 +284,7 @@ export function SuscripcionPlan() {
         )}
       </div>
 
-      <div className="mt-4 rounded-xl border border-[#e8e2d7] bg-white p-3" aria-label="Dominio propio de la joyería">
+      <div className="mt-4 rounded-xl border border-[#9ac9d8] bg-gradient-to-br from-[#edf8fc] via-[#f5fbfd] to-[#e7f3f8] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]" aria-label="Dominio propio de la joyería">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-normal text-[#946b18]">Dominio propio</p>
@@ -297,7 +297,7 @@ export function SuscripcionPlan() {
         ) : dominiosUnicos((dominiosParticipante.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at)).length ? (
           <div className="mt-3 space-y-2">
             {dominiosUnicos((dominiosParticipante.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at)).map((d) => (
-              <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#eee9df] bg-[#fffdf8] p-3">
+              <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#c5dce5] bg-white/80 p-3 shadow-sm">
                 <div className="min-w-0">
                   <p className="break-all text-sm font-semibold">{d.host_canonico ?? d.dominio}</p>
                   <p className="mt-1 text-xs text-[#77736b]">Inicio del servicio: {d.fecha_inicio ? fecha(d.fecha_inicio) : "Por confirmar"} · Se renueva: {d.fecha_fin ? fecha(d.fecha_fin) : "Por confirmar"}</p>
