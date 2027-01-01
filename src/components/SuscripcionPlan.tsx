@@ -107,24 +107,18 @@ export function SuscripcionPlan() {
     );
   };
   const comparativa = useQuery({
-    queryKey: ["comparativa-ascenso-plan", participanteId],
+    queryKey: ["plan-actual-suscripcion", participanteId],
     enabled: Boolean(participanteId),
     staleTime: 60_000,
     queryFn: async () => {
-      const { data: participante, error: participanteError } = await supabase
+      const { data: participante, error } = await supabase
         .from("ecosistema_participantes")
         .select("metadata")
         .eq("id", participanteId!)
         .maybeSingle();
-      if (participanteError) throw participanteError;
+      if (error) throw error;
       const metadata = participante?.metadata as Record<string, unknown> | null;
-      const planMetadata = obtenerPlanComercial(metadata?.["plan_comercial"])?.id ?? null;
-      const { data: cuotas, error: cuotasError } = await supabase
-        .from("aurum_plan_quotas")
-        .select("plan_id, productos_catalogo_max, operaciones_comerciales_mes, almacenamiento_mib, usos_render_mes, carpetas_mi_nube_max")
-        .in("plan_id", ["emprendedor", "taller", "profesional", "empresarial"]);
-      if (cuotasError) throw cuotasError;
-      return { planMetadata, cuotas: cuotas ?? [] };
+      return obtenerPlanComercial(metadata?.["plan_comercial"])?.id ?? null;
     },
   });
   const gestionable = vigente && fila?.status !== "canceled";
@@ -347,41 +341,12 @@ export function SuscripcionPlan() {
         <div className="min-w-0">
       {(() => {
         const planActualId = (vigente ? planDesdeProducto(fila?.product_id) : null)
-          ?? comparativa.data?.planMetadata
+          ?? comparativa.data
           ?? "emprendedor";
         const siguientePlan = (planObjetivoId
           ? PLANES_DE_PAGO.find((plan) => plan.planId === planObjetivoId && rangoPlan(plan.planId) >= rangoPlan(planActualId))
           : null) ?? PLANES_DE_PAGO.find((plan) => rangoPlan(plan.planId) > rangoPlan(planActualId));
-        const planProfesional = PLANES_DE_PAGO.find((plan) => plan.planId === "profesional" && rangoPlan(plan.planId) > rangoPlan(planActualId));
-        const planTaller = PLANES_DE_PAGO.find((plan) => plan.planId === "taller" && rangoPlan(plan.planId) > rangoPlan(planActualId));
-        const planesComparables = [planTaller, planProfesional].filter((plan) => plan != null);
-        const cuotaActual = comparativa.data?.cuotas.find((cuota) => cuota.plan_id === planActualId);
-        const cuotaSiguiente = siguientePlan
-          ? comparativa.data?.cuotas.find((cuota) => cuota.plan_id === siguientePlan.planId)
-          : null;
-        const formatoLimite = (valor: number | null | undefined) =>
-          valor == null ? "No configurado" : valor < 0 ? "Ilimitado" : valor.toLocaleString("es-PE");
-        const formatoAlmacenamiento = (valor: number | null | undefined) =>
-          valor == null ? "No configurado" : valor < 0 ? "Ilimitado" : valor >= 1024 ? `${(valor / 1024).toFixed(1)} GB` : `${valor} MB`;
-        const filasComparativa = [
-          { etiqueta: "Productos publicados en catálogo", actual: formatoLimite(cuotaActual?.productos_catalogo_max), nuevo: formatoLimite(cuotaSiguiente?.productos_catalogo_max), actualNum: cuotaActual?.productos_catalogo_max, nuevoNum: cuotaSiguiente?.productos_catalogo_max },
-          { etiqueta: "Operaciones comerciales al mes", actual: formatoLimite(cuotaActual?.operaciones_comerciales_mes), nuevo: formatoLimite(cuotaSiguiente?.operaciones_comerciales_mes), actualNum: cuotaActual?.operaciones_comerciales_mes, nuevoNum: cuotaSiguiente?.operaciones_comerciales_mes },
-          { etiqueta: "Carpetas en Mi Nube", actual: formatoLimite(cuotaActual?.carpetas_mi_nube_max), nuevo: formatoLimite(cuotaSiguiente?.carpetas_mi_nube_max), actualNum: cuotaActual?.carpetas_mi_nube_max, nuevoNum: cuotaSiguiente?.carpetas_mi_nube_max },
-
-          { etiqueta: "Almacenamiento", actual: "Interno", nuevo: "Interno", actualNum: undefined, nuevoNum: undefined },
-          { etiqueta: "Acceso a la plataforma AURUM LAB", actual: "Incluido", nuevo: "Incluido", actualNum: undefined, nuevoNum: undefined },
-          { etiqueta: "Presencia digital", actual: ["profesional", "empresarial"].includes(planActualId) ? "Web profesional" : "Catálogo digital", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Web profesional" : "Catálogo digital", actualNum: undefined, nuevoNum: undefined },
-          { etiqueta: "Dominio propio", actual: ["profesional", "empresarial"].includes(planActualId) ? "Disponible" : "No incluido", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Disponible" : "No incluido", actualNum: undefined, nuevoNum: undefined },
-          { etiqueta: "Portada e historia de la joyería", actual: ["profesional", "empresarial"].includes(planActualId) ? "Incluidas" : "No incluidas", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Incluidas" : "No incluidas", actualNum: undefined, nuevoNum: undefined },
-          { etiqueta: "Secciones informativas y plantillas", actual: ["profesional", "empresarial"].includes(planActualId) ? "Personalizables" : "No incluidas", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Personalizables" : "No incluidas", actualNum: undefined, nuevoNum: undefined },
-          { etiqueta: "Configuración SEO", actual: ["profesional", "empresarial"].includes(planActualId) ? "Ampliada" : "Básica", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Ampliada" : "Básica", actualNum: undefined, nuevoNum: undefined },
-        ];
         const ahorroAnual = siguientePlan ? siguientePlan.mensual.usd * 12 - siguientePlan.anual.usd : 0;
-        const textoAumento = (actual: number | undefined, nuevo: number | undefined) => {
-          if (actual == null || nuevo == null || actual < 0 || nuevo < 0 || actual === 0 || nuevo <= actual) return null;
-          const factor = nuevo / actual;
-          return factor >= 2 ? `${Number.isInteger(factor) ? factor : factor.toFixed(1)}× más` : `+${Math.round((factor - 1) * 100)} %`;
-        };
         return siguientePlan ? (
           <div className="min-w-0 overflow-hidden rounded-2xl border border-[#c5a45b] bg-white shadow-[0_12px_32px_rgba(23,35,45,0.10)] sm:rounded-[24px]">
             <div className="relative min-w-0 overflow-hidden border-b border-[#c5a45b]/50 bg-[#1d394a] p-4 text-white sm:p-5 lg:p-6">
