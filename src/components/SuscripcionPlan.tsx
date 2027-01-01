@@ -190,7 +190,7 @@ export function SuscripcionPlan() {
   if (esDueno && !vistaPlanOtraSede) {
     return (
       <section className="rounded-2xl border border-[#d6b56d] bg-[#fffdf8] p-5 text-[#25231f] shadow-card" aria-label="Plan de la sede">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#946b18]">Plan y consumo</p>
+        <p className="text-xs font-bold uppercase tracking-normal text-[#946b18]">Plan y consumo</p>
         <h2 className="mt-1 text-lg font-bold">Selecciona una sede</h2>
         <p className="mt-1 text-sm text-[#66645e]">Elige una sede en «Trabajar por sede» desde Inicio para consultar su plan comercial y capacidades.</p>
       </section>
@@ -206,7 +206,7 @@ export function SuscripcionPlan() {
     return (
       <section className="overflow-hidden rounded-2xl border border-[#d6b56d] bg-[#fffdf8] text-[#25231f] shadow-card" aria-label="Plan de la sede seleccionada">
         <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1d394a] p-5 text-white">
-          <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#e5c76e]">Plan comercial de la sede</p><h2 className="mt-1 text-2xl font-extrabold">{sedeSeleccionada?.nombre ?? participanteSeleccionado?.nombre ?? "Sede seleccionada"}</h2><p className="mt-1 text-sm text-white/75">Plan {plan?.nombre ?? "Emprendedor"} · {plan?.precioEtiqueta ?? "Gratis"}</p></div>
+          <div><p className="text-[10px] font-bold uppercase tracking-[.10em] text-[#e5c76e]">Plan comercial de la sede</p><h2 className="mt-1 text-2xl font-extrabold">{sedeSeleccionada?.nombre ?? participanteSeleccionado?.nombre ?? "Sede seleccionada"}</h2><p className="mt-1 text-sm text-white/75">Plan {plan?.nombre ?? "Emprendedor"} · {plan?.precioEtiqueta ?? "Gratis"}</p></div>
           <span className="rounded-full border border-[#e5c76e]/60 bg-[#d9ad24] px-3 py-1.5 text-xs font-bold text-[#30280f]">Plan asignado</span>
         </div>
         <div className="p-5"><h3 className="text-sm font-bold">Capacidades asignadas</h3>
@@ -249,7 +249,7 @@ export function SuscripcionPlan() {
           <div className="flex items-center gap-2 text-sm font-medium text-[#25231f]"><CreditCard className="size-4 shrink-0 text-[#946b18]" />Suscripción</div>
           <p className="mt-1 text-xs text-[#66645e]" aria-live="polite">
             {pagoReciente && !vigente ? "Confirmando tu pago…"
-              : !fila || !vigente ? "Aún no tienes una suscripción de pago. Precios en dólares (USD)."
+              : !fila || !vigente ? ""
               : fila.status === "past_due" ? "No pudimos cobrar tu última renovación. Actualiza tu medio de pago para conservar el plan."
               : fila.status === "canceled" || fila.cancel_at_period_end ? `Plan activo desde el ${fecha(fila.created_at)}. Suscripción cancelada: conservas el acceso hasta el ${fecha(fila.current_period_end)}.`
               : `Plan activo desde el ${fecha(fila.created_at)}. ${fila.current_period_end ? `Próximo pago y renovación: ${fecha(fila.current_period_end)}.` : "Fecha de próxima renovación pendiente de confirmación del proveedor."}`}
@@ -277,8 +277,8 @@ export function SuscripcionPlan() {
       <div className="mt-4 rounded-xl border border-[#e8e2d7] bg-white p-3" aria-label="Dominio propio de la joyería">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-[#946b18]">Dominio propio</p>
-            <p className="mt-1 text-xs text-[#66645e]">Dominio y fechas de renovación asociados a esta joyería.</p>
+            <p className="text-[11px] font-bold uppercase tracking-normal text-[#946b18]">Dominio propio</p>
+            
           </div>
           {dominiosParticipante.isLoading ? <span className="text-xs text-[#77736b]">Consultando…</span> : null}
         </div>
@@ -305,7 +305,7 @@ export function SuscripcionPlan() {
 
       <div className="mt-4 flex flex-wrap items-start gap-x-3 gap-y-3">
         <div className="flex min-w-0 w-fit max-w-full flex-col gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[#77736b]">Periodo de pago</p>
+          <p className="text-[11px] font-bold uppercase tracking-normal text-[#77736b]">Periodo de pago</p>
           <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
             {(["mensual", "anual"] as const).map((op) => (
               <button key={op} type="button" onClick={() => { setPeriodo(op); setPrecioPayPal(null); setPlanObjetivoId(null); }} aria-pressed={periodo === op}
@@ -317,7 +317,7 @@ export function SuscripcionPlan() {
         </div>
         {!gestionable && (
           <div className="flex min-w-0 w-full flex-col gap-2 lg:w-auto">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-[#77736b]">Forma de pago</p>
+            <p className="text-[11px] font-bold uppercase tracking-normal text-[#77736b]">Forma de pago</p>
             <div className="flex w-full max-w-full flex-wrap gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1 sm:w-fit" role="group" aria-label="Forma de pago">
             <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); setPlanObjetivoId(null); }}
               className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "paypal" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
@@ -376,7 +376,7 @@ export function SuscripcionPlan() {
             <div className="relative min-w-0 overflow-hidden border-b border-[#c5a45b]/50 bg-[#1d394a] p-4 text-white sm:p-5 lg:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#d9ad24]/60 bg-[#d9ad24] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.13em] text-[#30280f]">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#d9ad24]/60 bg-[#d9ad24] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#30280f]">
                     <Sparkles className="size-3.5" /> Tu próximo paso
                   </div>
                   <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-white">Haz crecer tu joyería</h3>
@@ -388,7 +388,7 @@ export function SuscripcionPlan() {
                   </div>
                 </div>
                 <div className="w-full min-w-0 rounded-xl border border-white/20 bg-white/10 p-3 text-left backdrop-blur-sm sm:w-auto sm:min-w-[145px] sm:text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-white/65">Tu inversión</p>
+                  <p className="text-[10px] font-bold uppercase tracking-normal text-white/65">Tu inversión</p>
                   {periodo === "anual" && (
                     <p className="mt-1 text-sm font-semibold tabular-nums text-white/55 line-through decoration-2">
                       US$ {siguientePlan.mensual.usd * 12}
@@ -429,11 +429,11 @@ export function SuscripcionPlan() {
               )}
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9a741f]">La diferencia se nota</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.10em] text-[#9a741f]">La diferencia se nota</p>
                   <h4 className="mt-1 text-lg font-bold tracking-tight text-[#25231f]">Esto es lo que desbloqueas</h4>
-                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#77736b]">Compara tus recursos actuales con la capacidad que tendrás al pasar a {siguientePlan.nombre}.</p>
+                  
                 </div>
-                <span className="rounded-full border border-[#d8c58f] bg-[#fbf7ee] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#8a6a25]">Comparativa de beneficios</span>
+                <span className="rounded-full border border-[#d8c58f] bg-[#fbf7ee] px-3 py-1.5 text-[10px] font-bold uppercase tracking-normal text-[#8a6a25]">Comparativa de beneficios</span>
               </div>
               <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-4 lg:grid-cols-2">
                 {[
@@ -442,7 +442,7 @@ export function SuscripcionPlan() {
                 ].map((planColumna) => (
                   <section key={planColumna.valor} className={planColumna.destacado ? "overflow-hidden rounded-xl border-2 border-[#c5a45b] bg-gradient-to-b from-[#fffdf7] to-[#fbf7ee] shadow-[0_8px_24px_rgba(154,116,31,0.10)]" : "overflow-hidden rounded-xl border border-[#e6dfd2] bg-white"}>
                     <div className={planColumna.destacado ? "border-b border-[#e6d8b5] bg-[#f5edda] px-4 py-3" : "border-b border-[#eee9df] bg-[#f8f6f0] px-4 py-3"}>
-                      <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#8a6a25]">{planColumna.destacado ? "Tu próximo nivel" : "Tu nivel actual"}</p>
+                      <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-[#8a6a25]">{planColumna.destacado ? "Tu próximo nivel" : "Tu nivel actual"}</p>
                       <h5 className="mt-1 text-lg font-extrabold text-[#25231f]">{planColumna.nombre}</h5>
                     </div>
                     <div className="divide-y divide-[#eee9df] px-4">
