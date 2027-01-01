@@ -7969,6 +7969,7 @@ export type Database = {
           categoria: string
           codigo: string
           coleccion_nombre: string
+          coleccion_descripcion: string
           coleccion_slug: string
           condicion_envio: string
           descripcion_producto: string
