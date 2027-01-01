@@ -5,6 +5,8 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
+import { loadEnv, type ConfigEnv } from "vite";
+import path from "node:path";
 
 // Public (non-secret) values of THIS project's Lovable Cloud backend.
 // Used only when the build environment does not inject them.
@@ -17,13 +19,22 @@ const PUBLIC_KEY =
 const PUBLIC_ID =
   process.env["VITE_SUPABASE_PROJECT_ID"] || process.env["SUPABASE_PROJECT_ID"] || "ynetgjhghfhvyinwvqkl";
 
-export default defineConfig({
+export default (env: ConfigEnv) => {
+  Object.assign(process.env, loadEnv(env.mode, process.cwd(), ""));
+  return defineConfig({
   plugins: [mcpPlugin()],
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     server: { entry: "server" },
   },
   vite: {
+    resolve: {
+      alias: [
+        { find: "entities/lib/decode.js", replacement: path.resolve("node_modules/entities/lib/decode.js") },
+        { find: "entities/lib/encode.js", replacement: path.resolve("node_modules/entities/lib/encode.js") },
+        { find: /^entities$/, replacement: path.resolve("node_modules/entities") },
+      ],
+    },
     server: {
       allowedHosts: [
         "joyerialily3d.com",
@@ -42,4 +53,5 @@ export default defineConfig({
       "import.meta.env.VITE_SUPABASE_PROJECT_ID": JSON.stringify(PUBLIC_ID),
     },
   },
-});
+  })(env);
+};

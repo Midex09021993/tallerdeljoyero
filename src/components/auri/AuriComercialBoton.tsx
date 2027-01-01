@@ -29,13 +29,14 @@ export function AuriComercialBoton({ slug }: { slug: string }) {
         const nombrePublico = fila.nombre_publico.trim();
         const bienvenidaRecibida = fila.mensaje_bienvenida.trim();
         const bienvenidaGenerica = /^¡Hola! Soy AURI, la asistente virtual de esta joyería\./i.test(bienvenidaRecibida);
+        const respuestasFaq = "respuestas_faq" in fila ? fila.respuestas_faq : undefined;
         setConfiguracion({
           nombre_publico: nombrePublico,
           mensaje_bienvenida: bienvenidaGenerica
             ? `¡Hola! Soy AURI, la asesora virtual de ${nombrePublico}. Estoy aquí para ayudarte a descubrir sus joyas, conocer los detalles y consultar los precios publicados. ¿Qué estás buscando hoy?`
             : bienvenidaRecibida,
           whatsapp: typeof fila.whatsapp === "string" ? fila.whatsapp : null,
-          respuestas_faq: Array.isArray(fila.respuestas_faq) ? fila.respuestas_faq.filter((item: unknown): item is { pregunta: string; respuesta: string } => Boolean(item) && typeof item === "object" && typeof (item as { pregunta?: unknown }).pregunta === "string" && typeof (item as { respuesta?: unknown }).respuesta === "string").slice(0, 20) : [],
+          respuestas_faq: Array.isArray(respuestasFaq) ? respuestasFaq.filter((item: unknown): item is { pregunta: string; respuesta: string } => Boolean(item) && typeof item === "object" && typeof (item as { pregunta?: unknown }).pregunta === "string" && typeof (item as { respuesta?: unknown }).respuesta === "string").slice(0, 20) : [],
         });
       });
     return () => { vigente = false; };
