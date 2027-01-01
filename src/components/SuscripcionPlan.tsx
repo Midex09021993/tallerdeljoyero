@@ -232,7 +232,9 @@ export function SuscripcionPlan() {
                 {dominiosUnicos((dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at)).map((d) => (
                   <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e8e2d7] bg-white p-3">
                     <div><p className="text-sm font-semibold">{d.host_canonico ?? d.dominio}</p><p className="mt-1 text-xs text-[#77736b]">Inicio: {d.fecha_inicio ? fecha(d.fecha_inicio) : "Sin asignar"} · Se renueva: {d.fecha_fin ? fecha(d.fecha_fin) : "Sin asignar"}</p></div>
-                    <span className="rounded-full bg-[#e8f6ee] px-3 py-1 text-xs font-semibold text-[#23734a]">{d.estado === "verificado" ? "Verificado" : d.estado}</span>
+                    <span className={d.estado === "verificado" ? "inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ee] px-3 py-1 text-xs font-semibold text-[#23734a]" : "rounded-full bg-[#f5f0e3] px-3 py-1 text-xs font-semibold text-[#80631f]"}>
+                      {d.estado === "verificado" ? <><span aria-hidden="true" className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" />Online</> : d.estado}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -300,8 +302,8 @@ export function SuscripcionPlan() {
                   <p className="break-all text-sm font-semibold">{d.host_canonico ?? d.dominio}</p>
                   <p className="mt-1 text-xs text-[#77736b]">Inicio del servicio: {d.fecha_inicio ? fecha(d.fecha_inicio) : "Por confirmar"} · Se renueva: {d.fecha_fin ? fecha(d.fecha_fin) : "Por confirmar"}</p>
                 </div>
-                <span className={d.estado === "verificado" ? "rounded-full bg-[#e8f6ee] px-3 py-1 text-xs font-semibold text-[#23734a]" : "rounded-full bg-[#f5f0e3] px-3 py-1 text-xs font-semibold text-[#80631f]"}>
-                  {d.estado === "verificado" ? "Verificado" : d.estado}
+                <span className={d.estado === "verificado" ? "inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ee] px-3 py-1 text-xs font-semibold text-[#23734a]" : "rounded-full bg-[#f5f0e3] px-3 py-1 text-xs font-semibold text-[#80631f]"}>
+                  {d.estado === "verificado" ? <><span aria-hidden="true" className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" />Online</> : d.estado}
                 </span>
               </div>
             ))}
