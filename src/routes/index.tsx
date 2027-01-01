@@ -1061,9 +1061,14 @@ function InicioPublico() {
                   <span className="mt-1 block text-[9px] font-medium uppercase tracking-[.2em] text-[#9fb0b7]">Tecnología para joyeros</span>
                 </span>
               </Link>
-              <a href="mailto:noreply@tallerdeljoyero.com" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#d9b76a]">
-                noreply@tallerdeljoyero.com <ArrowRight aria-hidden="true" className="size-4" />
-              </a>
+              <div className="mt-5 flex flex-col items-start gap-2">
+                <a href="mailto:noreply@tallerdeljoyero.com" className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#d9b76a]">
+                  noreply@tallerdeljoyero.com <ArrowRight aria-hidden="true" className="size-4" />
+                </a>
+                <a href="mailto:fabricaciondigital@hotmail.com" className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#d9b76a]">
+                  fabricaciondigital@hotmail.com <ArrowRight aria-hidden="true" className="size-4" />
+                </a>
+              </div>
               <div className="mt-6 flex items-center gap-3">
                 <span className="text-[10px] font-bold uppercase tracking-[.18em] text-[#8299a2]">Síguenos</span>
                 <a href="https://www.facebook.com/profile.php?id=61596634979205" target="_blank" rel="noopener noreferrer" aria-label="AURUM LAB en Facebook" title="Facebook" className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 text-[#a9bac1] transition hover:border-[#c5a36b]/60 hover:bg-white/5 hover:text-[#d9b76a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a36b]">
