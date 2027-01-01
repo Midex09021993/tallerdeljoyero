@@ -344,42 +344,6 @@ export function SuscripcionPlan() {
 
         </div>
         <div className="min-w-0">
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-3">
-        <div className="flex min-w-0 w-fit max-w-full flex-col gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-normal text-[#77736b]">Periodo de pago</p>
-          <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
-            {(["mensual", "anual"] as const).map((op) => (
-              <button key={op} type="button" onClick={() => { setPeriodo(op); setPrecioPayPal(null); setPlanObjetivoId(null); }} aria-pressed={periodo === op}
-                className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (periodo === op ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
-                {op === "mensual" ? "Mensual" : "Anual · 25 % menos"}
-              </button>
-            ))}
-          </div>
-        </div>
-        {!gestionable && (
-          <div className="flex min-w-0 w-full flex-col gap-2 lg:w-auto">
-            <p className="text-[11px] font-bold uppercase tracking-normal text-[#77736b]">Forma de pago</p>
-            <div className="flex w-full max-w-full flex-wrap gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1 sm:w-fit" role="group" aria-label="Forma de pago">
-            <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); setPlanObjetivoId(null); }}
-              className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "paypal" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
-              PayPal
-            </button>
-            <button type="button" aria-pressed={metodo === "yape"} onClick={() => { setMetodo("yape"); setPrecioPayPal(null); setPlanObjetivoId(null); }}
-              className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "yape" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
-              Yape · Perú
-            </button>
-            <button type="button" disabled aria-disabled="true" title="Pago con tarjeta temporalmente no disponible"
-              className="cursor-not-allowed rounded-lg px-3 py-2 text-xs font-bold text-[#99958c] opacity-60">
-              Tarjeta / Paddle · Próximamente
-            </button>
-            </div>
-            <p className="max-w-xl text-xs leading-relaxed text-[#77736b]">
-              PayPal: suscripción con cobro automático. Yape: pago manual disponible solo en Perú; debes enviar tu comprobante y esperar la validación de AURUM LAB.
-            </p>
-          </div>
-        )}
-      </div>
-
       {(() => {
         const planActualId = (vigente ? planDesdeProducto(fila?.product_id) : null)
           ?? comparativa.data?.planMetadata
@@ -529,6 +493,42 @@ export function SuscripcionPlan() {
           </div>
         );
       })()}
+
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-3">
+        <div className="flex min-w-0 w-fit max-w-full flex-col gap-2">
+          <p className="text-[11px] font-bold uppercase tracking-normal text-[#77736b]">Periodo de pago</p>
+          <div className="flex w-fit gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1" role="group" aria-label="Periodo de pago">
+            {(["mensual", "anual"] as const).map((op) => (
+              <button key={op} type="button" onClick={() => { setPeriodo(op); setPrecioPayPal(null); setPlanObjetivoId(null); }} aria-pressed={periodo === op}
+                className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (periodo === op ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
+                {op === "mensual" ? "Mensual" : "Anual · 25 % menos"}
+              </button>
+            ))}
+          </div>
+        </div>
+        {!gestionable && (
+          <div className="flex min-w-0 w-full flex-col gap-2 lg:w-auto">
+            <p className="text-[11px] font-bold uppercase tracking-normal text-[#77736b]">Forma de pago</p>
+            <div className="flex w-full max-w-full flex-wrap gap-1 rounded-xl border border-[#e5dfd2] bg-white p-1 sm:w-fit" role="group" aria-label="Forma de pago">
+            <button type="button" aria-pressed={metodo === "paypal"} onClick={() => { setMetodo("paypal"); setPrecioPayPal(null); setPlanObjetivoId(null); }}
+              className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "paypal" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
+              PayPal
+            </button>
+            <button type="button" aria-pressed={metodo === "yape"} onClick={() => { setMetodo("yape"); setPrecioPayPal(null); setPlanObjetivoId(null); }}
+              className={"rounded-lg px-3 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] " + (metodo === "yape" ? "bg-[#25231f] text-white" : "text-[#66645e] hover:bg-[#f5f2eb]")}>
+              Yape · Perú
+            </button>
+            <button type="button" disabled aria-disabled="true" title="Pago con tarjeta temporalmente no disponible"
+              className="cursor-not-allowed rounded-lg px-3 py-2 text-xs font-bold text-[#99958c] opacity-60">
+              Tarjeta / Paddle · Próximamente
+            </button>
+            </div>
+            <p className="max-w-xl text-xs leading-relaxed text-[#77736b]">
+              PayPal: suscripción con cobro automático. Yape: pago manual disponible solo en Perú; debes enviar tu comprobante y esperar la validación de AURUM LAB.
+            </p>
+          </div>
+        )}
+      </div>
       {!gestionable && metodo === "paypal" && precioPayPal && planSeleccionadoPayPal && paypalClientId && (
         <div className="mt-4 max-w-sm rounded-xl border border-[#d6b56d] bg-white p-4">
           <p className="mb-3 text-xs font-semibold text-[#25231f]">
