@@ -82,9 +82,9 @@ create table if not exists public.aurum_whatsapp_mensajes (
     check (char_length(tipo) between 1 and 40),
   constraint aurum_whatsapp_mensajes_texto_chk
     check (contenido_texto is null or char_length(contenido_texto) <= 4096),
-  constraint aurum_whatsapp_mensajes_numero_tenant_fk
-    foreign key (phone_number_id, participante_id)
-    references public.aurum_whatsapp_numeros(phone_number_id, participante_id)
+  constraint aurum_whatsapp_mensajes_phone_fk
+    foreign key (phone_number_id)
+    references public.aurum_whatsapp_numeros(phone_number_id)
     on delete cascade
 );
 
