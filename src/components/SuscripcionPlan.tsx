@@ -240,6 +240,11 @@ export function SuscripcionPlan() {
               </div>
             ) : <p className="mt-2 text-xs text-[#77736b]">Esta sede no tiene un dominio propio registrado.</p>}
           </div>
+          <div className="mt-5 rounded-xl border border-[#d8e4e8] bg-[#f5fafc] p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#31566a]">Hosting y continuidad del catálogo</p>
+            <p className="mt-2 text-sm leading-relaxed text-[#4f5e65]">Mientras la suscripción AURUM LAB esté activa, el plan cubre el hosting del catálogo, la infraestructura y el mantenimiento de la plataforma. El dominio propio tiene una vigencia independiente.</p>
+            <p className="mt-2 text-xs leading-relaxed text-[#68777d]">Si la suscripción termina, se contempla una transición de 30 días para coordinar la migración a un hosting propio. Durante ese periodo, el catálogo permanece en modo consulta y no se permiten modificaciones.</p>
+          </div>
           <p className="mt-4 text-xs text-[#77736b]">Vista de supervisión del dueño. Los pagos y la suscripción de esta sede se gestionan por separado; aquí no se realizan cambios ni cobros.</p>
         </div>
       </section>
@@ -312,6 +317,28 @@ export function SuscripcionPlan() {
           <p className="mt-2 text-xs text-[#77736b]">Esta joyería no tiene un dominio propio registrado.</p>
         )}
       </div>
+
+      <section className="mt-4 rounded-xl border border-[#d8e4e8] bg-gradient-to-br from-[#f5fafc] to-white p-4" aria-label="Beneficios del hosting AURUM LAB">
+        <div className="flex items-start gap-3">
+          <div className="rounded-lg bg-[#e4f0f5] p-2 text-[#31566a]"><Database className="size-5" /></div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#946b18]">Tu catálogo, respaldado por AURUM LAB</p>
+            <h3 className="mt-1 text-base font-bold text-[#25231f]">Tu plan mantiene tu joyería online</h3>
+            <p className="mt-1 text-xs leading-relaxed text-[#66645e]">Mientras tu suscripción esté activa, AURUM LAB cubre el hosting donde funciona tu catálogo, la infraestructura y el mantenimiento de la plataforma. Tú administras tus productos y la presencia digital de tu joyería desde un solo lugar.</p>
+          </div>
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="rounded-lg border border-[#e5edf0] bg-white p-3"><p className="text-xs font-bold text-[#31566a]">Catálogo disponible</p><p className="mt-1 text-xs leading-relaxed text-[#77736b]">Tu escaparate digital continúa accesible bajo tu dominio.</p></div>
+          <div className="rounded-lg border border-[#e5edf0] bg-white p-3"><p className="text-xs font-bold text-[#31566a]">Hosting e infraestructura</p><p className="mt-1 text-xs leading-relaxed text-[#77736b]">AURUM LAB se encarga del alojamiento y la operación técnica.</p></div>
+          <div className="rounded-lg border border-[#e5edf0] bg-white p-3"><p className="text-xs font-bold text-[#31566a]">Mantenimiento y mejoras</p><p className="mt-1 text-xs leading-relaxed text-[#77736b]">La plataforma recibe mantenimiento mientras tu plan está vigente.</p></div>
+          <div className="rounded-lg border border-[#e5edf0] bg-white p-3"><p className="text-xs font-bold text-[#31566a]">Gestión centralizada</p><p className="mt-1 text-xs leading-relaxed text-[#77736b]">Administra el catálogo y las herramientas de tu plan en AURUM LAB.</p></div>
+        </div>
+        <div className="mt-3 rounded-lg border border-[#e8dfc9] bg-[#fffdf7] p-3">
+          <p className="text-xs font-bold text-[#72591f]">¿Qué ocurre si cancelas tu suscripción?</p>
+          <p className="mt-1 text-xs leading-relaxed text-[#6f6756]">Conservas el servicio completo hasta el final del periodo pagado. Después comienza una transición de 30 días: tu catálogo permanece disponible en modo consulta, sin edición, para coordinar su migración a un hosting propio. Al terminar el plazo, se desconecta del hosting de AURUM LAB si no se ha acordado una extensión.</p>
+          <p className="mt-2 text-xs font-semibold text-[#31566a]">Tu dominio anual y el hosting de AURUM LAB son servicios distintos. Mantener tu plan activo evita interrupciones y mantiene tu catálogo administrado en nuestra plataforma.</p>
+        </div>
+      </section>
 
       <div className="mt-4 flex flex-wrap items-start gap-x-3 gap-y-3">
         <div className="flex min-w-0 w-fit max-w-full flex-col gap-2">
