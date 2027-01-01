@@ -24,7 +24,7 @@ export const PLANES_COMERCIALES: readonly PlanComercial[] = [
     nombre: "Emprendedor",
     precioEtiqueta: "Gratis",
     estadoComercial: "gratis",
-    enfoque: "Inicio de actividad con herramientas públicas y gestión comercial básica.",
+    enfoque: "Acceso a toda la plataforma AURUM LAB para comenzar a organizar tu actividad joyera con las capacidades del plan gratuito.",
     capacidadesRelacionadas: ["Clientes", "Cotizaciones", "Pedidos"],
     limitesActivos: false,
   },
