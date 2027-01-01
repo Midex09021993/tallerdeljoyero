@@ -383,9 +383,20 @@ export function SuscripcionPlan() {
             <div className="relative min-w-0 overflow-hidden border-b border-[#c5a45b]/50 bg-[#1d394a] p-4 text-white sm:p-5 lg:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h3 className="text-xl font-extrabold tracking-tight text-white">{precioPayPal ? "Resumen de pago" : "Mejora tu plan"}</h3>
-                  {precioPayPal ? null : (
-                    <p className="mt-1 text-sm text-white/75">Tu plan actual es {obtenerPlanComercial(planActualId)?.nombre ?? "Emprendedor"}. Selecciona PayPal o Yape y luego elige si deseas pagar mensual o anualmente.</p>
+                  {precioPayPal ? (
+                    <h3 className="text-xl font-extrabold tracking-tight text-white">Resumen de pago</h3>
+                  ) : (
+                    <div className="inline-flex min-w-[190px] flex-col rounded-xl border border-white/20 bg-white/10 px-5 py-4 shadow-sm backdrop-blur-sm">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-white/70">Tu inversión</p>
+                      <p className="mt-1 text-3xl font-extrabold tabular-nums text-[#f0cf72]">
+                        {PLANES_DE_PAGO.find((plan) => plan.planId === planActualId)
+                          ? `US$ ${PLANES_DE_PAGO.find((plan) => plan.planId === planActualId)!.mensual.usd}`
+                          : "Gratis"}
+                      </p>
+                      <p className="text-xs text-white/75">
+                        {PLANES_DE_PAGO.some((plan) => plan.planId === planActualId) ? "por mes" : "Plan Emprendedor"}
+                      </p>
+                    </div>
                   )}
                 </div>
                 {precioPayPal && (
