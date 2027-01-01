@@ -30,7 +30,9 @@ create table if not exists public.aurum_whatsapp_numeros (
   constraint aurum_whatsapp_numeros_phone_id_chk
     check (char_length(btrim(phone_number_id)) between 1 and 128),
   constraint aurum_whatsapp_numeros_phone_id_uq unique (phone_number_id),
-  constraint aurum_whatsapp_numeros_participante_uq unique (participante_id),
+  constraint aurum_whatsapp_numeros_participante_uq unique (participante_id)
+);
+
 comment on table public.aurum_whatsapp_numeros is
   'Asociación de un phone_number_id de WhatsApp Cloud API con una joyería AURUM LAB. Sin credenciales de Meta.';
 comment on column public.aurum_whatsapp_numeros.activo is
@@ -60,7 +62,7 @@ create table if not exists public.aurum_whatsapp_mensajes (
   constraint aurum_whatsapp_mensajes_tipo_chk
     check (char_length(tipo) between 1 and 40),
   constraint aurum_whatsapp_mensajes_texto_chk
-    check (contenido_texto is null or char_length(contenido_texto) <= 4096),
+    check (contenido_texto is null or char_length(contenido_texto) <= 4096)
   -- La asociación phone_number_id -> participante_id se valida en la Edge Function.
   -- Se evita una FK entre tablas para que la instalación inicial no dependa
   -- de restricciones compuestas ni del orden de creación de asociaciones.
