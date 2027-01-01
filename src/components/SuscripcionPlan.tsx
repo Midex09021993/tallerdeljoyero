@@ -421,63 +421,6 @@ export function SuscripcionPlan() {
               </div>
             </div>
             <div className="min-w-0 p-3 sm:p-4 lg:p-6">
-              {planesComparables.length > 1 && (
-                <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#e8e2d7] bg-[#fbfaf7] p-3">
-                  <span className="mr-1 text-xs font-semibold text-[#66645e]">Comparar con:</span>
-                  {planesComparables.map((plan) => {
-                    const seleccionado = plan.planId === siguientePlan.planId;
-                    return (
-                      <button
-                        key={plan.planId}
-                        type="button"
-                        aria-pressed={seleccionado}
-                        onClick={() => {
-                          setPlanObjetivoId(plan.planId);
-                          setPrecioPayPal(null);
-                        }}
-                        className={seleccionado
-                          ? "rounded-full border border-[#9a741f] bg-[#1d394a] px-4 py-2 text-xs font-bold text-white"
-                          : "rounded-full border border-[#d9d1c1] bg-white px-4 py-2 text-xs font-semibold text-[#514d45] transition hover:border-[#b99a50] hover:bg-[#f8f3e8]"}
-                      >
-                        {plan.nombre} · US$ {plan[periodo].usd}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.10em] text-[#9a741f]">La diferencia se nota</p>
-                  <h4 className="mt-1 text-lg font-bold tracking-tight text-[#25231f]">Esto es lo que desbloqueas</h4>
-                  
-                </div>
-                <span className="rounded-full border border-[#d8c58f] bg-[#fbf7ee] px-3 py-1.5 text-[10px] font-bold uppercase tracking-normal text-[#8a6a25]">Comparativa de beneficios</span>
-              </div>
-              <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-4 lg:grid-cols-2">
-                {[
-                  { nombre: obtenerPlanComercial(planActualId)?.nombre ?? "Plan actual", valor: "actual" as const, destacado: false },
-                  { nombre: siguientePlan.nombre, valor: "nuevo" as const, destacado: true },
-                ].map((planColumna) => (
-                  <section key={planColumna.valor} className={planColumna.destacado ? "overflow-hidden rounded-xl border-2 border-[#c5a45b] bg-gradient-to-b from-[#fffdf7] to-[#fbf7ee] shadow-[0_8px_24px_rgba(154,116,31,0.10)]" : "overflow-hidden rounded-xl border border-[#e6dfd2] bg-white"}>
-                    <div className={planColumna.destacado ? "border-b border-[#e6d8b5] bg-[#f5edda] px-4 py-3" : "border-b border-[#eee9df] bg-[#f8f6f0] px-4 py-3"}>
-                      <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-[#8a6a25]">{planColumna.destacado ? "Tu próximo nivel" : "Tu nivel actual"}</p>
-                      <h5 className="mt-1 text-lg font-extrabold text-[#25231f]">{planColumna.nombre}</h5>
-                    </div>
-                    <div className="divide-y divide-[#eee9df] px-4">
-                      {filasComparativa.map((item) => (
-                        <div key={item.etiqueta} className="flex min-h-[57px] items-center justify-between gap-3 py-3">
-                          <span className="min-w-0 text-xs font-medium leading-snug text-[#66645e]">{item.etiqueta}</span>
-                          <span className={planColumna.destacado ? "shrink-0 text-right text-sm font-extrabold tabular-nums text-[#946b18]" : "shrink-0 text-right text-sm font-bold tabular-nums text-[#514d45]"}>
-                            {item[planColumna.valor]}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    {planColumna.destacado && <div className="border-t border-[#e6d8b5] bg-[#fbf7ee] px-4 py-2.5 text-[10px] font-semibold text-[#8a6a25]">Más capacidad para impulsar tu joyería.</div>}
-                  </section>
-                ))}
-              </div>
-
               {gestionable && (
                 <button type="button" disabled={ocupado}
                   onClick={() => {
@@ -537,8 +480,7 @@ export function SuscripcionPlan() {
                   )}
                 </div>
               )}
-              {comparativa.isLoading && <p className="mt-2 text-xs text-[#77736b]">Cargando comparativa de capacidades…</p>}
-              {comparativa.isError && <p className="mt-2 text-xs text-amber-700">Algunas capacidades podrían no estar disponibles para comparar.</p>}
+
             </div>
           </div>
         ) : (
