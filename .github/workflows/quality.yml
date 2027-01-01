@@ -38,6 +38,8 @@ jobs:
         run: bun test scripts/auri-interno.test.ts scripts/auri-tts.test.ts scripts/auri-public-rate-limit.test.ts scripts/suscripcion-planes.test.ts
       - name: WhatsApp Meta webhook security tests
         run: bun test scripts/whatsapp-meta.test.ts
+      - name: AURI WhatsApp tenant isolation tests
+        run: bun test scripts/auri-whatsapp-context.test.ts
       - name: Meshy API v2 adapter tests
         run: bun test scripts/meshy-v2.test.ts
       - name: AURUM Transfer public rate limit tests
