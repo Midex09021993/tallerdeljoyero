@@ -82,6 +82,21 @@ export function SuscripcionPlan() {
       return resultado.dominios.filter((dominio) => dominio.participante_id === participanteId);
     },
   });
+  const dominiosParticipante = useQuery({
+    queryKey: ["dominios-plan-consumo", participanteId],
+    enabled: Boolean(participanteId && !vistaPlanOtraSede),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("catalogo_integraciones_dominios")
+        .select("id, dominio, estado, modo_uso, fecha_inicio, fecha_fin, host_canonico, revocado_at")
+        .eq("participante_id", participanteId!)
+        .is("revocado_at", null)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const comparativa = useQuery({
     queryKey: ["comparativa-ascenso-plan", participanteId],
     enabled: Boolean(participanteId),
@@ -208,7 +223,7 @@ export function SuscripcionPlan() {
               <div className="mt-2 space-y-2">
                 {(dominiosSede.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at).map((d) => (
                   <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e8e2d7] bg-white p-3">
-                    <div><p className="text-sm font-semibold">{d.host_canonico ?? d.dominio}</p><p className="mt-1 text-xs text-[#77736b]">Inicio: {d.fecha_inicio ? fecha(d.fecha_inicio) : "Sin asignar"} · Fin: {d.fecha_fin ? fecha(d.fecha_fin) : "Sin asignar"}</p></div>
+                    <div><p className="text-sm font-semibold">{d.host_canonico ?? d.dominio}</p><p className="mt-1 text-xs text-[#77736b]">Inicio: {d.fecha_inicio ? fecha(d.fecha_inicio) : "Sin asignar"} · Se renueva: {d.fecha_fin ? fecha(d.fecha_fin) : "Sin asignar"}</p></div>
                     <span className="rounded-full bg-[#e8f6ee] px-3 py-1 text-xs font-semibold text-[#23734a]">{d.estado === "verificado" ? "Verificado" : d.estado}</span>
                   </div>
                 ))}
@@ -256,6 +271,35 @@ export function SuscripcionPlan() {
             className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#d6b56d] px-4 py-2 text-xs font-bold text-[#6f5216] transition hover:bg-[#f8efd9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b99a50] disabled:opacity-60">
             {cancelarPayPal.isPending && <Loader2 className="size-3.5 animate-spin" />}Cancelar suscripción
           </button>
+        )}
+      </div>
+
+      <div className="mt-4 rounded-xl border border-[#e8e2d7] bg-white p-3" aria-label="Dominio propio de la joyería">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#946b18]">Dominio propio</p>
+            <p className="mt-1 text-xs text-[#66645e]">Dominio y fechas de renovación asociados a esta joyería.</p>
+          </div>
+          {dominiosParticipante.isLoading ? <span className="text-xs text-[#77736b]">Consultando…</span> : null}
+        </div>
+        {dominiosParticipante.isError ? (
+          <p className="mt-2 text-xs text-amber-700">No se pudo consultar la información del dominio.</p>
+        ) : (dominiosParticipante.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at).length ? (
+          <div className="mt-3 space-y-2">
+            {(dominiosParticipante.data ?? []).filter((d) => d.modo_uso === "dominio_propio" && !d.revocado_at).map((d) => (
+              <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#eee9df] bg-[#fffdf8] p-3">
+                <div className="min-w-0">
+                  <p className="break-all text-sm font-semibold">{d.host_canonico ?? d.dominio}</p>
+                  <p className="mt-1 text-xs text-[#77736b]">Inicio del servicio: {d.fecha_inicio ? fecha(d.fecha_inicio) : "Por confirmar"} · Se renueva: {d.fecha_fin ? fecha(d.fecha_fin) : "Por confirmar"}</p>
+                </div>
+                <span className={d.estado === "verificado" ? "rounded-full bg-[#e8f6ee] px-3 py-1 text-xs font-semibold text-[#23734a]" : "rounded-full bg-[#f5f0e3] px-3 py-1 text-xs font-semibold text-[#80631f]"}>
+                  {d.estado === "verificado" ? "Verificado" : d.estado}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-2 text-xs text-[#77736b]">Esta joyería no tiene un dominio propio registrado.</p>
         )}
       </div>
 
