@@ -43,6 +43,8 @@ type Dominio = {
   estado: string;
   token_verificacion: string;
   verificado_at: string | null;
+  fecha_inicio: string | null;
+  fecha_fin: string | null;
   created_at: string;
 };
 
@@ -87,7 +89,7 @@ export function AurumStoresIntegracionesOwner() {
   const vigenciaMutation = useMutation({
     mutationFn: (input: { id: string; fecha_inicio: string | null; fecha_fin: string | null }) => actualizarVigencia({ data: input }),
     onSuccess: async () => {
-      toast.success("Vigencia del dominio actualizada.");
+      toast.success("Fechas de renovación del dominio actualizadas.");
       await queryClient.invalidateQueries({ queryKey: ["aurum-stores-integraciones-owner"] });
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : "No se pudo guardar la vigencia."),
@@ -180,14 +182,14 @@ export function AurumStoresIntegracionesOwner() {
         <header className="border-b border-border p-4"><h2 className="font-semibold">Dominios y verificación</h2><p className="mt-1 text-xs text-muted-foreground">Los dominios verificados son los únicos que pueden autorizar el iframe mediante la política CSP.</p></header>
         {dominios.length === 0 ? <p className="p-5 text-sm text-muted-foreground">Aún no hay dominios registrados.</p> : <div className="divide-y divide-border">{dominios.map((d) => <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="text-sm font-semibold">{d.dominio}</p><p className="mt-1 text-xs text-muted-foreground">Token DNS TXT: <code className="break-all">{d.token_verificacion}</code></p><p className="mt-1 text-xs text-muted-foreground">Nombre TXT: <code>_aurum-stores.{d.dominio}</code></p><p className="mt-1 text-xs text-muted-foreground">Registrado: {fecha(d.created_at)}</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                <label className="space-y-1 text-xs font-medium">Inicio de vigencia
+                <label className="space-y-1 text-xs font-medium">Inicio del servicio
                   <input type="date" value={vigencias[d.id]?.inicio ?? d.fecha_inicio ?? ""} onChange={(e) => setVigencias((current) => ({ ...current, [d.id]: { inicio: e.target.value, fin: current[d.id]?.fin ?? d.fecha_fin ?? "" } }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                 </label>
-                <label className="space-y-1 text-xs font-medium">Fin de vigencia
+                <label className="space-y-1 text-xs font-medium">Se renueva
                   <input type="date" min={vigencias[d.id]?.inicio || d.fecha_inicio || undefined} value={vigencias[d.id]?.fin ?? d.fecha_fin ?? ""} onChange={(e) => setVigencias((current) => ({ ...current, [d.id]: { inicio: current[d.id]?.inicio ?? d.fecha_inicio ?? "", fin: e.target.value } }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
                 </label>
               </div>
-              <button type="button" disabled={vigenciaMutation.isPending} onClick={() => vigenciaMutation.mutate({ id: d.id, fecha_inicio: (vigencias[d.id]?.inicio ?? d.fecha_inicio) || null, fecha_fin: (vigencias[d.id]?.fin ?? d.fecha_fin) || null })} className="mt-2 rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold hover:bg-muted disabled:opacity-50">Guardar vigencia</button>
+              <button type="button" disabled={vigenciaMutation.isPending} onClick={() => vigenciaMutation.mutate({ id: d.id, fecha_inicio: (vigencias[d.id]?.inicio ?? d.fecha_inicio) || null, fecha_fin: (vigencias[d.id]?.fin ?? d.fecha_fin) || null })} className="mt-2 rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold hover:bg-muted disabled:opacity-50">Guardar fechas</button>
             </div><div className="flex items-center gap-2"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${d.estado === "verificado" ? "bg-emerald-500/10 text-emerald-700" : d.estado === "revocado" ? "bg-destructive/10 text-destructive" : "bg-amber-500/10 text-amber-700"}`}>{d.estado}</span>{d.estado === "pendiente" ? <button type="button" disabled={verifyMutation.isPending} onClick={() => verifyMutation.mutate(d.id)} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-50">Verificar DNS</button> : null}{d.estado !== "revocado" ? <button type="button" disabled={revokeMutation.isPending} onClick={() => setDominioPorRevocar(d)} className="rounded-lg border border-destructive/40 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/5 disabled:opacity-50">Revocar</button> : null}</div></div>)}</div>}
         <div className="border-t border-border p-4 text-xs text-muted-foreground">
           <p className="font-semibold text-foreground">Verificación DNS real</p>
