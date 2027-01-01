@@ -119,7 +119,6 @@ export function PlanesPreciosAurum({ mostrarDominio = true }: { mostrarDominio?:
                 <p className={`mt-4 text-[9px] font-extrabold uppercase tracking-[.18em] ${destacado ? "text-[#d9c58a]" : "text-[#92733b]"}`}>Incluye</p>
                 <ul className="mt-3 flex-1 space-y-3 text-xs leading-5">
                   {plan.beneficios.map((beneficio) => <li key={beneficio} className="flex items-start gap-2.5"><span className={`mt-0.5 font-bold ${destacado ? "text-[#e8d58e]" : "text-[#a88739]"}`}>✓</span><span>{beneficio}</span></li>)}
-                  {plan.id === "profesional" && <li className="flex items-start gap-2.5 font-bold"><span className="mt-0.5 text-[#b9954b]">✓</span><span>Tu catálogo con dominio propio</span></li>}
                 </ul>
                 {plan.id === "taller" && (
                   <div className="relative mt-4 overflow-hidden rounded-2xl border border-[#d9ad24] bg-gradient-to-br from-[#fff4c7] via-[#f8df83] to-[#e9c34b] p-3 text-center text-[#30270e] shadow-[0_8px_24px_rgba(185,145,35,.22)]">
