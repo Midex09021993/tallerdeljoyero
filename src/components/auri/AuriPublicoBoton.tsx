@@ -26,16 +26,16 @@ export function AuriPublicoBoton() {
           type="button"
           onClick={() => setAbierto(true)}
           aria-label="Conversar con AURI, guía virtual de Taller del Joyero"
-          className="fixed bottom-5 right-4 z-[80] flex min-h-16 items-center gap-2.5 rounded-full border border-[#00C2B5] bg-white/95 py-2 pl-2 pr-4 text-left shadow-[0_10px_35px_rgba(38,55,70,.18)] backdrop-blur transition hover:-translate-y-1 hover:shadow-[0_14px_40px_rgba(38,55,70,.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5] sm:bottom-6 sm:right-6"
+          className="group fixed bottom-5 right-4 z-[80] flex size-16 w-16 items-center gap-2.5 overflow-hidden rounded-full border border-[#00C2B5] bg-white/95 p-2 text-left shadow-[0_10px_35px_rgba(38,55,70,.18)] backdrop-blur transition-[width,transform,box-shadow] duration-300 ease-out hover:w-[184px] hover:-translate-y-1 hover:shadow-[0_14px_40px_rgba(38,55,70,.22)] focus-visible:w-[184px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C2B5] sm:bottom-6 sm:right-6"
         >
-          <span className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-[#eafffd] to-[#d2f6f2]">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#eafffd] to-[#d2f6f2]">
             <AuriMascota compact />
           </span>
-          <span className="flex flex-col">
+          <span className="flex min-w-0 flex-col whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
             <span className="text-xs font-bold text-[#263746]">¿Hablamos?</span>
             <span className="text-[10px] font-medium text-[#008f86]">Pregunta a AURI</span>
           </span>
-          <span className="ml-1 size-2 rounded-full bg-[#00C2B5]" />
+          <span className="ml-auto size-2 shrink-0 rounded-full bg-[#00C2B5]" />
         </button>
       )}
     </>
