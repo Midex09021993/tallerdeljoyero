@@ -383,23 +383,31 @@ export function SuscripcionPlan() {
             <div className="relative min-w-0 overflow-hidden border-b border-[#c5a45b]/50 bg-[#1d394a] p-4 text-white sm:p-5 lg:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h3 className="text-xl font-extrabold tracking-tight text-white">Resumen de pago</h3>
-                  <p className="mt-1 text-sm text-white/75">Plan {siguientePlan.nombre} · {periodo === "mensual" ? "Suscripción mensual" : "Suscripción anual"}.</p>
-                  <p className="mt-2 text-xs leading-relaxed text-white/75">{periodo === "mensual" ? "Pago recurrente cada mes." : "Pago anual con 25 % de descuento."} Selecciona abajo el medio de pago para continuar.</p>
-                </div>
-                <div className="w-full min-w-0 rounded-xl border border-white/20 bg-white/10 p-3 text-left backdrop-blur-sm sm:w-auto sm:min-w-[145px] sm:text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-normal text-white/65">Tu inversión</p>
-                  {periodo === "anual" && (
-                    <p className="mt-1 text-sm font-semibold tabular-nums text-white/55 line-through decoration-2">
-                      US$ {siguientePlan.mensual.usd * 12}
-                    </p>
+                  <h3 className="text-xl font-extrabold tracking-tight text-white">{precioPayPal ? "Resumen de pago" : "Mejora tu plan"}</h3>
+                  {precioPayPal ? (
+                    <>
+                      <p className="mt-1 text-sm text-white/75">Plan {siguientePlan.nombre} · {periodo === "mensual" ? "Suscripción mensual" : "Suscripción anual"}.</p>
+                      <p className="mt-2 text-xs leading-relaxed text-white/75">{periodo === "mensual" ? "Pago recurrente cada mes." : "Pago anual con 25 % de descuento."}</p>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-sm text-white/75">Tu plan actual es {obtenerPlanComercial(planActualId)?.nombre ?? "Emprendedor"}. Selecciona PayPal o Yape y luego elige si deseas pagar mensual o anualmente.</p>
                   )}
-                  <p className={periodo === "anual" ? "text-2xl font-extrabold tabular-nums text-[#f0cf72]" : "mt-1 text-2xl font-extrabold tabular-nums text-[#f0cf72]"}>
-                    US$ {siguientePlan[periodo].usd}
-                  </p>
-                  <p className="text-xs text-white/70">{periodo === "mensual" ? "por mes" : "por año · 25 % menos"}</p>
-                  {periodo === "anual" && ahorroAnual > 0 && <p className="mt-2 inline-flex rounded-full bg-[#edf5ed] px-2 py-1 text-[10px] font-bold text-[#397448]">Ahorras US$ {ahorroAnual} al año</p>}
                 </div>
+                {precioPayPal && (
+                  <div className="w-full min-w-0 rounded-xl border border-white/20 bg-white/10 p-3 text-left backdrop-blur-sm sm:w-auto sm:min-w-[145px] sm:text-right">
+                    <p className="text-[10px] font-bold uppercase tracking-normal text-white/65">Total a pagar</p>
+                    {periodo === "anual" && (
+                      <p className="mt-1 text-sm font-semibold tabular-nums text-white/55 line-through decoration-2">
+                        US$ {siguientePlan.mensual.usd * 12}
+                      </p>
+                    )}
+                    <p className="text-2xl font-extrabold tabular-nums text-[#f0cf72]">
+                      US$ {siguientePlan[periodo].usd}
+                    </p>
+                    <p className="text-xs text-white/70">{periodo === "mensual" ? "por mes" : "por año · 25 % menos"}</p>
+                    {periodo === "anual" && ahorroAnual > 0 && <p className="mt-2 inline-flex rounded-full bg-[#edf5ed] px-2 py-1 text-[10px] font-bold text-[#397448]">Ahorras US$ {ahorroAnual} al año</p>}
+                  </div>
+                )}
               </div>
             </div>
             <div className="min-w-0 p-3 sm:p-4 lg:p-6">
