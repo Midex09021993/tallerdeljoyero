@@ -695,10 +695,10 @@ const ESTILOS = `
 .hm-logo b{margin:auto;color:#17232d;font-weight:800}
 .hm-logo-sm{width:36px;height:36px;border-radius:10px;padding:3px}
 .hm-logo-lg{width:184px;height:88px;border-radius:14px;padding:10px;border:1px solid #e2e8f0}
-.hm-strip{background:#fff;border-bottom:1px solid #e2e8f0}
-.hm-strip-in{max-width:1240px;margin:0 auto;padding:56px 20px 64px}
-.hm-strip-titulo{margin:0;text-align:center;font-size:clamp(1.05rem,2vw,1.4rem);font-weight:500;line-height:1.5;letter-spacing:-.015em;color:#4b5560}
-.hm-marquee{overflow:hidden;margin-top:32px;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.hm-strip{background:linear-gradient(180deg,#fff9e8 0%,#fffdf7 72%,#fff 100%);border-top:1px solid rgba(212,170,25,.16);border-bottom:1px solid #eee5ce}
+.hm-strip-in{max-width:1240px;margin:0 auto;padding:30px 20px 38px}
+.hm-strip-titulo{margin:0;text-align:center;font-size:clamp(1.1rem,2vw,1.45rem);font-weight:600;line-height:1.5;letter-spacing:-.015em;color:#55431e}
+.hm-marquee{overflow:hidden;margin-top:22px;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .hm-track{display:flex;width:max-content;animation:hm-marquee var(--dur,55s) linear infinite;will-change:transform}
 .hm-marquee:hover .hm-track,.hm-marquee:focus-within .hm-track{animation-play-state:paused}
 .hm-grupo{display:flex;flex:0 0 auto;gap:clamp(2rem,4vw,4rem);margin:0;padding:0 clamp(2rem,4vw,4rem) 0 0;list-style:none}
@@ -706,5 +706,5 @@ const ESTILOS = `
 .hm-item-nombre{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;font-weight:600;color:#334155;text-align:center}
 .hm-item-pais{font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#64748b}
 @keyframes hm-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:639px){.hm-item{width:156px}.hm-logo-lg{width:148px;height:72px;padding:8px}.hm-strip-in{padding:44px 20px 52px}}
+@media(max-width:639px){.hm-item{width:156px}.hm-logo-lg{width:148px;height:72px;padding:8px}.hm-strip-in{padding:26px 20px 32px}}
 `;
