@@ -12,6 +12,7 @@ import { CatalogoQrCardDialog } from "@/components/CatalogoQrCardDialog";
 import { AurumStoresSolicitudIntegracionDialog } from "@/components/AurumStoresSolicitudIntegracionDialog";
 import { AurumStoresMisSolicitudes } from "@/components/AurumStoresMisSolicitudes";
 import { useSesion } from "@/lib/auth";
+import { TODAS_LAS_SEDES, useSedeFiltroDueno } from "@/hooks/use-sede-filtro-dueno";
 import { supabase } from "@/integrations/supabase/client";
 import { guardarCatalogoOffline } from "@/lib/catalogo-offline";
 import { getCatalogDomainsBySlugs } from "@/lib/catalogo-dominios.functions";
@@ -180,6 +181,13 @@ function normalizarSlugCatalogo(value: string) {
 function CatalogoPage() {
   const { data: sesion, isLoading: sesionLoading, isError: sesionError, error: errorSesion, refetch: reintentarSesion } = useSesion();
   const queryClient = useQueryClient();
+  const { esDueno, sedeFiltro, sedeSeleccionada } = useSedeFiltroDueno();
+  const participanteCatalogo = esDueno
+    ? (sedeFiltro === TODAS_LAS_SEDES
+        ? null
+        : sesion?.participantes.find((item) => item.sede_id === sedeFiltro) ?? null)
+    : (sesion?.participante ?? null);
+  const participanteCatalogoId = participanteCatalogo?.id ?? null;
   const [editorAbierto, setEditorAbierto] = useState(false);
   const [configAbierta, setConfigAbierta] = useState(false);
   const [solicitudIntegracionAbierta, setSolicitudIntegracionAbierta] = useState(false);
@@ -245,18 +253,18 @@ function CatalogoPage() {
   };
 
   const guardarEncuadreExistente = async (file: File) => {
-    if (!imagenAEncuadrar || !sesion?.participante?.id || encuadreGuardando) return;
+    if (!imagenAEncuadrar || !participanteCatalogoId || encuadreGuardando) return;
     setEncuadreGuardando(true);
     try {
-      const destino = sesion.participante.id + "/catalogo/encuadre-" + crypto.randomUUID() + ".webp";
+      const destino = participanteCatalogoId! + "/catalogo/encuadre-" + crypto.randomUUID() + ".webp";
       const { error: uploadError } = await supabase.storage.from("catalogo-joyas").upload(destino, file, { upsert: false, contentType: "image/webp" });
       if (uploadError) throw uploadError;
       const { data } = supabase.storage.from("catalogo-joyas").getPublicUrl(destino);
       if (!data?.publicUrl) throw new Error("No se pudo obtener la nueva URL de la fotografía.");
-      const { error: updateError } = await supabase.from("catalogo_productos").update({ imagen_principal_url: data.publicUrl }).eq("id", imagenAEncuadrar.productoId).eq("participante_id", sesion.participante.id);
+      const { error: updateError } = await supabase.from("catalogo_productos").update({ imagen_principal_url: data.publicUrl }).eq("id", imagenAEncuadrar.productoId).eq("participante_id", participanteCatalogoId!);
       if (updateError) throw updateError;
       setImagenAEncuadrar(null);
-      await queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion.participante.id] });
+      await queryClient.invalidateQueries({ queryKey: ["catalogo-productos", participanteCatalogoId!] });
     } catch (error) { window.alert(error instanceof Error ? error.message : "No se pudo guardar el nuevo encuadre."); }
     finally { setEncuadreGuardando(false); }
   };
@@ -264,9 +272,9 @@ function CatalogoPage() {
     if (!puedeGestionar || guardandoAccion) return;
     setGuardandoAccion(campo + ":" + id);
     try {
-      const { error } = await supabase.from("catalogo_productos").update(campo === "publicado" ? { publicado: valor } : { destacado: valor }).eq("id", id).eq("participante_id", sesion!.participante!.id);
+      const { error } = await supabase.from("catalogo_productos").update(campo === "publicado" ? { publicado: valor } : { destacado: valor }).eq("id", id).eq("participante_id", participanteCatalogoId!);
       if (error) throw error;
-      await queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion?.participante?.id] });
+      await queryClient.invalidateQueries({ queryKey: ["catalogo-productos", participanteCatalogoId] });
     } catch (error) { window.alert(error instanceof Error ? error.message : "No se pudo actualizar el modelo."); }
     finally { setGuardandoAccion(null); }
   };
@@ -278,12 +286,12 @@ function CatalogoPage() {
         .from("catalogo_productos")
         .delete()
         .eq("id", producto.id)
-        .eq("participante_id", sesion!.participante!.id);
+        .eq("participante_id", participanteCatalogoId!);
       if (error) throw error;
 
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion?.participante?.id] }),
-        queryClient.invalidateQueries({ queryKey: ["catalogo-producto-colecciones", sesion?.participante?.id] }),
+        queryClient.invalidateQueries({ queryKey: ["catalogo-productos", participanteCatalogoId] }),
+        queryClient.invalidateQueries({ queryKey: ["catalogo-producto-colecciones", participanteCatalogoId] }),
       ]);
     } catch (error) {
       window.alert(error instanceof Error ? error.message : "No se pudo eliminar el modelo.");
@@ -304,19 +312,19 @@ function CatalogoPage() {
     }
   };
   const { data: catalogoConfig } = useQuery({
-    queryKey: ["catalogo-config-publico", sesion?.participante?.id],
-    enabled: Boolean(sesion?.participante?.id),
+    queryKey: ["catalogo-config-publico", participanteCatalogoId],
+    enabled: Boolean(participanteCatalogoId),
     queryFn: async () => {
       const [configResult, identidadResult] = await Promise.all([
         supabase
           .from("catalogo_configuracion")
           .select("slug, visible, nombre_publico, logo_url")
-          .eq("participante_id", sesion!.participante!.id)
+          .eq("participante_id", participanteCatalogoId!)
           .maybeSingle(),
         supabase
           .from("identidades_comerciales")
           .select("logo_url")
-          .eq("participante_id", sesion!.participante!.id)
+          .eq("participante_id", participanteCatalogoId!)
           .not("logo_url", "is", null)
           .order("activa", { ascending: false })
           .limit(1)
@@ -339,13 +347,13 @@ function CatalogoPage() {
   const [categoria, setCategoria] = useState("Todos");
 
   const { data: categoriasRows = [] } = useQuery({
-    queryKey: ["catalogo-categorias", sesion?.participante?.id],
-    enabled: Boolean(sesion?.participante?.id),
+    queryKey: ["catalogo-categorias", participanteCatalogoId],
+    enabled: Boolean(participanteCatalogoId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("catalogo_categorias")
         .select("id, nombre, slug, orden, activo, parent_id")
-        .eq("participante_id", sesion!.participante!.id)
+        .eq("participante_id", participanteCatalogoId!)
         .eq("activo", true)
         .order("orden", { ascending: true })
         .order("nombre", { ascending: true });
@@ -362,19 +370,19 @@ function CatalogoPage() {
   }, [categoriasRows]);
 
   useEffect(() => {
-    if (!editorAbierto || !sesion?.participante?.id) return;
+    if (!editorAbierto || !participanteCatalogoId) return;
     void queryClient.invalidateQueries({
-      queryKey: ["catalogo-categorias", sesion.participante.id],
+      queryKey: ["catalogo-categorias", participanteCatalogoId!],
     });
-  }, [editorAbierto, sesion?.participante?.id, queryClient]);
+  }, [editorAbierto, participanteCatalogoId, queryClient]);
 
   const { data: productoRows = [], isLoading: productosLoading, error: productosError } = useQuery({
-    queryKey: ["catalogo-productos", sesion?.participante?.id],
-    enabled: Boolean(sesion?.participante?.id),
+    queryKey: ["catalogo-productos", participanteCatalogoId],
+    enabled: Boolean(participanteCatalogoId),
     queryFn: async () => {
       const { data, error } = await supabase.from("catalogo_productos")
         .select("id, codigo, nombre, slug, categoria, descripcion, imagen_principal_url, galeria, video_url, aurum_render_url, precio_desde, moneda, publicado, destacado, orden, metal_principal, peso_gramos, piedras, medidas, talla, modalidad_talla, sistema_tallas, tallas_disponibles, tecnica, acabado, disponibilidad, condicion_envio, tiempo_fabricacion_dias, ficha_tecnica_url, mostrar_precio, mostrar_ficha_tecnica, notas_internas, opciones_compra")
-        .eq("participante_id", sesion!.participante!.id).order("orden", { ascending: true }).order("nombre", { ascending: true });
+        .eq("participante_id", participanteCatalogoId!).order("orden", { ascending: true }).order("nombre", { ascending: true });
       if (error) throw error;
       const rows = (data ?? []) as unknown as ProductoRow[];
       // El snapshot se guarda sólo después de una respuesta online satisfactoria
@@ -383,8 +391,8 @@ function CatalogoPage() {
         try {
           await guardarCatalogoOffline({
             userId: sesion.user.id,
-            participanteId: sesion.participante.id,
-            participanteNombre: sesion.participante.nombre,
+            participanteId: participanteCatalogoId!,
+            participanteNombre: participanteCatalogo?.nombre,
             products: rows,
             validatedAt: Date.now(),
           });
@@ -398,13 +406,13 @@ function CatalogoPage() {
   });
 
   const { data: estadisticasDirectorio, isLoading: estadisticasLoading, error: estadisticasError } = useQuery({
-    queryKey: ["aurum-directorio-estadisticas-privadas", sesion?.participante?.id],
-    enabled: Boolean(sesion?.participante?.id),
+    queryKey: ["aurum-directorio-estadisticas-privadas", participanteCatalogoId],
+    enabled: Boolean(participanteCatalogoId),
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("aurum_directorio_estadisticas_privadas");
       if (error) throw error;
       const filas = Array.isArray(data) ? data as Array<{ participante_id: string; estadisticas: EstadisticasDirectorio }> : [];
-      return filas.find((fila) => fila.participante_id === sesion!.participante!.id)?.estadisticas ?? null;
+      return filas.find((fila) => fila.participante_id === participanteCatalogoId!)?.estadisticas ?? null;
     },
     staleTime: 60_000,
     retry: 1,
@@ -412,7 +420,7 @@ function CatalogoPage() {
 
   const productoIds = useMemo(() => productoRows.map((p) => p.id), [productoRows]);
   const { data: coleccionRows = [] } = useQuery({
-    queryKey: ["catalogo-producto-colecciones", sesion?.participante?.id, productoIds],
+    queryKey: ["catalogo-producto-colecciones", participanteCatalogoId, productoIds],
     enabled: productoIds.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase.from("catalogo_productos_colecciones")
@@ -466,11 +474,11 @@ function CatalogoPage() {
       </div>
     </AppShell>
   );
-  if (!sesion?.participante?.id) return (
-    <AppShell titulo="Catálogo" subtitulo="No se encontró un taller activo">
+  if (!participanteCatalogoId) return (
+    <AppShell titulo="Catálogo" subtitulo="Selecciona la joyería que deseas administrar">
       <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-8">
-        <p className="font-semibold">Tu cuenta todavía no tiene un taller activo asociado.</p>
-        <p className="mt-2 text-sm text-muted-foreground">No mostraremos un catálogo vacío mientras no podamos identificar el participante correspondiente.</p>
+        <p className="font-semibold">{esDueno ? "Selecciona una sede desde Inicio para abrir su catálogo." : "Tu cuenta todavía no tiene un taller activo asociado."}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{esDueno ? "Entra a Inicio, elige una joyería en «Trabajar por sede» y vuelve a Catálogo." : "No mostraremos un catálogo vacío mientras no podamos identificar el participante correspondiente."}</p>
         <button type="button" onClick={() => void reintentarSesion()} className="mt-4 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold">Volver a comprobar</button>
       </div>
     </AppShell>
@@ -595,7 +603,7 @@ function CatalogoPage() {
         </details>
       </section>
 
-      {mostrarSeguimientoIntegracion ? <AurumStoresMisSolicitudes participanteId={sesion?.participante?.id ?? ""} /> : null}
+      {mostrarSeguimientoIntegracion ? <AurumStoresMisSolicitudes participanteId={participanteCatalogoId ?? ""} /> : null}
 
       <section className="mt-2 overflow-hidden rounded-2xl border border-gold/15 bg-card shadow-card">
         <div className="border-b border-border p-4 sm:p-5">
@@ -690,11 +698,11 @@ function CatalogoPage() {
       </section>
 
       {imagenAEncuadrar ? <CatalogoImagenEditor file={imagenAEncuadrar.file} onCancel={() => { if (!encuadreGuardando) setImagenAEncuadrar(null); }} onConfirm={(file) => void guardarEncuadreExistente(file)} /> : null}
-      <CatalogoModeloDialog open={editorAbierto} producto={modeloEditando} participanteId={sesion?.participante?.id ?? ""} categorias={categoriasDisponibles} initialImageUrl={imagenDesdeMiNube?.imagen_principal_url ?? null} initialName={imagenDesdeMiNube?.nombre ?? null} initialProject={proyectoDesdeMiNube ?? null} initialPdf={pdfDesdeMiNube ?? null} onClose={() => { sessionStorage.removeItem("mi-nube-catalogo-pendiente"); setEditorAbierto(false); setImagenDesdeMiNube(null); setProyectoDesdeMiNube(null); setPdfDesdeMiNube(null); }} onSaved={() => { sessionStorage.removeItem("mi-nube-catalogo-pendiente"); setImagenDesdeMiNube(null); setProyectoDesdeMiNube(null); setPdfDesdeMiNube(null); if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion.participante.id] }); }} />
-      <AurumStoresSolicitudIntegracionDialog open={solicitudIntegracionAbierta} participanteId={sesion?.participante?.id ?? ""} onClose={() => setSolicitudIntegracionAbierta(false)} />
-      <CatalogoConfiguracionDialog open={configAbierta} participanteId={sesion?.participante?.id ?? ""} initial={catalogoConfig} onClose={() => setConfigAbierta(false)} onSaved={() => { if (sesion?.participante?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-config-publico", sesion.participante.id] }); }} />
-      <CatalogoCategoriasDialog open={categoriasAbierta && puedeGestionar} participanteId={participanteFadilab?.id ?? sesion?.participante?.id ?? ""} canManageCategories={puedeGestionarCategoriasMaestras} onClose={() => setCategoriasAbierta(false)} onChanged={() => { if (participanteFadilab?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-categorias", participanteFadilab.id] }); }} />
-      <CatalogoColeccionesDialog open={coleccionesAbierta} participanteId={sesion?.participante?.id ?? ""} productos={productoRows.map((p) => ({ id: p.id, nombre: p.nombre, codigo: p.codigo }))} onClose={() => setColeccionesAbierta(false)} onChanged={() => { if (sesion?.participante?.id) { void queryClient.invalidateQueries({ queryKey: ["catalogo-producto-colecciones", sesion.participante.id] }); void queryClient.invalidateQueries({ queryKey: ["catalogo-productos", sesion.participante.id] }); } }} />
+      <CatalogoModeloDialog open={editorAbierto} producto={modeloEditando} participanteId={participanteCatalogoId ?? ""} categorias={categoriasDisponibles} initialImageUrl={imagenDesdeMiNube?.imagen_principal_url ?? null} initialName={imagenDesdeMiNube?.nombre ?? null} initialProject={proyectoDesdeMiNube ?? null} initialPdf={pdfDesdeMiNube ?? null} onClose={() => { sessionStorage.removeItem("mi-nube-catalogo-pendiente"); setEditorAbierto(false); setImagenDesdeMiNube(null); setProyectoDesdeMiNube(null); setPdfDesdeMiNube(null); }} onSaved={() => { sessionStorage.removeItem("mi-nube-catalogo-pendiente"); setImagenDesdeMiNube(null); setProyectoDesdeMiNube(null); setPdfDesdeMiNube(null); if (participanteCatalogoId) void queryClient.invalidateQueries({ queryKey: ["catalogo-productos", participanteCatalogoId!] }); }} />
+      <AurumStoresSolicitudIntegracionDialog open={solicitudIntegracionAbierta} participanteId={participanteCatalogoId ?? ""} onClose={() => setSolicitudIntegracionAbierta(false)} />
+      <CatalogoConfiguracionDialog open={configAbierta} participanteId={participanteCatalogoId ?? ""} initial={catalogoConfig} onClose={() => setConfigAbierta(false)} onSaved={() => { if (participanteCatalogoId) void queryClient.invalidateQueries({ queryKey: ["catalogo-config-publico", participanteCatalogoId!] }); }} />
+      <CatalogoCategoriasDialog open={categoriasAbierta && puedeGestionar} participanteId={participanteFadilab?.id ?? participanteCatalogoId ?? ""} canManageCategories={puedeGestionarCategoriasMaestras} onClose={() => setCategoriasAbierta(false)} onChanged={() => { if (participanteFadilab?.id) void queryClient.invalidateQueries({ queryKey: ["catalogo-categorias", participanteFadilab.id] }); }} />
+      <CatalogoColeccionesDialog open={coleccionesAbierta} participanteId={participanteCatalogoId ?? ""} productos={productoRows.map((p) => ({ id: p.id, nombre: p.nombre, codigo: p.codigo }))} onClose={() => setColeccionesAbierta(false)} onChanged={() => { if (participanteCatalogoId) { void queryClient.invalidateQueries({ queryKey: ["catalogo-producto-colecciones", participanteCatalogoId!] }); void queryClient.invalidateQueries({ queryKey: ["catalogo-productos", participanteCatalogoId!] }); } }} />
       <CatalogoQrCardDialog open={qrCardAbierta} onOpenChange={setQrCardAbierta} publicUrl={catalogoConfig?.dominio_propio ? `https://${catalogoConfig.dominio_propio}` : catalogoConfig?.slug ? `${window.location.origin}/${catalogoConfig.slug}` : ""} businessName={catalogoConfig?.nombre_publico || sesion?.participante?.nombre || "Nuestra joyería"} logoUrl={catalogoConfig?.logo_url ?? null} />
 
       <Panel titulo="Arquitectura del catálogo" className="mt-6">
