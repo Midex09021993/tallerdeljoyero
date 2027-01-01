@@ -40,6 +40,8 @@ jobs:
         run: bun test scripts/whatsapp-meta.test.ts
       - name: AURI WhatsApp tenant isolation tests
         run: bun test scripts/auri-whatsapp-context.test.ts
+      - name: WhatsApp Meta Vault credential tests
+        run: bun test scripts/whatsapp-meta-credentials.test.ts
       - name: Meshy API v2 adapter tests
         run: bun test scripts/meshy-v2.test.ts
       - name: AURUM Transfer public rate limit tests
@@ -202,3 +204,5 @@ jobs:
 
       - name: Type-check WhatsApp Meta webhook
         run: deno check supabase/functions/whatsapp-meta-webhook/index.ts
+      - name: Type-check WhatsApp Meta Vault credential resolver
+        run: deno check supabase/functions/_shared/whatsapp-meta-credentials.ts
