@@ -247,6 +247,35 @@ export const verificarDominioIntegracionAurumStores = createServerFn({ method: "
   });
 
 
+export const actualizarVigenciaDominioAurumStores = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Solicitud no válida.");
+    const value = input as Record<string, unknown>;
+    if (Object.keys(value).some((key) => !["id", "fecha_inicio", "fecha_fin"].includes(key)) ||
+      typeof value["id"] !== "string" || !/^[0-9a-f-]{36}$/i.test(value["id"])) {
+      throw new Error("Datos de vigencia de dominio no válidos.");
+    }
+    const validaFecha = (v: unknown) => v === null || (typeof v === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T00:00:00Z")));
+    if (!validaFecha(value["fecha_inicio"]) || !validaFecha(value["fecha_fin"])) throw new Error("Usa fechas válidas.");
+    if (value["fecha_inicio"] && value["fecha_fin"] && String(value["fecha_fin"]) < String(value["fecha_inicio"])) {
+      throw new Error("La fecha de finalización no puede ser anterior a la fecha de inicio.");
+    }
+    return { id: value["id"], fechaInicio: value["fecha_inicio"], fechaFin: value["fecha_fin"] };
+  })
+  .handler(async ({ context, data }) => {
+    requireOwner(context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: actual, error: readError } = await supabaseAdmin
+      .from("catalogo_integraciones_dominios").select("id").eq("id", data.id).maybeSingle();
+    if (readError || !actual) throw new Error("No se encontró el dominio.");
+    const { error } = await supabaseAdmin.from("catalogo_integraciones_dominios")
+      .update({ fecha_inicio: data.fechaInicio, fecha_fin: data.fechaFin, updated_at: new Date().toISOString() })
+      .eq("id", data.id);
+    if (error) throw new Error("No se pudo guardar la vigencia del dominio. Comprueba que se haya aplicado el SQL de fechas.");
+    return { actualizado: true as const };
+  });
+
 export const revocarDominioIntegracionAurumStores = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => {
