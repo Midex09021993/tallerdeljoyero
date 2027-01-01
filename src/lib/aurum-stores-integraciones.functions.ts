@@ -256,7 +256,7 @@ export const actualizarVigenciaDominioAurumStores = createServerFn({ method: "PO
       typeof value["id"] !== "string" || !/^[0-9a-f-]{36}$/i.test(value["id"])) {
       throw new Error("Datos de vigencia de dominio no válidos.");
     }
-    const validaFecha = (v: unknown) => v === null || (typeof v === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T00:00:00Z")));
+    const validaFecha = (v: unknown) => v === null || (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T00:00:00Z")));
     if (!validaFecha(value["fecha_inicio"]) || !validaFecha(value["fecha_fin"])) throw new Error("Usa fechas válidas.");
     if (value["fecha_inicio"] && value["fecha_fin"] && String(value["fecha_fin"]) < String(value["fecha_inicio"])) {
       throw new Error("La fecha de finalización no puede ser anterior a la fecha de inicio.");
