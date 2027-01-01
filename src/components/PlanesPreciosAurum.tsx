@@ -22,8 +22,8 @@ const planes: readonly PlanTarjeta[] = [
   {
     id: "emprendedor",
     nombre: "Emprendedor",
-    descripcion: "Empieza a organizar tu actividad y descubre las herramientas de AURUM LAB.",
-    beneficios: ["Calculadoras para el taller", "Visor 3D público", "Catálogo digital para tus joyas", "Acceso a herramientas públicas"],
+    descripcion: "Accede a toda la plataforma AURUM LAB y comienza a organizar tu actividad joyera sin costo.",
+    beneficios: ["Acceso a toda la plataforma AURUM LAB", "Calculadoras para el taller y herramientas de diseño", "Visor 3D público", "Catálogo digital para tus joyas", "Herramientas de gestión disponibles en el plan gratuito"],
     capacidades: ["Clientes, cotizaciones, pedidos y contratos", "Ventas y catálogo digital", "Visualizador y peso 3D y AURUM Render", "Mi Nube y AURUM Transfer", "Producción, inventario, compras y gestión de equipo", "Herramientas y calculadoras para joyeros"],
     etiqueta: "100 % gratis",
     estilo: "base",
