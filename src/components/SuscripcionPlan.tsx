@@ -378,20 +378,13 @@ export function SuscripcionPlan() {
           return factor >= 2 ? `${Number.isInteger(factor) ? factor : factor.toFixed(1)}× más` : `+${Math.round((factor - 1) * 100)} %`;
         };
         return siguientePlan ? (
-          <div className="mt-4 min-w-0 overflow-hidden rounded-2xl border border-[#c5a45b] bg-white shadow-[0_12px_32px_rgba(23,35,45,0.10)] sm:rounded-[24px]">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-[#c5a45b] bg-white shadow-[0_12px_32px_rgba(23,35,45,0.10)] sm:rounded-[24px]">
             <div className="relative min-w-0 overflow-hidden border-b border-[#c5a45b]/50 bg-[#1d394a] p-4 text-white sm:p-5 lg:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#d9ad24]/60 bg-[#d9ad24] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#30280f]">
-                    <Sparkles className="size-3.5" /> Tu próximo paso
-                  </div>
-                  <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-white">Haz crecer tu joyería</h3>
-                  <p className="mt-1 text-sm text-white/75">Desbloquea más capacidad con el plan {siguientePlan.nombre}.</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 font-semibold text-white/85">Nivel actual · {obtenerPlanComercial(planActualId)?.nombre ?? "Emprendedor"}</span>
-                    <span className="text-[#9a741f]" aria-hidden="true">→</span>
-                    <span className="rounded-full border border-[#e5c76e] bg-[#d9ad24] px-3 py-1.5 font-extrabold text-[#30280f]">{siguientePlan.nombre}</span>
-                  </div>
+                  <h3 className="text-xl font-extrabold tracking-tight text-white">Resumen de pago</h3>
+                  <p className="mt-1 text-sm text-white/75">Plan {siguientePlan.nombre} · {periodo === "mensual" ? "Suscripción mensual" : "Suscripción anual"}.</p>
+                  <p className="mt-2 text-xs leading-relaxed text-white/75">{periodo === "mensual" ? "Pago recurrente cada mes." : "Pago anual con 25 % de descuento."} Selecciona abajo el medio de pago para continuar.</p>
                 </div>
                 <div className="w-full min-w-0 rounded-xl border border-white/20 bg-white/10 p-3 text-left backdrop-blur-sm sm:w-auto sm:min-w-[145px] sm:text-right">
                   <p className="text-[10px] font-bold uppercase tracking-normal text-white/65">Tu inversión</p>
