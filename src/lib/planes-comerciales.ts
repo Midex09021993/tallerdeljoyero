@@ -33,8 +33,8 @@ export const PLANES_COMERCIALES: readonly PlanComercial[] = [
     nombre: "Taller",
     precioEtiqueta: "US$ 9 al mes",
     estadoComercial: "pago",
-    enfoque: "Acceso a las herramientas de la plataforma AURUM LAB para gestionar el negocio joyero, más catálogo digital para mostrar productos, precios y colecciones.",
-    capacidadesRelacionadas: ["Plataforma AURUM LAB", "Clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo digital"],
+    enfoque: "Gestiona tu joyería con las herramientas de AURUM LAB y muestra tus creaciones en un catálogo digital.",
+    capacidadesRelacionadas: ["Plataforma AURUM LAB", "Gestión de clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo digital"],
     limitesActivos: false,
   },
   {
@@ -42,8 +42,8 @@ export const PLANES_COMERCIALES: readonly PlanComercial[] = [
     nombre: "Profesional",
     precioEtiqueta: "US$ 24 al mes",
     estadoComercial: "pago",
-    enfoque: "Acceso a las herramientas de la plataforma AURUM LAB, más una web profesional para la joyería con dominio propio, plantillas personalizables y desarrollo web según alcance acordado.",
-    capacidadesRelacionadas: ["Plataforma AURUM LAB", "Clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo", "Web profesional", "Dominio propio", "Plantillas personalizables", "Desarrollo web según alcance"],
+    enfoque: "Todo lo incluido en Taller, más una web profesional para tu joyería con dominio propio, portada y secciones informativas personalizables.",
+    capacidadesRelacionadas: ["Plataforma AURUM LAB", "Gestión de clientes", "Cotizaciones", "Pedidos", "Contratos", "Ventas", "Catálogo digital integrado", "Web profesional", "Dominio propio", "Portada personalizada", "Historia y secciones informativas", "Plantillas personalizables", "Configuración SEO"],
     limitesActivos: false,
   },
   {
