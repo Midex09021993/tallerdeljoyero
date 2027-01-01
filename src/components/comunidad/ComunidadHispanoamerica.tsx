@@ -697,7 +697,7 @@ const ESTILOS = `
 .hm-logo-lg{width:184px;height:88px;border-radius:14px;padding:10px;border:1px solid #e2e8f0}
 .hm-strip{background:linear-gradient(180deg,#fff9e8 0%,#fffdf7 72%,#fff 100%);border-top:1px solid rgba(212,170,25,.16);border-bottom:1px solid #eee5ce}
 .hm-strip-in{max-width:1240px;margin:0 auto;padding:30px 20px 38px}
-.hm-strip-titulo{margin:0;text-align:center;font-size:clamp(1.1rem,2vw,1.45rem);font-weight:600;line-height:1.5;letter-spacing:-.015em;color:#55431e}
+.hm-strip-titulo{margin:0;text-align:center;font-size:clamp(1.55rem,2.7vw,2.1rem);font-weight:800;line-height:1.2;letter-spacing:-.025em;color:#17232d}
 .hm-marquee{overflow:hidden;margin-top:22px;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .hm-track{display:flex;width:max-content;animation:hm-marquee var(--dur,55s) linear infinite;will-change:transform}
 .hm-marquee:hover .hm-track,.hm-marquee:focus-within .hm-track{animation-play-state:paused}
