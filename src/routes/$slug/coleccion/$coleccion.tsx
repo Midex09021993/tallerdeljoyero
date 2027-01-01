@@ -25,6 +25,9 @@ type Row = {
   destacado: boolean | null;
   coleccion_slug: string | null;
   coleccion_nombre: string | null;
+  coleccion_descripcion: string | null;
+  opciones_compra: unknown;
+  condicion_envio: string | null;
 };
 
 export const Route = createFileRoute("/$slug/coleccion/$coleccion")({
@@ -137,7 +140,11 @@ function ColeccionPublicaPage() {
       <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <p className="text-[10px] font-bold uppercase tracking-[.3em] text-[#8a6b36]">Colección</p>
         <h1 className="mt-3 font-display text-5xl" style={{ color: colorColecciones }}>{config.coleccion_nombre}</h1>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-[#625b54]">Modelos publicados de {config.nombre_publico} dentro de esta colección.</p>
+        {config.coleccion_descripcion?.trim() ? (
+          <p className="mt-4 max-w-2xl whitespace-pre-line text-sm leading-7 text-[#625b54]">{config.coleccion_descripcion.trim()}</p>
+        ) : (
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#625b54]">Modelos publicados de {config.nombre_publico} dentro de esta colección.</p>
+        )}
 
         <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {productos.map((producto) => (
