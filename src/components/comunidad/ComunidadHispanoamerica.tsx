@@ -270,14 +270,6 @@ export function ComunidadHispanoamerica() {
     [porPais],
   );
 
-  const cinta = useMemo<Taller[]>(
-    () =>
-      talleres.length === 0
-        ? []
-        : Array.from({ length: Math.ceil(8 / talleres.length) }, () => talleres).flat(),
-    [talleres],
-  );
-
   // Margen al salir del país: permite llegar con el cursor al panel sin que se reinicie.
   const salidaRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelarSalida = () => {
