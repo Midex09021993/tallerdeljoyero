@@ -36,7 +36,7 @@ create table if not exists public.aurum_whatsapp_numeros (
 
 -- Compatibilidad si la tabla ya existía de una ejecución parcial anterior:
 -- PostgreSQL exige UNIQUE sobre el conjunto exacto referenciado por la FK compuesta.
-do $
+do $aurum_fix$
 begin
   if not exists (
     select 1
@@ -50,7 +50,7 @@ begin
       unique (phone_number_id, participante_id);
   end if;
 end;
-$;
+$aurum_fix$;
 
 comment on table public.aurum_whatsapp_numeros is
   'Asociación de un phone_number_id de WhatsApp Cloud API con una joyería AURUM LAB. Sin credenciales de Meta.';
