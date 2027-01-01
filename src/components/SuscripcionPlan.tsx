@@ -371,7 +371,10 @@ export function SuscripcionPlan() {
           { etiqueta: "Almacenamiento", actual: "Interno", nuevo: "Interno", actualNum: undefined, nuevoNum: undefined },
           { etiqueta: "Acceso a la plataforma AURUM LAB", actual: "Incluido", nuevo: "Incluido", actualNum: undefined, nuevoNum: undefined },
           { etiqueta: "Presencia digital", actual: ["profesional", "empresarial"].includes(planActualId) ? "Web profesional" : "Catálogo digital", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Web profesional" : "Catálogo digital", actualNum: undefined, nuevoNum: undefined },
-          { etiqueta: "Personalización web", actual: ["profesional", "empresarial"].includes(planActualId) ? "Incluida" : "No incluida", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Incluida" : "No incluida", actualNum: undefined, nuevoNum: undefined },
+          { etiqueta: "Dominio propio", actual: ["profesional", "empresarial"].includes(planActualId) ? "Disponible" : "No incluido", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Disponible" : "No incluido", actualNum: undefined, nuevoNum: undefined },
+          { etiqueta: "Portada e historia de la joyería", actual: ["profesional", "empresarial"].includes(planActualId) ? "Incluidas" : "No incluidas", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Incluidas" : "No incluidas", actualNum: undefined, nuevoNum: undefined },
+          { etiqueta: "Secciones informativas y plantillas", actual: ["profesional", "empresarial"].includes(planActualId) ? "Personalizables" : "No incluidas", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Personalizables" : "No incluidas", actualNum: undefined, nuevoNum: undefined },
+          { etiqueta: "Configuración SEO", actual: ["profesional", "empresarial"].includes(planActualId) ? "Ampliada" : "Básica", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Ampliada" : "Básica", actualNum: undefined, nuevoNum: undefined },
         ];
         const ahorroAnual = siguientePlan ? siguientePlan.mensual.usd * 12 - siguientePlan.anual.usd : 0;
         const textoAumento = (actual: number | undefined, nuevo: number | undefined) => {
