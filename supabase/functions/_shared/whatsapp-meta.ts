@@ -28,10 +28,13 @@ export async function verifyMetaWebhookSignature(
     );
     const signature = hexToBytes(signatureHeader.slice("sha256=".length));
     if (!signature) return false;
+    // Build an ArrayBuffer-backed view for compatibility with current Deno WebCrypto types.
+    const signatureBuffer = new ArrayBuffer(signature.byteLength);
+    new Uint8Array(signatureBuffer).set(signature);
     return await crypto.subtle.verify(
       "HMAC",
       key,
-      signature,
+      signatureBuffer,
       new TextEncoder().encode(rawBody),
     );
   } catch {
