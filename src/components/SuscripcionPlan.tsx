@@ -368,7 +368,8 @@ export function SuscripcionPlan() {
           { etiqueta: "Carpetas en Mi Nube", actual: formatoLimite(cuotaActual?.carpetas_mi_nube_max), nuevo: formatoLimite(cuotaSiguiente?.carpetas_mi_nube_max), actualNum: cuotaActual?.carpetas_mi_nube_max, nuevoNum: cuotaSiguiente?.carpetas_mi_nube_max },
 
           { etiqueta: "Almacenamiento", actual: "Interno", nuevo: "Interno", actualNum: undefined, nuevoNum: undefined },
-          { etiqueta: "Web y desarrollo personalizado", actual: "No incluido", nuevo: "Incluido", actualNum: undefined, nuevoNum: undefined },
+          { etiqueta: "Presencia digital", actual: ["profesional", "empresarial"].includes(planActualId) ? "Web profesional" : "Catálogo digital", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Web profesional" : "Catálogo digital", actualNum: undefined, nuevoNum: undefined },
+          { etiqueta: "Personalización web", actual: ["profesional", "empresarial"].includes(planActualId) ? "Incluida" : "No incluida", nuevo: ["profesional", "empresarial"].includes(siguientePlan.planId) ? "Incluida" : "No incluida", actualNum: undefined, nuevoNum: undefined },
         ];
         const ahorroAnual = siguientePlan ? siguientePlan.mensual.usd * 12 - siguientePlan.anual.usd : 0;
         const textoAumento = (actual: number | undefined, nuevo: number | undefined) => {
