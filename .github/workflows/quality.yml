@@ -197,3 +197,6 @@ jobs:
         run: deno check supabase/functions/marketplace-pago-webhook/index.ts
       - name: Type-check AURUM Image Migrator
         run: deno check supabase/functions/aurum-image-migrator/index.ts
+
+      - name: Type-check WhatsApp Meta webhook
+        run: deno check supabase/functions/whatsapp-meta-webhook/index.ts
