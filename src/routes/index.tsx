@@ -113,7 +113,7 @@ function PlanesPublicos() {
     {
       id: "taller", nombre: "Taller", precioMensual: precios.taller, gratis: false,
       descripcion: "Acceso a toda la plataforma AURUM LAB para gestionar tu joyería y mostrar tus creaciones en un catálogo digital.",
-      funciones: ["Acceso a toda la plataforma AURUM LAB", "Gestión de clientes, cotizaciones, pedidos, contratos y ventas", "Catálogo digital para tus joyas", "Mi Nube y AURUM Transfer", "Herramientas de diseño, fabricación y gestión disponibles en AURUM LAB"], 
+      funciones: ["Acceso a toda la plataforma AURUM LAB", "Gestión de clientes, cotizaciones, pedidos, contratos y ventas", "Catálogo digital para tus joyas", "Mi Nube y AURUM Transfer", "Herramientas de diseño, fabricación y gestión disponibles en AURUM LAB", "SEO básico para el catálogo"], 
       capacidades: ["Acceso a toda la plataforma AURUM LAB", "Clientes, cotizaciones, pedidos, contratos y ventas", "Catálogo digital con imágenes y vídeos", "Mi Nube y AURUM Transfer", "Herramientas de diseño, fabricación y gestión disponibles en la plataforma"],
       etiqueta: null, estilo: "standard",
       accion: "Comenzar con Taller", href: "/auth" as const,
@@ -121,8 +121,8 @@ function PlanesPublicos() {
     {
       id: "profesional", nombre: "Profesional", precioMensual: precios.profesional, gratis: false,
       descripcion: "Todo lo incluido en Taller para gestionar tu joyería, más catálogo digital con dominio propio y presencia web para tu marca.",
-      funciones: ["Acceso a toda la plataforma AURUM LAB y todas las herramientas incluidas en Taller", "Catálogo digital con dominio propio", "Presencia web de tu joyería integrada con el catálogo", "Información de contacto y redes integradas", "Plantillas visuales personalizables", "SEO básico para el catálogo y sus productos", "Mayor capacidad de catálogo, archivos y operaciones"],
-      capacidades: ["Gestión de clientes, cotizaciones, pedidos, contratos y ventas en AURUM LAB", "Catálogo digital con dominio propio", "Presencia web integrada con el catálogo", "Información de contacto y redes integradas", "Plantillas visuales", "Metadatos SEO para catálogo y productos", "Mayor capacidad de catálogo, Mi Nube y operaciones comerciales"],
+      funciones: ["Acceso a toda la plataforma AURUM LAB y todas las herramientas incluidas en Taller", "Catálogo digital con dominio propio", "Presencia web de tu joyería integrada con el catálogo", "Información de contacto y redes integradas", "Plantillas visuales personalizables", "SEO completo para tu presencia web y catálogo", "Mayor capacidad de catálogo, archivos y operaciones"],
+      capacidades: ["Gestión de clientes, cotizaciones, pedidos, contratos y ventas en AURUM LAB", "Catálogo digital con dominio propio", "Presencia web integrada con el catálogo", "Información de contacto y redes integradas", "Plantillas visuales", "SEO completo: optimización técnica, metadatos y estructura para buscadores", "Mayor capacidad de catálogo, Mi Nube y operaciones comerciales"],
       etiqueta: "MÁS POPULAR", estilo: "featured",
       accion: "Elegir Profesional", href: "/auth" as const,
     },
